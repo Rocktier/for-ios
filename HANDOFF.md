@@ -310,3 +310,16 @@
 > - **Deeplog (`feat/1.7-prep`)**：`DeeplogUI/DesignTokens.swift` 同步新增 `View.applyTheme(_:followSystem:)`，修复 `ContentView.swift` `.sheet($app.paywallContext)` 位于 `.environment` 外层及 `DeeplogApp.swift` `OnboardingView` 漏注 `theme` 的同源缺陷，并覆盖全 App 14 处 `.sheet`（严守不改 `1.6` 审中 `master`）。
 > - **RealWuhan (`main`)**：全仓审计通过——无自定义 `ThemeKey`，`DesignSystem` 全动态 `UIUserInterfaceStyle` 颜色，`TaxiCardView` 为刻意高对比设计，免疫此类问题。
 > - **待真机验证**：打 `Longown build 4` 在 SE 2 用浅色（Sage）与深色（Blue Hour）复测 Home → 详情 → Add → 分享 → 付费墙 → 主题页。
+
+
+---
+
+## 9. TestFlight 分发与 SE 2 复测交接（2026-12-12）
+
+- **现状**：`build 4`（来源 `fix/1.0-theme-layout` `c4a9749`，Run `48936909689`）已于 `2026-12-11T21:39:04-08:00` 在 ASC 成为 **`VALID`**（`expired=False`，`ITSAppUsesNonExemptEncryption=false` 已就绪）。
+- **TestFlight 未收到更新原因**：`release.yml` 仅将构建上传至 `All Builds`，未加入内部测试组（Internal Testing Group）且未开启自动分发（Automatic Distribution）。
+- **下一 Agent 执行动作（尽量免人工，用户仅负责登录/2FA）**：
+  1. 用 `ego-browser`（或 ASC API `/v1/betaGroups`）将 **`build 4`** 分发给 `Longown`（`6844368558`）Internal Testing Group，并开启「Enable automatic distribution」。
+  2. 通知用户在 SE 2 TestFlight 安装 `build 4`，分别用浅色（Sage）与深色（Blue Hour）复测：Home → 详情 → Add → 分享 → 付费墙 → 主题选择（确认无深底黑字、Settings 表单背景色正常、Add/Share 下拉菜单无截断、`.decimalPad` `Done` 可收起）。
+  3. 同步修正 `2.1` 回复第 7 项（只写免费限 10 件、Pro 解锁无限数量），在 SE 2 按补齐后的脚本（相册选图 + 真实点击 `Buy Once` 弹 StoreKit 确认框 + `Mark Retired`）录屏并连同 `com.rocktier.longown.pro` 重提 `1.0`。
+  4. `feat/v1.1-prep`（`8d282a6`）已接好二手残值滑块、单品善终小票直出及多币种显示修复（`CoreTests 59/59`），留待 1.0 过审后再合并发 `1.1`。
