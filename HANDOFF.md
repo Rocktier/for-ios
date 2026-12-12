@@ -323,3 +323,10 @@
   2. 通知用户在 SE 2 TestFlight 安装 `build 4`，分别用浅色（Sage）与深色（Blue Hour）复测：Home → 详情 → Add → 分享 → 付费墙 → 主题选择（确认无深底黑字、Settings 表单背景色正常、Add/Share 下拉菜单无截断、`.decimalPad` `Done` 可收起）。
   3. 同步修正 `2.1` 回复第 7 项（只写免费限 10 件、Pro 解锁无限数量），在 SE 2 按补齐后的脚本（相册选图 + 真实点击 `Buy Once` 弹 StoreKit 确认框 + `Mark Retired`）录屏并连同 `com.rocktier.longown.pro` 重提 `1.0`。
   4. `feat/v1.1-prep`（`8d282a6`）已接好二手残值滑块、单品善终小票直出及多币种显示修复（`CoreTests 59/59`），留待 1.0 过审后再合并发 `1.1`。
+
+
+### 2026-12-12 · 1.0 (build 5) + IAP 重提完成（WAITING_FOR_REVIEW）
+
+- **构建与附件**：`1.0` 已通过 `attach-build` 换绑为最新 **`build 5`**（含同源主题修复、全尺寸适配、分享卡防溢出、原生分享面板、`Language` 入口与 `10s` StoreKit 超时）；已上传真机录屏 `ScreenRecording_12-12-2026 20-54-34_1.MP4`（以小写 `.mp4` 挂入 Review Notes 附件与 Resolution Center 回复）。
+- **Notes 与回复**：已将 Review Notes 与 2.1.0 回复同步更新为 100% 如实 7 项英文说明（Pro 仅解除 10 件活跃上限，导出/iCloud 对 1.0 全员开放）。
+- **核验真值**（`asc-status.yml` `48981961885`）：`1.0 | IOS | WAITING_FOR_REVIEW | releaseType=AFTER_APPROVAL`，`com.rocktier.longown.pro | WAITING_FOR_REVIEW`（同提交单 `84cf3be9`）。
