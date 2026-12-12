@@ -305,4 +305,8 @@
 3. **统一修复方案**：一个可复用的环境注入层，避免三款各修各的；给出代码级落点与回归测试建议。
 4. **回归清单**：三款应用需补的截图/断言，确保「只修局部」不会再次发生。
 
-> 当前状态：**只记录，未改代码**。等 Gemini 全局结论后一次性修复并出新 build。
+> 当前状态：**已完成跨应用同源修复（2026-12-12）**：
+> - **Longown (`master`)**：`LongownUI/Theme.swift` 新增 `View.applyTheme(_:followSystem:)`；`LongownApp.swift` 窗口根层垫底色并注入 `applyTheme(rootTheme)`；`ContentView.swift` 所有 7 个 `.sheet` 根及 `SettingsView.swift` `ThemePickerSheet` 均显式套用 `.applyTheme(theme)`（`ThemePickerSheet` 补充 `.scrollContentBackground(.hidden).background(theme.background.ignoresSafeArea())`）。
+> - **Deeplog (`feat/1.7-prep`)**：`DeeplogUI/DesignTokens.swift` 同步新增 `View.applyTheme(_:followSystem:)`，修复 `ContentView.swift` `.sheet($app.paywallContext)` 位于 `.environment` 外层及 `DeeplogApp.swift` `OnboardingView` 漏注 `theme` 的同源缺陷，并覆盖全 App 14 处 `.sheet`（严守不改 `1.6` 审中 `master`）。
+> - **RealWuhan (`main`)**：全仓审计通过——无自定义 `ThemeKey`，`DesignSystem` 全动态 `UIUserInterfaceStyle` 颜色，`TaxiCardView` 为刻意高对比设计，免疫此类问题。
+> - **待真机验证**：打 `Longown build 4` 在 SE 2 用浅色（Sage）与深色（Blue Hour）复测 Home → 详情 → Add → 分享 → 付费墙 → 主题页。
