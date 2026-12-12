@@ -250,3 +250,59 @@
    - 基于 `Dispatch 6` 固化一份按秒拆解的 SE 2 录屏分镜清单与 7 项英文回复终稿，确保 SE 2 到货后 10 分钟内完成录屏并重提。
 3. **留待 SE 2 到货后**：
    - 实机安装 `1.0 (build 1)` 录制完整操作视频并提交审核；1.0 过审后再将 `feat/1.1-prep` 合入 `master` 发版，并联动 `ego-browser` 细化东南亚 PPP 定价。
+
+---
+
+## 8. 主题 / Sheet 环境审计（SE 2 真机，2026-12-12 · 待 Gemini 全局分析）
+
+> **背景**：build 3 真机走查发现「浅色主题下，部分 sheet 变成深色且文字对比度极差」。这不是单页样式问题，而是**主题与配色环境在 presentation 边界丢失**；必须在三款应用里做同源审计，禁止只修 Longown 的某一个 sheet。
+
+### 8.1 真机证据（本地截图，含个人数据，未入库）
+目录：`/Users/danglei/Downloads/longown-theme-audit-2026-12-12/`
+
+| 文件 | 场景 | 观察 |
+|---|---|---|
+| `01-home-light.png` | 首页（Tab 内） | Sage 浅色正常；加号与状态栏已有间距 |
+| `02-share-dark-contrast.png` | 分享卡 sheet | 深色控件区 + 近黑文字（「分享卡 / 隐藏买入价」不可读） |
+| `03-theme-picker-ok.png` | 主题选择 sheet | 浅色系统底正常；双色样板与 Sage 打勾可见 |
+| `04-add-sheet-dark-contrast.png` | 新增物品 sheet | 深色底 + 黑字（标题 / 取消 / 保存 / 日期不可读）；输入框仍是白色系统样式 |
+| `05-paywall-storekit-ok.png` | 付费墙 + StoreKit 确认 | Sage 浅色正常；系统确认框成功（测试价按账号地区显示 ¥48，基准 $6.99） |
+| `06-detail-dark.png` | 物品详情 sheet | 深色底（与首页浅色不一致），但文字为白色可读；主题仍未继承 |
+
+### 8.2 现象矩阵（Longown build 3）
+
+| 界面表面 | 呈现方式 | 主题 | 文字对比度 | 结论 |
+|---|---|---|---|---|
+| Home / Insights / Settings | Tab 内 NavigationStack | 正确（Sage） | 正常 | OK |
+| 主题选择页 | sheet（Settings 内） | 系统浅色 | 正常 | OK（但背景非 theme.background） |
+| 付费墙 | sheet（TabView 层） | 正确（Sage） | 正常 | OK |
+| 物品详情 | sheet（`selectedItem`） | **回落深色** | 白字可读 | 主题错误 |
+| 新增物品 | sheet（`showingAdd`） | **回落深色** | **黑字不可读** | 失败 |
+| 分享卡 | 嵌套 sheet（详情内） | **回落深色** | **黑字不可读** | 失败 |
+| 详情内 Edit / 出售确认 / 导出分享 | 嵌套 sheet | 未测 | — | **高度疑似同因** |
+| Widget / 系统分享面板 | 独立进程/系统 | 不适用 | — | 不在范围 |
+
+### 8.3 根因判断
+
+- `ContentView` 在 TabView 上注入 `.environment(\.theme, theme)` 与 `.environment(\.colorScheme, …)`；但多个 `.sheet` 内容（尤其嵌套 sheet）没有继承到自定义 `ThemeKey`。
+- `@Environment(\.theme)` 在丢失时回落到 `ThemeKey` 默认值 **midnight（深色）**；而 `colorScheme` 仍按系统浅色解析，`Text` 的 `.primary` 变近黑 → 深底黑字。
+- 付费墙/主题页之所以正常，是因为它们分别继承了 TabView 层环境，或根本不依赖 `theme.background`。这证明问题是**传播路径不一致**，不是某个视图写错颜色。
+
+### 8.4 修复指令（必须一次性、同源）
+
+1. 在 `ContentView` 建立统一包装（例如 `themedSheetContent`）：**每个 sheet / fullScreenCover 根**都显式注入 `theme` 与 `colorScheme`；覆盖 `showingAdd`、`selectedItem`、`editingItem`、`shareTemplate`、`showingPaywall`、`sellItem`、`exportFile` 及详情内嵌套 sheet。
+2. 不要逐页改颜色；禁止在单个视图里硬编码 `Color.black/white` 补丁。
+3. 给 `ShareStudioView`、`AddItemSheet`、`ItemDetailView`、`PaywallView` 增加**对比度/主题截图回归**（CI 或 UI 测试断言：背景亮度与文字亮度差 ≥ 阈值；深色主题也必须过）。
+4. 检查 `preferredColorScheme` 与 `colorScheme` 是否双重设置导致 sheets 解析不一致；统一由一个地方决定外观。
+5. 修完后在 SE 2 用浅色（Sage）与深色（Blue Hour）各走一遍：Home → 详情 → Add → 分享 → 付费墙 → 主题页。
+
+### 8.5 请 Gemini 做全局分析（三款应用）
+
+请把本文件、`findings.md` §8 与截图目录一起交给 Gemini，要求输出：
+
+1. **传播审计**：Deeplog / Longown / RealWuhan 中每个 `sheet`、`fullScreenCover`、`NavigationStack`、Widget 容器是否显式携带 theme/colorScheme；列出所有缺失点。
+2. **对比度矩阵**：浅色 / 深色 × 每个呈现面（含系统表单控件、Toggle、Segmented、TextField、NavigationBar）是否满足 WCAG AA。
+3. **统一修复方案**：一个可复用的环境注入层，避免三款各修各的；给出代码级落点与回归测试建议。
+4. **回归清单**：三款应用需补的截图/断言，确保「只修局部」不会再次发生。
+
+> 当前状态：**只记录，未改代码**。等 Gemini 全局结论后一次性修复并出新 build。
