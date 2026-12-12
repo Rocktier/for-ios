@@ -92,3 +92,9 @@
   - `CostDecayScale.linear / .squareRoot` 与 `CostDecaySeries.points(netCost:daysHeld:samples:scale:)`。
   - 平方根轴把 400 天物品的中点从 Day 201 拉到 Day 101，早期下跌不再挤在横轴 5%。
   - `CoreTests` 新增 6 条，**57/57** 本机通过；未接 UI、未改 main 行为。
+
+## 8. SE 2 真机复验（build 3，2026-12-12）
+
+- ✅ 首页加号与状态栏已有间距；导航栏实底生效。
+- ✅ 分享页首屏可见 `Hide purchase price` 与 3:4/9:16；保存按钮固定在底部。
+- ❌ **对比度 Bug**：分享 sheet 控件区为深色背景，但「分享卡」「隐藏买入价」等默认文字呈近黑色（低对比）。根因是 sheet 未继承 `ContentView` 的 `colorScheme`/`theme` 环境：`ShareStudioView` 的 `@Environment(\.theme)` 回落到默认深色主题，而系统文字仍按浅色解析。修复方向：所有通过 `.sheet` 呈现的页面在根视图显式注入 `theme` 与 `.environment(\.colorScheme, …)`（分享、Add、Paywall、Edit 等），并加截图回归。

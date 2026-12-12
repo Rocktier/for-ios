@@ -157,3 +157,10 @@
    - `SettingsView`：主题从纯文字 Picker 改为带背景/强调色双色样板的 Sheet，选中打勾。
 2. 本机：LongownUI 编译通过；本地化 10 语 113 条一致。
 3. `build 3 | VALID`（`7ee3eb8f`，release `48931399956`），已挂 TestFlight，测试员 `INSTALLED`；待重录 2.1 视频与复验。
+
+## Session: 2026-12-12（SE 2 真机走查 · build 3）
+
+1. QuickTime 投屏 + Mac 截图建立 USB 真机核对通道（无需 Xcode）。
+2. build 3 首页：加号间距与导航栏实底 OK。
+3. build 3 分享页：Hide purchase price / 画幅 / 固定保存按钮均可见。
+4. 发现对比度 Bug：sheet 未继承 theme/colorScheme，深色背景 + 近黑文字；已记入 findings §8，待统一修复。
