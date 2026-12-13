@@ -21,7 +21,7 @@ struct PaywallView: View {
         ScrollView {
             VStack(spacing: 20) {
                 Text("Bone & Ink Pro")
-                    .font(.system(.title2, weight: .semibold, design: .serif))
+                    .font(.system(.title2, design: .serif).weight(.semibold))
                     .foregroundStyle(theme.ink)
 
                 glyphGrid
