@@ -11,12 +11,12 @@ Rocktier 旗下 iOS 产品的统一 monorepo。2026-12-13 由四个独立仓库�
 | `Longown/` | Longown | 长期持有物品成本追踪 | `Rocktier/long-own` (master) |
 | `BoneAndInk/` | Bone & Ink | 汉字拆字 + 字形演变文化探索器（Phase 1 原型阶段） | 原为本地目录，无独立仓库 |
 
-每个项目目录内均有 `HANDOFF.md`（交接总纲）、`task_plan.md` / `findings.md` / `progress.md`（长期台账），接手前必读。
+- 各应用完整交接与三本台账（`HANDOFF.md`、`task_plan.md`、`findings.md`、`progress.md`）已统一收敛至私有文档仓 `Rocktier/Android-iOS-docs`（路径 `ios/<App>/`），接手前必读；本代码仓内各子目录的 `HANDOFF.md` 仅作真值源指针。
 
 ## 仓库结构约定
 
 - 各项目保持原有顶层结构（`Package.swift` / `*.xcodeproj` / `Sources` / `docs` / `scripts` 等），不改写路径。
-- CI / 发包仍走各项目原有 GitHub Actions 配置；路径变更后的 workflow 校准由各项目后续提交处理。
+- CI / 发包配置正准备从 `<App>/.github/workflows/` 迁入本仓根目录 `.github/workflows/`（加 `working-directory`）并配 `ASC_*` Secrets；在此之前，三款已归档原仓库（含 `feat/1.7-prep` / `feat/v1.1-prep` / `feat/1.1-citywalk`）暂勿删除。
 - `BoneAndInk/design/prototypes/` 存 4 张 Phase 1 原型 PNG / FIG / HTML 及可复现脚本 `generate_prototypes.py`。
 
 ## 收敛历史
