@@ -47,21 +47,22 @@ if !catalog.isEmpty {
     checkEqual("free = 15", free.count, 15)
     check("free glyphs are all nature", free.allSatisfy { $0.category == .nature })
 
-    // 多音字合同：长/朝/好/空 必须带 alt；随机抽查单音字无 alt
+    // 多音字合同：人工校音确认 6 字带 alt（长/朝/好/空/和/乐）；单音字为空数组。
     let multi = catalog.filter { !$0.pinyinAlt.isEmpty }
-    checkEqual("exactly 4 multi-reading glyphs (长/朝/好/空)", multi.count, 4)
+    checkEqual("exactly 6 multi-reading glyphs", multi.count, 6)
     let multiIds = Set(multi.map(\.id))
-    check("multi set contains chang", multiIds.contains("chang"))
-    check("multi set contains zhao", multiIds.contains("zhao"))
-    check("multi set contains hao", multiIds.contains("hao"))
-    check("multi set contains kong", multiIds.contains("kong"))
+    for id in ["chang", "zhao", "hao", "kong", "he", "le"] {
+        check("multi set contains \(id)", multiIds.contains(id))
+    }
+    check("no alt repeats the primary reading (和)", !catalog.first { $0.id == "he" }!.pinyinAlt.contains("hé"))
 
     // 简繁对照：繁体不得等于空且允许与简体同形
     check("trad/simp pairs present", catalog.allSatisfy { !$0.traditional.isEmpty })
 
-    // Daily Glyph 在真目录上可用
-    let today = GlyphAggregation.dailyGlyph(in: catalog, on: Date())
-    check("daily glyph resolves on real catalog", today != nil)
+    // Daily Glyph 是免费层特性：候选集必须是免费 15 字（函数本身对任意候选集通用）。
+    check("daily glyph resolves on real catalog", GlyphAggregation.dailyGlyph(in: catalog, on: Date()) != nil)
+    let today = GlyphAggregation.dailyGlyph(in: free, on: Date())
+    check("daily glyph resolves on free tier", today != nil)
     check("daily glyph is a free-tier glyph", (today?.free ?? false))
 
     // PlanLimits
