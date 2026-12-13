@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Era（3000 年时间轴的四档，顺序即时间顺序）
 
-public enum GlyphEra: String, Codable, Sendable, CaseIterable, Comparable {
+public enum GlyphEra: String, Codable, Sendable, CaseIterable, Comparable, Hashable {
     case oracle, bronze, seal, modern
 
     /// 拖动滑块时的物理顺序（oracle 最老）。
@@ -24,7 +24,7 @@ public enum GlyphEra: String, Codable, Sendable, CaseIterable, Comparable {
 
 // MARK: - 舞台阶段（单字在某一时代的形与义）
 
-public struct GlyphStage: Codable, Sendable, Equatable {
+public struct GlyphStage: Codable, Sendable, Equatable, Hashable {
     public var era: GlyphEra
     public var label: String
     public var note: String
@@ -43,7 +43,7 @@ public struct GlyphStage: Codable, Sendable, Equatable {
 
 // MARK: - 拆字公式部件
 
-public struct FormulaPart: Codable, Sendable, Equatable {
+public struct FormulaPart: Codable, Sendable, Equatable, Hashable {
     public var hanzi: String
     public var meaning: String
 
@@ -55,7 +55,7 @@ public struct FormulaPart: Codable, Sendable, Equatable {
 
 // MARK: - 古诗微摘
 
-public struct PoemEcho: Codable, Sendable, Equatable {
+public struct PoemEcho: Codable, Sendable, Equatable, Hashable {
     public var chinese: String
     public var english: String
     public var author: String
@@ -69,7 +69,7 @@ public struct PoemEcho: Codable, Sendable, Equatable {
 
 // MARK: - 意象插画（ imageName 为 nil 表示插画尚未入库，UI 显示字源轮廓）
 
-public struct GlyphArtwork: Codable, Sendable, Equatable {
+public struct GlyphArtwork: Codable, Sendable, Equatable, Hashable {
     public var imageName: String?
     public var visualConcept: String
     public var generationPrompt: String
@@ -83,7 +83,7 @@ public struct GlyphArtwork: Codable, Sendable, Equatable {
 
 // MARK: - 五大主题（Bento 网格顺序）
 
-public enum GlyphCategory: String, Codable, Sendable, CaseIterable {
+public enum GlyphCategory: String, Codable, Sendable, CaseIterable, Hashable {
     case nature, human, craft, philosophy, seasons
 
     public var displayName: String {
@@ -99,7 +99,7 @@ public enum GlyphCategory: String, Codable, Sendable, CaseIterable {
 
 // MARK: - 单字主模型
 
-public struct Glyph: Codable, Sendable, Identifiable, Equatable {
+public struct Glyph: Codable, Sendable, Identifiable, Equatable, Hashable {
     public var id: String
     public var hanzi: String
     public var traditional: String
