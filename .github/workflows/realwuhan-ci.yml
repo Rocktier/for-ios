@@ -1,0 +1,263 @@
+name: RealWuhan CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'RealWuhan/**'
+      - '.github/workflows/realwuhan-ci.yml'
+  pull_request:
+    paths:
+      - 'RealWuhan/**'
+      - '.github/workflows/realwuhan-ci.yml'
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & Test
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+        working-directory: RealWuhan
+          ls /Applications/ | grep -i xcode | sort -V | tail -1 | while read xcode; do
+            sudo xcode-select -s "/Applications/$xcode/Contents/Developer"
+          done
+          xcodebuild -version
+
+      - name: Install tools
+        run: brew install xcodegen
+        working-directory: RealWuhan
+
+      - name: Generate project
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          rm -rf RealWuhan.xcodeproj
+          xcodegen generate
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for v in d.values() for x in v if x['name'].startswith('iPhone')))")
+          echo "Simulator: $SIM_ID"
+          xcodebuild test \
+            -project RealWuhan.xcodeproj \
+            -scheme RealWuhan \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -configuration Debug \
+            -only-testing:RealWuhanTests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 300 \
+            -resultBundlePath ./UnitTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tee unit-tests.log | tail -60
+
+      - name: Print unit test compile errors
+        if: failure()
+        run: |
+        working-directory: RealWuhan
+          grep -E 'error:|warning:' unit-tests.log | head -80 || true
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RealWuhan-UnitTests
+          path: |
+            ./UnitTests.xcresult
+            ./unit-tests.log
+          retention-days: 30
+
+  build:
+    name: Build (Release + IPA)
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+        working-directory: RealWuhan
+          ls /Applications/ | grep -i xcode | sort -V | tail -1 | while read xcode; do
+            sudo xcode-select -s "/Applications/$xcode/Contents/Developer"
+          done
+          xcodebuild -version
+
+      - name: Install tools
+        run: brew install xcodegen
+        working-directory: RealWuhan
+
+      - name: Generate project
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          rm -rf RealWuhan.xcodeproj
+          xcodegen generate
+
+      - name: Smoke test (launch app on simulator)
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for v in d.values() for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild build \
+            -project RealWuhan.xcodeproj \
+            -scheme RealWuhan \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -configuration Debug \
+            -derivedDataPath ./DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" | tail -20
+          xcrun simctl boot "$SIM_ID" || true
+          xcrun simctl bootstatus "$SIM_ID" -b
+          xcrun simctl install "$SIM_ID" ./DerivedData/Build/Products/Debug-iphonesimulator/RealWuhan.app
+          xcrun simctl launch "$SIM_ID" app.realwuhan.offline
+          sleep 12
+          xcrun simctl spawn "$SIM_ID" launchctl list | grep -q app.realwuhan.offline || (echo "APP PROCESS DIED" && exit 1)
+          xcrun simctl io "$SIM_ID" screenshot ./smoke-home.png
+          xcrun simctl terminate "$SIM_ID" app.realwuhan.offline || true
+
+      - name: Build (Release)
+        run: |
+        working-directory: RealWuhan
+          xcodebuild build \
+            -project RealWuhan.xcodeproj \
+            -scheme RealWuhan \
+            -configuration Release \
+            -derivedDataPath ./DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+
+      - name: Package app (IPA from Release build)
+        run: |
+        working-directory: RealWuhan
+          mkdir -p Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/RealWuhan.app Payload/
+          zip -qry RealWuhan-App.ipa Payload
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RealWuhan-App
+          path: |
+            RealWuhan-App.ipa
+            smoke-home.png
+          retention-days: 30
+
+  screenshots:
+    name: UI Screenshots
+    runs-on: macos-15
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+        working-directory: RealWuhan
+          ls /Applications/ | grep -i xcode | sort -V | tail -1 | while read xcode; do
+            sudo xcode-select -s "/Applications/$xcode/Contents/Developer"
+          done
+          xcodebuild -version
+
+      - name: Install tools
+        run: brew install xcodegen
+        working-directory: RealWuhan
+
+      - name: Generate project
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          rm -rf RealWuhan.xcodeproj
+          xcodegen generate
+
+      - name: Boot simulator
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          # App Store screenshots come from the 6.9" canvas (1320x2868), so
+          # prefer a Pro Max device and fall back to any iPhone.
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;flat=[d for r in json.load(sys.stdin)['devices'].values() for d in r];c=[d['udid'] for d in flat if d['name'].startswith('iPhone') and 'Pro Max' in d['name']] or [d['udid'] for d in flat if d['name'].startswith('iPhone')];print(c[0])")
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM_ID" || true
+          xcrun simctl bootstatus "$SIM_ID" -b
+          xcrun simctl privacy "$SIM_ID" grant location app.realwuhan.offline || true
+
+      - name: UI screenshot walkthrough (XCTest attachments)
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          xcodebuild test \
+            -project RealWuhan.xcodeproj \
+            -scheme RealWuhan \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -configuration Debug \
+            -only-testing:RealWuhanUITests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 300 \
+            -resultBundlePath ./Screenshots.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tee screenshots.log | tail -40
+
+      - name: Print screenshot compile errors
+        if: failure()
+        run: |
+        working-directory: RealWuhan
+          grep -E 'error:|warning:' screenshots.log | head -80 || true
+
+      - name: Capture light and dark screens
+        shell: bash
+        run: |
+        working-directory: RealWuhan
+          set -o pipefail
+          mkdir -p docs/screenshots
+          for appearance in light dark; do
+            xcrun simctl ui "$SIM_ID" appearance "$appearance"
+            sleep 2
+            for target in home stories places places-map survival plan; do
+              case "$target" in
+                places-map) launch_args=(-UITestTab places -UITestMap) ;;
+                plan) launch_args=(-UITestTab plan -UITestSeedTrip) ;;
+                *) launch_args=(-UITestTab "$target") ;;
+              esac
+              xcrun simctl terminate "$SIM_ID" app.realwuhan.offline >/dev/null 2>&1 || true
+              xcrun simctl launch "$SIM_ID" app.realwuhan.offline "${launch_args[@]}" -UITestSkipLocationPrompt >/dev/null
+              sleep 5
+              xcrun simctl io "$SIM_ID" screenshot "./docs/screenshots/${target}-${appearance}.png"
+            done
+          done
+          xcrun simctl ui "$SIM_ID" appearance light
+          ls -la docs/screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RealWuhan-Screenshots
+          path: |
+            ./Screenshots.xcresult
+            ./screenshots.log
+            ./docs/screenshots/*.png
+          retention-days: 30

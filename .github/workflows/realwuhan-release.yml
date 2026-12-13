@@ -1,0 +1,253 @@
+name: RealWuhan ASC Release
+
+# Archive a signed build on CI and upload it straight to ASC/TestFlight.
+# No Xcode, no Transporter GUI, no local signing: automatic signing plus
+# -allowProvisioningUpdates lets xcodebuild create/fetch the App Store
+# distribution certificate and profile from the ASC API key.
+#
+# Note: a manually referenced profile UUID does not work here. The runner is
+# ephemeral, holds no provisioning profiles, and `PROVISIONING_PROFILE=<uuid>`
+# fails with "requires a provisioning profile" (run 47140969446). Forcing
+# CODE_SIGN_IDENTITY=Apple Distribution on the command line also fails, because
+# automatic signing already resolved a development profile ("conflicting
+# provisioning settings", run 47248308888). The archive therefore stays on the
+# development identity and the export step re-signs for App Store distribution.
+#
+# Prerequisites (already configured on this repo):
+#   - App record 6835152760, bundle id app.realwuhan.offline
+#   - Secrets: ASC_KEY_ID / ASC_ISSUER_ID / ASC_PRIVATE_KEY / ASC_TEAM_ID
+#   - Team 7384875SK5. Runner must be macos-26 (iOS 26 SDK) for ASC validation.
+#
+# Each upload needs a NEW CFBundleVersion. Check existing builds first:
+#   python3 scripts/asc_api.py GET /v1/apps/6835152760/builds?limit=50
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'CFBundleVersion (must be higher than any build in ASC)'
+        required: true
+        type: string
+
+concurrency:
+  group: release-asc
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+        working-directory: RealWuhan
+
+      - name: Set up App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          mkdir -p "$HOME/private_keys"
+          printf '%s' "$ASC_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      # The account is at its certificate limit, so Xcode cannot mint a new
+      # certificate on an ephemeral runner. Import the existing distribution
+      # identity (base64 .p12 in secrets) into a throwaway keychain instead.
+      - name: Import distribution certificate
+        env:
+          ASC_CERT_P12: ${{ secrets.ASC_CERT_P12 }}
+          ASC_CERT_PASSWORD: ${{ secrets.ASC_CERT_PASSWORD }}
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASS=$(uuidgen)
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          echo "$ASC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$KEYCHAIN" -P "$ASC_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security >/dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/dist.p12"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+      - name: Generate project
+        run: xcodegen generate --spec project.yml
+        working-directory: RealWuhan
+
+      - name: Build Release app
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          # `xcodebuild archive` with signing disabled drops the asset catalog
+          # from the bundle, so ASC rejects the export for a missing app icon.
+          # A plain Release build keeps Assets.car; package it into an
+          # .xcarchive by hand and let -exportArchive do the signing.
+          xcodebuild build \
+            -project RealWuhan.xcodeproj \
+            -scheme RealWuhan \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tail -40
+
+      - name: Package xcarchive
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          APP=build/dd/Build/Products/Release-iphoneos/RealWuhan.app
+          test -f "$APP/Assets.car"
+          test -f "$APP/AppIcon60x60@2x.png"
+          rm -rf build/RealWuhan.xcarchive
+          mkdir -p build/RealWuhan.xcarchive/Products/Applications
+          ditto "$APP" build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app
+          cat > build/RealWuhan.xcarchive/Info.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>ArchiveVersion</key>
+            <integer>2</integer>
+            <key>Name</key>
+            <string>RealWuhan</string>
+            <key>ApplicationProperties</key>
+            <dict>
+              <key>ApplicationPath</key>
+              <string>Applications/RealWuhan.app</string>
+              <key>CFBundleIdentifier</key>
+              <string>app.realwuhan.offline</string>
+              <key>CFBundleShortVersionString</key>
+              <string>1.0</string>
+              <key>CFBundleVersion</key>
+              <string>${BUILD_NUMBER}</string>
+              <key>CFBundleSupportedPlatforms</key>
+              <array>
+                <string>iPhoneOS</string>
+              </array>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint build/RealWuhan.xcarchive/Info.plist
+
+      - name: Assert no debug hooks in release binary
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          BIN=build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app/RealWuhan
+          if [ ! -f "$BIN" ]; then
+            echo "Release binary not found: $BIN" >&2
+            exit 1
+          fi
+          if LC_ALL=C grep -a -q -- '-UITest' "$BIN"; then
+            echo "ERROR: debug test hooks found in release binary" >&2
+            LC_ALL=C grep -a -o -- '-UITest[A-Za-z]*' "$BIN" | sort -u >&2
+            exit 1
+          fi
+          echo "Release binary contains no -UITest hooks"
+
+      - name: Inspect archive
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          APP=build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app
+          echo "--- build settings"
+          xcodebuild -showBuildSettings -project RealWuhan.xcodeproj -scheme RealWuhan -configuration Release \
+            | grep -E 'TARGETED_DEVICE_FAMILY|ASSETCATALOG_COMPILER_APPICON_NAME|CODE_SIGN_IDENTITY|SUPPORTED_PLATFORMS' || true
+          echo "--- bundle"
+          ls "$APP" | head -30
+          echo "--- plist"
+          plutil -p "$APP/Info.plist" | grep -iE 'icon|orientation|device|platform' || true
+          echo "--- assets"
+          xcrun assetutil --info "$APP/Assets.car" 2>/dev/null | grep -iE '"Name"|AppIcon' | head -20 || true
+
+      - name: Export signed IPA and upload to ASC
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_TEAM_ID: ${{ secrets.ASC_TEAM_ID }}
+        run: |
+        working-directory: RealWuhan
+          set -euo pipefail
+          mkdir -p build
+          cat > build/exportOptions.plist << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>__TEAM_ID__</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>destination</key>
+            <string>upload</string>
+          </dict>
+          </plist>
+          EOF
+          sed -i '' "s/__TEAM_ID__/$ASC_TEAM_ID/" build/exportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath build/RealWuhan.xcarchive \
+            -exportPath build \
+            -exportOptionsPlist build/exportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tail -60
+
+      - name: Inspect export result
+        if: always()
+        run: |
+        working-directory: RealWuhan
+          set -uo pipefail
+          APP=build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app
+          echo "--- archive assets"
+          ls -la "$APP"/Assets.car "$APP"/AppIcon*.png 2>&1 | head -10
+          xcrun assetutil --info "$APP/Assets.car" 2>&1 | grep -iE 'AppIcon|"Name"' | head -20 || true
+          echo "--- archive plist"
+          plutil -p "$APP/Info.plist" | head -60
+          echo "--- ipa entries"
+          IPA=$(find build -maxdepth 1 -name '*.ipa' | head -1)
+          echo "IPA=$IPA"
+          if [ -n "$IPA" ]; then
+            unzip -l "$IPA" | grep -iE 'Assets.car|AppIcon|Info.plist' | head -20
+            unzip -p "$IPA" Payload/RealWuhan.app/Info.plist > /tmp/ipa-plist.bin 2>/dev/null || true
+            plutil -p /tmp/ipa-plist.bin 2>/dev/null | grep -iE 'icon|device|orientation' || true
+          fi
+
+      - name: Report the exported IPA
+        if: always()
+        run: |
+        working-directory: RealWuhan
+          set -uo pipefail
+          FOUND=$(find build -name '*.ipa' -print -quit)
+          echo "IPA=${FOUND:-<uploaded directly, no local copy>}"
+
+      - name: Upload IPA artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RealWuhan-ASC-IPA
+          path: RealWuhan/build/*.ipa
+          if-no-files-found: ignore
+          retention-days: 30

@@ -1,0 +1,106 @@
+name: Deeplog Archive Check
+
+# 只做 archive，不导出、不上传 —— 专门验证「签名与 provisioning 链路」是否通。
+#
+# 为什么单独一条：1.1 期间 DeeplogWidget target 被整块注释掉，根因是
+# com.rocktier.deeplog.widget 没注册、archive 拿不到 profile。2026-12-01 注册完
+# App ID 并分配了 App Group 后，需要一次真实 archive 才能确认这条链路真的通了
+# ——widget-compile job 用 CODE_SIGNING_ALLOWED=NO 只验编译与嵌入，验不到 profile。
+#
+# 与 release.yml 的分工：release.yml 会 export + 上传 ASC（真的产生 TestFlight build），
+# 这条只 archive 到本地 xcarchive，用 build 号 99 避免和真实发版撞号。
+# 产物（xcarchive 与签名报告）上传 artifact，供人工核对。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  archive:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+        working-directory: Deeplog
+
+      - name: Set up App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+        working-directory: Deeplog
+          mkdir -p ~/private_keys
+          printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Generate project
+        run: xcodegen generate --spec project.yml
+        working-directory: Deeplog
+
+      - name: Archive (no export)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+        working-directory: Deeplog
+          set -o pipefail
+          xcodebuild archive \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Deeplog.xcarchive \
+            CURRENT_PROJECT_VERSION=99 \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tail -60
+
+      - name: Verify appex + provisioning inside archive
+        run: |
+        working-directory: Deeplog
+          set -euo pipefail
+          APP="build/Deeplog.xcarchive/Products/Applications/DeeplogApp.app"
+          APPEX="$APP/PlugIns/DeeplogWidget.appex"
+
+          echo "==> 主 App 的 profile"
+          ls -la "$APP/embedded.mobileprovision" || { echo "ERROR: 主 App 没有 embedded.mobileprovision"; exit 1; }
+
+          echo "==> 扩展是否在 archive 里"
+          if [ ! -d "$APPEX" ]; then
+            echo "ERROR: archive 里没有 DeeplogWidget.appex"
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APPEX/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$APPEX/Info.plist"
+
+          echo "==> 扩展的 profile（这一步就是 1.1 卡住的地方）"
+          if [ ! -f "$APPEX/embedded.mobileprovision" ]; then
+            echo "ERROR: 扩展没有 embedded.mobileprovision —— App ID 或 App Group 没生效"
+            exit 1
+          fi
+
+          echo "==> 扩展 profile 里的 entitlements"
+          security cms -D -i "$APPEX/embedded.mobileprovision" > /tmp/widget-profile.plist
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' /tmp/widget-profile.plist
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.security.application-groups' /tmp/widget-profile.plist
+
+          # 交互式 Widget / 控制中心的 intent 在扩展里执行，写的是 App Group 里那同一个
+          # store，且必须与 App 用同一套 CloudKit 配置打开它。这两项任何一项缺席都不会
+          # 让构建失败——只会让 intent 静默写进另一个库，只能在这里卡住。
+          echo "==> 扩展 profile 里的 iCloud（Card 3 起必需）"
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.icloud-services' /tmp/widget-profile.plist \
+            || { echo "ERROR: 扩展 profile 没有 icloud-services —— App ID com.rocktier.deeplog.widget 的 iCloud capability 没开"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.icloud-container-identifiers' /tmp/widget-profile.plist \
+            || { echo "ERROR: 扩展 profile 没有 icloud-container-identifiers"; exit 1; }
+
+          echo "==> archive 签名链路校验通过"
+
+      - name: Upload archive (no ipa)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deeplog-xcarchive
+          path: Deeplog/build/Deeplog.xcarchive
+          if-no-files-found: ignore
