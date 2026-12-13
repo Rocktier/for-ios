@@ -8,6 +8,8 @@ import BoneAndInkUI
 struct PaywallView: View {
     let glyphs: [Glyph]
     @Environment(\.bnInkTheme) private var theme
+    @Environment(StoreManager.self) private var store
+    @State private var showingError = false
     @Environment(\.dismiss) private var dismiss
     @State private var showAll = false
 
@@ -36,9 +38,13 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Button {
-                    // Dispatch 4: StoreKit 2 purchase(com.rocktier.boneandink.pro)
+                    Task {
+                        await store.purchase()
+                        if store.lastError != nil { showingError = true }
+                        if store.isUnlocked { dismiss() }
+                    }
                 } label: {
-                    Text("$7.99 — Buy Once")
+                    Text(store.product?.displayPrice ?? "$7.99 — Buy Once")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -46,6 +52,16 @@ struct PaywallView: View {
                 .buttonStyle(PressScaleButtonStyle())
                 .foregroundStyle(.white)
                 .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+
+                Button("Restore Purchase") {
+                    Task {
+                        await store.restore()
+                        if store.lastError != nil { showingError = true }
+                        if store.isUnlocked { dismiss() }
+                    }
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(theme.cinnabar)
 
                 Button("Maybe later") { dismiss() }
                     .font(.footnote)
