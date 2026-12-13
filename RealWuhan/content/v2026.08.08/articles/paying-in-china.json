@@ -1,0 +1,178 @@
+{
+  "id": "paying-in-china",
+  "slug": "paying-in-china",
+  "title": "Paying in China: Foreign Cards, Cash and Fees",
+  "summary": "How foreign cards actually work in China: Alipay and WeChat fees and limits, where cash still matters, ATMs, exchange, and the payment history hidden in Hankou.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "foreigner",
+    "practical",
+    "guide"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/paying-in-china.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/paying-in-china-img-1.webp",
+      "alt": "The former Russo-Chinese Bank Building in Hankou, Wuhan, a stone bank building from the concession era"
+    },
+    {
+      "src": "images/paying-in-china-img-2.webp",
+      "alt": "A Bank of China ATM machine in Hangzhou, eastern China"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The current foreign-card rules for Alipay and WeChat Pay, the 3 percent fee above ¥200, the $5,000 single-transaction and $50,000 annual limits, as reported when the limits were raised, checked on 2026-11-15.",
+        "Traveller reports from the r/travelchina megathread on card linking failures, cash fallbacks and small-vendor behaviour.",
+        "Wuhan's banking history from the city's own concession-era records. Fees and app interfaces change; the structure below is stable."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The one-paragraph answer",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Link your international card to Alipay and WeChat Pay before you arrive, use the QR codes for almost everything, and carry about ¥500 in cash for the places that still want paper. The app setup guide walks through the linking steps, and the safety guide covers the black-taxi and pickpocket end of the topic. The app setup guide walks through the linking steps, and the safety guide covers the black-taxi and pickpocket end of the topic. Foreign cards work at roughly nine in ten terminals you will meet; the last ten percent, small food stalls, some convenience stores, individual vendors, is where cash or the other app saves you."
+    },
+    {
+      "type": "heading",
+      "value": "The fees and limits, precisely",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Paying with a foreign card inside Alipay or WeChat Pay works, but the pricing matters on a long trip:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Purchases above ¥200 add a service charge of about 3 percent on the foreign-card side.",
+        "The single-transaction ceiling is $5,000 and the annual ceiling is $50,000 per person, both were raised from $1,000 and $10,000 in 2024.",
+        "Wallet balances cannot be topped up from a foreign card: without a Chinese bank account, nobody can transfer money to your wallet either, including refunds."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "For a one-week trip the fee is a rounding error. For a month in China it adds up, which is why long-stay visitors open a local account, a process that needs a Chinese phone number and a residence registration, covered at the end of the app setup guide."
+    },
+    {
+      "type": "heading",
+      "value": "Where cash still wins",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Cash is not dead in Wuhan, and the situations where it saves you are consistent:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Small breakfast stalls and market vendors whose QR codes fail on foreign-linked wallets.",
+        "The rare restaurant where the payment terminal rejects a foreign card after you have already eaten.",
+        "Street parking, temple donations and the occasional market stall.",
+        "Any moment when the network is congested, payment apps need data, cash does not."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "ATMs that accept foreign cards are the reliable cash source: Bank of China machines and the big four banks' lobbies take Visa, Mastercard, UnionPay and most Plus/Cirrus cards with a passport. Airport exchange counters change money at worse rates than city branches, and hotels change small amounts at the desk. Bring your passport everywhere, every counter, ATM identity check and exchange needs it."
+    },
+    {
+      "type": "heading",
+      "value": "The history hiding in plain sight",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan takes payments seriously because it has been a money city for over a century. Hankou was opened as a treaty port in 1861, and the banks that followed built the riverfront: the former Russo-Chinese Bank building still stands on the Bund, and the row of bank facades along Jianghan Road is one of the reasons the street exists at all."
+    },
+    {
+      "type": "image",
+      "value": "images/paying-in-china-img-1.webp",
+      "caption": "The former Russo-Chinese Bank Building in Hankou, Wuhan, a stone bank building from the concession era"
+    },
+    {
+      "type": "paragraph",
+      "value": "The practical legacy: banks cluster along the old concession streets, and almost every bank branch has a staffed counter that changes foreign currency with a passport. The Hankou Bund guide walks past several of the historic bank buildings. Exchange rates at banks beat airport counters; the airport counter is for emergencies."
+    },
+    {
+      "type": "image",
+      "value": "images/paying-in-china-img-2.webp",
+      "caption": "A Bank of China ATM machine in Hangzhou, eastern China"
+    },
+    {
+      "type": "heading",
+      "value": "Cards, QR codes and the street vendor",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The payment stack you will actually meet on the street, ordered from the most common to the least:"
+    },
+    {
+      "type": "listOrdered",
+      "items": [
+        "Alipay or WeChat Pay QR codes, restaurants, metro gates, taxis, fruit stands, museums.",
+        "Cash, small stalls, markets, older shops.",
+        "UnionPay cards, established shops and chain stores.",
+        "Foreign Visa/Mastercard terminals, hotels, big malls, some restaurants; frequently refused at the last moment even when a terminal exists."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "If a QR payment fails at the register, the fallback order is: try the other app, try cash, try the ATM in the same building. The taxi guide covers the ride-hailing case, where the fare settles inside the app automatically."
+    },
+    {
+      "type": "heading",
+      "value": "Bargaining, receipts and tipping",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Bargaining is normal in markets and abnormal in restaurants with printed menus. At tourist markets the first price is often several times the real one; a smile and a counter-offer near half is the local rhythm. Tipping is not customary anywhere in the city, not in taxis, not in restaurants, not for hotel staff. Nobody expects it and the practice has no local roots."
+    },
+    {
+      "type": "paragraph",
+      "value": "For business travellers, every legitimate taxi and restaurant can print a tax invoice, a fapiao, on request; say \"fapiao\" and show your company name in Chinese if you need one."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Global Times reporting on raised mobile-payment limits for foreign visitors ($5,000 single / $50,000 annual): https://m.sohu.com/a/920044198_121620820/",
+        "r/travelchina megathread (card-linking failures, cash fallbacks, vendor refusals): https://www.reddit.com/r/travelchina/comments/1rw9k9d/quick_questionquick_answer_megathread/",
+        "Quora: What things should foreigners keep in mind while travelling in China (cash, black taxis, bargaining): https://www.quora.com/What-should-I-know-before-traveling-to-China",
+        "Wuhan municipal government, airport and transport payment notes: https://3g.wuhan.gov.cn/wwwz/ywwz_1/travel/transportation/202110/t20211026_1819463.shtml"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a fee, limit or payment behaviour here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what you experienced. Payment rules were last checked on 2026-11-15; I re-verify against current traveller reports and official notices before updating."
+    }
+  ]
+}

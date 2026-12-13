@@ -1,0 +1,1338 @@
+{
+  "contentVersion": "20261202",
+  "items": [
+    {
+      "id": "place-yellow-crane-tower",
+      "name": "Yellow Crane Tower",
+      "nameZh": "黄鹤楼",
+      "category": "landmark",
+      "district": "Wuchang",
+      "tags": [
+        "history",
+        "viewpoint"
+      ],
+      "coordinate": {
+        "id": "2ea796b2-253e-4140-b831-3a65cde68b62",
+        "latitude": 30.5495,
+        "longitude": 114.3025
+      },
+      "address": "1 Snake Hill Rd, Wuchang District, Wuhan",
+      "hours": "Day entry 08:30-18:00; night show tickets sold separately",
+      "ticket": "About ¥70 adult, ¥35 concession; check official mini-program",
+      "metro": "Line 5 Huanghelou or Pengliuyang Road station",
+      "timeNeeded": "1.5-2 hours",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Buy tickets early and go at sunset for skyline views.",
+      "post": "yellow-crane-tower-beyond-the-poem",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "dbe39a3b-51ca-449a-a21a-3fdcd86f8eed",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hubei-museum",
+      "name": "Hubei Provincial Museum",
+      "nameZh": "湖北省博物馆",
+      "category": "museum",
+      "district": "Wuchang",
+      "tags": [
+        "history",
+        "culture"
+      ],
+      "coordinate": {
+        "id": "8630ce49-ad7c-4ad1-a699-d4c03a2c3c21",
+        "latitude": 30.5613,
+        "longitude": 114.4122
+      },
+      "address": "156 Donghu Rd, Wuchang District, Wuhan",
+      "hours": "Weekdays 9:00-17:30, weekends 9:00-20:30, holidays 8:30-21:00; Mondays closed",
+      "ticket": "Free after appointment; bell performance ¥50 adult / ¥30 concession",
+      "metro": "Line 8 省博湖北日报站 Exit A; or Line 4 Dongting then walk",
+      "timeNeeded": "Half a day",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Book 5 days ahead on official channels; bring passport/ID; arrive early for the bell exhibit.",
+      "post": "hubei-provincial-museum-ancient-bells",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "4048419c-2861-4511-9b6f-061a22c21fe3",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-east-lake",
+      "name": "East Lake",
+      "nameZh": "东湖",
+      "category": "park",
+      "district": "Hongshan",
+      "tags": [
+        "nature",
+        "cycling"
+      ],
+      "coordinate": {
+        "id": "a0356eaa-b0d3-4e1b-8273-b14e882b842c",
+        "latitude": 30.5488,
+        "longitude": 114.4121
+      },
+      "address": "East Lake Scenic Area, Hongshan District, Wuhan",
+      "hours": "Greenway open all day; paid gardens have seasonal hours",
+      "ticket": "Tingtao/Moshan/Chuidi free; Luoyan ¥13; flower gardens ¥10-65",
+      "metro": "Line 8 Liyuan for Tingtao and west shore",
+      "timeNeeded": "2 hours (Tingtao) to half a day (Moshan + greenway)",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Use the cycling path near Luojiashan entrance; shared bikes about ¥1.5 per 30 min.",
+      "post": "east-lake-wuhan-green-heart",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "582eae18-0907-4ce8-badc-2c5fdd5e0f1c",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-jianghan-road",
+      "name": "Jianghan Road Pedestrian Street",
+      "nameZh": "江汉路步行街",
+      "category": "neighborhood",
+      "district": "Jianghan",
+      "tags": [
+        "shopping",
+        "food",
+        "walking"
+      ],
+      "coordinate": {
+        "id": "26dda616-1955-45b5-9229-1fcab8122f89",
+        "latitude": 30.5807,
+        "longitude": 114.2829
+      },
+      "address": "Jianghan Road Pedestrian Street, Jianghan District, Wuhan",
+      "hours": "Open 24 hours; shops mostly 10:00-22:00",
+      "ticket": "Free",
+      "metro": "Line 2 or 6 Jianghan Road station",
+      "timeNeeded": "2-3 hours including the bund",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Morning and evenings are quieter than midday; walk south to the Customs House at dusk.",
+      "post": "jianghan-road-pedestrian-street",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "05976193-a998-4cf8-b5f7-1325a4225742",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-museum",
+      "name": "Wuhan Museum",
+      "nameZh": "武汉博物馆",
+      "category": "museum",
+      "district": "Qiaokou",
+      "tags": [
+        "history",
+        "culture"
+      ],
+      "coordinate": {
+        "id": "c05b8a32-9360-4750-989f-fb9e6b0acbaa",
+        "latitude": 30.5818,
+        "longitude": 114.2673
+      },
+      "address": "188 Qiaokou Rd, Qiaokou District, Wuhan",
+      "hours": "Tue-Sun 09:00-17:00",
+      "ticket": "Free",
+      "metro": "Line 1 or 2 Xunlimen area; check local transit apps",
+      "timeNeeded": "1.5-2 hours",
+      "paymentMethods": [
+        "Card",
+        "Cash",
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "Use this as a quick overview of Hubei history before the provincial museum.",
+      "post": "wuhan-transportation-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "c9501f77-2e2c-4635-b5dd-a0253819f46c",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-marco-polo-hotel",
+      "name": "Wuhan Marco Polo",
+      "nameZh": "武汉马哥孛罗酒店",
+      "category": "hotel",
+      "district": "Jianghan",
+      "tags": [
+        "hotel",
+        "river-view",
+        "bund"
+      ],
+      "coordinate": {
+        "id": "78aa44d2-38eb-4a86-9280-0f781658337b",
+        "latitude": 30.5914,
+        "longitude": 114.2891
+      },
+      "address": "5 Wuhan Bund, Jianghan District, Wuhan",
+      "hours": "Check-in 14:00, check-out 12:00",
+      "ticket": "Room rates vary by season",
+      "metro": "Line 2 or 6 Jianghan Road station, then walk",
+      "timeNeeded": "Overnight",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Ask for a Yangtze-facing room for the Bund skyline view at dusk.",
+      "post": "where-to-stay-in-wuhan",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "adce9715-dd0a-4133-8aca-52bb64cd523f",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-guiyuan-temple",
+      "name": "Guiyuan Temple",
+      "nameZh": "归元寺",
+      "category": "temple",
+      "district": "Hanyang",
+      "tags": [
+        "culture",
+        "history"
+      ],
+      "coordinate": {
+        "id": "f7b0a61f-f8c8-41ae-a769-4813d9a29f2f",
+        "latitude": 30.5451,
+        "longitude": 114.2451
+      },
+      "address": "Guiyuan Temple Rd, Hanyang District, Wuhan",
+      "hours": "Roughly 08:00-17:00; confirm on arrival",
+      "ticket": "Check current entry price at the gate",
+      "metro": "Line 4 or 6, then walk or short ride",
+      "timeNeeded": "1-1.5 hours",
+      "paymentMethods": [
+        "Cash",
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "The Arhat Hall has 500-plus statues; the temple dining room serves Buddhist vegetarian food.",
+      "post": "wuhan-temples-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "d506431b-11fc-43ce-8a2e-16ca11917c60",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hankou-bund",
+      "name": "Hankou Bund",
+      "nameZh": "汉口江滩",
+      "category": "neighborhood",
+      "district": "Jianghan",
+      "tags": [
+        "walking",
+        "river",
+        "night"
+      ],
+      "coordinate": {
+        "id": "adb0add4-5276-4234-be8b-c10de1694ecf",
+        "latitude": 30.5927,
+        "longitude": 114.3031
+      },
+      "address": "Yanjiang Avenue, Jianghan District, Wuhan",
+      "hours": "Open 24 hours; lights until late evening",
+      "ticket": "Free",
+      "metro": "Line 2 or 6 Jianghan Road station, walk east",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Best at dusk: river view on one side, concession-era buildings on the other.",
+      "post": "hankou-bund-european-quarter",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "823767f9-40dc-46ce-96a5-87077f2f994f",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-chuhe-hanjie",
+      "name": "Chu River Han Street",
+      "nameZh": "楚河汉街",
+      "category": "shopping",
+      "district": "Wuchang",
+      "tags": [
+        "shopping",
+        "food",
+        "night"
+      ],
+      "coordinate": {
+        "id": "06492296-907c-4a61-b6ee-88cead46353e",
+        "latitude": 30.5482,
+        "longitude": 114.3406
+      },
+      "address": "Zhongbei Rd, Wuchang District, Wuhan",
+      "hours": "Street open all day; shops 10:00-22:00",
+      "ticket": "Free",
+      "metro": "Line 4 Chuhe Hanjie station",
+      "timeNeeded": "2 hours",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card"
+      ],
+      "englishFriendly": true,
+      "localTips": "Good evening walk with the Han Show theatre nearby; chains plus local snacks.",
+      "post": "wuhan-shopping-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "6b6dfc8e-243f-4472-bcfc-e57ec021f68a",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-optics-valley",
+      "name": "Optics Valley Square",
+      "nameZh": "光谷广场",
+      "category": "district",
+      "district": "Hongshan",
+      "tags": [
+        "technology",
+        "shopping",
+        "night"
+      ],
+      "coordinate": {
+        "id": "204becdd-6986-4953-b193-bf10f8312da3",
+        "latitude": 30.507,
+        "longitude": 114.406
+      },
+      "address": "Luoyu Rd, Hongshan District, Wuhan",
+      "hours": "Open all day; malls 10:00-22:00",
+      "ticket": "Free",
+      "metro": "Line 2 Optics Valley Square station",
+      "timeNeeded": "Half a day",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card"
+      ],
+      "englishFriendly": true,
+      "localTips": "Tech-company district with malls and street food; busiest on weekends.",
+      "post": "wuhan-optics-valley-tech",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "063c102d-50e2-4d1e-9371-cea7e897dc0a",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hubu-alley",
+      "name": "Hubu Alley",
+      "nameZh": "户部巷",
+      "category": "food-street",
+      "district": "Wuchang",
+      "tags": [
+        "food",
+        "breakfast"
+      ],
+      "coordinate": {
+        "id": "455fdaa2-fdb4-463e-955a-c9117225f5d3",
+        "latitude": 30.5451,
+        "longitude": 114.3071
+      },
+      "address": "Hubu Alley, Wuchang District, Wuhan",
+      "hours": "Most stalls 07:00-19:00; weekends busier",
+      "ticket": "Free; snacks ¥5-20 each",
+      "metro": "Line 5 Pengliuyang or Line 2/6 Jianghan Road, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Classic breakfast alley: hot dry noodles, doupi, soup dumplings. Go early for shorter queues.",
+      "post": "wuhan-breakfast-culture-guo-zao-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "e7ad797e-49c5-46a9-a178-b404e92ffc4b",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-jiqing-street",
+      "name": "Jiqing Street",
+      "nameZh": "吉庆街",
+      "category": "food-street",
+      "district": "Jiang'an",
+      "tags": [
+        "food",
+        "night"
+      ],
+      "coordinate": {
+        "id": "6846b4bf-c8c0-4c6f-9080-235c662485b7",
+        "latitude": 30.5882,
+        "longitude": 114.2988
+      },
+      "address": "Jiqing Street, Jiang'an District, Wuhan",
+      "hours": "Late night; liveliest after dusk",
+      "ticket": "Free; meals vary",
+      "metro": "Line 1/2 Xunlimen or Line 6 Dahzhilu area, then walk",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Night counterpart to Hubu Alley: 老通城, 四季美, 蔡林记 and street performers. Noisy by design.",
+      "post": "wuhan-night-markets-after-dark",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "285e8c25-00b6-4da8-863a-ceb82fbf6902",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-jieling-street",
+      "name": "Jiling Street Night Market",
+      "nameZh": "吉灵街夜市",
+      "category": "food-street",
+      "district": "Jiang'an",
+      "tags": [
+        "food",
+        "night",
+        "local"
+      ],
+      "coordinate": {
+        "id": "5d8c5270-2c0a-4dc5-b60b-71fdbda195d1",
+        "latitude": 30.6055,
+        "longitude": 114.2906
+      },
+      "address": "Jiling Street, Jiang'an District, Wuhan",
+      "hours": "Evening to late night",
+      "ticket": "Free; street prices",
+      "metro": "Line 1, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Where Hankou locals actually go for late barbecue; far fewer tourists than Jiqing.",
+      "post": "wuhan-night-markets-after-dark",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "49a8a488-9223-498d-b8d7-faf0d48934c5",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-guanggu-times-square-night-market",
+      "name": "Guanggu Times Square Night Market",
+      "nameZh": "光谷时代广场夜市",
+      "category": "food-street",
+      "district": "Hongshan",
+      "tags": [
+        "food",
+        "night",
+        "student"
+      ],
+      "coordinate": {
+        "id": "7dec8f41-29c9-4fd4-8ab9-c298590c4a39",
+        "latitude": 30.5077,
+        "longitude": 114.4057
+      },
+      "address": "Chuangye Rd 1, East Lake High-tech Development Zone, Wuhan",
+      "hours": "Evening to late night",
+      "ticket": "Free; street prices",
+      "metro": "Line 2 Optics Valley Square, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "80-plus stalls per the city management bureau in 2025: malatang, stinky tofu, grilled cold noodles.",
+      "post": "wuhan-night-markets-after-dark",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "84fec8a4-45fa-48fb-a42d-5568f9443720",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-liangdao-street",
+      "name": "Liangdao Street Breakfast Strip",
+      "nameZh": "粮道街",
+      "category": "food-street",
+      "district": "Wuchang",
+      "tags": [
+        "food",
+        "breakfast",
+        "local"
+      ],
+      "coordinate": {
+        "id": "12313a5c-996b-4406-928d-ee00de060fe2",
+        "latitude": 30.5425,
+        "longitude": 114.3165
+      },
+      "address": "Liangdao Street, Wuchang District, Wuhan",
+      "hours": "Breakfast hours; busiest 07:00-10:00",
+      "ticket": "Free; snacks ¥5-15",
+      "metro": "Line 2 Jiedaokou or Line 5 Simenkou, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "The hot-dry-noodle street locals argue about; several shops have traded here for decades.",
+      "post": "wuhan-breakfast-under-10-yuan",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "9b872756-e73c-458a-aa01-6fc649193cae",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-tanhualin",
+      "name": "Tanhualin",
+      "nameZh": "昙华林",
+      "category": "historic-street",
+      "district": "Wuchang",
+      "tags": [
+        "history",
+        "cafes",
+        "art"
+      ],
+      "coordinate": {
+        "id": "dc7f1448-035c-4211-b914-338d12d36159",
+        "latitude": 30.544,
+        "longitude": 114.3095
+      },
+      "address": "Tanhualin, Wuchang District, Wuhan",
+      "hours": "Street open all day; shops 10:00-21:00",
+      "ticket": "Free",
+      "metro": "Line 5 Wushengmen station, then walk",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Restored mission-era lane with cafes, small galleries and young crowds; pairs well with Hongshan Park.",
+      "post": "wuhan-transportation-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "68b43bcc-b045-4cf8-9b08-f1f4b6a1ce31",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-lihuangpi-road",
+      "name": "Lihuangpi Road",
+      "nameZh": "黎黄陂路",
+      "category": "historic-street",
+      "district": "Jiang'an",
+      "tags": [
+        "history",
+        "cafes",
+        "architecture"
+      ],
+      "coordinate": {
+        "id": "20e1cd22-acc0-429e-874f-642edc6428fe",
+        "latitude": 30.5868,
+        "longitude": 114.2975
+      },
+      "address": "Lihuangpi Rd, Jiang'an District, Wuhan",
+      "hours": "Open all day; cafes 10:00-22:00",
+      "ticket": "Free",
+      "metro": "Line 1/2 Xunlimen or Line 6 Dahzhilu, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card"
+      ],
+      "englishFriendly": true,
+      "localTips": "The most polished part of the old concession: restored 1920s houses now housing cafes and galleries.",
+      "post": "hankou-bund-european-quarter",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "0b7c5dba-4b71-4166-81f4-1bb855b9ed43",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-old-hankou-station",
+      "name": "Old Hankou Station",
+      "nameZh": "大智门火车站",
+      "category": "landmark",
+      "district": "Jiang'an",
+      "tags": [
+        "history",
+        "architecture"
+      ],
+      "coordinate": {
+        "id": "6c9c2c4c-360c-4e46-8978-200be80f34de",
+        "latitude": 30.5917,
+        "longitude": 114.2933
+      },
+      "address": "Jinghan Ave & Chezhan Rd, Jiang'an District, Wuhan",
+      "hours": "Exterior view only",
+      "ticket": "Free",
+      "metro": "Line 1 Dazhimen station",
+      "timeNeeded": "15-30 minutes",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Built 1903 as the southern terminus of the Beijing-Hankou railway; protected building since 2001.",
+      "post": "hankou-bund-european-quarter",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "f31237ea-f243-4420-aec4-9053c6b01214",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-qingchuan-pavilion",
+      "name": "Qingchuan Pavilion",
+      "nameZh": "晴川阁",
+      "category": "landmark",
+      "district": "Hanyang",
+      "tags": [
+        "history",
+        "river",
+        "viewpoint"
+      ],
+      "coordinate": {
+        "id": "31add4fc-6df9-4492-8e50-76e31af1e250",
+        "latitude": 30.5507,
+        "longitude": 114.2785
+      },
+      "address": "Qingchuan Pavilion, Hanyang District, Wuhan",
+      "hours": "Confirm current hours on arrival",
+      "ticket": "Check current policy; historically free",
+      "metro": "Line 6 Qintai area, then walk",
+      "timeNeeded": "45-60 minutes",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Ming-dynasty tower rebuilt in the 1540s, facing the Yellow Crane Tower across the Yangtze for 400 years. Quieter than its famous neighbour.",
+      "post": "hanyang-history-iron-works",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "dcbcd11f-96ae-40a7-a51a-1be699a8d893",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hanyang-iron-works-park",
+      "name": "Hanyang Iron Works Heritage Park",
+      "nameZh": "汉阳铁厂遗址公园",
+      "category": "museum",
+      "district": "Hanyang",
+      "tags": [
+        "history",
+        "industry"
+      ],
+      "coordinate": {
+        "id": "751f55df-6402-43d2-b40c-14c85bca0c68",
+        "latitude": 30.5601,
+        "longitude": 114.2493
+      },
+      "address": "Qintai Ave, Hanyang District, Wuhan",
+      "hours": "Confirm current hours; check for renovation notices",
+      "ticket": "Check current policy",
+      "metro": "Line 4 or 6, then walk or short ride",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "China's first steel mill (1890-1938), now a museum inside surviving industrial structures.",
+      "post": "hanyang-history-iron-works",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "d3c0b3e9-7c58-46b3-be2e-972d75d6cb86",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-zhang-zhidong-museum",
+      "name": "Museum of Zhang Zhidong and Wuhan",
+      "nameZh": "张之洞与武汉博物馆",
+      "category": "museum",
+      "district": "Hanyang",
+      "tags": [
+        "history",
+        "architecture"
+      ],
+      "coordinate": {
+        "id": "5d097c1b-0789-4d3c-b642-c38f942df28a",
+        "latitude": 30.5544,
+        "longitude": 114.2467
+      },
+      "address": "Qintai Ave 169, Hanyang District, Wuhan",
+      "hours": "Closed for renovation; check official notices",
+      "ticket": "Exterior viewing only while closed",
+      "metro": "Line 4 or 6, then walk",
+      "timeNeeded": "15-30 minutes (exterior)",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Libeskind-attributed weathered-steel building by Moon Lake; do not plan your day around getting in.",
+      "post": "wuhan-museums-and-art-galleries",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "1d28cc7d-9fae-480c-a1d2-69c825b33bf8",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-he-art-museum",
+      "name": "He Art Museum",
+      "nameZh": "合美术馆",
+      "category": "museum",
+      "district": "Hongshan",
+      "tags": [
+        "art",
+        "contemporary"
+      ],
+      "coordinate": {
+        "id": "b3c21632-00cd-4877-893f-9245d10ab44a",
+        "latitude": 30.4936,
+        "longitude": 114.3832
+      },
+      "address": "Yezhihu West Rd 16, Hongshan District, Wuhan",
+      "hours": "Confirm weekly closure day (often Monday)",
+      "ticket": "Often free; reservation via official WeChat",
+      "metro": "Line 8 Mahu station Exit B, then walk",
+      "timeNeeded": "1.5-2 hours",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Private contemporary museum funded by a tech-park developer; known for artists' manuscripts.",
+      "post": "wuhan-museums-and-art-galleries",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "ee6fde89-f934-45cc-af81-235eeb47bc0a",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hubei-museum-of-art",
+      "name": "Hubei Museum of Art",
+      "nameZh": "湖北美术馆",
+      "category": "museum",
+      "district": "Wuchang",
+      "tags": [
+        "art"
+      ],
+      "coordinate": {
+        "id": "f1173f20-6da7-4ede-9628-525db7b6599a",
+        "latitude": 30.5596,
+        "longitude": 114.4174
+      },
+      "address": "Sangongdian 1, Donghu Rd, Wuchang District, Wuhan",
+      "hours": "Daytime hours with a weekly closure; confirm before visiting",
+      "ticket": "Free",
+      "metro": "Line 8 省博湖北日报站, then walk",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "A short walk from the provincial museum; go for temporary shows and quiet.",
+      "post": "wuhan-museums-and-art-galleries",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "a47d3bd3-15d4-49fe-bd62-9c01a1c01299",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-art-museum-hankou",
+      "name": "Wuhan Art Museum (Hankou)",
+      "nameZh": "武汉美术馆汉口馆",
+      "category": "museum",
+      "district": "Jiang'an",
+      "tags": [
+        "art",
+        "architecture"
+      ],
+      "coordinate": {
+        "id": "b316c486-8355-4d66-81b1-21fd7b8cd78e",
+        "latitude": 30.5858,
+        "longitude": 114.294
+      },
+      "address": "Baohua St 2, Zhongshan Ave, Jiang'an District, Wuhan",
+      "hours": "Confirm current hours and closure day",
+      "ticket": "Free",
+      "metro": "Line 1/2 Xunlimen, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "A 1930 bank interior (former Kincheng Bank) that now hosts art; the building is half the draw.",
+      "post": "wuhan-museums-and-art-galleries",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "d770b945-6816-4180-b395-0e839e3297cc",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-art-museum-qintai",
+      "name": "Wuhan Art Museum (Qintai)",
+      "nameZh": "武汉美术馆琴台馆",
+      "category": "museum",
+      "district": "Hanyang",
+      "tags": [
+        "art",
+        "contemporary"
+      ],
+      "coordinate": {
+        "id": "ca876a59-3991-4fa9-a92c-18bf0f604b3c",
+        "latitude": 30.5565,
+        "longitude": 114.2648
+      },
+      "address": "Zhiyin Ave 77, Hanyang District, Wuhan",
+      "hours": "Confirm current hours and closure day",
+      "ticket": "Free",
+      "metro": "Line 4 or 6 Qintai area, then walk",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Purpose-built ribbon-roofed space by Moon Lake; hosts the larger exhibitions.",
+      "post": "wuhan-museums-and-art-galleries",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "77751de7-0cf1-43db-9b2b-cde9fab26804",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-baotong-temple",
+      "name": "Baotong Temple",
+      "nameZh": "宝通寺",
+      "category": "temple",
+      "district": "Wuchang",
+      "tags": [
+        "culture",
+        "history"
+      ],
+      "coordinate": {
+        "id": "28d9cee4-8619-4871-b7e8-9ebdfa20b8c3",
+        "latitude": 30.535,
+        "longitude": 114.3257
+      },
+      "address": "Hongshan Hill, Wuchang District, Wuhan",
+      "hours": "Confirm on the day; active temple",
+      "ticket": "Check current entry price at the gate",
+      "metro": "Line 2/4 Hongshan Square station",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [
+        "Cash",
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "1,600-year hillside monastery with a Song bell and Yuan pagoda; expect stairs.",
+      "post": "wuhan-temples-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "27c77d0d-0549-43fb-a2b5-69ea4297d88a",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hongshan-park",
+      "name": "Hongshan Park",
+      "nameZh": "洪山公园",
+      "category": "park",
+      "district": "Wuchang",
+      "tags": [
+        "nature",
+        "autumn"
+      ],
+      "coordinate": {
+        "id": "d403b309-aba2-4fd3-b02f-e3b18d4ebcae",
+        "latitude": 30.5361,
+        "longitude": 114.3223
+      },
+      "address": "Hongshan Hill, Wuchang District, Wuhan",
+      "hours": "Open all day",
+      "ticket": "Free",
+      "metro": "Line 2/4 Hongshan Square station",
+      "timeNeeded": "45-60 minutes",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Small steep hill next to Baotong Temple; late-November ginkgo with a rooftop view of Wuchang.",
+      "post": "wuhan-parks-green-spaces",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "0fd5f381-6aaa-4969-9b94-a2c4c2274d8a",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-jiefang-park",
+      "name": "Jiefang Park",
+      "nameZh": "解放公园",
+      "category": "park",
+      "district": "Jiang'an",
+      "tags": [
+        "nature",
+        "local-life"
+      ],
+      "coordinate": {
+        "id": "1c9f9341-c25a-4cff-a1cd-7e0ad3359f46",
+        "latitude": 30.6046,
+        "longitude": 114.2999
+      },
+      "address": "Jiefang Park Rd, Jiang'an District, Wuhan",
+      "hours": "Open all day; liveliest in the evening",
+      "ticket": "Free",
+      "metro": "Line 1/8 Huangpu Road station",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Former 1902 racecourse turned park; ballroom dancers, caged birds and a Soviet-pilots memorial.",
+      "post": "wuhan-parks-green-spaces",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "307d06ae-c538-4ef8-9ce2-c8aab0ea5db6",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-shahu-park",
+      "name": "Shahu Park",
+      "nameZh": "沙湖公园",
+      "category": "park",
+      "district": "Wuchang",
+      "tags": [
+        "nature",
+        "quiet"
+      ],
+      "coordinate": {
+        "id": "0184e1cd-96e1-4ce5-b1e4-b8db702ee8de",
+        "latitude": 30.562,
+        "longitude": 114.3435
+      },
+      "address": "Shahu Park, Wuchang District, Wuhan",
+      "hours": "Open all day",
+      "ticket": "Free",
+      "metro": "Line 2 Shahu station",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Quiet lake park between East Lake and the Yangtze; come on a weekday morning to read.",
+      "post": "wuhan-parks-green-spaces",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "ee756ed2-061a-48e4-9c0d-3f845f398f79",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-university",
+      "name": "Wuhan University",
+      "nameZh": "武汉大学",
+      "category": "campus",
+      "district": "Wuchang",
+      "tags": [
+        "culture",
+        "cherry-blossom",
+        "architecture"
+      ],
+      "coordinate": {
+        "id": "34e55b24-dddb-4954-ab6f-5e3812fcd0a3",
+        "latitude": 30.5385,
+        "longitude": 114.3647
+      },
+      "address": "Luojia Hill, Wuchang District, Wuhan",
+      "hours": "Open; no booking since May 2026, Chinese ID needed at gates",
+      "ticket": "Free",
+      "metro": "Line 2 Guangbutun (West Gate) or Line 8 Xiaohongshan (Luojia Gate)",
+      "timeNeeded": "1.5-3 hours",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Cherry Blossom Avenue peaks mid-to-late March; November brings ginkgo and fewer people. Drones not allowed.",
+      "post": "wuhan-university-cherry-blossoms-campus",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "724bb749-732f-401a-8af2-ce1dcc04e428",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-eagle-altar",
+      "name": "Xinhua Road Seafood Market",
+      "nameZh": "新华路水产市场",
+      "category": "market",
+      "district": "Jiang'an",
+      "tags": [
+        "food",
+        "market"
+      ],
+      "coordinate": {
+        "id": "61214786-d5a8-495a-a46f-38ecfb39cf01",
+        "latitude": 30.5969,
+        "longitude": 114.2871
+      },
+      "address": "Xinhua Rd, Jiang'an District, Wuhan",
+      "hours": "Morning wholesale; confirm before going",
+      "ticket": "Market prices",
+      "metro": "Line 2 Wangjiadun area, then walk",
+      "timeNeeded": "30-45 minutes",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "Wholesale crayfish source; operation and prices could not be verified, so confirm on the day.",
+      "post": "wuhan-crayfish-summer-social-ritual",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "e1016a13-ea18-4ef5-b940-4bcf968993d1",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-hanzheng-street",
+      "name": "Hanzheng Street",
+      "nameZh": "汉正街",
+      "category": "market",
+      "district": "Qiaokou",
+      "tags": [
+        "shopping",
+        "market"
+      ],
+      "coordinate": {
+        "id": "3f5bcf06-1513-41d2-a9de-f33ff8ec04e6",
+        "latitude": 30.5752,
+        "longitude": 114.2652
+      },
+      "address": "Hanzheng St, Qiaokou District, Wuhan",
+      "hours": "Market hours; busiest mornings",
+      "ticket": "Free",
+      "metro": "Line 1 or 6, Hanzheng Street area stations",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [
+        "Mobile pay",
+        "Cash"
+      ],
+      "englishFriendly": true,
+      "localTips": "One of Wuhan's oldest market areas, now mostly wholesale: fabric, bulk clothing, small goods. Chaotic by design.",
+      "post": "wuhan-shopping-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "db1b94b5-9773-4e36-a697-238725d6eaff",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wusheng-road",
+      "name": "Wusheng Road Shopping Area",
+      "nameZh": "武胜路",
+      "category": "shopping",
+      "district": "Qiaokou",
+      "tags": [
+        "shopping",
+        "local"
+      ],
+      "coordinate": {
+        "id": "4aa05ba3-c4c9-468d-a52a-dabe83499497",
+        "latitude": 30.5701,
+        "longitude": 114.2721
+      },
+      "address": "Wusheng Rd, Qiaokou District, Wuhan",
+      "hours": "Shops 10:00-21:00",
+      "ticket": "Free",
+      "metro": "Line 1 Chongren Road or Line 6 Wusheng Road stations",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [
+        "Mobile pay",
+        "Card"
+      ],
+      "englishFriendly": true,
+      "localTips": "More local than the visitor streets: practical goods, older department stores, stationery.",
+      "post": "wuhan-shopping-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "38c67437-b98d-4339-b3bf-4192fe0caa99",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-vox-livehouse",
+      "name": "Vox Livehouse area",
+      "nameZh": "VOX Livehouse",
+      "category": "music-venue",
+      "district": "Wuchang",
+      "tags": [
+        "music",
+        "night"
+      ],
+      "coordinate": {
+        "id": "c9458103-02b6-4d3a-ba8b-b95c632bb8b0",
+        "latitude": 30.5308,
+        "longitude": 114.3353
+      },
+      "address": "Luojiashan area, Wuchang District, Wuhan",
+      "hours": "Show nights; confirm schedule",
+      "ticket": "Ticketed shows; check current listings",
+      "metro": "Line 2 Guangbutun area, then walk",
+      "timeNeeded": "Evening",
+      "paymentMethods": [
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "Key venue of the Wuhan punk scene; the surrounding streets fill with small bars on show nights.",
+      "post": "wuhan-punk-rock-capital",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "259487bb-09e1-41c4-aea2-6039fe9054eb",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-tongji-hospital-international",
+      "name": "Tongji Hospital International Medical Department",
+      "nameZh": "同济医院国际医疗部",
+      "category": "hospital",
+      "district": "Qiaokou",
+      "tags": [
+        "healthcare",
+        "practical"
+      ],
+      "coordinate": {
+        "id": "59a1e90e-4bd1-4169-9a05-a3cda7d468b6",
+        "latitude": 30.5836,
+        "longitude": 114.2557
+      },
+      "address": "Jiefang Ave 1095, Building 6, Qiaokou District, Wuhan",
+      "hours": "Book by email before going",
+      "ticket": "Insurance direct billing for many international insurers",
+      "metro": "Line 1/2 area; confirm exit before travel",
+      "timeNeeded": "Half a day incl. waiting",
+      "paymentMethods": [
+        "Card",
+        "Mobile pay",
+        "Insurance"
+      ],
+      "englishFriendly": true,
+      "localTips": "Email ims@tjh.tjmu.edu.cn (Hankou) or ggims@tjh.tjmu.edu.cn (Guanggu). Email beats phone for English.",
+      "post": "wuhan-healthcare-foreigner-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "4312fa66-a661-4621-8b8a-d995dc76bf34",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-union-hospital-international",
+      "name": "Union Hospital International Clinic",
+      "nameZh": "协和医院国际门诊",
+      "category": "hospital",
+      "district": "Jiang'an",
+      "tags": [
+        "healthcare",
+        "practical"
+      ],
+      "coordinate": {
+        "id": "6647a570-a7a0-4edf-8671-8e2f10019f95",
+        "latitude": 30.5902,
+        "longitude": 114.2817
+      },
+      "address": "Jiefang Ave 1277, 9F new outpatient building, Wuhan",
+      "hours": "Mon-Fri 8:00-12:00 and 14:30-17:30; appointments 24h ahead",
+      "ticket": "International insurance accepted; confirm direct billing first",
+      "metro": "Line 2 Wangjiadun area, then walk",
+      "timeNeeded": "Half a day incl. waiting",
+      "paymentMethods": [
+        "Card",
+        "Mobile pay",
+        "Insurance"
+      ],
+      "englishFriendly": true,
+      "localTips": "Appointment line 027-85726646; 24h emergency 18302702030. English-speaking nurses, separate waiting area.",
+      "post": "wuhan-healthcare-foreigner-guide",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "aeac7cda-5fdb-41fd-9ca4-c6fddba0b5b2",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-tortoise-hill",
+      "name": "Tortoise Hill",
+      "nameZh": "龟山",
+      "category": "park",
+      "district": "Hanyang",
+      "tags": [
+        "nature",
+        "viewpoint"
+      ],
+      "coordinate": {
+        "id": "c79ec275-d653-44fa-bf0d-816d24c11315",
+        "latitude": 30.5554,
+        "longitude": 114.2762
+      },
+      "address": "Tortoise Hill, Hanyang District, Wuhan",
+      "hours": "Open all day",
+      "ticket": "Free (paths)",
+      "metro": "Line 6 Qintai area, then walk",
+      "timeNeeded": "1-2 hours",
+      "paymentMethods": [],
+      "englishFriendly": true,
+      "localTips": "Forested hill between the two rivers with a view of the confluence; pairs with Qingchuan Pavilion below.",
+      "post": "two-rivers-three-towns-wuhan",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "9cd28a17-a427-4af0-a61a-b13f5466c414",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-greenland-center",
+      "name": "Wuhan Greenland Center",
+      "nameZh": "武汉绿地中心",
+      "category": "landmark",
+      "district": "Wuchang",
+      "tags": [
+        "architecture",
+        "viewpoint"
+      ],
+      "coordinate": {
+        "id": "a22680b0-213f-440a-9d2c-e1aa7c7f9ef7",
+        "latitude": 30.5653,
+        "longitude": 114.3378
+      },
+      "address": "Heping Ave, Wuchang District, Wuhan",
+      "hours": "Observation deck status changes; check latest official notice",
+      "ticket": "Ticketed at times; confirm current rules",
+      "metro": "Line 5 or 7 Xujiaxiang area, then walk",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "Tallest completed building in Wuhan and central China at about 475 m; bring ID if going up.",
+      "post": "wuhan-skyscrapers-and-skyline",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "6c308c42-79ee-41a8-b952-2a7e3c7ee4be",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-east-lake-plum-garden",
+      "name": "East Lake Plum Garden",
+      "nameZh": "东湖梅园",
+      "category": "park",
+      "district": "Wuchang",
+      "tags": [
+        "nature",
+        "season"
+      ],
+      "coordinate": {
+        "id": "f1ce63ca-7980-4940-9f0a-51aefa40dfbd",
+        "latitude": 30.5518,
+        "longitude": 114.4285
+      },
+      "address": "East Lake scenic area northwest, Wuchang District, Wuhan",
+      "hours": "Seasonal; winter bloom window",
+      "ticket": "Included in East Lake paid-garden pricing",
+      "metro": "Line 8 Liyuan, then bus or taxi",
+      "timeNeeded": "1 hour",
+      "paymentMethods": [
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "Plum blossoms can appear while the city still feels cold; calmer than the spring cherry rush.",
+      "post": "wuhan-flowers-calendar",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "c0f9b5bf-2f49-4864-aad4-89654ad4b8be",
+        "coverImage": null
+      }
+    },
+    {
+      "id": "place-wuhan-botanical-garden",
+      "name": "Wuhan Botanical Garden (CAS)",
+      "nameZh": "武汉植物园",
+      "category": "park",
+      "district": "Wuchang",
+      "tags": [
+        "nature"
+      ],
+      "coordinate": {
+        "id": "ce17ef0f-5c5b-4485-8890-12cf4f6240c9",
+        "latitude": 30.5383,
+        "longitude": 114.4165
+      },
+      "address": "Moshan area, East Lake, Wuchang District, Wuhan",
+      "hours": "Daytime; check seasonal notices",
+      "ticket": "Ticketed; confirm current price",
+      "metro": "Line 8 Liyuan or Line 2 Guangbutun, then bus/taxi",
+      "timeNeeded": "2 hours",
+      "paymentMethods": [
+        "Mobile pay"
+      ],
+      "englishFriendly": true,
+      "localTips": "CAS garden by East Lake; azalea and seasonal displays in spring.",
+      "post": "wuhan-flowers-calendar",
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityId": "wuhan",
+      "media": {
+        "id": "d6c5c58f-33e6-43b0-959b-19e5814bca4b",
+        "coverImage": null
+      }
+    }
+  ]
+}

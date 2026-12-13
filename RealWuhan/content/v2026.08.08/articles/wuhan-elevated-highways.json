@@ -1,0 +1,244 @@
+{
+  "id": "wuhan-elevated-highways",
+  "slug": "wuhan-elevated-highways",
+  "title": "Wuhan's Elevated Highways Over Three Towns",
+  "summary": "Elevated highways built high above the ground. A local driver explains what it is like to navigate the sky.",
+  "publishedAt": "2026-07-28T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "tags": [
+    "architecture",
+    "transport"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-elevated-highways.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-elevated-highways-img-1.webp",
+      "alt": "Wuhan elevated highway interchange at dusk, showing multiple levels of curving concrete ramps with car lights turning on in golden light"
+    },
+    {
+      "src": "images/wuhan-elevated-highways-img-2.webp",
+      "alt": "Map of Wuhan's elevated highway network showing the inner ring, middle ring, outer ring and major radial expressways crossing the Yangtze and Han rivers"
+    },
+    {
+      "src": "images/wuhan-elevated-highways-img-3.webp",
+      "alt": "Wangjiadun Interchange in Wuhan, a multi level elevated highway interchange with curved concrete ramps spiraling around each other"
+    },
+    {
+      "src": "images/wuhan-elevated-highways-img-4.webp",
+      "alt": "Driving view from a Wuhan elevated highway showing the road stretching ahead toward the city skyline, taken from driver's perspective above ground level"
+    }
+  ],
+  "lastChecked": "2026-11-09",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "This guide draws on publicly available information about Wuhan's road and transport infrastructure and on general observation, checked on 2026-11-09.",
+        "Road names, opening timelines, closures, routes, lane layouts and traffic patterns change. Treat details as a starting point and confirm current conditions before you drive or plan a route."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The second city above the first",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "I learned to drive in Wuhan. Not on quiet suburban roads but on the elevated highways, the ones that run high above the ground, looping over rivers, lakes and old neighborhoods. My instructor took me up there because the surface streets were too chaotic for a beginner. \"Up there,\" he said, pointing at the concrete ramp ahead of us, \"nobody is reversing a tricycle into your lane.\""
+    },
+    {
+      "type": "paragraph",
+      "value": "He was right. Up on the elevated highways, Wuhan makes sense. The chaos of the street level, the e-bikes, the food carts, the pedestrians who treat crosswalks as suggestions, all of that stays below you. What is left is a grid of concrete ribbons, wide enough for several lanes of traffic, sweeping across the city in long curves. You can see the whole city from up there. The Yangtze glinting in the distance. The East Lake spreading out below, flat and green. The Bund rooftops in Hankou. It is one of the best free views in Wuhan, and you get it while moving with traffic."
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan has built a large elevated highway network. Sections of road run on concrete pillars above existing streets, and in some places the corridor carries surface traffic, an elevated road and metro lines in the same right of way. The interchanges can be enormous, knots of curving ramps that look like concrete roller coasters from above."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-elevated-highways-img-1.webp",
+      "caption": "Wuhan elevated highway interchange at dusk, showing multiple levels of curving concrete ramps with car lights turning on in golden light"
+    },
+    {
+      "type": "paragraph",
+      "value": "A Wuhan interchange at dusk. The elevated network is a web of ramps and viaducts, and this is one knot in it."
+    },
+    {
+      "type": "heading",
+      "value": "Why Wuhan needed them",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The problem is geography. I have written about how Wuhan is split into three towns by the Yangtze and Han rivers. For much of the city's history, those rivers were barriers. People crossed by ferry, and later by the Yangtze River Bridge. As the city grew, a small number of crossings and crowded surface streets made cross town trips slow. (The full bridge history is here.)"
+    },
+    {
+      "type": "paragraph",
+      "value": "Older neighborhoods, narrow roads and busy markets made widening streets difficult. Elevated highways offered another approach. Instead of rebuilding every street at ground level, the city built new roads above some existing corridors. Pillars went up in median strips and other available space. Concrete spans were lifted into place. The road on the ground could keep working while a road in the sky took shape above it."
+    },
+    {
+      "type": "paragraph",
+      "value": "Over time, Wuhan added ring roads, radial expressways and elevated corridors that connect Hankou, Wuchang and Hanyang with the airport, suburban districts and newer business areas such as Optics Valley. The result is a layered system: drivers can often stay on fast roads for long stretches, then drop down to local streets near their destination."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-elevated-highways-img-2.webp",
+      "caption": "Map of Wuhan's elevated highway network showing the inner ring, middle ring, outer ring and major radial expressways crossing the Yangtze and Han rivers"
+    },
+    {
+      "type": "paragraph",
+      "value": "Ring roads and radial routes help keep the three towns connected."
+    },
+    {
+      "type": "heading",
+      "value": "The engineering",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Building an elevated highway is different from building a ground level road. You are not just paving. You are constructing a long bridge that carries daily traffic."
+    },
+    {
+      "type": "paragraph",
+      "value": "Each pillar is a reinforced concrete column set into deep foundations. The spans between pillars are usually precast concrete segments lifted by crane and connected into a continuous structure. The road surface on top is asphalt, similar to other highways, but the support system below is closer to bridge engineering than to ordinary street work."
+    },
+    {
+      "type": "paragraph",
+      "value": "The challenge in Wuhan is the water. The city sits on a floodplain with a high water table. Digging deep foundations in wet ground requires careful drilling, water control and concrete work. It is slower and more complex than building in dry, stable soil."
+    },
+    {
+      "type": "paragraph",
+      "value": "Then there are the river crossings. Any route that connects the three towns has to cross major water. Some crossings use large bridges that carry heavy traffic and become landmarks in their own right. These projects take years of planning and construction, and they shape how people move across the city."
+    },
+    {
+      "type": "paragraph",
+      "value": "The interchanges are where the system becomes visually striking. When two elevated roads meet, the connection needs curved ramps that rise, fall and merge traffic between levels. Some interchanges stack several layers of roadway. Driving through them feels like moving through a concrete sculpture, and clear signage matters because a wrong turn can send you far from where you meant to go."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-elevated-highways-img-3.webp",
+      "caption": "Wangjiadun Interchange in Wuhan, a multi level elevated highway interchange with curved concrete ramps spiraling around each other"
+    },
+    {
+      "type": "paragraph",
+      "value": "A large interchange can stack several layers of road into a tight knot of ramps. Navigating it takes attention."
+    },
+    {
+      "type": "heading",
+      "value": "What it is like to drive up there",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "I have driven Wuhan's elevated highways for years, in daylight, rain and winter wind. Here is what stands out."
+    },
+    {
+      "type": "paragraph",
+      "value": "First, the noise. Concrete pillars and asphalt surfaces amplify tire noise into a steady hum. Sound barriers help in some residential areas, but on open stretches you mostly hear the road and the wind."
+    },
+    {
+      "type": "paragraph",
+      "value": "Second, the wind. High above the ground, with low barriers and open air around you, crosswinds can feel stronger than they do on surface streets. In winter, gusts along river corridors can make small cars feel less stable."
+    },
+    {
+      "type": "paragraph",
+      "value": "Third, the views. This is the part I love. The elevated highways give you a perspective on Wuhan that is hard to get any other way. From some corridors you can see Wuhan University spread across its hills, the old concession buildings in Hankou, and wide views across the rivers. Crossing the Yangtze on an elevated route gives you a broad look at the three towns, even after you have done it many times."
+    },
+    {
+      "type": "paragraph",
+      "value": "Fourth, the signage. Signs and lane markings are not always easy to read at speed, especially on older sections or at complex interchanges. GPS can help, but navigation apps sometimes confuse elevated roads with the streets below. First time drivers may miss exits. I still take a wrong ramp now and then."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-elevated-highways-img-4.webp",
+      "caption": "Driving view from a Wuhan elevated highway showing the road stretching ahead toward the city skyline, taken from driver's perspective above ground level"
+    },
+    {
+      "type": "paragraph",
+      "value": "The view from above street level: a different way to see Wuhan while you drive."
+    },
+    {
+      "type": "heading",
+      "value": "The cost",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "All of this came with tradeoffs. Elevated highways can move traffic, but they also change the streets below them."
+    },
+    {
+      "type": "paragraph",
+      "value": "Building above existing roads means placing large structures in the middle of daily life. Pillars, shadows and traffic noise affect the space under the viaduct. Some areas directly beneath elevated roads feel darker and less inviting, even when the city adds paint, lighting or small public spaces."
+    },
+    {
+      "type": "paragraph",
+      "value": "There is also a long term question about balance. Wuhan continues to invest in public transport, including its metro system. If more trips shift to rail, buses, walking and cycling, the role of some road corridors may change over time. For now, the elevated highways remain part of how people move across a city divided by rivers and shaped by many lakes."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[Ring roads of Wuhan](https://en.wikipedia.org/wiki/Ring_roads_of_Wuhan) (checked 2026-11-09 for general background on Wuhan's ring road system)",
+        "[Building a Ring Road in China](https://www.nytimes.com/interactive/2011/07/07/business/global/wuhan-china-ring-road.html) (checked 2026-11-09 for historical context on Wuhan ring road expansion)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If you spot an error or have local knowledge that could improve this guide, please email [showtime4ever@126.com](mailto:showtime4ever@126.com)."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "paragraph",
+      "value": "*Wuhan's elevated highways are one way the city stays connected. Read more: the full transportation guide, why the three towns need bridges, and the first bridge that started it all.*"
+    },
+    {
+      "type": "paragraph",
+      "value": "Related:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuhan Transportation Guide: metro, ferry, airport, and how to get around"
+      ]
+    },
+    {
+      "type": "list",
+      "items": [
+        "Two Rivers, Three Towns: the geography that made the highways necessary"
+      ]
+    },
+    {
+      "type": "list",
+      "items": [
+        "Walking the Yangtze Bridge at Night: the 1957 bridge that started it all"
+      ]
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuhan's Lakes: Why China's Biggest Lake-City Has More Water Than You Think: the water that makes building roads so hard"
+      ]
+    }
+  ]
+}

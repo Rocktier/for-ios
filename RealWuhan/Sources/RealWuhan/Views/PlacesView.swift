@@ -1,0 +1,500 @@
+import SwiftUI
+import MapKit
+
+@MainActor
+final class PlacesViewModel: ObservableObject {
+    @Published var places: [Place] = []
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    @Published var searchQuery = ""
+    @Published var selectedCategory: String?
+    private let repository: PlaceRepository
+
+    init(repository: PlaceRepository = BundledPlaceRepository(
+        client: .shared,
+        cache: .shared
+    )) {
+        self.repository = repository
+    }
+
+    /// Raw machine categories; display names come from `PlaceCategory` so the
+    /// filter still matches `food-street` while the chip reads "Food Streets".
+    var categories: [String] {
+        Array(Set(places.map(\.category))).sorted { a, b in
+            PlaceCategory.displayName(a) < PlaceCategory.displayName(b)
+        }
+    }
+
+    var filteredPlaces: [Place] {
+        var result = places
+        if let cat = selectedCategory {
+            result = result.filter { $0.category == cat }
+        }
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !query.isEmpty else { return result }
+        return result.filter { place in
+            place.name.lowercased().contains(query) ||
+            place.address.lowercased().contains(query) ||
+            place.district.lowercased().contains(query) ||
+            place.tags.contains { $0.lowercased().contains(query) } ||
+            place.category.lowercased().contains(query)
+        }
+    }
+
+    var hasSearchText: Bool {
+        !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func loadBundled() async {
+        places = (try? await repository.offlineFirstPlaces()) ?? []
+        errorMessage = nil
+    }
+
+    func load() async { await loadBundled() }
+}
+
+struct PlacesView: View {
+    @StateObject private var viewModel = PlacesViewModel()
+    @State private var selectedPlace: Place?
+    @State private var previewPlace: Place?
+    @State private var showMap = PlacesView.initialMapState
+    @State private var sortByNearest = false
+    @State private var recenterRequest: UUID?
+    @StateObject private var favStore = FavoritesStore.shared
+    @StateObject private var locationService = LocationService.shared
+    @StateObject private var coverResolver = PlaceCoverResolver.shared
+    @Environment(\.openURL) private var openURL
+
+    /// Debug-only screenshot hook. Compiled out of the App Store build.
+    private static var initialMapState: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-UITestMap")
+        #else
+        false
+        #endif
+    }
+
+    private var sortedPlaces: [Place] {
+        let filtered = viewModel.filteredPlaces
+        guard sortByNearest, let userLoc = locationService.userLocation else { return filtered }
+        return filtered.sorted { a, b in
+            guard let ca = a.coordinate, let cb = b.coordinate else { return false }
+            let locA = CLLocation(latitude: ca.latitude, longitude: ca.longitude)
+            let locB = CLLocation(latitude: cb.latitude, longitude: cb.longitude)
+            return userLoc.distance(from: locA) < userLoc.distance(from: locB)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if showMap {
+                    placesMap
+                } else {
+                    placesList
+                }
+            }
+            .navigationTitle("Places")
+            .modernListBackground()
+            #if os(iOS)
+            .searchable(text: $viewModel.searchQuery, placement: .navigationBarDrawer, prompt: "Search places")
+            #else
+            .searchable(text: $viewModel.searchQuery, prompt: "Search places")
+            #endif
+            .task { await viewModel.load() }
+            .task { await coverResolver.loadIfNeeded() }
+            .onAppear {
+                #if DEBUG
+                // Debug screenshot runs must not be covered by a system alert.
+                guard !ProcessInfo.processInfo.arguments.contains("-UITestSkipLocationPrompt") else { return }
+                #endif
+                locationService.requestPermission()
+            }
+            .toolbar {
+                #if os(iOS)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showMap.toggle()
+                    } label: {
+                        Image(systemName: showMap ? "list.bullet" : "map")
+                    }
+                    .tint(DesignSystem.accent)
+                    .accessibilityLabel(showMap ? "Show list" : "Show map")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            sortByNearest = false
+                        } label: {
+                            Label("Default order", systemImage: sortByNearest ? "circle" : "checkmark.circle.fill")
+                        }
+                        Button {
+                            sortByNearest = true
+                            locationService.requestOneShotFix()
+                        } label: {
+                            Label("Nearest first", systemImage: sortByNearest ? "checkmark.circle.fill" : "circle")
+                        }
+                        .disabled(locationService.authorizationStatus == .denied)
+                    } label: {
+                        Image(systemName: sortByNearest ? "location.circle.fill" : "location.circle")
+                    }
+                    .tint(DesignSystem.accent)
+                    .accessibilityLabel("Sort places")
+                }
+                #endif
+            }
+        }
+    }
+
+    // MARK: - Map
+
+    private var placesMap: some View {
+        ZStack(alignment: .bottomTrailing) {
+            WuhanOfflineMapView(
+                places: viewModel.filteredPlaces,
+                userLocation: locationService.userLocation,
+                recenterRequest: recenterRequest
+            ) { place in
+                previewPlace = place
+            }
+            .ignoresSafeArea(edges: .bottom)
+
+            Button {
+                if locationService.userLocation != nil {
+                    recenterRequest = UUID()
+                } else {
+                    locationService.requestOneShotFix()
+                }
+            } label: {
+                Image(systemName: "location.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(DesignSystem.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(DesignSystem.surface))
+                    .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 1))
+                    .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, DesignSystem.Space.lg)
+            .padding(.bottom, DesignSystem.Space.xxl + 56)
+            .accessibilityLabel("Recenter on my location")
+        }
+        .sheet(item: $previewPlace) { place in
+            PlacePreviewSheet(place: place)
+                .presentationDetents([.height(280), .medium])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var placesList: some View {
+        ScrollView {
+            VStack(spacing: DesignSystem.Space.md) {
+                if !viewModel.categories.isEmpty {
+                    categoryFilter
+                }
+
+                if viewModel.isLoading && viewModel.places.isEmpty {
+                    loadingView
+                } else if let error = viewModel.errorMessage, viewModel.places.isEmpty {
+                    errorView(error: error)
+                } else if sortedPlaces.isEmpty {
+                    if viewModel.hasSearchText || viewModel.selectedCategory != nil {
+                        searchEmptyState
+                    } else {
+                        emptyState
+                    }
+                } else {
+                    ForEach(sortedPlaces) { place in
+                        placeCard(place)
+                    }
+                }
+            }
+            .padding(.horizontal, DesignSystem.Space.lg)
+            .padding(.top, DesignSystem.Space.sm)
+            .padding(.bottom, DesignSystem.Space.xxl + 56)
+        }
+    }
+
+    // MARK: - Category filter
+
+    private var categoryFilter: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: DesignSystem.Space.sm) {
+                categoryChip(title: "All", isSelected: viewModel.selectedCategory == nil && !sortByNearest) {
+                    viewModel.selectedCategory = nil
+                    sortByNearest = false
+                }
+                if locationService.isAuthorized {
+                    categoryChip(title: "Nearest", isSelected: sortByNearest) {
+                        sortByNearest = true
+                        viewModel.selectedCategory = nil
+                    }
+                }
+                ForEach(viewModel.categories, id: \.self) { category in
+                    categoryChip(title: PlaceCategory.displayName(category), isSelected: viewModel.selectedCategory == category && !sortByNearest) {
+                        viewModel.selectedCategory = category
+                        sortByNearest = false
+                    }
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+    }
+
+    private func categoryChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(DesignSystem.Typeface.caption.weight(.semibold))
+                .dsChip(selected: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    // MARK: - Place card
+
+    @ViewBuilder
+    private func placeCard(_ place: Place) -> some View {
+        Button {
+            selectedPlace = place
+        } label: {
+            VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+                if let cover = coverResolver.coverPath(for: place) {
+                    BundledArticleImage(path: cover)
+                        .frame(height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
+                }
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(place.name)
+                            .font(DesignSystem.Typeface.headline)
+                            .foregroundStyle(DesignSystem.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let nameZh = place.nameZh, !nameZh.isEmpty {
+                            Text(nameZh)
+                                .font(DesignSystem.Typeface.caption)
+                                .foregroundStyle(DesignSystem.textTertiary)
+                        }
+                    }
+                    Spacer(minLength: DesignSystem.Space.sm)
+                    Button {
+                        favStore.toggle(FavoriteItem(
+                            id: place.id,
+                            type: .place,
+                            title: place.name,
+                            summary: "\(PlaceCategory.displayName(place.category)) · \(place.district)",
+                            dateSaved: Date()
+                        ))
+                    } label: {
+                        Image(systemName: favStore.isSaved(place.id) ? "star.fill" : "star")
+                            .font(.body)
+                            .foregroundStyle(favStore.isSaved(place.id) ? DesignSystem.warmAmber : DesignSystem.textTertiary)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if place.englishFriendly == true {
+                    Label("English OK", systemImage: "checkmark.seal.fill")
+                        .font(DesignSystem.Typeface.caption2.weight(.semibold))
+                        .foregroundStyle(DesignSystem.river)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(DesignSystem.riverSoft))
+                        .padding(.top, -DesignSystem.Space.xs)
+                }
+
+                HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
+                    Image(systemName: "mappin.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                    Text(place.address)
+                        .font(DesignSystem.Typeface.body)
+                        .foregroundStyle(DesignSystem.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if let dist = distanceString(for: place) {
+                        Text(dist)
+                            .font(DesignSystem.Typeface.caption2.weight(.medium))
+                            .foregroundStyle(DesignSystem.textTertiary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(DesignSystem.surfaceMuted))
+                    }
+                }
+
+                HStack(spacing: DesignSystem.Space.md) {
+                    if let hours = place.hours, !hours.isEmpty {
+                        Label(hours, systemImage: "clock")
+                            .font(DesignSystem.Typeface.caption)
+                            .foregroundStyle(DesignSystem.textTertiary)
+                            .lineLimit(1)
+                    }
+                }
+
+                if !place.paymentMethods.isEmpty {
+                    paymentBadges(place.paymentMethods)
+                }
+                if let tip = place.localTips, !tip.isEmpty {
+                    Text(tip)
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                        .lineLimit(2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(DesignSystem.Space.lg)
+            .nothingCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("placeCard")
+        #if os(iOS)
+        .navigationDestination(item: $selectedPlace) { PlaceDetailView(place: $0) }
+        #endif
+    }
+
+    /// Compact badges for the list card. The full-size version lives in
+    /// PlaceDetailView.
+    @ViewBuilder
+    private func paymentBadges(_ methods: [String]) -> some View {
+        #if os(iOS)
+        FlowLayout(spacing: DesignSystem.Space.xs) {
+            ForEach(methods, id: \.self) { method in
+                Text(method)
+                    .font(DesignSystem.Typeface.caption2.weight(.medium))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(DesignSystem.surfaceMuted))
+                    .foregroundStyle(DesignSystem.textSecondary)
+            }
+        }
+        #else
+        HStack(spacing: DesignSystem.Space.xs) {
+            ForEach(methods, id: \.self) { method in
+                Text(method)
+                    .font(DesignSystem.Typeface.caption2.weight(.medium))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(DesignSystem.surfaceMuted))
+                    .foregroundStyle(DesignSystem.textSecondary)
+            }
+        }
+        #endif
+    }
+
+    private func distanceString(for place: Place) -> String? {
+        guard let distance = locationService.distance(to: place) else { return nil }
+        return UnitFormatter.distance(meters: distance)
+    }
+
+    // MARK: - States
+
+    private var loadingView: some View {
+        VStack(spacing: DesignSystem.Space.sm) {
+            ProgressView()
+                .tint(DesignSystem.accent)
+            Text("Loading places…")
+                .font(DesignSystem.Typeface.subheadline)
+                .foregroundStyle(DesignSystem.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignSystem.Space.xxl)
+    }
+
+    private func errorView(error: String) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            HStack(spacing: DesignSystem.Space.xs) {
+                Image(systemName: "wifi.exclamationmark")
+                    .foregroundStyle(DesignSystem.warmRed)
+                Text(error)
+                    .font(DesignSystem.Typeface.subheadline)
+                    .foregroundStyle(DesignSystem.warmRed)
+            }
+            Button("Show bundled") {
+                Task { await viewModel.loadBundled() }
+            }
+            .font(DesignSystem.Typeface.subheadline.weight(.medium))
+            .tint(DesignSystem.textTertiary)
+        }
+        .padding(DesignSystem.Space.lg)
+        .nothingCard()
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: DesignSystem.Space.sm) {
+            Image(systemName: "map")
+                .font(.largeTitle)
+                .foregroundStyle(DesignSystem.textTertiary)
+            Text("No places available")
+                .font(DesignSystem.Typeface.headline)
+                .foregroundStyle(DesignSystem.textPrimary)
+            Text("Places are bundled in this app.")
+                .font(DesignSystem.Typeface.body)
+                .foregroundStyle(DesignSystem.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignSystem.Space.xxl)
+    }
+
+    private var searchEmptyState: some View {
+        VStack(spacing: DesignSystem.Space.sm) {
+            Image(systemName: "magnifyingglass")
+                .font(.largeTitle)
+                .foregroundStyle(DesignSystem.textTertiary)
+            Text("No results")
+                .font(DesignSystem.Typeface.headline)
+                .foregroundStyle(DesignSystem.textPrimary)
+            Text("Try a different search term or category.")
+                .font(DesignSystem.Typeface.body)
+                .foregroundStyle(DesignSystem.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignSystem.Space.xxl)
+    }
+}
+#if os(iOS)
+struct FlowLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+
+        return CGSize(width: maxWidth, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxWidth = bounds.width
+        var x: CGFloat = bounds.minX
+        var y: CGFloat = bounds.minY
+        var rowHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > bounds.minX + maxWidth {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+#endif

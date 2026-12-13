@@ -1,0 +1,283 @@
+{
+  "id": "wuhan-metro-guide",
+  "slug": "wuhan-metro-guide",
+  "title": "Wuhan Metro Survival Guide: 13 Lines",
+  "summary": "Wuhan's metro now has 13 lines, 351 stations and a ring line. Fares, hours, transfers and the exits that still catch people out.",
+  "publishedAt": "2026-09-09T00:00:00.000Z",
+  "updatedAt": "2026-11-04T00:00:00.000Z",
+  "tags": [
+    "guide",
+    "transport",
+    "travel"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-metro-guide.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-metro-guide-img-1.webp",
+      "alt": "Interior of a Wuhan Metro train car showing passengers during a commute, capturing the energy and density of daily metro travel in the city"
+    },
+    {
+      "src": "images/wuhan-metro-guide-img-2.webp",
+      "alt": "Wuhan Metro route map with colour-coded lines and major transfer stations highlighted"
+    },
+    {
+      "src": "images/wuhan-metro-guide-img-3.webp",
+      "alt": "Wuhan Metro station exit sign board showing multiple exit options with Chinese and English labels, the kind that confuses newcomers"
+    },
+    {
+      "src": "images/wuhan-metro-guide-img-4.webp",
+      "alt": "Busy Wuhan Metro platform with passengers waiting for an arriving train, modern station design with clear signage"
+    }
+  ],
+  "lastChecked": "2026-11-04",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Line counts, fares and operating hours come from Wuhan Metro and Wuhan municipal sources, checked on 2026-11-04.",
+        "Transfer times and exit advice are my own experience as a daily rider. They are estimates, not official figures.",
+        "The metro changes fast. Line 12 closed its loop on 2026-10-29, and the network now reports about 581 km and 351 stations. Check the official timetable before an early flight or a late arrival."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The short answer",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's metro is cheap, frequent, and usually the fastest way to cross the three towns. Fares start at 2 yuan for the first 4 km and rise by distance. Trains run from about 6:00 to 23:00 on most lines, with shorter hours on the airport and suburban lines. A stored-value Wuhan Tong card gives a 10 percent discount on metro rides."
+    },
+    {
+      "type": "paragraph",
+      "value": "The hard part is not riding the metro. It is choosing the right exit in a station the size of a shopping mall."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-metro-guide-img-1.webp",
+      "caption": "Interior of a Wuhan Metro train car showing passengers during a commute, capturing the energy and density of daily metro travel in the city"
+    },
+    {
+      "type": "heading",
+      "value": "The lines you will actually use",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Most trips involve five or six lines. Here is what each one does."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 1 is the oldest, opened in 2004 and elevated above street level through Hankou. It runs east-west along Jiefang Avenue, from Jinghe in the west to Hankou North in the east. The stations have open-air platforms, and the ride gives you a street-level view of how the whole city fits together. It is useful for the Hankou waterfront, though the walk from the station still matters."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 2 is the workhorse. It connects Tianhe Airport with Hankou, crosses the Yangtze in a tunnel, and continues through Wuchang to Fozuling. It is usually the first line a visitor uses, and it links to most other lines. The river crossing takes four minutes and offers no view at all."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 4 runs through Wuchang and connects Wuhan Railway Station. It meets Line 2 at Hongshan Square and Zhongnan Road, and Line 5 at Fuxing Road. If you are staying east of the river, you will use it."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 5 runs north-south through Wuchang, past the Yellow Crane Tower station at Simenkou and the old street at Tanhualin. At its southern end it serves two university stops, Huangjiahu (Wuhan University of Science and Technology) and Hubei University of Chinese Medicine. It does not serve Wuhan University. For that campus, use Line 2 to Jiedaokou or Line 8 to Xiaohongshan."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 7 runs from Huangpi in the north, through Hankou, across the river and south to Qinglongshan Metro Town in Jiangxia. It is newer and usually less crowded than Line 2."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 12 is the new ring. It is 59.9 km long, has 37 stations, and takes about 96 minutes to go all the way around. Trains run in two directions: inner ring clockwise, outer ring counterclockwise. Check the direction before you board, because a wrong direction can add a long loop. The ring connects to Line 4 at Yuanlin Road and Shilipu, Line 5 at Guangxia and Science Park, Line 6 at Guobo Center South and Shiqiao, and Line 8 at Wangjiadun (汪家墩) and Zhongyi Road."
+    },
+    {
+      "type": "paragraph",
+      "value": "Other lines exist: Line 3, Line 6, Line 8, Line 11, Line 16, Line 19 and the Yangluo line. They matter for specific trips, especially the airport and suburban routes, but you can ignore them until a destination requires one."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-metro-guide-img-2.webp",
+      "caption": "Wuhan Metro route map with colour-coded lines and major transfer stations highlighted"
+    },
+    {
+      "type": "heading",
+      "value": "The transfer stations that eat time",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Hongshan Square connects Line 2 and Line 4. The transfer corridor is long. If you walk quickly and follow the signs, you can make it in about four minutes. If you stand in the middle trying to read both directions, it takes longer."
+    },
+    {
+      "type": "paragraph",
+      "value": "Jiyuqiao connects Line 2 and Line 5. The transfer involves escalators and a long walk, so budget five to seven minutes. At evening rush hour the crowd makes it slower."
+    },
+    {
+      "type": "paragraph",
+      "value": "Zhongjiacun connects Line 4 and Line 6. It is one of the shorter transfers in the system, and the signs are clear enough to follow without guessing."
+    },
+    {
+      "type": "paragraph",
+      "value": "Optics Valley connects Line 2 and Line 11. The underground footprint feels like a small shopping mall, and several exits feed different sides of the square. Read the exit map before you go up. Starting over at street level costs more time than checking once underground."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-metro-guide-img-3.webp",
+      "caption": "Wuhan Metro station exit sign board showing multiple exit options with Chinese and English labels, the kind that confuses newcomers"
+    },
+    {
+      "type": "heading",
+      "value": "How to pay",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "There are three practical options."
+    },
+    {
+      "type": "paragraph",
+      "value": "Alipay or WeChat Pay through the metro's transit code. Set it up in the transit section of either app, scan at the gate, and scan again when you exit. This is the easiest option once it works. The setup can be the hard part, especially if your foreign card is not accepted for transit codes. Do that setup before you reach the gate, not while a queue builds behind you."
+    },
+    {
+      "type": "paragraph",
+      "value": "A single-journey token from the ticket machine. Pay with cash or the machine's QR reader, tap the token at the gate, and drop it into the slot on exit. The token is a small plastic disc, and it is easy to lose. I have bought replacements more than once."
+    },
+    {
+      "type": "paragraph",
+      "value": "A Wuhan Tong card from a service counter or authorised vendor. The rental card carries a refundable deposit, 15 yuan at my last check, and gives a 10 percent discount on metro fares. You can return it at a customer service point before leaving Wuhan. The counter process takes longer than the machine, especially with a foreign passport, but the card also works on buses and the ferry."
+    },
+    {
+      "type": "paragraph",
+      "value": "The metro is only one part of the transport system. Taxis, buses, the ferry and airport links are covered in Getting Around Wuhan: A Complete Transportation Guide."
+    },
+    {
+      "type": "heading",
+      "value": "Hours, airport runs and last trains",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The metro does not run all night. On workdays, Lines 1 to 8 and Line 11 start at 6:00 and the last train leaves at 23:00. On weekends the first train is usually 6:30. Line 16, Line 19 and the Yangluo line finish earlier, around 22:00 to 22:30. Line 12 runs 6:00 to 23:00 on workdays and 6:30 to 23:00 on weekends."
+    },
+    {
+      "type": "paragraph",
+      "value": "Those are departure times from terminal stations, not from your station. A train that leaves the terminus at 23:00 may reach your platform earlier. If you are catching a late flight or arriving after 22:00, check the official timetable for your specific station. The airport is on Line 2, and the last train toward the city is not late enough for every flight."
+    },
+    {
+      "type": "paragraph",
+      "value": "Air conditioning runs in all cars. Line 1 is above ground, so the platform heat in August is real, and the open windows do not help when the outside air is the same temperature."
+    },
+    {
+      "type": "paragraph",
+      "value": "The printed maps inside each car show the line and the next stations. Digital screens announce stops in Mandarin and English. When the English announcement sounds wrong, trust the written sign and the map."
+    },
+    {
+      "type": "paragraph",
+      "value": "Most stations have restrooms in the unpaid area. Quality varies, and transfer corridors are often the least pleasant. Carry tissue."
+    },
+    {
+      "type": "paragraph",
+      "value": "Security checks are standard at every station. Bags go through a scanner, and bottles may be checked. Police dogs appear at major stations, mostly around the security line. Empty your water bottle before the gate if you do not want to drink it on the spot."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-metro-guide-img-4.webp",
+      "caption": "Busy Wuhan Metro platform with passengers waiting for an arriving train, modern station design with clear signage"
+    },
+    {
+      "type": "heading",
+      "value": "Navigation that works",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Baidu Maps knows station exits and which one is closest to your destination. Google Maps has improved in China, but its exit data is still less reliable for Wuhan. Apple Maps is similar."
+    },
+    {
+      "type": "paragraph",
+      "value": "The rule is simple. If Baidu says exit C, take exit C, then check the street sign before you walk. At stations with more than four exits, read the exit map on the concourse level before you pass the gate. Hongshan Square is the classic example: choosing the wrong stairwell can add several minutes above ground."
+    },
+    {
+      "type": "paragraph",
+      "value": "For transfers, follow the overhead signs first and the crowd second. At Jiyuqiao, the Line 5 crowd can look larger because it moves more slowly, not because more people are waiting. Match the line colour on the sign to the line colour on your map."
+    },
+    {
+      "type": "heading",
+      "value": "Why Line 1 feels different",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 1 runs elevated. The stations have outdoor platforms with waist-high railings. Between stations you cross the city at about ten metres up, watching traffic and pedestrians below. At night it feels like a slow roller coaster without the drops."
+    },
+    {
+      "type": "paragraph",
+      "value": "The trains are older, noisier and shakier than the underground stock. They sway around curves. If you dislike heights, sit near the centre of the car and look straight ahead. The edge seats look straight down to the street."
+    },
+    {
+      "type": "paragraph",
+      "value": "It is worth riding once, even if you normally spend your metro time underground. Tunnel rides feel the same in almost every city I have visited, which is the point. An elevated line lets you see how Wuhan actually fits together."
+    },
+    {
+      "type": "heading",
+      "value": "Rush hour and timing",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Morning and evening rush hours run roughly 7:30 to 9:00 and 17:30 to 19:00. Trains arrive every two minutes, and you will not get a seat. You will also not get much personal space. Outside those windows the system is calmer, and midday trains are often half empty."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you are carrying luggage, avoid the peaks. The escalators at interchange stations are not designed for suitcases, and the crowds do not leave room for them. A taxi can be faster for short trips with bags, even when the metro is cheaper."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[武汉地铁集团：运营时刻表与票务规定](https://www.wuhanrt.com/metro-operation.html)",
+        "[武汉市洪山区人民政府：武汉地铁计价规则详解（2024-11-01）](https://www.hongshan.gov.cn/hdjl/hygq_1/202411/t20241101_2479003.shtml)",
+        "[武汉市发展和改革委员会：轨道交通线网票价批复](http://fgw.wuhan.gov.cn/zfxxgk/zfxxgk_1/qtzdgkwj/202001/P020200117405167726701.pdf)",
+        "[湖北省人民政府：亚洲最长地铁环线武汉12号线即将全线开通（2026-10-26）](https://www.hubei.gov.cn/hbfb/rdgz/202610/t20261026_6040566.shtml)",
+        "[武汉市洪山区人民政府：武汉通“交通联合”卡发售，地铁9折（2026-09-21）](https://www.hongshan.gov.cn/hdjl/hygq_1/202609/t20260922_2852063.shtml)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Related reading",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Getting Around Wuhan: A Complete Transportation Guide: metro, taxi, bus and airport",
+        "Wuhan Ferry Crossing the Yangtze: the cheap river crossing",
+        "Hankou's Bund: The European Quarter: what to see near Line 2",
+        "Wuhan Daily Commute: how locals move through the city"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If something here is out of date or wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what you found. I check the official source or the operator's own notice before changing a fact, and the checked date at the top moves when I do."
+    }
+  ]
+}

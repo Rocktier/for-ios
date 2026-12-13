@@ -1,0 +1,266 @@
+{
+  "id": "wuhan-1911-wuchang-uprising",
+  "slug": "wuhan-1911-wuchang-uprising",
+  "title": "The Wuchang Uprising: How an Empire Ended",
+  "summary": "October 10, 1911: the moment imperial China ended in Wuhan's streets.",
+  "publishedAt": "2026-07-29T00:00:00.000Z",
+  "updatedAt": "2026-11-04T00:00:00.000Z",
+  "tags": [
+    "hankou",
+    "history"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-1911-wuchang-uprising.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-1911-wuchang-uprising-img-1.webp",
+      "alt": "The Red House memorial hall in Wuchang, where the Republic was declared on October 11, 1911"
+    },
+    {
+      "src": "images/wuhan-1911-wuchang-uprising-img-2.webp",
+      "alt": "Site of the engineering battalion in Wuchang where the first shot of the uprising was fired"
+    },
+    {
+      "src": "images/wuhan-1911-wuchang-uprising-img-3.webp",
+      "alt": "Interior of the Red House memorial hall, showing historical photographs and documents"
+    },
+    {
+      "src": "images/wuhan-1911-wuchang-uprising-img-4.webp",
+      "alt": "Shouyi Area in Wuchang around the 1911 revolutionary monuments"
+    }
+  ],
+  "lastChecked": "2026-11-04",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this history is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The chronology reflects the Hubei provincial government and local government archives, not travel blog captions.",
+        "The visit details are current only after checking the museum and venue; I do not assert what is true on a particular day without checking.",
+        "The phrase \"accidental revolution\" is closer to the point than the phrase \"planned by one hero.\" The organisers lost control almost immediately."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Why Wuhan?",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "People want a neat answer. The simple one is that Wuhan was not neat."
+    },
+    {
+      "type": "paragraph",
+      "value": "Hubei had the Hubei New Army, created by the late-Qing government to modernise China. It was made up of educated young men, not illiterate peasants, and its units were full of members of revolutionary organisations. In particular, the Literature Association (文学社) and the Revolutionary Association (共进会) had both embedded themselves in the Hubei New Army."
+    },
+    {
+      "type": "paragraph",
+      "value": "The official Hubei history explains how unsuccessful the original uprising was at being planned. The original plan was for early October. On 9 October a bomb blew up at a leased property in the Russian concession in Hankou. The police recovered the list of members, seals and documents. Arrests began in Wuhan, and the organisers found themselves forced forward by events."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-1911-wuchang-uprising-img-1.webp",
+      "caption": "The Red House memorial hall in Wuchang, where the Republic was declared on October 11, 1911"
+    },
+    {
+      "type": "heading",
+      "value": "October 9: one bomb, no time",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The Hankou bomb was not the heroic suicide scene people sometimes imagine. It was a workplace accident that became the spark."
+    },
+    {
+      "type": "paragraph",
+      "value": "Several revolutionary leaders were arrested in Wuchang, and others scattered or went into hiding. That was what happened when the state finally had the names. The Chinese revolutionaries inside Wuhan therefore faced the same pressure any shelled army does: if you wait for perfect plans, you lose."
+    },
+    {
+      "type": "paragraph",
+      "value": "The exact sequence of events from the moment the explosion occurred to the first shots has been retold in competing versions, but the core is not controversial:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The bomb detonated on 9 October.",
+        "The police retrieved the lists, seals and accounts.",
+        "By morning, arrests had moved from Hankou into Wuchang, and the network was open.",
+        "The revolutionary leaders had to act before the new wave of arrests reached them."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "October 10: the first shots",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "At around 7:00 in the evening on 10 October, troops from the Hubei New Army launched the uprising. The primary unit was the engineering battalion under the leadership of Xiong Bingkun. The official state account says that unit moved against the Chuwangtai military armoury and captured it rapidly."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-1911-wuchang-uprising-img-2.webp",
+      "caption": "Site of the engineering battalion in Wuchang where the first shot of the uprising was fired"
+    },
+    {
+      "type": "paragraph",
+      "value": "The military rising was not neatly coordinated across time and place. Reports place Wuchang in rebel hands by around early morning, and it did not stay completely quiet after that. However chaotic the night, the city held."
+    },
+    {
+      "type": "paragraph",
+      "value": "The Qing Viceroy, Ruicheng, was confronted with a revolt that had already taken the military nerve centre. Accounts differ on exactly how far he ran and how he escaped, but the official record is clear: the Viceroy's government collapsed inside the night, and on the following day the revolutionaries set up the Hubei Military Government."
+    },
+    {
+      "type": "heading",
+      "value": "Why October 10?",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The original uprising timing was meant to be around 6 October. On 9 October, the bomb exploded. By 10 October, the crowd had decided not to wait anymore. This is why 10 October became the day. Nobody chose this date; history did."
+    },
+    {
+      "type": "heading",
+      "value": "The reluctant commander",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The revolutionaries needed a figurehead the rest of the country could recognise. The best-known leader of the New Army, Li Yuanhong, was not one of them. He was a solid officer, not a revolutionary, and later accounts differ on how much he initially protested. What is consistent across sources is that he was made head of the Military Government whether he wanted to or not."
+    },
+    {
+      "type": "paragraph",
+      "value": "The role mattered. A republic could not simply be declared by workers at a barracks. It had to be recognised by foreign powers and by other provinces. Li Yuanhong gave the new regime the face it needed, whether he liked the idea or not."
+    },
+    {
+      "type": "heading",
+      "value": "The red brick",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The government office that mattered was the former Hu-guang viceroy's office, now preserved as the Xinhai Revolution Museum of Wuhan. This is the building everyone calls the \"Red Mansion\" (红楼)."
+    },
+    {
+      "type": "paragraph",
+      "value": "The building was completed in 1910, and on 11 October, the day after the uprising, a new Military Government was proclaimed inside it. A year later it was recognized across China as the end of Qing rule. The exhibit title is 《为天下先》, \"the first of all under Heaven.\""
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-1911-wuchang-uprising-img-3.webp",
+      "caption": "Interior of the Red House memorial hall, showing historical photographs and documents"
+    },
+    {
+      "type": "paragraph",
+      "value": "The interior shows the evolution from military rising to political declaration."
+    },
+    {
+      "type": "heading",
+      "value": "The battle of Yangxia",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The uprising did not mean the revolution won. The Qing did not accept the loss of Wuchang silently."
+    },
+    {
+      "type": "paragraph",
+      "value": "Between October and December 1911, the Qing used the northern army under Yuan Shikai, newer and better supplied than the revolutionary forces, to retake Hankou and Hanyang. The battle arc stretched through battles, street fires and negotiation."
+    },
+    {
+      "type": "paragraph",
+      "value": "The most important consequence was not a formal victory. It was the combination of distance, delay, trade-off and negotiation that eventually led Yuan Shikai to decide the Qing could not win, and to negotiate the transition instead."
+    },
+    {
+      "type": "heading",
+      "value": "Why this still matters",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The 1911 revolution was not an elite revolution planned from the top. It was not a clean campaign diagram. The chain was:"
+    },
+    {
+      "type": "listOrdered",
+      "items": [
+        "Xinjiang and Guangzhou planned multiple overthrows that failed.",
+        "Wuchang was the closest thing to a military institution inside the region.",
+        "The Japanese and Russian concessions were the leak.",
+        "One bomb was enough to collapse the command centre.",
+        "A new military government declared itself in the same rooms the Qing used to rule."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "Double Ten Day, October 10, is the date the whole country acknowledges, though celebrated differently on each side of the Taiwan Strait. In mainland China it is remembered as the start of the Xinhai Revolution. In Taiwan it is the national day. It is one of the few dates both sides accept, even if they argue over who built the modern country."
+    },
+    {
+      "type": "heading",
+      "value": "What you can see today",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Site | What it is | How to plan |",
+        "| Red Mansion (红楼), Xinhai Revolution Museum | 1910 former Hu-guang viceroy's office | Free with appointment; check two locations |",
+        "| Engineering Battalion site, Baishazhou | Revolutionary barracks area | Transport is not easy; use a taxi or combine with the Red Mansion |",
+        "| Chuwangtai Armoury location | Where the initial military movement was centred | Best approached as part of a historian-led route |",
+        "| Shouyi Area, near the Red Mansion | Public square and older buildings | Free and open most days |"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "The Red Mansion (汉湖北省武汉市武昌区武珞路1号) and the Museum are both free. They are different sites with different tickets; use the official visitor information before you go. Walking the area gives you the geography: hubu street, Han River, Wuchang, then East Lake. The city makes sense when you stand where the shooting started."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-1911-wuchang-uprising-img-4.webp",
+      "caption": "Shouyi Area in Wuchang around the 1911 revolutionary monuments"
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[湖北官方：辛亥首义第一枪为何在武昌打响](https://wlt.hubei.gov.cn/bmdt/ztzl/zshb/201912/t20191226_1799432.shtml)",
+        "[湖北官方：武汉辛亥革命博物馆](http://www.hubei.gov.cn/jmct/hbms/wh_9034/201206/t20120607_1695092.shtml)",
+        "[盐田档案馆：1911年10月10日武昌起义](https://www.yantian.gov.cn/ytdayszxxw/lsjt/content/post_11734985.html)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Related reading",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuchang: 1,800 Years to Revolution: the full context",
+        "Hanyang: The Iron Works That Forged Modern China: Zhang Zhidong's example",
+        "The Yellow Crane Tower: Beyond the Poem: near the same hill",
+        "Hankou: The River Port That Became China's Chicago: Hankou's role"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If something here is out of date or wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what you found. I check the official source or the operator's own notice before changing a fact, and the checked date at the top moves when I do."
+    }
+  ]
+}

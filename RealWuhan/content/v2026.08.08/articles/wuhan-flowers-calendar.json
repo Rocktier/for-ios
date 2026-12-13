@@ -1,0 +1,225 @@
+{
+  "id": "wuhan-flowers-calendar",
+  "slug": "wuhan-flowers-calendar",
+  "title": "Wuhan Flower Calendar: What's Blooming",
+  "summary": "A month-by-month guide to Wuhan's best flowers, from the cherry blossom chaos at Wuhan University to quiet osmanthus streets.",
+  "publishedAt": "2026-09-12T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "tags": [
+    "nature",
+    "season",
+    "travel"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-flowers-calendar.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-flowers-calendar-img-1.webp",
+      "alt": "Seasonal flowers in Wuhan, showing blooming trees and garden scenes across the year"
+    },
+    {
+      "src": "images/wuhan-flowers-calendar-img-2.webp",
+      "alt": "Pink plum blossoms blooming in winter at East Lake against a grey sky"
+    },
+    {
+      "src": "images/wuhan-flowers-calendar-img-3.webp",
+      "alt": "Pink cherry blossoms forming a canopy over a path at East Lake"
+    },
+    {
+      "src": "images/wuhan-flowers-calendar-img-4.webp",
+      "alt": "Pink lotus flowers blooming in an East Lake pond with green lily pads on the water"
+    },
+    {
+      "src": "images/wuhan-flowers-calendar-img-5.webp",
+      "alt": "An osmanthus branch with small golden yellow flowers"
+    }
+  ],
+  "lastChecked": "2026-11-09",
+  "bodyBlocks": [
+    {
+      "type": "paragraph",
+      "value": "Wuhan has several flowers that show up in a big way each year. Each season brings a different scent or color, and many locals notice the year by what is blooming as much as by the weather."
+    },
+    {
+      "type": "paragraph",
+      "value": "This is a seasonal guide, not a promise. Bloom timing shifts with temperature, rain, and yearly care, so check current park notices before you go."
+    },
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "This guide is based on public park and garden information plus seasonal observation checked on 2026-11-09. Bloom timing, access, tickets, opening hours, and events can vary by weather and year."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-flowers-calendar-img-1.webp",
+      "caption": "Seasonal flowers in Wuhan, showing blooming trees and garden scenes across the year"
+    },
+    {
+      "type": "heading",
+      "value": "January and February: plum blossoms",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Plum blossoms (Prunus mume) can appear while Wuhan still feels cold. East Lake has a plum garden in the northwest area, and other parks may also have winter plum displays. In colder weeks, these spots can feel calmer than the spring cherry blossom rush."
+    },
+    {
+      "type": "paragraph",
+      "value": "People who visit in winter often come for the flowers, not for a long outdoor stroll. Gardeners, photographers, and regular walkers may linger when branches are in bloom."
+    },
+    {
+      "type": "paragraph",
+      "value": "Bloom windows vary each year. Late winter into early spring is often the best bet, but exact timing depends on the weather. Bring warm layers because paths are usually outdoors. For more on the lake area, see East Lake: Wuhan's Green Heart."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-flowers-calendar-img-2.webp",
+      "caption": "Pink plum blossoms blooming in winter at East Lake against a grey sky"
+    },
+    {
+      "type": "heading",
+      "value": "March: cherry blossoms",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan University's cherry blossoms are famous, and the campus can be very crowded during peak bloom. Reservation rules, entry controls, and visiting hours can change, so check the university's current visitor notices before planning a trip."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you want a quieter experience, other cherry blossom spots around East Lake and elsewhere in Wuhan may be easier to enjoy. The same kind of spring bloom can appear in parks, riverside paths, and neighborhood plantings, often with fewer lines."
+    },
+    {
+      "type": "paragraph",
+      "value": "Cherry blossom timing is weather dependent. Mid March is sometimes close to peak in some years, but that is not guaranteed. Local blossom updates are more useful than fixed dates."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-flowers-calendar-img-3.webp",
+      "caption": "Pink cherry blossoms forming a canopy over a path at East Lake"
+    },
+    {
+      "type": "heading",
+      "value": "April: azaleas",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Azaleas can bring red, pink, and purple color to hillsides and gardens in spring. East Lake and the Wuhan Botanical Garden area are places where visitors may find planted displays. Some slopes may also show broader patches of color when conditions line up."
+    },
+    {
+      "type": "paragraph",
+      "value": "April weather can be comfortable for walking. Spring rain and temperature swings still happen, so check the forecast before you go. If you plan a flower outing, look up current garden conditions and any visitor notices. Crowds can change from day to day."
+    },
+    {
+      "type": "heading",
+      "value": "May and June: roses and early lotus",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Roses may peak in late spring, depending on the garden and the weather. Some parks plant rose beds that reward a short visit when blooms are fresh. Displays can change each year."
+    },
+    {
+      "type": "paragraph",
+      "value": "By early summer, lotus flowers can begin to appear in ponds around East Lake and other water gardens. Morning visits are often more comfortable before heat builds. Flowers may also look their best earlier in the day, but pond conditions vary."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-flowers-calendar-img-4.webp",
+      "caption": "Pink lotus flowers blooming in an East Lake pond with green lily pads on the water"
+    },
+    {
+      "type": "heading",
+      "value": "July and August: lotus in summer heat",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Lotus season often continues through Wuhan's hottest months. Ponds can look full, with open flowers, broad leaves, and later seed pods. Summer heat and humidity can be intense, so short visits, water, sun protection, and shade breaks matter."
+    },
+    {
+      "type": "paragraph",
+      "value": "Lotus is also part of local food culture. After the flowers fade, lotus roots can show up in markets and home cooking, including soups like lotus root and pork rib soup."
+    },
+    {
+      "type": "heading",
+      "value": "September and October: osmanthus",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Osmanthus usually arrives in autumn. Its scent can travel far beyond the trees. In older neighborhoods, campuses, and tree-lined streets, you may smell the tiny flowers before you spot them."
+    },
+    {
+      "type": "paragraph",
+      "value": "A walk around Hankou and the old concession streets can be pleasant when osmanthus is out. Timing varies by year, so treat early autumn as a window rather than a fixed date."
+    },
+    {
+      "type": "paragraph",
+      "value": "When osmanthus is available, some local shops and home cooks use it in cakes, syrups, or sweet preserves. Availability depends on the season and the place."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-flowers-calendar-img-5.webp",
+      "caption": "An osmanthus branch with small golden yellow flowers"
+    },
+    {
+      "type": "heading",
+      "value": "November and December: a quieter stretch",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Late autumn and early winter are usually quieter for flowers. Some parks may still have chrysanthemums or seasonal plantings, and winter jasmine can appear in places, but displays vary."
+    },
+    {
+      "type": "paragraph",
+      "value": "Plum buds may show up in late December or later, depending on the winter. Local photos and park updates are the best way to track the first signs."
+    },
+    {
+      "type": "heading",
+      "value": "Planning tips",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If flowers are your main reason to visit, stay flexible. Cherry blossoms, lotus, and osmanthus each have a season, but the best week can move. Check recent local updates, park notices, and weather before choosing a day."
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's flower moments are not limited to famous gardens. Street trees, campus paths, and neighborhood plantings can be part of the experience too."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[Wuhan University (English)](https://en.whu.edu.cn/)",
+        "[East Lake (Wuhan) on Wikipedia](https://en.wikipedia.org/wiki/East_Lake_(Wuhan))",
+        "[Wuhan Botanical Garden, Chinese Academy of Sciences](https://english.wbg.cas.cn/)",
+        "[Plum blossom (Prunus mume) on Wikipedia](https://en.wikipedia.org/wiki/Prunus_mume)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If you spot an error or outdated detail, email [showtime4ever@126.com](mailto:showtime4ever@126.com)."
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Place detail, extracted so search results and the Plan tab can push the same
+/// screen instead of duplicating the layout.
+struct PlaceDetailView: View {
+    let place: Place
+    @Environment(\.openURL) private var openURL
+    @StateObject private var tripVM = TripViewModel()
+    @StateObject private var coverResolver = PlaceCoverResolver.shared
+    @State private var showingTaxiCard = false
+    @State private var showingAddToTrip = false
+    @State private var showingMap = false
+    @State private var copiedAddress = false
+
+    private var chineseName: String {
+        place.nameZh?.isEmpty == false ? place.nameZh! : place.name
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
+                if let cover = coverResolver.coverPath(for: place) {
+                    BundledArticleImage(path: cover)
+                        .frame(height: 180)
+                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
+                }
+                Text(PlaceCategory.displayName(place.category))
+                    .font(DesignSystem.Typeface.overline)
+                    .tracking(1.2)
+                    .foregroundStyle(DesignSystem.textTertiary)
+                    .padding(.top, DesignSystem.Space.xs)
+
+                Text(place.name)
+                    .font(DesignSystem.Typeface.title2)
+                    .foregroundStyle(DesignSystem.textPrimary)
+
+                if let nameZh = place.nameZh, !nameZh.isEmpty {
+                    Text(nameZh)
+                        .font(DesignSystem.Typeface.subheadline)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                }
+
+                actionPanel
+
+                VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+                    Label(place.address, systemImage: "mappin.circle.fill")
+                        .foregroundStyle(DesignSystem.textSecondary)
+                    if let hours = place.hours, !hours.isEmpty {
+                        Label(hours, systemImage: "clock")
+                            .foregroundStyle(DesignSystem.textSecondary)
+                    }
+                    if let ticket = place.ticket, !ticket.isEmpty {
+                        Label(ticket, systemImage: "ticket")
+                            .foregroundStyle(DesignSystem.textSecondary)
+                    }
+                    if let metro = place.metro, !metro.isEmpty {
+                        Label(metro, systemImage: "tram.fill")
+                            .foregroundStyle(DesignSystem.textSecondary)
+                    }
+                    if let timeNeeded = place.timeNeeded, !timeNeeded.isEmpty {
+                        Label(timeNeeded, systemImage: "timer")
+                            .foregroundStyle(DesignSystem.textSecondary)
+                    }
+                }
+                .font(DesignSystem.Typeface.body)
+
+                if !place.paymentMethods.isEmpty {
+                    VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
+                        Text("Payment")
+                            .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignSystem.textPrimary)
+                        paymentBadges(place.paymentMethods)
+                    }
+                } else if let ticket = place.ticket, ticket.localizedCaseInsensitiveContains("free") {
+                    // Free parks, museums and campuses have no payment step at
+                    // all; inventing "Cash / Card" here would be made up data.
+                    Label("Free entry, no payment needed", systemImage: "ticket")
+                        .font(DesignSystem.Typeface.caption.weight(.medium))
+                        .foregroundStyle(DesignSystem.river)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(DesignSystem.riverSoft))
+                }
+
+                if let tip = place.localTips, !tip.isEmpty {
+                    VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
+                        Label("Local tip", systemImage: "lightbulb.fill")
+                            .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignSystem.textTertiary)
+                        Text(tip)
+                            .font(DesignSystem.Typeface.body)
+                            .foregroundStyle(DesignSystem.textSecondary)
+                    }
+                    .padding(DesignSystem.Space.lg)
+                    .nothingCard()
+                }
+
+                Button {
+                    openMaps(for: place)
+                } label: {
+                    Label("Open in Apple Maps", systemImage: "map")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .buttonStyle(.plain)
+                .tint(DesignSystem.textTertiary)
+                .background(
+                    RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
+                        .fill(DesignSystem.surfaceMuted)
+                )
+            }
+            .padding(.horizontal, DesignSystem.Space.lg)
+            .padding(.bottom, DesignSystem.Space.xxl)
+        }
+        .modernListBackground()
+        .navigationTitle(place.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .task { tripVM.loadTrips() }
+        .task { await coverResolver.loadIfNeeded() }
+        .fullScreenCover(isPresented: $showingTaxiCard) {
+            TaxiCardView(place: place)
+        }
+        .sheet(isPresented: $showingAddToTrip) {
+            AddToTripSheet(place: place, viewModel: tripVM)
+        }
+        .navigationDestination(isPresented: $showingMap) {
+            PlaceOnOfflineMapView(place: place)
+        }
+    }
+
+    // MARK: - On-the-ground actions
+
+    /// The three things a traveller needs while standing on the pavement:
+    /// show the name to a driver, paste the address into a ride-hailing app,
+    /// and put the place into today's plan.
+    private var actionPanel: some View {
+        VStack(spacing: DesignSystem.Space.sm) {
+            Button {
+                showingTaxiCard = true
+            } label: {
+                Label("Show to driver", systemImage: "car.fill")
+                    .font(DesignSystem.Typeface.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
+                            .fill(DesignSystem.accent)
+                    )
+                    .foregroundStyle(DesignSystem.textOnAccent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens a full-screen card with the Chinese name and address")
+
+            HStack(spacing: DesignSystem.Space.sm) {
+                actionButton(
+                    title: copiedAddress ? "Copied" : "Copy address",
+                    icon: copiedAddress ? "checkmark" : "doc.on.doc"
+                ) {
+                    copyAddress()
+                }
+                actionButton(title: "Add to Trip", icon: "calendar.badge.plus") {
+                    showingAddToTrip = true
+                }
+                actionButton(title: "Offline map", icon: "map") {
+                    showingMap = true
+                }
+            }
+        }
+        .padding(DesignSystem.Space.md)
+        .nothingCard()
+    }
+
+    private func actionButton(title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.body.weight(.medium))
+                Text(title)
+                    .font(DesignSystem.Typeface.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, DesignSystem.Space.sm)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                    .fill(DesignSystem.surfaceMuted)
+            )
+            .foregroundStyle(DesignSystem.textSecondary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Paste-ready Chinese for DiDi / Amap: name on the first line, full
+    /// address on the second. Matches TaxiCardView so either entry point
+    /// produces the same clipboard content.
+    private func copyAddress() {
+        let text = place.address.isEmpty ? chineseName : "\(chineseName)\n\(place.address)"
+        #if canImport(UIKit)
+        UIPasteboard.general.string = text
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        #endif
+        withAnimation { copiedAddress = true }
+        Task {
+            try? await Task.sleep(nanoseconds: 1_600_000_000)
+            withAnimation { copiedAddress = false }
+        }
+    }
+
+    @ViewBuilder
+    private func paymentBadges(_ methods: [String]) -> some View {
+        #if os(iOS)
+        FlowLayout(spacing: DesignSystem.Space.xs) {
+            ForEach(methods, id: \.self) { method in
+                badge(method)
+            }
+        }
+        #else
+        HStack(spacing: DesignSystem.Space.xs) {
+            ForEach(methods, id: \.self) { method in
+                badge(method)
+            }
+        }
+        #endif
+    }
+
+    private func badge(_ method: String) -> some View {
+        Text(method)
+            .font(DesignSystem.Typeface.caption2.weight(.medium))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                Capsule()
+                    .fill(DesignSystem.surfaceMuted)
+            )
+            .foregroundStyle(DesignSystem.textSecondary)
+    }
+
+    /// Uses coordinates when available (more reliable inside China), falls back
+    /// to a name search.
+    private func openMaps(for place: Place) {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "maps.apple.com"
+
+        var queryItems: [URLQueryItem] = []
+        if let coord = place.coordinate {
+            queryItems.append(URLQueryItem(name: "ll", value: "\(coord.latitude),\(coord.longitude)"))
+        }
+        if let encoded = place.name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+            queryItems.append(URLQueryItem(name: "q", value: encoded))
+        }
+        components.queryItems = queryItems
+
+        if let url = components.url {
+            openURL(url)
+        }
+    }
+}
+
+/// One-place offline map. Pushed from the detail screen so "Offline map" never
+/// hands the traveller off to a network map.
+struct PlaceOnOfflineMapView: View {
+    let place: Place
+
+    var body: some View {
+        WuhanOfflineMapView(places: [place], focus: place) { _ in }
+            .ignoresSafeArea(edges: .bottom)
+            .navigationTitle(place.name)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}

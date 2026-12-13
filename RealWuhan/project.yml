@@ -1,0 +1,109 @@
+name: RealWuhan
+options:
+  bundleIdPrefix: app.realwuhan
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: false
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "22"
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+    ENABLE_PREVIEWS: "YES"
+    ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: "YES"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "Apple Development"
+    DEVELOPMENT_TEAM: 7384875SK5
+targets:
+  RealWuhan:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/RealWuhan
+      - RealWuhan/Info.plist
+      - RealWuhan/PrivacyInfo.xcprivacy
+      - RealWuhan/Assets.xcassets
+      - content
+      - path: scripts/map
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: Frameworks/MapLibre.xcframework
+        embed: true
+    info:
+      path: RealWuhan/Info.plist
+      properties:
+        CFBundleIconName: AppIcon
+        # XcodeGen rewrites this plist on every generate, so the version has to
+        # be expressed as build-setting references here rather than hardcoded.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Shows how far each place is from you and sorts nearby places first. Location is read once on request and is never transmitted.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.realwuhan.offline
+        PRODUCT_NAME: RealWuhan
+        DEVELOPMENT_ASSET_PATHS: RealWuhan
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: RealWuhan/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "NO"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "NO"
+        SWIFT_INSTALL_MODULES: "NO"
+      configs:
+        # The release archive must be signed with the distribution identity;
+        # the base setting above keeps Debug on Apple Development.
+        Release:
+          CODE_SIGN_IDENTITY: "Apple Distribution"
+    scheme:
+      shared: true
+      testTargets:
+        - RealWuhanTests
+        - RealWuhanUITests
+
+  RealWuhanTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/RealWuhanTests
+    dependencies:
+      - target: RealWuhan
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.realwuhan.offline.tests
+        PRODUCT_NAME: RealWuhanTests
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: ""
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/RealWuhan.app/RealWuhan"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  RealWuhanUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests/RealWuhanUITests
+    dependencies:
+      - target: RealWuhan
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.realwuhan.offline.uitests
+        PRODUCT_NAME: RealWuhanUITests
+        TEST_TARGET_NAME: RealWuhan
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: ""
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: "NO"
+        SKIP_INSTALL: "YES"
+

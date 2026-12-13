@@ -1,0 +1,196 @@
+{
+  "id": "china-address-cards-for-drivers",
+  "slug": "china-address-cards-for-drivers",
+  "title": "Address Cards for Taxi Drivers in China",
+  "summary": "How to tell a Chinese taxi driver where to go without speaking Chinese: hotel cards, app pins, a Wuhan destination table in Chinese characters, and key phrases.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "practical",
+    "transport",
+    "foreigner"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/china-address-cards-for-drivers.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/china-address-cards-for-drivers-img-1.webp",
+      "alt": "Hotel room key cards from a Chinese hotel"
+    },
+    {
+      "src": "images/china-address-cards-for-drivers-img-2.webp",
+      "alt": "A Wuhan Metro station platform"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The recurring advice in traveller communities, show the name in Chinese characters rather than speaking English, confirmed across the r/travelchina threads and mistake lists collected on 2026-11-15.",
+        "The pickup phrases that actually get used at the curb, from the DiDi guides for foreign riders.",
+        "The Wuhan destination table below is written for this city specifically; the method works in any Chinese city."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The problem, in one line",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Most taxi drivers in Wuhan do not read English, and the romanised names you will find in guidebooks, Hubu Alley, Reganmian, Tianhe Airport, do not tell a driver anything. The fix is to show, not say: a written Chinese name, a map pin, or a hotel card ends the conversation in two seconds."
+    },
+    {
+      "type": "heading",
+      "value": "Method one: the hotel card",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "On check-in, ask the front desk for a business card or a written slip with the hotel's Chinese name and address. Keep it in your passport or phone case. Every time you leave, hand it to the driver: 到这里, \"to here\". For the return trip, the hotel can also write down the places you plan to visit."
+    },
+    {
+      "type": "paragraph",
+      "value": "This is the original, offline, battery-proof method, and it still beats everything when your phone is dead or the network is congested."
+    },
+    {
+      "type": "image",
+      "value": "images/china-address-cards-for-drivers-img-1.webp",
+      "caption": "Hotel room key cards from a Chinese hotel"
+    },
+    {
+      "type": "heading",
+      "value": "Method two: the app pin",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The map apps let you drop a pin and show the driver the destination in Chinese:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Open Amap or Baidu Maps, search the sight by its English or Chinese name, and tap the destination.",
+        "Show the screen to the driver, the Chinese name and a route are right there.",
+        "If the driver calls you because he cannot find the pickup point, say 我在门口, \"I'm at the entrance\", or name the nearest landmark."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "DiDi's app also accepts English destination entry, and its map pin does the same job. The app setup guide covers the installation and login quirks, and the taxi and DiDi guide covers the ride types and fares."
+    },
+    {
+      "type": "heading",
+      "value": "Method three: the screenshot",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Screenshot the Chinese name of any restaurant, museum or hotel from a map app, a review site or the venue's own listing, and keep the screenshots in a dedicated album. Offline, the album still shows the characters, no network needed at drop-off time."
+    },
+    {
+      "type": "heading",
+      "value": "The Wuhan destination table",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Copy this table into your phone notes, or screenshot it. Every entry is a real, driver-readable destination in Wuhan:"
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Destination | Chinese | Pinyin |",
+        "| Yellow Crane Tower | 黄鹤楼 | Huánghè Lóu |",
+        "| Hubei Provincial Museum | 湖北省博物馆 | Húběi Shěng Bówùguǎn |",
+        "| East Lake Greenway | 东湖绿道 | Dōnghú Lǜdào |",
+        "| Jianghan Road Pedestrian Street | 江汉路步行街 | Jiānghàn Lù Bùxíngjiē |",
+        "| Hankou Riverside (the Bund) | 汉口江滩 | Hànkǒu Jiāngtān |",
+        "| Hubu Alley | 户部巷 | Hùbù Xiàng |",
+        "| Tanhualin | 昙华林 | Tánhuálín |",
+        "| Chu River Han Street | 楚河汉街 | Chǔhé Hàn Jiē |",
+        "| Guiyuan Temple | 归元寺 | Guīyuán Sì |",
+        "| Wuhan University | 武汉大学 | Wǔhàn Dàxué |",
+        "| Optics Valley Square | 光谷广场 | Guānggǔ Guǎngchǎng |",
+        "| Tianhe International Airport | 天河国际机场 | Tiānhé Guójì Jīchǎng |",
+        "| Hankou Railway Station | 汉口火车站 | Hànkǒu Huǒchē Zhàn |",
+        "| Wuhan Railway Station | 武汉火车站 | Wǔhàn Huǒchē Zhàn |",
+        "| Wuchang Railway Station | 武昌火车站 | Wǔchāng Huǒchē Zhàn |",
+        "| Wuhan International Convention Center | 武汉国际会展中心 | Wǔhàn Guójì Huìzhǎn Zhōngxīn |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The phrases that finish the ride",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Four short lines cover the end of any trip, and the survival language guide has the full set:"
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Situation | Chinese | Pinyin |",
+        "| I'm at the entrance | 我在门口 | Wǒ zài ménkǒu |",
+        "| Go straight | 直走 | Zhí zǒu |",
+        "| Turn left / right | 左转 / 右转 | Zuǒ zhuǎn / Yòu zhuǎn |",
+        "| Stop here | 在这里停 | Zài zhèlǐ tíng |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Two habits that make it work",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Check the destination name before you leave: sights sometimes share a name with a mall, and the pin solves it only if you picked the right one."
+      ]
+    },
+    {
+      "type": "image",
+      "value": "images/china-address-cards-for-drivers-img-2.webp",
+      "caption": "A Wuhan Metro station platform"
+    },
+    {
+      "type": "list",
+      "items": [
+        "For the airport and railway stations, arrive with time to spare, the driver will take the expressway, and the airport transfer guide lists what each route should cost so the meter holds no surprises."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Traveller mistake lists and city guides, including the show-the-characters-to-the-driver method: https://www.trip.com/moments/hubei-100067-1744902-chinaadventures",
+        "DiDi rider guides for foreigners (pickup phrases, in-app chat limits, English destination entry): https://chinaneighbor.com/es/guide/transport/didi-for-foreigners-guide-2026/ and https://letstraveltochina.com/how-to-use-didi-app-in-china/",
+        "Wuhan destination names as used in this site's own transport and sight guides: https://realwuhan.com/posts/wuhan-transportation-guide.html"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a Chinese name, pinyin spelling or phrase here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and the correction. The table is checked against the city's own signage and transport pages; I re-verify before updating."
+    }
+  ]
+}

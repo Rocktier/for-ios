@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealWuhan — UI 现代化设计稿（首页 + 文章页）</title>
+<style>
+  /* ============================================================
+     RealWuhan UI refresh — 保留暖纸+赤陶品牌色，升级层次/圆角/阴影/排版
+     Tokens 与线上一致，仅按 top-3 标准微调
+     ============================================================ */
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --ink: #1C1E25;
+    --body: #4A4540;
+    --muted: rgba(60,60,67,0.62);
+    --faint: rgba(60,60,67,0.42);
+    --accent: #A13A2A;
+    --accent-hover: #8A2F22;
+    --accent-soft: rgba(161,58,42,0.08);
+    --line: rgba(60,60,67,0.12);
+    --tint: #F0EBE2;
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px;
+    --shadow-1: 0 1px 2px rgba(28,30,37,0.05), 0 4px 16px rgba(28,30,37,0.06);
+    --shadow-2: 0 2px 6px rgba(28,30,37,0.07), 0 16px 40px rgba(28,30,37,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #E9EAEF; font-family: -apple-system, "SF Pro Text", "PingFang SC", "Noto Sans", sans-serif; color: var(--body); padding: 44px; display: flex; flex-wrap: wrap; gap: 44px; align-items: flex-start; }
+  .pt { width: 100%; font-size: 20px; font-weight: 600; color: #3A3D45; }
+  .pt small { display: block; font-size: 13px; color: #7A7E88; font-weight: 400; margin-top: 4px; }
+
+  .frame { background: var(--bg); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 70px rgba(20,24,40,0.22); flex: 0 0 auto; }
+  .frame.desktop { width: 1180px; }
+  .frame.mobile { width: 375px; }
+  .frame.dark { --bg:#1C1B19; --card:#26251F; --ink:#F2EDE4; --body:#D8D2C8; --muted:rgba(216,210,200,0.62); --faint:rgba(216,210,200,0.42); --accent:#C75A42; --accent-hover:#D96A50; --accent-soft:rgba(199,90,66,0.16); --line:rgba(255,255,255,0.10); --tint:#2A2825; }
+
+  /* ===== 通用组件 ===== */
+  .nav { display: flex; align-items: center; gap: 26px; padding: 16px 40px; background: var(--bg); border-bottom: 1px solid var(--line); position: relative; z-index: 3; }
+  .logo { font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; }
+  .logo em { font-style: normal; color: var(--accent); }
+  .nav a.link { font-size: 14px; font-weight: 500; color: var(--body); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 2px solid transparent; }
+  .nav a.link:hover { color: var(--accent); }
+  .nav a.link.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav .sp { flex: 1; }
+  .nav .search { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--faint); background: var(--tint); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; }
+  .nav svg { width: 15px; height: 15px; }
+
+  .hero { position: relative; height: 430px; overflow: hidden; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,22,30,0.12) 0%, rgba(20,22,30,0.28) 55%, rgba(250,247,242,1) 100%); }
+  .hero .kick { position: absolute; left: 40px; bottom: 88px; font-size: 12px; font-weight: 700; letter-spacing: 2.2px; color: #fff; text-transform: uppercase; opacity: 0.92; }
+  .hero h1 { position: absolute; left: 40px; bottom: 26px; font-size: 44px; line-height: 1.08; letter-spacing: -1px; color: #fff; font-weight: 700; max-width: 760px; text-shadow: 0 2px 24px rgba(0,0,0,0.35); }
+  .hero h1 em { font-style: normal; color: #F5C542; }
+
+  .startHere { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 16px; padding: 26px 40px 8px; }
+  .sh-main { grid-row: span 2; background: var(--ink); color: #F2EDE4; border-radius: var(--r-lg); padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .sh-main .t { font-size: 20px; font-weight: 700; color: #fff; }
+  .sh-main p { font-size: 14px; line-height: 1.65; color: rgba(242,237,228,0.8); }
+  .sh-main a { color: #F5C542; font-size: 14px; font-weight: 600; text-decoration: none; margin-top: auto; }
+  .sh { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow-1); transition: transform .18s ease, box-shadow .18s ease; }
+  .sh:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .sh .k { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+  .sh .t { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .sh p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  .wrap { padding: 26px 40px 60px; }
+  .h2row { display: flex; align-items: baseline; gap: 14px; margin: 26px 0 16px; }
+  .h2row h2 { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: -0.4px; }
+  .h2row a { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .pcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-1); transition: transform .18s ease, box-shadow .18s ease; }
+  .pcard:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
+  .pcard img { width: 100%; height: 168px; object-fit: cover; display: block; }
+  .pcard .pad { padding: 16px 18px 18px; }
+  .pcard .cat { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--accent); text-transform: uppercase; }
+  .pcard .t { font-size: 17px; font-weight: 600; color: var(--ink); margin: 6px 0 6px; line-height: 1.35; }
+  .pcard p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  .qf { background: var(--tint); border-radius: var(--r-md); padding: 18px 20px; margin: 18px 0; }
+  .qf .t { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  .qf table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .qf td { padding: 5px 0; vertical-align: top; }
+  .qf td:first-child { color: var(--muted); width: 110px; }
+  .qf td:last-child { color: var(--ink); font-weight: 500; }
+
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px 18px; margin: 18px 0; box-shadow: var(--shadow-1); }
+  .toc .t { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  .toc a { display: block; font-size: 13.5px; color: var(--body); text-decoration: none; padding: 3px 0; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.d3 { padding-left: 14px; color: var(--muted); }
+
+  .body { font-size: 17px; line-height: 1.72; color: var(--body); }
+  .body p { margin-bottom: 16px; }
+  .body h2 { font-size: 25px; font-weight: 700; color: var(--ink); letter-spacing: -0.4px; margin: 30px 0 12px; }
+  .body a { color: var(--accent); font-weight: 500; }
+
+  .rel { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .rel .r { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; font-size: 14px; font-weight: 600; color: var(--ink); box-shadow: var(--shadow-1); }
+  .rel .r span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+
+  .ft { border-top: 1px solid var(--line); padding: 26px 40px 40px; display: flex; gap: 40px; font-size: 13px; color: var(--muted); background: var(--tint); }
+  .ft b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 8px; }
+  .ft a { display: block; color: var(--muted); text-decoration: none; padding: 2px 0; }
+</style>
+</head>
+<body>
+<h1 class="pt">RealWuhan — UI 现代化设计稿（top-3 标准：Apple 质感 × Airbnb 浏览动线 × LP 内容结构）
+  <small>保留暖纸底 #FAF7F2 与赤陶强调色 #A13A2A；升级：16px 卡片圆角 + 分层阴影 + hover 上浮、Start-here 导引、文章页 Quick Facts + TOC、导航文字标签、底部信息架构。文件：preview/ui-redesign.html</small></h1>
+
+<!-- ==================== HOME · desktop ==================== -->
+<div class="frame desktop">
+  <div class="nav">
+    <div class="logo">Real <em>Wuhan</em></div>
+    <a class="link on" href="#">Posts</a>
+    <a class="link" href="#">Tags</a>
+    <a class="link" href="#">About</a>
+    <span class="sp"></span>
+    <span class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search</span>
+  </div>
+  <div class="hero">
+    <img src="../武汉对外/public/images/posts/yellow-crane-tower/yellow-crane-tower-sunset-hero.webp" alt="">
+    <div class="veil"></div>
+    <div class="kick">Wuhan, China · Local's Guide</div>
+    <h1>The city between two rivers, <em>beyond the guidebooks</em></h1>
+  </div>
+  <div class="startHere">
+    <div class="sh-main">
+      <div class="k">Start here</div>
+      <div class="t">First time in Wuhan?</div>
+      <p>Three days covers the tower, the rivers, the food streets and the museums. The itinerary below is written by a resident — with the tickets, prices and metro exits checked.</p>
+      <a href="#">Read the 3-day itinerary →</a>
+    </div>
+    <div class="sh">
+      <div class="k">Visa & entry</div>
+      <div class="t">240-hour visa-free transit</div>
+      <p>57 nationalities can enter Wuhan visa-free for ten days. Check the rules and the airport flow.</p>
+    </div>
+    <div class="sh">
+      <div class="k">Money</div>
+      <div class="t">Paying without cash</div>
+      <p>How foreign cards work with Alipay and WeChat — fees, limits and the cash fallback.</p>
+    </div>
+    <div class="sh">
+      <div class="k">Survival</div>
+      <div class="t">The small stuff</div>
+      <p>Tap water, tissues, plugs, pharmacies — the details daily life runs on.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="h2row"><h2>Latest from Wuhan</h2><a href="#">All posts →</a></div>
+    <div class="grid3">
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/wuhan-metro-guide/地铁-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Transport · Guide</div>
+          <div class="t">Using Apps in China: A Setup Guide</div>
+          <p>The five apps that make China work — Alipay, WeChat, DiDi, 12306 and Amap — set up with a foreign passport.</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/paying-in-china/payguide-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Money · Guide</div>
+          <div class="t">Paying in China: Cards, Cash and Fees</div>
+          <p>Foreign card fees and limits, where cash still wins, and the banking history hiding in Hankou.</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/china-survival-details/survdetail-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Daily life · Guide</div>
+          <div class="t">China Survival Details</div>
+          <p>Water, toilets, plugs, pharmacies — the small stuff daily life runs on.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft">
+    <div><b>Real Wuhan</b>A local's guide to Wuhan — food, culture, travel.<br>© 2026 Raymond Dang</div>
+    <div><b>Site</b><a href="#">Posts</a><a href="#">Tags</a><a href="#">About</a><a href="#">Archives</a></div>
+    <div><b>Trust</b><a href="#">Editorial policy</a><a href="#">Corrections</a><a href="#">Privacy</a></div>
+  </div>
+</div>
+
+<!-- ==================== ARTICLE · desktop ==================== -->
+<div class="frame desktop">
+  <div class="nav">
+    <div class="logo">Real <em>Wuhan</em></div>
+    <a class="link" href="#">Posts</a>
+    <a class="link" href="#">Tags</a>
+    <a class="link" href="#">About</a>
+    <span class="sp"></span>
+    <span class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search</span>
+  </div>
+  <div class="wrap" style="display:grid; grid-template-columns: 220px minmax(0,760px); gap:40px; justify-content:center; padding-top:34px;">
+    <aside>
+      <div class="toc" style="position:sticky; top:24px;">
+        <div class="t">On this page</div>
+        <a href="#">What this guide is based on</a>
+        <a href="#" class="d3">Sources and verification</a>
+        <a href="#">Getting there</a>
+        <a href="#" class="d3">From Tianhe Airport</a>
+        <a href="#">The metro system</a>
+        <a href="#">Taxis and ride-hailing</a>
+        <a href="#">The Yangtze ferry</a>
+        <a href="#">Quick facts</a>
+      </div>
+      <div class="qf" style="margin-top:16px;">
+        <div class="t">Quick facts</div>
+        <table>
+          <tr><td>Best time</td><td>Oct – Nov</td></tr>
+          <tr><td>Metro</td><td>Lines 2 / 5 / 8</td></tr>
+          <tr><td>Tower ticket</td><td>¥70 adult</td></tr>
+          <tr><td>Museum</td><td>Free, book 5 days ahead</td></tr>
+          <tr><td>Days needed</td><td>2 – 3</td></tr>
+        </table>
+      </div>
+    </aside>
+    <div>
+      <div class="cp" style="font-size:12px;font-weight:600;letter-spacing:1.2px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;">Guides · Transport</div>
+      <div style="font-size:32px;font-weight:700;color:var(--ink);letter-spacing:-0.5px;line-height:1.2;">Getting around Wuhan: metro, taxis, ferries and the airport</div>
+      <div class="row" style="display:flex;gap:8px;align-items:center;margin:12px 0 22px;font-size:13px;color:var(--muted);">
+        <span>By Raymond Dang</span><span>·</span><span>Updated Nov 4, 2026</span><span>·</span><span>11 min read</span>
+      </div>
+      <div class="body">
+        <p>Wuhan is bigger than most visitors expect: three towns separated by two rivers, stitched together by one of the largest metro networks in China. This guide covers the ways that matter — from Tianhe Airport into the city, the metro lines you will actually use, taxis, and the ferries that make the river part of the trip.</p>
+        <h2>From the airport</h2>
+        <p>Tianhe Airport sits north of the city. Metro Line 2 runs from the Ground Transportation Center under Terminal 3 straight through Hankou; the intercity train reaches Hankou Station in twelve minutes for ¥7, and taxis cover the same run in 30-40 minutes.</p>
+        <h2>The metro system</h2>
+        <p>Trains are modern, signage is bilingual, and fares are distance-based. Lines 2, 4 and 8 carry most of the trips a visitor will make.</p>
+      </div>
+      <div class="toc" style="margin-top:24px;">
+        <div class="t">Keep reading</div>
+        <a href="#">Using Apps in China: A Setup Guide</a>
+        <a href="#">Paying in China: Cards, Cash and Fees</a>
+        <a href="#">The Wuhan Metro guide</a>
+      </div>
+    </div>
+  </div>
+  <div class="ft">
+    <div><b>Real Wuhan</b>A local's guide to Wuhan — food, culture, travel.<br>© 2026 Raymond Dang</div>
+    <div><b>Site</b><a href="#">Posts</a><a href="#">Tags</a><a href="#">About</a><a href="#">Archives</a></div>
+    <div><b>Trust</b><a href="#">Editorial policy</a><a href="#">Corrections</a><a href="#">Privacy</a></div>
+  </div>
+</div>
+
+<!-- ==================== HOME · mobile (dark) ==================== -->
+<div class="frame mobile dark" style="--bg:#1C1B19; --card:#26251F; --ink:#F2EDE4; --body:#D8D2C8; --muted:rgba(216,210,200,0.62); --faint:rgba(216,210,200,0.42); --accent:#C75A42; --accent-hover:#D96A50; --accent-soft:rgba(199,90,66,0.16); --line:rgba(255,255,255,0.10); --tint:#2A2825;">
+  <div class="nav" style="padding:14px 20px;">
+    <div class="logo">Real <em>Wuhan</em></div>
+    <span class="sp"></span>
+    <span class="search" style="padding:8px 12px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+  </div>
+  <div class="hero" style="height:300px;">
+    <img src="../武汉对外/public/images/posts/yellow-crane-tower/yellow-crane-tower-sunset-hero.webp" alt="">
+    <div class="veil"></div>
+    <div class="kick">Wuhan, China</div>
+    <h1 style="font-size:30px;">The city between two rivers, <em>beyond the guidebooks</em></h1>
+  </div>
+  <div class="startHere" style="grid-template-columns:1fr; padding:20px 20px 6px; gap:12px;">
+    <div class="sh-main" style="grid-row:auto;">
+      <div class="k">Start here</div>
+      <div class="t">First time in Wuhan?</div>
+      <p>Three days covers the tower, the rivers, the food streets and the museums.</p>
+      <a href="#">Read the 3-day itinerary →</a>
+    </div>
+  </div>
+  <div class="wrap" style="padding:16px 20px 40px;">
+    <div class="h2row" style="margin:10px 0 14px;"><h2 style="font-size:20px;">Latest from Wuhan</h2></div>
+    <div class="grid3" style="grid-template-columns:1fr; gap:14px;">
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/wuhan-metro-guide/地铁-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Transport · Guide</div>
+          <div class="t">Using Apps in China: A Setup Guide</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/paying-in-china/payguide-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Money · Guide</div>
+          <div class="t">Paying in China: Cards, Cash and Fees</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft" style="padding:20px;">
+    <div><b>Real Wuhan</b>© 2026 Raymond Dang</div>
+  </div>
+</div>
+
+<!-- ==================== SPEC ==================== -->
+<div class="spec" style="max-width:780px;">
+  <h1 class="pt" style="margin-bottom:14px;">改动清单（全部可落进现有 Astro/Tailwind）</h1>
+  <div class="card" style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-1);">
+    <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+      <tr style="color:#7A7E88;text-align:left;"><th style="padding:8px;">项</th><th style="padding:8px;">现状</th><th style="padding:8px;">提案</th></tr>
+      <tr><td style="padding:8px;">卡片圆角</td><td style="padding:8px;">4 / 6 / 8px</td><td style="padding:8px;"><b>16px 卡片 · 12px 内件 · 图片同圆角</b>，配 0 1px 2px + 0 16px 40px 双层阴影</td></tr>
+      <tr><td style="padding:8px;">首页结构</td><td style="padding:8px;">Featured + Latest</td><td style="padding:8px;">新增 <b>Start here</b> 导引（1 大 3 小：第一次来 / 签证 / 支付 / 生存细节）</td></tr>
+      <tr><td style="padding:8px;">Hero</td><td style="padding:8px;">无图纯文字</td><td style="padding:8px;">真实官网照片 + 大标题压角，底部渐变入纸色</td></tr>
+      <tr><td style="padding:8px;">文章页</td><td style="padding:8px;">TOC 已上线（今天）</td><td style="padding:8px;">TOC + Quick Facts 盒改<b>浅陶底色</b>，与本文一致</td></tr>
+      <tr><td style="padding:8px;">导航</td><td style="padding:8px;">Archives/Search 纯图标</td><td style="padding:8px;">全部图标 + 文字，当前页加赤陶下划线</td></tr>
+      <tr><td style="padding:8px;">深色模式</td><td style="padding:8px;">已有</td><td style="padding:8px;">保留，卡片换 #26251F，边框白 10%</td></tr>
+    </table>
+  </div>
+  <div class="note" style="margin-top:16px;">
+    <b>不动的部分：</b>品牌色（暖纸 + 赤陶）、系统字体栈、内容结构、SEO 组件。改动只涉及圆角/阴影/间距/图片处理与两个新板块，一天内可全部落进 Astro。
+  </div>
+</div>
+</body>
+</html>

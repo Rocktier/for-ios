@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealWuhan — Glass (毛玻璃) Design Mockup</title>
+<style>
+  /* ============================================================
+     RealWuhan glass-effect study — ONE screen (Places), light + dark.
+     Swift mapping:
+       glass card   -> .ultraThinMaterial (iOS 15+) / glassEffect (iOS 26)
+       blur radii   -> backdrop-filter values below
+       hairline     -> 0.5px stroke, white @ 60% (light) / white @ 12% (dark)
+     ============================================================ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E9EAEF; color: #111114;
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", sans-serif;
+    display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; align-items: flex-start;
+  }
+  .pt { width: 100%; font-size: 20px; font-weight: 600; color: #3A3D45; }
+  .pt small { display: block; font-size: 13px; color: #7A7E88; font-weight: 400; margin-top: 4px; }
+
+  .phone { width: 375px; height: 812px; border-radius: 46px; border: 10px solid #1c1c1e;
+    overflow: hidden; position: relative; flex: 0 0 auto; box-shadow: 0 30px 80px rgba(20,24,40,.35);
+    background: #F4F5F7; }
+  .phone.dark { background: #0E0F11; }
+  .sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 13px; font-weight: 600; position: relative; z-index: 5; }
+  .light .sb { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+  .dark .sb  { color: #fff; }
+
+  /* photo backdrop (real website asset) */
+  .hero { position: absolute; top: 0; left: 0; right: 0; height: 380px;
+    background: url('../武汉对外/public/images/posts/yellow-crane-tower/yellow-crane-tower-sunset-hero.webp') center/cover no-repeat; }
+  .dark .hero { opacity: 0.55; }
+  .hero::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.05) 55%, var(--bg) 100%); }
+  .light .hero::after { background: linear-gradient(180deg, rgba(0,0,0,0.10) 40%, rgba(244,245,247,1) 100%); }
+
+  .ct { position: relative; z-index: 2; height: calc(100% - 44px); overflow-y: auto; padding: 0 20px 120px; }
+  .nt { font-size: 34px; font-weight: 700; padding: 14px 4px 16px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  .dark .nt { text-shadow: none; }
+
+  /* ===== glass recipes ===== */
+  .glass { border-radius: var(--r, 24px); position: relative;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 8px 28px rgba(24,32,52,0.14), inset 0 0.5px 0 rgba(255,255,255,0.85);
+    border: 0.5px solid rgba(255,255,255,0.65); }
+  .dark .glass { background: rgba(22,23,27,0.55);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.5), inset 0 0.5px 0 rgba(255,255,255,0.14);
+    border: 0.5px solid rgba(255,255,255,0.14); }
+  .glass.thin { background: rgba(255,255,255,0.38); backdrop-filter: blur(16px) saturate(160%); }
+  .dark .glass.thin { background: rgba(22,23,27,0.42); }
+  .glass.strong { background: rgba(255,255,255,0.72); backdrop-filter: blur(32px) saturate(200%); }
+  .dark .glass.strong { background: rgba(22,23,27,0.72); }
+
+  /* floating glass tab bar (capsule) */
+  .tabglass { position: absolute; left: 50%; transform: translateX(-50%); bottom: 26px;
+    width: 320px; height: 62px; border-radius: 999px; z-index: 6;
+    display: flex; justify-content: space-around; align-items: center;
+    background: rgba(255,255,255,0.62); backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%);
+    box-shadow: 0 12px 32px rgba(24,32,52,0.22), inset 0 0.5px 0 rgba(255,255,255,0.9);
+    border: 0.5px solid rgba(255,255,255,0.75); }
+  .dark .tabglass { background: rgba(20,21,26,0.62); box-shadow: 0 12px 32px rgba(0,0,0,0.55), inset 0 0.5px 0 rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.14); }
+  .tabglass div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; font-weight: 500; color: #7A7E88; }
+  .tabglass svg { width: 21px; height: 21px; }
+  .tabglass .on { color: #104FAC; font-weight: 600; }
+  .dark .tabglass .on { color: #8FB3F0; }
+
+  /* glass offline banner */
+  .banner { position: absolute; top: 54px; left: 20px; right: 20px; z-index: 6;
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 16px;
+    background: rgba(255,255,255,0.5); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%);
+    border: 0.5px solid rgba(255,255,255,0.6); font-size: 12px; font-weight: 500; color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,.4); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+  .dark .banner { background: rgba(20,21,26,0.55); border-color: rgba(255,255,255,0.14); color: #fff; text-shadow: none; }
+  .banner svg { width: 14px; height: 14px; color: #FF9500; }
+
+  /* search pill */
+  .search { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.5); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%);
+    border: 0.5px solid rgba(255,255,255,0.6); font-size: 14px; color: #6E727A; margin-bottom: 16px; }
+  .dark .search { background: rgba(20,21,26,0.5); border-color: rgba(255,255,255,0.14); color: #9BA0A8; }
+  .search svg { width: 15px; height: 15px; color: #104FAC; }
+  .dark .search svg { color: #8FB3F0; }
+
+  /* content bits inside glass cards */
+  .pcard { padding: 16px; margin-bottom: 14px; }
+  .pcard .nm { font-size: 16px; font-weight: 600; color: #111114; }
+  .dark .pcard .nm { color: #fff; }
+  .pcard .zh { font-size: 11px; color: rgba(60,60,67,0.55); margin-top: 2px; }
+  .dark .pcard .zh { color: rgba(255,255,255,0.5); }
+  .pcard .meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(60,60,67,0.72); margin-top: 8px; }
+  .dark .pcard .meta { color: rgba(255,255,255,0.72); }
+  .pcard .meta svg { width: 13px; height: 13px; color: #104FAC; }
+  .dark .pcard .meta svg { color: #8FB3F0; }
+  .pcard .tip { font-size: 11px; color: rgba(60,60,67,0.55); margin-top: 6px; line-height: 1.4; }
+  .dark .pcard .tip { color: rgba(255,255,255,0.5); }
+  .km { margin-left: auto; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(16,79,172,0.10); color: #104FAC; font-weight: 500; }
+  .dark .km { background: rgba(143,179,240,0.16); color: #8FB3F0; }
+
+  .sect { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #7A7E88; margin: 20px 4px 8px; }
+
+  /* spec table */
+  .spec { max-width: 780px; }
+  .spec table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 16px; overflow: hidden; }
+  .spec th { text-align: left; padding: 10px 12px; background: #F0F1F4; color: #3A3D45; }
+  .spec td { padding: 10px 12px; border-top: 1px solid rgba(60,60,67,0.1); color: #3A3D45; }
+  .spec code { background: rgba(60,60,67,0.08); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+  .note { max-width: 780px; font-size: 14px; line-height: 1.65; color: #3A3D45; margin-top: 8px; }
+  .note b { color: #111114; }
+</style>
+</head>
+<body>
+<h1 class="pt">RealWuhan — 毛玻璃（Glass / Material）设计稿 · 一屏（Places）
+  <small>SwiftUI 映射：卡片 = <code style="background:rgba(60,60,67,0.08);padding:1px 6px;border-radius:5px;">.ultraThinMaterial</code>；搜索/横幅 = <code style="background:rgba(60,60,67,0.08);padding:1px 6px;border-radius:5px;">.thinMaterial</code>；Tab 栏 = <code style="background:rgba(60,60,67,0.08);padding:1px 6px;border-radius:5px;">.regularMaterial</code> 胶囊悬浮。背景用真实官网图（黄鹤楼日落）以验证透出效果。</small></h1>
+
+<!-- ==================== LIGHT ==================== -->
+<div class="phone light">
+  <div class="hero"></div>
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9.5C8 5 16 5 21 9.5"/><path d="M6.5 13c3.2-2.8 7.8-2.8 11 0"/><path d="M10 16.4c1.2-1 2.8-1 4 0"/><path d="M4 4l16 16"/></svg>Offline — showing bundled places</div>
+  <div class="ct">
+    <div class="nt">Places</div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search places</div>
+
+    <div class="sect">Near you</div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Yellow Crane Tower</div><div class="zh">黄鹤楼</div></div>
+        <span class="km">2.1 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Day entry 08:30-18:00 · ¥70</div>
+      <div class="tip">Buy tickets early and go at sunset for skyline views.</div>
+    </div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Hubei Provincial Museum</div><div class="zh">湖北省博物馆</div></div>
+        <span class="km">3.4 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Weekdays 9:00-17:30 · Mon closed</div>
+      <div class="tip">Book 5 days ahead on official channels; bring passport/ID.</div>
+    </div>
+
+    <div class="sect">All places</div>
+    <div class="glass thin pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">East Lake</div><div class="zh">东湖</div></div>
+        <span class="km">4.0 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Greenway open all day · free</div>
+      <div class="tip">Use the cycling path near Luojiashan entrance.</div>
+    </div>
+    <div class="glass thin pcard">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Jiqing Street</div><div class="zh">吉庆街</div></div>
+        <span class="km">1.2 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Late night · street prices</div>
+      <div class="tip">Night counterpart to Hubu Alley: 老通城, 四季美, 蔡林记.</div>
+    </div>
+  </div>
+  <div class="tabglass">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/></svg>Plan</div>
+  </div>
+</div>
+
+<!-- ==================== DARK (same screen) ==================== -->
+<div class="phone dark">
+  <div class="hero"></div>
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9.5C8 5 16 5 21 9.5"/><path d="M6.5 13c3.2-2.8 7.8-2.8 11 0"/><path d="M10 16.4c1.2-1 2.8-1 4 0"/><path d="M4 4l16 16"/></svg>Offline — showing bundled places</div>
+  <div class="ct">
+    <div class="nt">Places</div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search places</div>
+
+    <div class="sect">Near you</div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Yellow Crane Tower</div><div class="zh">黄鹤楼</div></div>
+        <span class="km">2.1 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Day entry 08:30-18:00 · ¥70</div>
+      <div class="tip">Buy tickets early and go at sunset for skyline views.</div>
+    </div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Hubei Provincial Museum</div><div class="zh">湖北省博物馆</div></div>
+        <span class="km">3.4 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Weekdays 9:00-17:30 · Mon closed</div>
+      <div class="tip">Book 5 days ahead on official channels; bring passport/ID.</div>
+    </div>
+
+    <div class="sect">All places</div>
+    <div class="glass thin pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">East Lake</div><div class="zh">东湖</div></div>
+        <span class="km">4.0 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Greenway open all day · free</div>
+      <div class="tip">Use the cycling path near Luojiashan entrance.</div>
+    </div>
+    <div class="glass thin pcard">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Jiqing Street</div><div class="zh">吉庆街</div></div>
+        <span class="km">1.2 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Late night · street prices</div>
+      <div class="tip">Night counterpart to Hubu Alley: 老通城, 四季美, 蔡林记.</div>
+    </div>
+  </div>
+  <div class="tabglass">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/></svg>Plan</div>
+  </div>
+</div>
+
+<!-- ==================== SPEC ==================== -->
+<div class="spec">
+  <h1 class="pt" style="margin-bottom:14px;">Glass tokens（毛玻璃规范）</h1>
+  <table>
+    <tr><th>元素</th><th>SwiftUI</th><th>填充</th><th>模糊</th><th>描边（0.5px）</th></tr>
+    <tr><td>内容大卡（跨图片）</td><td><code>.ultraThinMaterial</code></td><td>light 白 55% / dark 黑 55%</td><td>blur 24 + saturate 180%</td><td>白 65% / 白 14%</td></tr>
+    <tr><td>列表次级卡</td><td><code>.thinMaterial</code></td><td>light 白 38% / dark 黑 42%</td><td>blur 16 + saturate 160%</td><td>同上</td></tr>
+    <tr><td>搜索框 / 横幅</td><td><code>.thinMaterial</code></td><td>light 白 50% / dark 黑 50%</td><td>blur 20 + saturate 170%</td><td>同上</td></tr>
+    <tr><td>悬浮 Tab 栏（胶囊）</td><td><code>.regularMaterial</code></td><td>light 白 62% / dark 黑 62%</td><td>blur 30 + saturate 190%</td><td>白 75% / 白 14%</td></tr>
+  </table>
+  <div class="note">
+    <b>使用规则（HIG）：</b>毛玻璃只用在「内容悬浮于图片/色彩之上」的地方——横幅、搜索框、跨图卡片、Tab 栏；普通页面底色区域仍用不透明卡片，避免全屏皆玻璃。同一屏玻璃层数 ≤ 3；玻璃上的文字必须验证对比度（深色字在浅玻璃上 ≥ 4.5:1）。iOS 26 起优先用 <b>Liquid Glass（glassEffect）</b>系统材质，本规范的 blur/透明度仅作为低版本回退与设计基准。深色模式下玻璃填充换成黑 55%，高光内描边降到白 14%。
+  </div>
+</div>
+</body>
+</html>

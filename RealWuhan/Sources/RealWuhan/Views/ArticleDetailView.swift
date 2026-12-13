@@ -1,0 +1,363 @@
+import SwiftUI
+
+@MainActor
+final class ArticleDetailViewModel: ObservableObject {
+    @Published var article: Article?
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+
+    func load(article summary: ArticleSummary) async {
+        isLoading = true
+        defer { isLoading = false }
+        article = summary
+        errorMessage = nil
+    }
+}
+
+struct ArticleDetailView: View {
+    let article: ArticleSummary
+    @StateObject private var viewModel = ArticleDetailViewModel()
+    @StateObject private var favStore = FavoritesStore.shared
+    @State private var relatedPlaces: [Place] = []
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ScrollView {
+            Group {
+                if viewModel.isLoading && viewModel.article == nil {
+                    loadingView
+                } else if let detail = viewModel.article {
+                    articleContent(detail)
+                } else if let error = viewModel.errorMessage {
+                    errorView(error: error)
+                }
+            }
+            .padding(.horizontal, DesignSystem.Space.lg)
+            .padding(.top, DesignSystem.Space.sm)
+            .padding(.bottom, DesignSystem.Space.xxl)
+        }
+        .navigationTitle("Story")
+        .toolbarBackground(.ultraThinMaterial, for: .bottomBar)
+        .modernListBackground()
+        .toolbar {
+            #if os(iOS)
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 4) {
+                    Button {
+                        favStore.toggle(FavoriteItem(
+                            id: article.id,
+                            type: .article,
+                            title: article.title,
+                            summary: article.summary,
+                            dateSaved: Date()
+                        ))
+                    } label: {
+                        Image(systemName: favStore.isSaved(article.id) ? "star.fill" : "star")
+                            .font(.body)
+                            .foregroundStyle(favStore.isSaved(article.id) ? DesignSystem.warmAmber : DesignSystem.accent)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(favStore.isSaved(article.id) ? "Remove bookmark" : "Bookmark story")
+                    if let url = ContentClient.shared.canonicalURL(for: article) {
+                        ShareLink(item: url)
+                            .tint(DesignSystem.accent)
+                    }
+                }
+            }
+            ToolbarItem(placement: .bottomBar) {
+                if let url = ContentClient.shared.canonicalURL(for: article) {
+                    Button {
+                        openURL(url)
+                    } label: {
+                        Label("Open on realwuhan.com", systemImage: "safari")
+                    }
+                    .tint(DesignSystem.accent)
+                }
+            }
+            #endif
+        }
+        .task {
+            await viewModel.load(article: article)
+            relatedPlaces = (try? FileCacheStore.loadPlaces())?.filter { $0.post == article.slug } ?? []
+        }
+    }
+
+    // MARK: - Content
+
+    @ViewBuilder
+    private func articleContent(_ article: Article) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
+            if let cover = article.images?.first {
+                BundledArticleImage(path: cover.src, alt: cover.alt)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 210)
+                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
+                    .accessibilityLabel(cover.alt)
+            }
+
+            VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
+                Text(article.title)
+                    .font(DesignSystem.Typeface.title2)
+                    .foregroundStyle(DesignSystem.textPrimary)
+
+                if let checked = article.lastChecked,
+                   let formatted = FormattingHelpers.shortDateString(fromISODate: checked) {
+                    Label("Last checked \(formatted)", systemImage: "checkmark.seal")
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.river)
+                } else {
+                    Text("Updated \(FormattingHelpers.shortDateString(from: article.updatedAt))")
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                }
+            }
+
+            bodyView(article)
+
+            if !relatedPlaces.isEmpty {
+                relatedPlacesSection
+            }
+
+            if let url = ContentClient.shared.canonicalURL(for: article) {
+                Button {
+                    openURL(url)
+                } label: {
+                    Label("Open on realwuhan.com", systemImage: "safari")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(.plain)
+                .tint(DesignSystem.textTertiary)
+                .padding(.top, DesignSystem.Space.md)
+            }
+        }
+        .padding(DesignSystem.Space.lg)
+        .nothingCard()
+    }
+
+    /// Bundled place records carry the slug of the story they belong to, so a
+    /// neighbourhood or food article can link straight back to its pins.
+    @ViewBuilder
+    private var relatedPlacesSection: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            DesignSystem.sectionLabel("Places in this story")
+
+            ForEach(relatedPlaces) { place in
+                NavigationLink {
+                    PlaceDetailView(place: place)
+                } label: {
+                    HStack(spacing: DesignSystem.Space.sm) {
+                        Image(systemName: "mappin.circle.fill")
+                            .font(.body)
+                            .foregroundStyle(DesignSystem.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(place.name)
+                                .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                                .foregroundStyle(DesignSystem.textPrimary)
+                            Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
+                                .font(DesignSystem.Typeface.caption)
+                                .foregroundStyle(DesignSystem.textTertiary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(DesignSystem.textTertiary)
+                    }
+                    .padding(DesignSystem.Space.md)
+                    .nothingCard(cornerRadius: DesignSystem.Radius.md)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.top, DesignSystem.Space.xs)
+    }
+
+    // MARK: - Body
+
+    /// Renders typed blocks one at a time. Typesetting a 20k-character article
+    /// as a single `Text` cost a full layout pass and flattened every heading,
+    /// list and table into one undifferentiated column.
+    @ViewBuilder
+    private func bodyView(_ article: Article) -> some View {
+        let blocks = article.bodyBlocks ?? []
+        if blocks.isEmpty {
+            Text("This story has no offline text yet.")
+                .font(DesignSystem.Typeface.subheadline)
+                .foregroundStyle(DesignSystem.textTertiary)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(blocks) { block in
+                    blockView(block)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func blockView(_ block: BodyBlock) -> some View {
+        switch block.type {
+        case "heading":
+            let depth = block.level ?? 2
+            FormattingHelpers.renderedBodyText(block.value ?? "")
+                .font(depth <= 2 ? DesignSystem.Typeface.title3 : DesignSystem.Typeface.headline)
+                .foregroundStyle(DesignSystem.textPrimary)
+                .padding(.top, depth <= 2 ? DesignSystem.Space.lg : DesignSystem.Space.md)
+                .padding(.bottom, DesignSystem.Space.sm)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+
+        case "list", "listOrdered":
+            let ordered = block.type == "listOrdered"
+            VStack(alignment: .leading, spacing: 7) {
+                ForEach(Array((block.items ?? []).enumerated()), id: \.offset) { index, item in
+                    HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.sm) {
+                        Text(ordered ? "\(index + 1)." : "•")
+                            .font(DesignSystem.Typeface.body)
+                            .foregroundStyle(DesignSystem.textTertiary)
+                            .frame(minWidth: 16, alignment: .trailing)
+                        FormattingHelpers.renderedBodyText(item)
+                            .font(DesignSystem.Typeface.body)
+                            .foregroundStyle(DesignSystem.textPrimary)
+                            .lineSpacing(3)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            .padding(.bottom, DesignSystem.Space.md)
+
+        case "quote":
+            HStack(alignment: .top, spacing: DesignSystem.Space.sm) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(DesignSystem.accent.opacity(0.45))
+                    .frame(width: 3)
+                FormattingHelpers.renderedBodyText(block.value ?? "")
+                    .font(DesignSystem.Typeface.body)
+                    .italic()
+                    .foregroundStyle(DesignSystem.textSecondary)
+                    .lineSpacing(4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, DesignSystem.Space.md)
+
+        case "table":
+            tableBlock(block)
+
+        case "image":
+            VStack(alignment: .leading, spacing: 6) {
+                BundledArticleImage(path: block.value, alt: block.caption)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 235)
+                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
+                    .accessibilityLabel(block.caption ?? "")
+                if let caption = block.caption, !caption.isEmpty {
+                    Text(caption)
+                        .font(DesignSystem.Typeface.caption2)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                }
+            }
+            .padding(.vertical, DesignSystem.Space.sm)
+
+        case "code":
+            Text(block.value ?? "")
+                .font(.system(.footnote, design: .monospaced))
+                .foregroundStyle(DesignSystem.textPrimary)
+                .padding(DesignSystem.Space.md)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                        .fill(DesignSystem.surfaceMuted)
+                )
+                .padding(.bottom, DesignSystem.Space.md)
+
+        case "divider":
+            Rectangle()
+                .fill(DesignSystem.hairline)
+                .frame(height: 0.5)
+                .padding(.vertical, DesignSystem.Space.md)
+
+        default:
+            if let value = block.value, !value.isEmpty {
+                FormattingHelpers.renderedBodyText(value)
+                    .font(DesignSystem.Typeface.body)
+                    .foregroundStyle(DesignSystem.textPrimary)
+                    .lineSpacing(4)
+                    .padding(.bottom, DesignSystem.Space.md)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func tableBlock(_ block: BodyBlock) -> some View {
+        let rows = block.items ?? []
+        return ScrollView(.horizontal, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    HStack(spacing: DesignSystem.Space.md) {
+                        ForEach(Array(tableCells(row).enumerated()), id: \.offset) { _, cell in
+                            Text(cell)
+                                .font(DesignSystem.Typeface.caption)
+                                .foregroundStyle(index == 0 ? DesignSystem.textPrimary : DesignSystem.textSecondary)
+                                .frame(minWidth: 104, alignment: .leading)
+                        }
+                    }
+                    .padding(.vertical, 7)
+                    if index == 0 {
+                        Rectangle().fill(DesignSystem.hairline).frame(height: 0.5)
+                    }
+                }
+            }
+            .padding(.horizontal, DesignSystem.Space.md)
+            .padding(.vertical, DesignSystem.Space.xs)
+        }
+        .background(
+            RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                .fill(DesignSystem.surfaceMuted)
+        )
+        .padding(.bottom, DesignSystem.Space.md)
+    }
+
+    private func tableCells(_ row: String) -> [String] {
+        row
+            .trimmingCharacters(in: CharacterSet(charactersIn: "|"))
+            .components(separatedBy: "|")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    // MARK: - States
+
+    private var loadingView: some View {
+        VStack(spacing: DesignSystem.Space.sm) {
+            ProgressView()
+                .tint(DesignSystem.accent)
+            Text("Loading article…")
+                .font(DesignSystem.Typeface.subheadline)
+                .foregroundStyle(DesignSystem.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignSystem.Space.xxl)
+    }
+
+    private func errorView(error: String) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            HStack(spacing: DesignSystem.Space.xs) {
+                Image(systemName: "wifi.exclamationmark")
+                    .foregroundStyle(DesignSystem.warmRed)
+                Text(error)
+                    .font(DesignSystem.Typeface.subheadline)
+                    .foregroundStyle(DesignSystem.warmRed)
+            }
+            if let url = ContentClient.shared.canonicalURL(for: article) {
+                Link("Open on realwuhan.com", destination: url)
+                    .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                    .tint(DesignSystem.textTertiary)
+            }
+        }
+        .padding(DesignSystem.Space.lg)
+        .nothingCard()
+    }
+}

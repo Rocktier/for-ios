@@ -1,0 +1,181 @@
+{
+  "id": "china-survival-details",
+  "slug": "china-survival-details",
+  "title": "China Survival Details: Water, Toilets, Plugs",
+  "summary": "The small stuff that daily life runs on in Wuhan: drinking water, public toilets and tissues, power sockets, pharmacies, convenience stores, tipping and smoking.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "foreigner",
+    "practical",
+    "wuhan"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/china-survival-details.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/china-survival-details-img-1.webp",
+      "alt": "Bottled C'estbon water displayed at a shop in Suzhou, eastern China"
+    },
+    {
+      "src": "images/china-survival-details-img-2.webp",
+      "alt": "A FamilyMart convenience store in China at night"
+    },
+    {
+      "src": "images/china-survival-details-img-3.webp",
+      "alt": "A Chinese Type I three-pin power plug on a dark background"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The practical questions foreign travellers repeat across Quora, Reddit's China travel communities and Trip.com's mistake lists, collected on 2026-11-15.",
+        "National norms that apply across mainland China, tap water, plugs, tipping, smoking rules, with Wuhan-specific notes from the city's own infrastructure.",
+        "Nothing here is medical advice. For the serious version of health questions, see the healthcare guide."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Water: do not drink from the tap",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Tap water in mainland China is not treated to drinking standards, and locals do not drink it raw either. Boil it, filter it, or buy bottled water, every convenience store and supermarket stocks large bottles for a few yuan, and hotel kettles are standard equipment."
+    },
+    {
+      "type": "paragraph",
+      "value": "Free hot water is a genuine institution: train stations, airports and even some banks have hot-water dispensers, because tea culture demands it. Bring a reusable bottle and fill it with boiled or bottled water instead of buying small bottles all day."
+    },
+    {
+      "type": "image",
+      "value": "images/china-survival-details-img-1.webp",
+      "caption": "Bottled C'estbon water displayed at a shop in Suzhou, eastern China"
+    },
+    {
+      "type": "heading",
+      "value": "Toilets: carry tissues, always",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The single most repeated piece of advice from experienced travellers: **carry your own tissues**. Public restrooms in China frequently have no toilet paper, and the squat toilet is still common outside malls and hotels."
+    },
+    {
+      "type": "paragraph",
+      "value": "The practical map:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Shopping malls, hotels, airports and new metro stations have sit-down toilets, paper and staff.",
+        "Street toilets, park toilets and older buildings are squat-style, often without paper or soap.",
+        "Used paper goes in the bin beside the toilet, not into the bowl, older plumbing clogs easily."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "Shopping malls are the reliable fallback: they are everywhere in Wuhan, free, air-conditioned and clean. The apps and maps in the app setup guide all show mall locations."
+    },
+    {
+      "type": "image",
+      "value": "images/china-survival-details-img-2.webp",
+      "caption": "A FamilyMart convenience store in China at night"
+    },
+    {
+      "type": "heading",
+      "value": "Power: 220 volts and three plug shapes",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "China runs on 220 V, 50 Hz, with three plug shapes in circulation: flat two-pin (Type A), flat with ground pin (Type I, the Australian shape), and the three rounded-flat hybrid. Most laptop and phone chargers are wide-voltage and fit the flat pins; hairdryers and devices with earth pins need an adapter."
+    },
+    {
+      "type": "image",
+      "value": "images/china-survival-details-img-3.webp",
+      "caption": "A Chinese Type I three-pin power plug on a dark background"
+    },
+    {
+      "type": "paragraph",
+      "value": "Buy the adapter at home or at any hardware stall, the airports sell them at tourist prices. High-speed trains have sockets at every seat, which is why the train ticket guide mentions charging as a non-issue."
+    },
+    {
+      "type": "heading",
+      "value": "Convenience stores and pharmacies",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's convenience store layer runs deep: FamilyMart, 7-Eleven, Lawson, Today and Bianlifeng are everywhere in the city centre, most open long hours and a meaningful number run 24 hours. They cover drinks, snacks, SIM top-ups, basic toiletries and bill payment."
+    },
+    {
+      "type": "paragraph",
+      "value": "Pharmacies (药店) sit on almost every commercial street, marked by a green cross. Common painkillers, cold medicine, stomach remedies and bandages are available over the counter without prescriptions, and staff are used to pointing at boxes. For anything serious, skip the pharmacy and use the healthcare guide, international departments at Tongji and Union hospitals handle foreign patients with English support."
+    },
+    {
+      "type": "heading",
+      "value": "Tipping, bargaining and queues",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Tipping is not customary in China, not in taxis, restaurants or hotels, and staff may politely refuse it. Bargaining is expected in markets and tourist streets, not in shops with printed prices. A useful rhythm at tourist markets: open near half of the asking price, settle somewhere around the middle, and walk away politely if it goes nowhere."
+    },
+    {
+      "type": "paragraph",
+      "value": "Queuing is real and enforced by crowd pressure: at breakfast stalls, museum entrances and metro gates, lines move fast and cutting is noticed. Rush hour on Line 2 is the one place where the queue dissolves into a shove, the metro guide describes the timing to avoid it."
+    },
+    {
+      "type": "heading",
+      "value": "Smoking, noise and street life",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Smoking is banned indoors across the city, including restaurants and metro stations; enforcement varies and e-cigarettes fall under expanding rules. Outdoor smoking is common at street food stalls and tea houses."
+    },
+    {
+      "type": "paragraph",
+      "value": "Noise is part of the streetscape, vendors, square-dancing speakers, mahjong parlours. Earplugs are the cheapest comfort upgrade for a hotel facing a food street, which the where to stay guide can help you avoid or embrace."
+    },
+    {
+      "type": "paragraph",
+      "value": "One more daily-life note: hotel laundry is a counter service, self-service machines are rare outside apartment blocks, and quick-dry clothes solve it. The winter survival guide covers the other cold-weather details, and the train ticket guide covers the plugs on board: see buying train tickets with a passport."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Quora: What things should foreigners keep in mind while travelling in China (tissues, tap water, tipping, SIM and translation app advice): https://www.quora.com/What-should-I-know-before-traveling-to-China",
+        "Trip.com Moments, seven common China travel mistakes (blocked apps, tap water, Chinese addresses for taxis, bargaining): https://www.trip.com/moments/hubei-100067-1744902-chinaadventures",
+        "Quora: What should foreigners be cautious of when visiting China (black taxis, pickpockets, safety): https://www.quora.com/What-should-foreigners-be-cautious-of-when-visiting-China",
+        "Wuhan municipal government, city transport and infrastructure pages: https://3g.wuhan.gov.cn/wwwz/ywwz_1/travel/transportation/202110/t20211026_1819463.shtml"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a detail here is wrong or out of date, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what changed. These are daily-life norms rather than official rules; I re-verify against current traveller reports before updating."
+    }
+  ]
+}

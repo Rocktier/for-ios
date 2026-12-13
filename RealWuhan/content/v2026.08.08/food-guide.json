@@ -1,0 +1,374 @@
+{
+  "sections": [
+    {
+      "id": "signature-dishes",
+      "title": "Signature Dishes",
+      "icon": "fork.knife",
+      "items": [
+        {
+          "id": "hot-dry-noodles",
+          "title": "Hot Dry Noodles (热干面)",
+          "subtitle": "Wuhan's iconic breakfast dish",
+          "body": "The undisputed king of Wuhan cuisine. These sesame-paste-coated noodles are eaten by locals for breakfast, lunch, and dinner. Vendors boil fresh noodles, toss them with sesame paste, soy sauce, chili oil, and pickled vegetables, and serve them in seconds. Cheap, fast, and unforgettable.",
+          "tips": [
+            "Eat immediately — they get sticky fast",
+            "Add a splash of black vinegar for extra flavor",
+            "Look for long queues at breakfast — that's where locals go",
+            "Most stalls open 6am-11am for the best experience"
+          ],
+          "priceRange": "¥5-8",
+          "spiceLevel": "Mild"
+        },
+        {
+          "id": "doupi",
+          "title": "Doupi (豆皮)",
+          "subtitle": "Tofu skin wrap with sticky rice",
+          "body": "A beloved Wuhan breakfast. A thin layer of egg and tofu skin is pan-fried until golden, then wrapped around a filling of sticky rice, mushrooms, dried tofu, and minced pork. It's crispy on the outside, soft and savory inside. The name literally means 'tofu skin'.",
+          "tips": [
+            "Best eaten fresh from the pan",
+            "The vegetarian version (without pork) is also delicious",
+            "Lao Tongcheng Doupi (老通城豆皮) is the most famous brand",
+            "Often sold alongside hot dry noodles at breakfast stalls"
+          ],
+          "priceRange": "¥6-10",
+          "spiceLevel": "Mild"
+        },
+        {
+          "id": "wuchang-fish",
+          "title": "Wuchang Fish (武昌鱼)",
+          "subtitle": "Steamed local fish, a must-try",
+          "body": "A freshwater fish from nearby Liangzi Lake, named after Wuchang district. The most authentic preparation is steamed with scallions, ginger, and soy sauce — simple, letting the delicate flavor shine. It's a dish with over 1,700 years of history in the region.",
+          "tips": [
+            "Order it steamed (清蒸) for the authentic taste",
+            "Watch out for small bones — eat slowly",
+            "Available at most local restaurants, not street stalls",
+            "Best paired with plain rice and a green vegetable"
+          ],
+          "priceRange": "¥48-88",
+          "spiceLevel": "Mild"
+        },
+        {
+          "id": "spicy-duck-neck",
+          "title": "Spicy Duck Neck (鸭脖)",
+          "subtitle": "Wuhan's most famous snack",
+          "body": "Wuhan is the birthplace of China's spicy duck neck craze. The necks are braised in a complex blend of soy sauce, chili, Sichuan peppercorns, and star anise until the meat is fall-off-the-bone tender and infused with heat. It's an addictive snack, perfect with beer.",
+          "tips": [
+            "Juewei Duck Neck (绝味鸭脖) is the most popular chain",
+            "Spice levels vary — ask for '微辣' (mild) if you're sensitive",
+            "It's a snacking food, not a meal — perfect for exploring",
+            "Also try duck tongue, duck wing, and tofu knots from the same shops"
+          ],
+          "priceRange": "¥15-30",
+          "spiceLevel": "Spicy"
+        },
+        {
+          "id": "mianwo",
+          "title": "Mianwo (面窝)",
+          "subtitle": "Crispy deep-fried rice ring",
+          "body": "A crispy, savory donut-like ring made from rice and soybean paste, deep-fried until golden. The center is thin and crispy while the edges are thick and chewy. Typically eaten alongside noodles or congee for breakfast. The name means 'flour nest' for its shape.",
+          "tips": [
+            "Best straight from the fryer — piping hot",
+            "Tear into pieces and dip in soy milk or congee",
+            "Often sold at the same stalls as hot dry noodles",
+            "Watch out — the center cools faster than the edges"
+          ],
+          "priceRange": "¥2-3",
+          "spiceLevel": "None"
+        },
+        {
+          "id": "soup-dumplings",
+          "title": "Soup Dumplings (汤包)",
+          "subtitle": "Juicy pork soup dumplings",
+          "body": "Wuhan-style soup dumplings are similar to Shanghai's xiaolongbao but with a slightly thicker wrapper and more savory filling. The key is the gelatin-rich broth that turns into soup when steamed. Bite carefully — the soup inside is scalding hot!",
+          "tips": [
+            "Bite a small hole first, blow to cool, then slurp the soup",
+            "Dip in black vinegar with shredded ginger",
+            "The best ones are at '四季美' (Four Seasons Beauty) — a century-old Wuhan brand",
+            "Soup dumplings are also a breakfast food in Wuhan"
+          ],
+          "priceRange": "¥15-25",
+          "spiceLevel": "Mild"
+        }
+      ]
+    },
+    {
+      "id": "street-food",
+      "title": "Street Food & Snacks",
+      "icon": "road.lanes",
+      "items": [
+        {
+          "id": "hubu-alley",
+          "title": "Hubu Alley (户部巷)",
+          "subtitle": "Wuhan's most famous food street",
+          "body": "A 150-meter-long alley packed with food stalls serving every Wuhan specialty imaginable. It's touristy but still authentic — locals come here too. Go early in the morning (7-9am) for the best experience when everything is freshly made.",
+          "tips": [
+            "Go hungry — you'll want to try everything",
+            "Bring cash — some small stalls don't take mobile payments",
+            "Try the 'three-delicacy' bean skin (三鲜豆皮) at the original stall",
+            "Avoid peak lunch hours (12-1pm) when it's most crowded",
+            "It's near the Yellow Crane Tower — visit both in one trip"
+          ],
+          "priceRange": "¥5-30 per item",
+          "spiceLevel": "Varies"
+        },
+        {
+          "id": "jiqing-street",
+          "title": "Jiqing Street (吉庆街)",
+          "subtitle": "Night food street with live music",
+          "body": "Wuhan's most atmospheric night food street. By day it's quiet, but after 6pm the street transforms into a lively open-air food market with dozens of stalls and musicians performing at your table. It's where locals go for late-night eating and drinking.",
+          "tips": [
+            "Best visited after 7pm when everything is in full swing",
+            "Street musicians will perform at your table — ¥10-20 tip is customary",
+            "Try the crawfish (小龙虾) when in season (May-September)",
+            "Great for trying multiple dishes in one sitting — portions are small"
+          ],
+          "priceRange": "¥30-80 per person",
+          "spiceLevel": "Varies"
+        },
+        {
+          "id": "egg-pancake",
+          "title": "Egg Pancake (蛋饼)",
+          "subtitle": "Popular street breakfast",
+          "body": "A thin, crispy pancake made from batter, eggs, scallions, and sometimes filled with meat or vegetables. It's cooked on a flat griddle and folded into a portable package. A quick, satisfying breakfast for busy mornings.",
+          "tips": [
+            "Ask for extra egg (加蛋) for a richer taste",
+            "Some vendors add crispy fried wonton skin for texture",
+            "Often sold at small carts, not permanent shops",
+            "Perfect for eating while walking to your first destination"
+          ],
+          "priceRange": "¥4-8",
+          "spiceLevel": "Mild"
+        },
+        {
+          "id": "stinky-tofu",
+          "title": "Stinky Tofu (臭豆腐)",
+          "subtitle": "Love it or hate it — but worth trying",
+          "body": "Fermented tofu that's deep-fried until crispy on the outside and soft inside. The fermentation creates a strong, pungent smell (hence the name), but the taste is surprisingly mild and delicious. Served with chili sauce, garlic, and pickled vegetables.",
+          "tips": [
+            "Don't judge by the smell — the taste is much milder",
+            "The best version is crispy outside, soft inside",
+            "Look for stalls that fry it fresh to order",
+            "Goes great with a cold beer or soda"
+          ],
+          "priceRange": "¥5-10",
+          "spiceLevel": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "restaurants",
+      "title": "Recommended Restaurants",
+      "icon": "building.2.fill",
+      "items": [
+        {
+          "id": "hubu-original",
+          "title": "Hubu Alley Original Doupi",
+          "subtitle": "The best doupi in town",
+          "body": "The original doupi stall in Hubu Alley, run by the same family for decades. Their three-delicacy doupi (三鲜豆皮) is legendary — crispy egg-tofu skin wrapped around sticky rice, mushrooms, and pork. Watch them make it fresh on the giant round griddle.",
+          "tips": [
+            "Located at the entrance of Hubu Alley",
+            "Expect a queue, but it moves fast",
+            "Get it fresh — watch them flip the giant doupi on the griddle"
+          ],
+          "priceRange": "¥8-12",
+          "spiceLevel": "Mild"
+        },
+        {
+          "id": "four-seasons",
+          "title": "Four Seasons Beauty (四季美)",
+          "subtitle": "Century-old soup dumpling shop",
+          "body": "A Wuhan institution since 1910, famous for their soup dumplings (汤包). The original shop is near Jianghan Road. Their soup dumplings have thin wrappers, generous filling, and rich broth. A must-visit for anyone wanting to taste authentic Wuhan dim sum.",
+          "tips": [
+            "The original location is near Jianghan Road (江汉路)",
+            "Try the crab roe soup dumplings when in season (autumn)",
+            "Go early — they often sell out by early afternoon",
+            "Pair with a bowl of hot and sour soup (酸辣汤)"
+          ],
+          "priceRange": "¥25-45",
+          "spiceLevel": "Mild"
+        },
+        {
+          "id": "lao-tongcheng",
+          "title": "Lao Tongcheng (老通城)",
+          "subtitle": "Famous for doupi and traditional dishes",
+          "body": "A historic restaurant established in 1931, famous for their doupi. Mao Zedong himself ate here and praised the doupi. The restaurant serves a wide range of Wuhan dishes in a comfortable setting — a good choice for a proper sit-down meal.",
+          "tips": [
+            "Located on Jianghan Road (江汉路)",
+            "The doupi is their signature dish",
+            "Good for a sit-down meal with multiple dishes",
+            "Also serves other Wuhan classics like hot dry noodles"
+          ],
+          "priceRange": "¥30-60 per person",
+          "spiceLevel": "Mild to Medium"
+        },
+        {
+          "id": "caixiangyuan",
+          "title": "Cai Xiangyuan (蔡香缘)",
+          "subtitle": "Modern take on Wuhan classics",
+          "body": "A popular chain that serves traditional Wuhan food in a clean, modern setting. Great for tourists who want to try authentic flavors without the intimidation of street stalls. English menu available at some locations.",
+          "tips": [
+            "Multiple locations across Wuhan",
+            "Some branches have English menus",
+            "Clean and comfortable — good for first-time visitors",
+            "Try their Hot Dry Noodles combo set"
+          ],
+          "priceRange": "¥15-35 per person",
+          "spiceLevel": "Mild to Spicy"
+        }
+      ]
+    },
+    {
+      "id": "dining-tips",
+      "title": "Dining Tips",
+      "icon": "lightbulb.max.fill",
+      "items": [
+        {
+          "id": "ordering",
+          "title": "How to Order Without Chinese",
+          "subtitle": "Practical tips for navigating menus",
+          "body": "Many small restaurants don't have English menus, but there are ways to navigate. Learn a few food names in Chinese, use translation apps like Google Translate (camera translation works well), or simply point at what other people are eating.",
+          "tips": [
+            "Use Google Translate's camera mode to scan Chinese menus",
+            "Learn: '这个' (zhè ge = this one) while pointing at the menu or a neighboring table",
+            "Many restaurants display photos of dishes on the wall",
+            "At street stalls, just point at what you want and hold up fingers for quantity",
+            "Xiǎo Lóng Xiā (小龙虾) = crawfish season, Dà Pán Jī (大盘鸡) = big plate chicken"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        },
+        {
+          "id": "etiquette",
+          "title": "Dining Etiquette",
+          "subtitle": "What to know before you eat",
+          "body": "Chinese dining etiquette is different from the West. No tipping is expected anywhere. Meals are shared family-style. Chopsticks should not be left standing upright in rice (it resembles funeral incense). Slurping noodles is actually a compliment to the chef.",
+          "tips": [
+            "Never stick chopsticks upright in your rice bowl",
+            "Use the serving chopsticks (公筷) if provided for shared dishes",
+            "It's polite to try a bit of everything that's ordered",
+            "Slurping noodles is fine — it shows you're enjoying the food",
+            "Burping is not considered rude in casual settings",
+            "Tipping: Don't do it — it's not expected and can be refused"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        },
+        {
+          "id": "qr-ordering",
+          "title": "QR Code Menus & Ordering",
+          "subtitle": "How digital ordering works in China",
+          "body": "Many restaurants in China use QR code ordering. Scan the QR code on your table with WeChat or Alipay, browse the menu on your phone, and order/pay directly. Some systems have English options. If you don't have WeChat or Alipay, ask the staff for a paper menu.",
+          "tips": [
+            "Scan the QR code on the table with WeChat or Alipay",
+            "Look for the 'English' button (usually top-right corner)",
+            "Some systems require a Chinese phone number to register",
+            "If QR ordering doesn't work, just wave and say '服务员' (fú wù yuán = waiter)",
+            "Payment is usually through WeChat/Alipay — have cash ready as backup"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        },
+        {
+          "id": "meal-times",
+          "title": "Meal Times & Habits",
+          "subtitle": "When locals eat in Wuhan",
+          "body": "Wuhan meal times may be earlier than what you're used to. Breakfast is served from 6-9am, lunch from 11:30am-1pm, and dinner from 5:30-7:30pm. Most restaurants close between lunch and dinner service (2-5pm). Breakfast is considered the most important meal in Wuhan.",
+          "tips": [
+            "Breakfast (早餐): 6-9am — the best time for street food",
+            "Lunch (午餐): 11:30am-1pm — many restaurants offer set lunch deals",
+            "Dinner (晚餐): 5:30-7:30pm — arrive early for popular spots",
+            "Many restaurants close 2-5pm — plan accordingly",
+            "Late-night food (宵夜): 8pm-midnight — Jiqing Street is the place"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        },
+        {
+          "id": "drinks",
+          "title": "What to Drink",
+          "subtitle": "Local beverages to try",
+          "body": "Wuhan has its own drink culture. Try local milk tea chains, soy milk (豆浆) with breakfast, and the ubiquitous sour plum drink (酸梅汤). Beer is cheap and widely available. Hot tea is always served free at restaurants.",
+          "tips": [
+            "Soy milk (豆浆) — sweet or savory, perfect with hot dry noodles",
+            "Sour plum drink (酸梅汤) — refreshing, especially in summer",
+            "Local beer: Snow (雪花) and Yanjing (燕京) — ¥5-15 at restaurants",
+            "Milk tea shops are everywhere — try ChaPanda (茶颜悦色) or HeyTea (喜茶)",
+            "Hot water (热水) — offered free everywhere, locals drink it year-round"
+          ],
+          "priceRange": "¥5-20",
+          "spiceLevel": null
+        }
+      ]
+    },
+    {
+      "id": "dietary-notes",
+      "title": "Dietary Notes",
+      "icon": "leaf.fill",
+      "items": [
+        {
+          "id": "allergies",
+          "title": "Common Allergens",
+          "subtitle": "What to watch out for",
+          "body": "Chinese cuisine uses many ingredients that are common allergens. Sesame oil and peanut oil are used frequently. Soy sauce (contains wheat/gluten) is in nearly every savory dish. MSG is commonly used. Learn the Chinese words for your allergens to communicate with vendors.",
+          "tips": [
+            "Peanut/peanut oil: 花生 (huā shēng) / 花生油 (huā shēng yóu)",
+            "Sesame: 芝麻 (zhī ma) — very common in Wuhan cuisine",
+            "Gluten: 麸质 (fū zhì) — soy sauce (酱油) contains wheat",
+            "MSG: 味精 (wèi jīng) — widely used, ask for 'no MSG' (不要味精)",
+            "Dairy: 奶制品 (nǎi zhì pǐn) — rarely used in Chinese cooking",
+            "Show a translation card on your phone — most vendors will try to help"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        },
+        {
+          "id": "vegetarian",
+          "title": "Vegetarian & Vegan Options",
+          "subtitle": "Finding meat-free food in Wuhan",
+          "body": "Wuhan cuisine is meat-heavy, but vegetarian options exist. Buddhist vegetarian restaurants serve excellent mock meat dishes. Many vegetable dishes at regular restaurants are cooked with lard or meat stock — ask if they're '素食' (sù shí = vegetarian).",
+          "tips": [
+            "Say '我是素食者' (wǒ shì sù shí zhě = I'm vegetarian)",
+            "Buddhist temples often have attached vegetarian restaurants",
+            "Mapo tofu (麻婆豆腐) — can be made vegetarian, but often has minced pork",
+            "Stir-fried greens (炒青菜) — ask for 'no meat, no lard' (不要肉, 不要猪油)",
+            "Fruit and steamed buns (馒头) are always safe options",
+            "Guishan Temple (归元寺) has a famous vegetarian restaurant"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        },
+        {
+          "id": "halal",
+          "title": "Halal Food",
+          "subtitle": "Finding halal-certified food in Wuhan",
+          "body": "Wuhan has a significant Muslim population, particularly in the Huimin community. There are many halal restaurants, especially near mosques and in the old city. Look for restaurants with Arabic script and '清真' (qīng zhēn = halal) signs.",
+          "tips": [
+            "Look for '清真' (qīng zhēn) signs on restaurants",
+            "The area near Qingchuan Mosque (清真寺) has many halal options",
+            "Lanzhou pulled noodles (兰州拉面) shops are always halal",
+            "Xinjiang restaurants (新疆餐厅) serve halal lamb and bread",
+            "Avoid street food unless it's clearly marked halal"
+          ],
+          "priceRange": "¥10-40",
+          "spiceLevel": "Mild to Spicy"
+        },
+        {
+          "id": "spice",
+          "title": "Navigating Spice Levels",
+          "subtitle": "How to handle the heat",
+          "body": "Wuhan food is known for its bold flavors, but not all dishes are spicy. Key phrases to help you navigate spice levels. If you're sensitive to spice, start with mild dishes and gradually work your way up.",
+          "tips": [
+            "不辣 (bú là) = not spicy — safe for all",
+            "微辣 (wēi là) = mildly spicy — a good starting point",
+            "中辣 (zhōng là) = medium spicy — for those who enjoy some heat",
+            "特辣 (tè là) = extra spicy — only for spice lovers",
+            "Yogurt or milk helps with spice — not water!",
+            "Many restaurants will adjust spice level on request"
+          ],
+          "priceRange": null,
+          "spiceLevel": null
+        }
+      ]
+    }
+  ]
+}

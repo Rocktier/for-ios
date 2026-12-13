@@ -1,0 +1,149 @@
+{
+  "contentVersion": "20261202",
+  "items": [
+    {
+      "id": "tip-transit",
+      "category": "transport",
+      "title": "Use metro first",
+      "body": "Metro is the easiest option for visitors; taxis work well too. Avoid buses if you cannot read route numbers.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-payment",
+      "category": "payment",
+      "title": "Bring payment backup",
+      "body": "Keep UnionPay or Visa on hand and some cash; Alipay and WeChat Pay may still need a linked local ID.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-network",
+      "category": "connectivity",
+      "title": "Prepare connectivity early",
+      "body": "Buy an eSIM, portable hotspot, or airport SIM before leaving the terminal; public WiFi often needs a local number.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-language",
+      "category": "language",
+      "title": "Save key phrases",
+      "body": "Save ready phrases: hello Nǐ hǎo, thanks Xièxiè, how much Duōshǎo qián, this one Zhège.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-emergency",
+      "category": "safety",
+      "title": "Keep emergency numbers",
+      "body": "Police 110, ambulance 120, fire 119. Save a screenshot of these numbers before you lose signal.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-translation",
+      "category": "language",
+      "title": "Use offline translation",
+      "body": "Download offline translation packs before travel; live translation often fails with poor signal.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-sim",
+      "category": "connectivity",
+      "title": "Pick a SIM option that fits your phone",
+      "body": "Check eSIM support before you fly; if your phone is locked or old, buy a physical SIM at the airport instead.",
+      "priority": "high",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-cash",
+      "category": "payment",
+      "title": "Withdraw cash for small vendors",
+      "body": "Many breakfast stalls and small shops still prefer cash. Use ATMs inside banks or metro stations.",
+      "priority": "medium",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-plug",
+      "category": "gear",
+      "title": "Bring the right plug adapter",
+      "body": "Wuhan uses 220V Chinese outlets. A compact universal adapter avoids charger problems at your hotel.",
+      "priority": "medium",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-restroom",
+      "category": "facilities",
+      "title": "Find restrooms early",
+      "body": "Malls, metro stations, and large malls usually have restrooms; smaller street areas may not show signs in English.",
+      "priority": "medium",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-water",
+      "category": "health",
+      "title": "Stay cool in summer",
+      "body": "Carry water, use air conditioning, and rest during midday in summer; Wuhan humidity rises quickly.",
+      "priority": "medium",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    },
+    {
+      "id": "tip-hospital",
+      "category": "health",
+      "title": "Save a hospital route offline",
+      "body": "Save the address or screenshot of the nearest international clinic or major hospital before you need it.",
+      "priority": "medium",
+      "offlineCapable": true,
+      "updatedAt": "2026-12-02T08:47:46.803Z",
+      "cityIds": [
+        "wuhan"
+      ]
+    }
+  ]
+}

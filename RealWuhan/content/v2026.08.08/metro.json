@@ -1,0 +1,107 @@
+{
+  "lines": [
+    {
+      "id": "line2",
+      "name": "Line 2",
+      "nameZh": "2号线",
+      "colorHex": "#E3007D",
+      "stations": [
+        {"id": "l2-1", "name": "Tianhe International Airport", "nameZh": "天河机场", "lines": ["line2"], "isInterchange": false, "landmarks": ["Wuhan Tianhe International Airport"]},
+        {"id": "l2-2", "name": "Hankou Railway Station", "nameZh": "汉口站", "lines": ["line2"], "isInterchange": true, "landmarks": ["Hankou Railway Station"]},
+        {"id": "l2-3", "name": "Zhongshan Park", "nameZh": "中山公园", "lines": ["line2"], "isInterchange": false, "landmarks": ["Zhongshan Park", "Wuhan International Plaza"]},
+        {"id": "l2-4", "name": "Xunlimen", "nameZh": "循礼门", "lines": ["line2", "line1"], "isInterchange": true, "landmarks": ["Jianghan Road Walking Street (north)"]},
+        {"id": "l2-5", "name": "Jianghan Road", "nameZh": "江汉路", "lines": ["line2", "line6"], "isInterchange": true, "landmarks": ["Jianghan Road Walking Street", "Hubu Alley"]},
+        {"id": "l2-6", "name": "Pangxiejia", "nameZh": "螃蟹岬", "lines": ["line2", "line7"], "isInterchange": true, "landmarks": ["Tan Hualin"]},
+        {"id": "l2-7", "name": "Jiedaokou", "nameZh": "街道口", "lines": ["line2", "line8"], "isInterchange": true, "landmarks": ["Wuhan University", "Luojia Mountain"]},
+        {"id": "l2-8", "name": "Guanggu Square", "nameZh": "光谷广场", "lines": ["line2"], "isInterchange": false, "landmarks": ["Optics Valley Square", "World City Plaza"]},
+        {"id": "l2-9", "name": "Wuhan East Railway Station", "nameZh": "武汉东站", "lines": ["line2", "line11"], "isInterchange": true, "landmarks": ["Wuhan East Railway Station"]}
+      ]
+    },
+    {
+      "id": "line1",
+      "name": "Line 1",
+      "nameZh": "1号线",
+      "colorHex": "#E3002A",
+      "stations": [
+        {"id": "l1-1", "name": "Xunlimen", "nameZh": "循礼门", "lines": ["line1", "line2"], "isInterchange": true, "landmarks": ["Jianghan Road Walking Street (north)"]},
+        {"id": "l1-2", "name": "Dazhi Road", "nameZh": "大智路", "lines": ["line1", "line6"], "isInterchange": true, "landmarks": ["Old Hankow Concession"]},
+        {"id": "l1-3", "name": "Sanyang Road", "nameZh": "三阳路", "lines": ["line1", "line7"], "isInterchange": true, "landmarks": []},
+        {"id": "l1-4", "name": "Huangpu Road", "nameZh": "黄浦路", "lines": ["line1", "line8"], "isInterchange": true, "landmarks": ["Wuhan Yangtze River Tunnel"]}
+      ]
+    },
+    {
+      "id": "line4",
+      "name": "Line 4",
+      "nameZh": "4号线",
+      "colorHex": "#008C95",
+      "stations": [
+        {"id": "l4-1", "name": "Wuhan Railway Station", "nameZh": "武汉站", "lines": ["line4"], "isInterchange": false, "landmarks": ["Wuhan Railway Station (high-speed)"]},
+        {"id": "l4-2", "name": "Hongshan Square", "nameZh": "洪山广场", "lines": ["line4", "line2"], "isInterchange": true, "landmarks": ["Hongshan Square", "Hubei Provincial Museum (nearby)"]},
+        {"id": "l4-3", "name": "Chuhe Han Street", "nameZh": "楚河汉街", "lines": ["line4"], "isInterchange": false, "landmarks": ["Chuhe Han Street", "Han Show Theatre"]},
+        {"id": "l4-4", "name": "Wuchang Railway Station", "nameZh": "武昌站", "lines": ["line4", "line7"], "isInterchange": true, "landmarks": ["Wuchang Railway Station"]},
+        {"id": "l4-5", "name": "Zhongjiacun", "nameZh": "钟家村", "lines": ["line4", "line6"], "isInterchange": true, "landmarks": ["Guiyuan Temple"]}
+      ]
+    },
+    {
+      "id": "line5",
+      "name": "Line 5",
+      "nameZh": "5号线",
+      "colorHex": "#B1584C",
+      "stations": [
+        {"id": "l5-1", "name": "Wuchang Railway Station East Plaza", "nameZh": "武汉站东广场", "lines": ["line5"], "isInterchange": false, "landmarks": ["Wuhan Railway Station"]},
+        {"id": "l5-2", "name": "Xujiapeng", "nameZh": "徐家棚", "lines": ["line5", "line7", "line8"], "isInterchange": true, "landmarks": []},
+        {"id": "l5-3", "name": "Sansijiao", "nameZh": "三角路", "lines": ["line5"], "isInterchange": false, "landmarks": []},
+        {"id": "l5-4", "name": "Simenkou Yellow Crane Tower", "nameZh": "司门口黄鹤楼", "lines": ["line5"], "isInterchange": false, "landmarks": ["Yellow Crane Tower", "Hubu Alley", "Wuchang Riverbanks"]},
+        {"id": "l5-5", "name": "Tanhualin", "nameZh": "昙华林", "lines": ["line5"], "isInterchange": false, "landmarks": ["Tanhualin Ancient Street"]},
+        {"id": "l5-6", "name": "Fuxing Road", "nameZh": "复兴路", "lines": ["line5", "line4"], "isInterchange": true, "landmarks": []}
+      ]
+    },
+    {
+      "id": "line6",
+      "name": "Line 6",
+      "nameZh": "6号线",
+      "colorHex": "#00A77A",
+      "stations": [
+        {"id": "l6-1", "name": "Jianghan Road", "nameZh": "江汉路", "lines": ["line6", "line2"], "isInterchange": true, "landmarks": ["Jianghan Road Walking Street", "Hubu Alley"]},
+        {"id": "l6-2", "name": "Dazhi Road", "nameZh": "大智路", "lines": ["line6", "line1"], "isInterchange": true, "landmarks": []},
+        {"id": "l6-3", "name": "Gangxia", "nameZh": "港厦", "lines": ["line6"], "isInterchange": false, "landmarks": []},
+        {"id": "l6-4", "name": "Mulan Tourist Village", "nameZh": "木兰旅游村", "lines": ["line6"], "isInterchange": false, "landmarks": []},
+        {"id": "l6-5", "name": "Zhongjiacun", "nameZh": "钟家村", "lines": ["line6", "line4"], "isInterchange": true, "landmarks": ["Guiyuan Temple"]}
+      ]
+    },
+    {
+      "id": "line7",
+      "name": "Line 7",
+      "nameZh": "7号线",
+      "colorHex": "#FFB81C",
+      "stations": [
+        {"id": "l7-1", "name": "Sanyang Road", "nameZh": "三阳路", "lines": ["line7", "line1"], "isInterchange": true, "landmarks": []},
+        {"id": "l7-2", "name": "Xujiapeng", "nameZh": "徐家棚", "lines": ["line7", "line5", "line8"], "isInterchange": true, "landmarks": []},
+        {"id": "l7-3", "name": "Pangxiejia", "nameZh": "螃蟹岬", "lines": ["line7", "line2"], "isInterchange": true, "landmarks": ["Tan Hualin"]},
+        {"id": "l7-4", "name": "Wuchang Railway Station", "nameZh": "武昌站", "lines": ["line7", "line4"], "isInterchange": true, "landmarks": ["Wuchang Railway Station"]}
+      ]
+    },
+    {
+      "id": "line8",
+      "name": "Line 8",
+      "nameZh": "8号线",
+      "colorHex": "#0072BB",
+      "stations": [
+        {"id": "l8-1", "name": "Huangpu Road", "nameZh": "黄浦路", "lines": ["line8", "line1"], "isInterchange": true, "landmarks": []},
+        {"id": "l8-2", "name": "Xujiapeng", "nameZh": "徐家棚", "lines": ["line8", "line5", "line7"], "isInterchange": true, "landmarks": []},
+        {"id": "l8-3", "name": "Liji Hill", "nameZh": "梨园", "lines": ["line8"], "isInterchange": false, "landmarks": ["East Lake (Li Lake)"]},
+        {"id": "l8-4", "name": "Hubei Provincial Museum", "nameZh": "省博物馆", "lines": ["line8"], "isInterchange": false, "landmarks": ["Hubei Provincial Museum", "Hubei Art Museum"]},
+        {"id": "l8-5", "name": "Jiedaokou", "nameZh": "街道口", "lines": ["line8", "line2"], "isInterchange": true, "landmarks": ["Wuhan University", "Luojia Mountain"]}
+      ]
+    },
+    {
+      "id": "line11",
+      "name": "Line 11",
+      "nameZh": "11号线",
+      "colorHex": "#A67C52",
+      "stations": [
+        {"id": "l11-1", "name": "Wuhan East Railway Station", "nameZh": "武汉东站", "lines": ["line11", "line2"], "isInterchange": true, "landmarks": ["Wuhan East Railway Station"]}
+      ]
+    }
+  ]
+}

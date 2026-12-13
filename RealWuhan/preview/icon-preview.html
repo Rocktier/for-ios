@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealWuhan — Icon Preview (HIG / Liquid Glass)</title>
+<style>
+  :root {
+    --bg: #08080A;
+    --ink: #0E0F11;
+    --white: #FFFFFF;
+    --sec: rgba(255,255,255,0.72);
+    --ter: rgba(255,255,255,0.5);
+    --card: rgba(255,255,255,0.06);
+    --line: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--white);
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", sans-serif;
+    padding: 48px; display: flex; flex-direction: column; gap: 48px;
+  }
+  h1 { font-size: 24px; font-weight: 700; }
+  h1 small { display:block; color: var(--ter); font-size: 14px; font-weight: 400; margin-top: 6px; }
+  h2 { font-size: 16px; color: var(--sec); margin-bottom: 16px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-end; }
+
+  /* Generated attempt (from your PNG): black field, centered white stacked-pagoda
+     glyph, thin bars below, strong glow. Rendered here with CSS to compare. */
+  .icon { width: 180px; height: 180px; border-radius: 41px; position: relative; overflow: hidden; flex: 0 0 auto; }
+  .icon .mark { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .label { margin-top: 12px; font-size: 12px; color: var(--ter); max-width: 180px; line-height: 1.45; }
+  .label b { color: var(--sec); display: block; margin-bottom: 2px; font-weight: 600; }
+
+  /* generated attempt: glow + even tiers */
+  .generated { background: radial-gradient(circle at 50% 46%, #2A2C31 0%, #131418 45%, #050506 100%); }
+  .generated .tier { background: #F2F3F4; border-radius: 10px; box-shadow: 0 0 34px 10px rgba(240,242,245,0.28); }
+  .generated .t1 { width: 44px; height: 12px; }
+  .generated .t2 { width: 52px; height: 12px; margin-top: 6px; }
+  .generated .t3 { width: 60px; height: 13px; margin-top: 6px; }
+  .generated .t4 { width: 68px; height: 14px; margin-top: 6px; }
+  .generated .bar { height: 4px; background: #E8E9EB; border-radius: 2px; margin-top: 10px; box-shadow: 0 0 18px 4px rgba(240,242,245,0.2); }
+  .generated .b1 { width: 90px; } .generated .b2 { width: 90px; margin-top: 6px; }
+
+  /* HIG v2: crisp filled mark, clear tier hierarchy, two asymmetric rivers, no glow */
+  .hig { background: var(--ink); }
+  .hig .mark { gap: 0; }
+  .hig .spire { width: 4px; height: 14px; background: #fff; border-radius: 1px; }
+  .hig .roof-top { width: 26px; height: 10px; background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%); margin-bottom: 3px; }
+  .hig .tier-mid { width: 44px; height: 16px; background: #fff; border-radius: 3px; margin-bottom: 3px; }
+  .hig .tier-base { width: 62px; height: 18px; background: #fff; border-radius: 3px; }
+  .hig .river-1 { width: 84px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.6); margin-top: 12px; }
+  .hig .river-2 { width: 52px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.6); margin-top: 6px; }
+
+  /* dark variant */
+  .dark { background: #000; }
+
+  /* tinted variant */
+  .tinted { background: #1C1D20; }
+  .tinted .spire, .tinted .roof-top, .tinted .tier-mid, .tinted .tier-base { background: #D8D9DC; }
+  .tinted .river-1, .tinted .river-2 { background: rgba(216,217,220,0.5); }
+
+  /* sizes */
+  .s60 { width: 60px; height: 60px; border-radius: 14px; }
+  .s60 .spire { height: 5px; } .s60 .roof-top { width: 9px; height: 4px; margin-bottom: 1px; }
+  .s60 .tier-mid { width: 15px; height: 6px; margin-bottom: 1px; } .s60 .tier-base { width: 21px; height: 6px; }
+  .s60 .river-1 { width: 28px; height: 2px; margin-top: 4px; } .s60 .river-2 { width: 18px; height: 3px; margin-top: 2px; }
+  .grid-label { font-size: 11px; color: var(--ter); text-align: center; margin-top: 8px; }
+
+  .note { max-width: 720px; color: var(--sec); font-size: 14px; line-height: 1.6; }
+  .note code { background: var(--card); padding: 2px 6px; border-radius: 6px; }
+  .cols { display: flex; gap: 48px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+  <h1>RealWuhan icon — generated attempt vs HIG-corrected v2
+    <small>Left: your PNG re-rendered in CSS (black field, even-tier white stack, baked glow). Right: corrected per Apple HIG — layered, crisp edges, asymmetric rivers, wide margins, no baked effects.</small>
+  </h1>
+
+  <div class="cols">
+    <div>
+      <h2>Generated attempt (what feels off)</h2>
+      <div class="row">
+        <div>
+          <div class="icon generated"><div class="mark">
+            <div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div><div class="tier t4"></div>
+            <div class="bar b1"></div><div class="bar b2"></div>
+          </div></div>
+          <div class="label"><b>Issues</b>Baked glow halo · four even tiers read as "lantern/cake" · two identical bars don't say "rivers" · mark fills too much of the canvas.</div>
+        </div>
+        <div>
+          <div class="icon generated" style="width:120px;height:120px;border-radius:28px;"><div class="mark" style="transform:scale(0.62);">
+            <div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div><div class="tier t4"></div>
+            <div class="bar b1"></div><div class="bar b2"></div>
+          </div></div>
+          <div class="label"><b>Small size</b>At 120px the glow muddies the silhouette — exactly what HIG warns about.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>HIG-corrected v2 (crisp, layered, wide margins)</h2>
+      <div class="row">
+        <div>
+          <div class="icon hig"><div class="mark">
+            <div class="spire"></div><div class="roof-top"></div><div class="tier-mid"></div><div class="tier-base"></div>
+            <div class="river-1"></div><div class="river-2"></div>
+          </div></div>
+          <div class="label"><b>Default</b>Tower = 3 distinct tiers + spire; rivers = 2 asymmetric bars; ~45% width; zero glow.</div>
+        </div>
+        <div>
+          <div class="icon hig dark"><div class="mark">
+            <div class="spire"></div><div class="roof-top"></div><div class="tier-mid"></div><div class="tier-base"></div>
+            <div class="river-1"></div><div class="river-2"></div>
+          </div></div>
+          <div class="label"><b>Dark variant</b>Pure black field; rivers drop to 45% so hierarchy holds on OLED.</div>
+        </div>
+        <div>
+          <div class="icon hig tinted"><div class="mark">
+            <div class="spire"></div><div class="roof-top"></div><div class="tier-mid"></div><div class="tier-base"></div>
+            <div class="river-1"></div><div class="river-2"></div>
+          </div></div>
+          <div class="label"><b>Tinted variant</b>Single-hue gray ramp, same geometry.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:24px;">
+        <div>
+          <div class="icon hig s60"><div class="mark">
+            <div class="spire"></div><div class="roof-top"></div><div class="tier-mid"></div><div class="tier-base"></div>
+            <div class="river-1"></div><div class="river-2"></div>
+          </div></div>
+          <div class="grid-label">60 px (Settings)</div>
+        </div>
+        <div>
+          <div class="icon hig" style="width:120px;height:120px;border-radius:28px;"><div class="mark" style="transform:scale(0.62);">
+            <div class="spire"></div><div class="roof-top"></div><div class="tier-mid"></div><div class="tier-base"></div>
+            <div class="river-1"></div><div class="river-2"></div>
+          </div></div>
+          <div class="grid-label">120 px</div>
+        </div>
+        <div>
+          <div class="icon hig" style="width:180px;height:180px;"><div class="mark">
+            <div class="spire"></div><div class="roof-top"></div><div class="tier-mid"></div><div class="tier-base"></div>
+            <div class="river-1"></div><div class="river-2"></div>
+          </div></div>
+          <div class="grid-label">180 px (Home Screen)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Why the generated one feels “off”, in HIG terms:</b>
+    the baked glow is a static effect the system would otherwise apply dynamically
+    (“let the system handle blurring and other visual effects”); the four evenly
+    stacked tiers lose the pagoda identity and read as a lantern; and the mark is
+    too large, so the squircle mask will crowd it. The corrected mark keeps the
+    same black-and-white palette but uses three different-width tiers, a spire,
+    and two asymmetric river bars, centered with wide margins so Liquid Glass has
+    clean edges to work with. Next step if you approve: rebuild this geometry as
+    SVG layers and import into Icon Composer to produce default/dark/tinted
+    variants.
+  </div>
+</body>
+</html>

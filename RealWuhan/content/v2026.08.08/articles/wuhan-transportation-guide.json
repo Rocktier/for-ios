@@ -1,0 +1,289 @@
+{
+  "id": "wuhan-transportation-guide",
+  "slug": "wuhan-transportation-guide",
+  "title": "Getting Around Wuhan: Transport Guide",
+  "summary": "Airport to downtown, metro lines, ferries, taxis and payment apps: what a foreign visitor needs to navigate Wuhan.",
+  "publishedAt": "2026-07-25T00:00:00.000Z",
+  "updatedAt": "2026-11-04T00:00:00.000Z",
+  "tags": [
+    "guide",
+    "transport",
+    "travel"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-transportation-guide.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-transportation-guide-img-1.webp",
+      "alt": "Wuhan metro platform with a train arriving, modern urban transit system in Wuhan, China"
+    },
+    {
+      "src": "images/wuhan-transportation-guide-img-2.webp",
+      "alt": "Wuhan metro network map with colour-coded lines across Hankou, Wuchang, and Hanyang"
+    },
+    {
+      "src": "images/wuhan-transportation-guide-img-3.webp",
+      "alt": "Yangtze River ferry crossing between Hankou and Wuchang in Wuhan, with city skyline in the background"
+    }
+  ],
+  "lastChecked": "2026-11-04",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Fares, routes and operating hours come from Wuhan municipal transport pages and operator notices, checked on 2026-11-04.",
+        "Travel times are my own estimates from living here. Traffic and queues change them.",
+        "Prices move. Treat every number as a starting point, then confirm in the app or at the counter."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Wuhan is bigger than you think",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan has about 12.3 million residents across Hankou, Wuchang and Hanyang. The Yangtze and Han rivers divide them, and bridges, tunnels and metro lines stitch them back together."
+    },
+    {
+      "type": "paragraph",
+      "value": "The airport is about 30 km north of the centre. The metro network now covers roughly 581 km and 351 stations, which makes it one of the largest in China. Distance matters here. A destination that looks close on a map can be a 40-minute ride once you account for the river."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-transportation-guide-img-1.webp",
+      "caption": "Wuhan metro platform with a train arriving, modern urban transit system in Wuhan, China"
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's metro: 13 lines, 351 stations, and still growing."
+    },
+    {
+      "type": "heading",
+      "value": "From the airport",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan Tianhe International Airport (WUH) sits north of the city. You have three practical options."
+    },
+    {
+      "type": "paragraph",
+      "value": "Metro Line 2 runs directly from the airport into the city. The fare is 7 yuan, and trains run every 5 to 8 minutes from 6:00 to 23:00 on workdays, with a 6:30 start on weekends. Allow about 30 to 40 minutes to Hankou and 50 to 60 minutes to Wuchang. The airport station connects to Terminal 3 by a covered walkway, and the signs are clear."
+    },
+    {
+      "type": "paragraph",
+      "value": "A taxi from the official queue takes 30 to 40 minutes to Hankou and 50 to 60 minutes to Wuchang when traffic cooperates. Expect roughly 80 to 120 yuan. Use the queue outside the arrivals hall. Ignore anyone who approaches you inside the terminal offering a ride."
+    },
+    {
+      "type": "paragraph",
+      "value": "The airport shuttle bus runs every 30 minutes from 08:30 until the last flight. Fares depend on the stop and range from about 10 to 45 yuan. Buy through the \"天河畅行\" mini-program or at the counter. The bus is useful if you have heavy bags and your hotel is near a stop, but the metro is usually simpler."
+    },
+    {
+      "type": "heading",
+      "value": "The metro system",
+      "level": 2
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-transportation-guide-img-2.webp",
+      "caption": "Wuhan metro network map with colour-coded lines across Hankou, Wuchang, and Hanyang"
+    },
+    {
+      "type": "paragraph",
+      "value": "The Wuhan metro network connects the three towns across the Yangtze and Han rivers."
+    },
+    {
+      "type": "paragraph",
+      "value": "The metro has 13 lines, including the Line 12 ring that closed its loop in October 2026. For a visitor, six lines cover most trips."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 2 is the backbone. It runs from the airport through Hankou, under the Yangtze, and into Wuchang. You will use it most. It connects to Wuhan University at Jiedaokou and to the Hankou Bund at Jianghan Road."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 4 runs through Wuchang and connects Wuhan Railway Station. It meets Line 2 at Hongshan Square and Zhongnan Road, and Line 5 at Fuxing Road. It is the line for the railway station, not for the Yellow Crane Tower."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 5 runs north-south through Wuchang. Use it for the Yellow Crane Tower at Simenkou and for Tanhualin at Wushengmen. It also serves two university stops at its southern end, but not Wuhan University."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 1 is the elevated line through Hankou. It is not a loop, and it does not go under the river. It is useful for the older neighborhoods and for Jiqing Street, which is a short walk from Dazhi Road station."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 8 crosses the Yangtze and connects East Lake with Hankou. Use it for the East Lake greenway and for the Hubei Provincial Museum at the Hubei Daily station."
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 12 is the ring. It is useful for crossing between the outer districts without going through the centre, but it is not the fastest route between the main tourist sights. Check the inner or outer direction before boarding."
+    },
+    {
+      "type": "paragraph",
+      "value": "Operating hours are 6:00 to 23:00 on most lines, with a 6:30 start on weekends. The last train leaves the terminal at 23:00, so your station may see its last train earlier. Do not plan a late night around the metro without first checking the official timetable for the station you are using."
+    },
+    {
+      "type": "paragraph",
+      "value": "Peak hours run from about 7:30 to 9:00 and 17:30 to 19:00. The trains are packed. A backpack can turn a normal boarding into a wrestling match, so travel outside those windows if you can."
+    },
+    {
+      "type": "paragraph",
+      "value": "Payment is easy once it is set up. Alipay and WeChat both offer a metro QR code: search \"武汉地铁乘车码\", enable it, and scan at the gate. A Wuhan Tong card costs 15 yuan in deposit, gives a 10 percent metro discount, and works on buses and the ferry. Single-journey tokens are sold at the machines, but they are small and easy to lose."
+    },
+    {
+      "type": "heading",
+      "value": "Taxis and ride-hailing",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Taxis are cheap by Western standards, but the fare structure has two tiers depending on the vehicle. Smaller taxis start at 10 yuan for 3 km, then 1.8 yuan per km. A larger or electric taxi starts at 10 yuan for 2 km, then charges 2.0 yuan per km. After 10 km there is a 50 percent return surcharge, and waiting time costs 1 yuan per 2.5 minutes."
+    },
+    {
+      "type": "paragraph",
+      "value": "Most drivers do not speak English. Have your destination written in Chinese or show it on a map app. The meter is the meter, but a driver may refuse a short trip at rush hour, which is annoying and common."
+    },
+    {
+      "type": "paragraph",
+      "value": "DiDi is the main ride-hailing app. It works well, the price is shown before you book, and you can follow the route on your phone. The app is in Chinese. The English version inside Alipay or WeChat is easier for visitors, though the translation is not perfect."
+    },
+    {
+      "type": "heading",
+      "value": "The Yangtze ferry",
+      "level": 2
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-transportation-guide-img-3.webp",
+      "caption": "Yangtze River ferry crossing between Hankou and Wuchang in Wuhan, with city skyline in the background"
+    },
+    {
+      "type": "paragraph",
+      "value": "The Yangtze ferry: 1.5 yuan, about 15 minutes, and the best view of Wuhan's skyline you will get for the price."
+    },
+    {
+      "type": "paragraph",
+      "value": "The ferry is the best 1.5 yuan you will spend in Wuhan. The Wuzhong line runs from Wuhan Guan pier in Hankou to Zhonghua Road pier in Wuchang. The crossing takes about 15 minutes, and boats run every 20 minutes at peak times from 6:30 to 20:00. The full guide is in Wuhan Ferry Crossing the Yangtze."
+    },
+    {
+      "type": "paragraph",
+      "value": "You will stand on deck with e-bikes, delivery scooters and older passengers carrying groceries. The view gives you the Yangtze Bridge from below, the Hankou skyline behind you, and the Yellow Crane Tower on the Wuchang hill."
+    },
+    {
+      "type": "heading",
+      "value": "Buses",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan has hundreds of bus routes. They are cheap, usually 2 yuan, and they reach places the metro does not. The signs are in Chinese, the routes are confusing, and drivers do not always announce stops. For a short visit, the metro and taxi are easier. For a slow morning in an old neighborhood, a bus is fine if you have a map open and no schedule to keep."
+    },
+    {
+      "type": "heading",
+      "value": "Walking",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan is not a walking city in the way that Tokyo or Paris is. The blocks are long, the roads are wide, and summer heat is brutal. But several areas reward a slow walk."
+    },
+    {
+      "type": "list",
+      "items": [
+        "The Hankou Bund promenade: about 7 km of riverfront in Jianghan District, with plane trees and colonial buildings.",
+        "The East Lake Greenway: 105 km of greenway in total, with a car-free core around the lake.",
+        "Jianghan Road pedestrian street: shopping, food and old architecture.",
+        "Around Wuhan University: hills, trees and 1930s buildings."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Payment apps",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Two apps cover almost everything."
+    },
+    {
+      "type": "paragraph",
+      "value": "Alipay: download the international version, link a card, and use it for the metro, DiDi and most shops. For a visitor, it is the single most useful app in China."
+    },
+    {
+      "type": "paragraph",
+      "value": "WeChat: use it for messages, restaurant QR codes and small stalls. Link a foreign card through WeChat Pay. Some vendors accept only WeChat or Alipay, especially at breakfast stalls. Cash still works in many places, but do not assume it works everywhere."
+    },
+    {
+      "type": "heading",
+      "value": "Practical info",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Item | Details |",
+        "| Airport to downtown | Metro Line 2 (about 30-60 min, 7 yuan) or taxi (30-60 min, 80-120 yuan) |",
+        "| Metro | 6:00-23:00, 6:30 start on weekends; 2 yuan and up by distance |",
+        "| Taxi | 10 yuan flag-fall; 1.8-2.0 yuan per km depending on vehicle |",
+        "| Ferry | Wuhan Guan to Zhonghua Road, 1.5 yuan, about 15 min, 6:30-20:00 |",
+        "| DiDi | English version inside Alipay or WeChat |",
+        "| Payment | Alipay and WeChat Pay, with a linked foreign card |",
+        "| Internet | Many foreign apps and sites are blocked in mainland China; arrange your own access before arrival and follow local laws |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[武汉天河国际机场：公共交通，地铁2号线与机场巴士](http://www.whairport.com/jttc/ggjt)",
+        "[武汉市交通运输局：天河机场大巴运行时刻表与票价](https://jtj.wuhan.gov.cn/cxfw/qtcx/202001/t20200103_450952.shtml)",
+        "[武汉市交通运输局：出租汽车运价标准](https://jtj.wuhan.gov.cn/zwgk/zfxxgkml/sfqd/202007/t20200709_1399147.shtml)",
+        "[武汉地铁集团：运营时刻表与票务规定](https://www.wuhanrt.com/metro-operation.html)",
+        "[湖北省人民政府：武汉地铁12号线全线开通，线网580余公里（2026-10-26）](https://www.hubei.gov.cn/hbfb/rdgz/202610/t20261026_6040566.shtml)",
+        "[武汉市统计局：第七次全国人口普查，常住人口1232.65万](https://tjj.wuhan.gov.cn/tjfw/tjgb/202105/t20210528_1707420.shtml)",
+        "[武汉市洪山区人民政府：武汉通交通联合卡，地铁9折（2026-09-21）](https://www.hongshan.gov.cn/hdjl/hygq_1/202609/t20260922_2852063.shtml)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Related reading",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuhan Metro Survival Guide: lines, transfers and exits",
+        "Wuhan Ferry Crossing the Yangtze: the cheap river crossing",
+        "3 Days in Wuhan: A Local's Itinerary: how to fit everything into your trip",
+        "Where to Stay in Wuhan: pick a base near the right line",
+        "Hankou's Bund: The European Quarter: the best walking area",
+        "East Lake: Wuhan's Green Heart: take Metro Line 8"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If something here is out of date or wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what you found. I check the official source or the operator's own notice before changing a fact, and the checked date at the top moves when I do."
+    }
+  ]
+}

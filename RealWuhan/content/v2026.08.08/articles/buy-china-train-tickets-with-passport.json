@@ -1,0 +1,184 @@
+{
+  "id": "buy-china-train-tickets-with-passport",
+  "slug": "buy-china-train-tickets-with-passport",
+  "title": "China Train Tickets with a Foreign Passport",
+  "summary": "How to use the 12306 English app with a passport: registration, payment, e-tickets, gates, paper tickets for invoices and the name-format traps.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "transport",
+    "practical",
+    "foreigner"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/buy-china-train-tickets-with-passport.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/buy-china-train-tickets-with-passport-img-1.webp",
+      "alt": "Inside a Wuhan Metro station with platform screens and gates"
+    },
+    {
+      "src": "images/buy-china-train-tickets-with-passport-img-2.webp",
+      "alt": "The Wuhan Yangtze River Bridge lit at night above the river"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The official China Railway 12306 ticketing system and its English app interface, checked on 2026-11-15.",
+        "Railway customer-service guidance on foreign-passenger ticketing, including the passport-as-valid-document rules and window procedures, plus recent traveller reports from 2026.",
+        "Ticketing rules change; the name-entry and collection details below are the ones travellers actually trip over."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The short version",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Foreign passports work directly with China's official 12306 system. You register on the 12306 app or website with your passport number, book with the same document, pay with Alipay or a card, and board using the passport itself at the station gate. No Chinese ID card, no paper ticket, no local phone number required."
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan has three main stations, and all of them handle passport passengers on the high-speed network. Hankou sits in the centre and handles the airport intercity trains. Wuhan Station, across the river in Wuchang, is the main high-speed hub for Beijing, Guangzhou and Shanghai directions. Wuhan East serves the Optics Valley side. Picking the wrong station is the most common rookie mistake: the tickets say the station name in Chinese, and a cross-city correction costs forty minutes."
+    },
+    {
+      "type": "image",
+      "value": "images/buy-china-train-tickets-with-passport-img-1.webp",
+      "caption": "Inside a Wuhan Metro station with platform screens and gates"
+    },
+    {
+      "type": "heading",
+      "value": "Setting up the 12306 app",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Download the China Railway 12306 app and switch it to English in settings. Registration asks for your name, passport number, a phone number (international numbers work), an email and a password, followed by a verification code."
+    },
+    {
+      "type": "paragraph",
+      "value": "Two traps live in the name field:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The name must be thirty characters or fewer, with no spaces, and the surname comes first.",
+        "Only the period and middle-dot characters are tolerated inside names."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "Travellers with long or hyphenated names routinely fail here. The workaround is old-fashioned: buy at a staffed ticket window with your passport, or use a third-party service such as Trip.com that formats the name for you."
+    },
+    {
+      "type": "heading",
+      "value": "Booking and paying",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Search your route, pick a train and seat class: second class (二等座), first class and business class on high-speed trains: then add the passenger under your passport. Payment accepts Alipay and the major Chinese channels; booking opens about fifteen days before departure, and popular routes around national holidays sell out fast."
+    },
+    {
+      "type": "paragraph",
+      "value": "The e-ticket is tied to the passport you booked with. There is no separate paper ticket to collect for normal travel: at the station, you pass through the gate with the same passport. Some gates read passports directly; others route you through the manual channel where staff check the document against the booking."
+    },
+    {
+      "type": "heading",
+      "value": "Paper tickets, invoices and the machines",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Two cases still produce paper:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Automatic ticket machines read only the Chinese second-generation ID card. With a passport, go to a staffed window.",
+        "For an invoice (发票) or a refund on a completed journey, take your passport to a window; for finished trips, call 12306 first to recover the booking number, then print at any station. Ticket offices at reseller points charge a ¥5 service fee."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "Keep the booking reference that starts with \"E\" when you book online: it speeds up every later conversation at the window."
+    },
+    {
+      "type": "heading",
+      "value": "Refunds, changes and the clock",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Changes and refunds carry tiered fees that depend on how far before departure you act, and the 24-hour rule on repeated selection changes can lock your account for a day. Read the fee table in the app before you commit, and never abandon a booking without cancelling: unpaid orders expire on their own, but paid ones need a proper refund."
+    },
+    {
+      "type": "heading",
+      "value": "On board and on arrival",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "High-speed trains in China are quiet, punctual and smoke-free, with hot water at the ends of every carriage for tea and instant noodles. Announcements are in Mandarin and English on the main lines. Luggage goes on the overhead racks or behind the last row of seats, and there is no checked baggage on domestic high-speed trains. At the destination, the exit gates read the same passport you booked with, so keep it in your hand until you are out of the station."
+    },
+    {
+      "type": "heading",
+      "value": "At the station",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Arrive forty-five minutes early for a high-speed train with a passport. Security, passport-gate checks and the walk to the platform take longer than the app suggests, and Wuhan's stations are the size of airports. The metro connects all three stations, and the Wuhan Metro guide maps those lines while the airport transfer guide covers Tianhe."
+    },
+    {
+      "type": "image",
+      "value": "images/buy-china-train-tickets-with-passport-img-2.webp",
+      "caption": "The Wuhan Yangtze River Bridge lit at night above the river"
+    },
+    {
+      "type": "heading",
+      "value": "Where this fits",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Trains out of Wuhan reach most of the country, and the day trips guide covers the short hops while the transportation guide maps the whole network. Landing by plane instead? Start with the airport transfer guide."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "China Highlights, How to Buy Train Tickets at www.12306.cn (payment, booking number, 30-minute payment window): https://www.chinahighlights.com/china-trains/buy-train-ticket.htm",
+        "mychina.guide, 12306 English Guide for Foreigners (passport verification, e-ticket, changes and refunds): https://mychina.guide/blog/book-china-train-tickets-12306-foreigner",
+        "Railway customer-service guidance on foreign-passenger ticketing with passports (window purchase, machines read Chinese ID only, ¥5 reseller fee): https://m.432k.com/12306-41552/",
+        "Trip.com, China Train App Guide (English interface setup, registration steps): https://sg.trip.com/guide/phone/china-train-app.html"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a step, fee or rule here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and the official source. Railway rules update several times a year; I re-verify against 12306's current notices before changing this page."
+    }
+  ]
+}

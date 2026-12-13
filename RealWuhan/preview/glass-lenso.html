@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealWuhan — Glass Mockup v2 · Lenso UI edition</title>
+<style>
+  /* ===== Lenso.ai real tokens (extracted from lenso.ai computed styles) ===== */
+  :root {
+    --ink: #312758;          /* body text / brand deep violet-navy */
+    --head: #1C1E25;         /* headings */
+    --muted: #A5A8C5;        /* secondary text */
+    --accent: #5A66E9;       /* primary CTA indigo */
+    --grad-a: #7983ED; --grad-b: #343FD7;   /* signature gradient */
+    --tint: #F4F5FE;         /* light periwinkle tint */
+    --line-grad-a: rgba(251,251,255,0.5); --line-grad-b: #C8C9F8;
+    --shadow: 0 2px 8px rgba(89,99,168,0.16);
+    --r-card: 12px; --r-btn: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#E9EAEF; font-family:"Noto Sans",-apple-system,"PingFang SC",sans-serif; display:flex; flex-wrap:wrap; gap:40px; padding:40px; align-items:flex-start; color:var(--ink); }
+  .pt { width:100%; font-size:20px; font-weight:600; color:#3A3D45; }
+  .pt small { display:block; font-size:13px; color:#7A7E88; font-weight:400; margin-top:4px; }
+
+  .phone { width:375px; height:812px; border-radius:46px; border:10px solid #1c1c1e; overflow:hidden; position:relative; flex:0 0 auto;
+    background:
+      radial-gradient(420px 300px at 85% -40px, rgba(121,131,237,0.35), transparent 70%),
+      radial-gradient(360px 280px at -60px 180px, rgba(200,201,248,0.55), transparent 70%),
+      linear-gradient(180deg,#FBFBFF 0%, #F4F5FE 100%); }
+  .phone.dark { background:
+      radial-gradient(420px 300px at 85% -40px, rgba(90,102,233,0.35), transparent 70%),
+      radial-gradient(360px 280px at -60px 180px, rgba(49,39,88,0.85), transparent 70%),
+      radial-gradient(76% 44% at 31% 30%, #312758, #1C1E25); }
+  .sb { height:44px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:13px; font-weight:600; color:var(--ink); position:relative; z-index:5; }
+  .dark .sb { color:#E6E6F2; }
+  .ct { position:relative; z-index:2; height:calc(100% - 44px); overflow-y:auto; padding:0 20px 130px; }
+  .nt { font-size:30px; font-weight:700; color:var(--head); padding:12px 4px 14px; }
+  .dark .nt { color:#fff; }
+
+  /* ===== glass recipes (Lenso edition) ===== */
+  .glass { border-radius:var(--r-card); position:relative;
+    background:rgba(255,255,255,0.62);
+    backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
+    box-shadow:var(--shadow), inset 0 0.5px 0 rgba(255,255,255,0.9);
+    /* Lenso signature gradient border */
+    border:1px solid transparent;
+    background-clip:padding-box; }
+  .glass::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px;
+    background:linear-gradient(270deg,var(--line-grad-a),var(--line-grad-b) 25%,var(--line-grad-b) 75%,var(--line-grad-a));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+  .dark .glass { background:rgba(30,28,52,0.55); box-shadow:0 8px 24px rgba(0,0,0,0.45), inset 0 0.5px 0 rgba(255,255,255,0.12); }
+  .dark .glass::before { background:linear-gradient(270deg,rgba(121,131,237,0.15),rgba(121,131,237,0.45) 25%,rgba(121,131,237,0.45) 75%,rgba(121,131,237,0.15)); }
+  .glass.strong { background:rgba(255,255,255,0.8); backdrop-filter:blur(30px) saturate(190%); }
+  .dark .glass.strong { background:rgba(38,36,66,0.72); }
+
+  /* search panel (Lenso's signature glass search bar) */
+  .search { display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:12px; margin-bottom:16px;
+    background:rgba(255,255,255,0.66); backdrop-filter:blur(26px) saturate(180%); -webkit-backdrop-filter:blur(26px) saturate(180%);
+    box-shadow:var(--shadow); border:1px solid transparent; position:relative; }
+  .search::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px;
+    background:linear-gradient(270deg,var(--line-grad-a),var(--line-grad-b) 30%,var(--line-grad-b) 70%,var(--line-grad-a));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+  .dark .search { background:rgba(30,28,52,0.6); }
+  .search svg { width:17px; height:17px; color:var(--accent); }
+  .search span { font-size:14px; color:var(--muted); font-weight:500; }
+
+  /* gradient CTA */
+  .cta { display:inline-block; padding:11px 22px; border-radius:var(--r-btn); color:#fff; font-size:14px; font-weight:600;
+    background:linear-gradient(180deg,var(--grad-a),var(--grad-b)); box-shadow:0 4px 14px rgba(52,63,215,0.35); }
+
+  .sect { font-size:11px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin:20px 4px 8px; }
+  .dark .sect { color:#8F93C9; }
+
+  /* cards content */
+  .pcard { padding:16px; margin-bottom:14px; }
+  .nm { font-size:16px; font-weight:600; color:var(--head); }
+  .dark .nm { color:#fff; }
+  .zh { font-size:11px; color:var(--muted); margin-top:2px; }
+  .meta { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); opacity:0.85; margin-top:8px; }
+  .dark .meta { color:#C9CAF0; opacity:1; }
+  .meta svg { width:13px; height:13px; color:var(--accent); }
+  .dark .meta svg { color:#8F9AF0; }
+  .tip { font-size:11px; color:var(--muted); margin-top:6px; line-height:1.4; }
+  .km { margin-left:auto; font-size:11px; padding:3px 8px; border-radius:4px; background:var(--tint); color:var(--accent); font-weight:600; }
+  .dark .km { background:rgba(90,102,233,0.25); color:#B9C1F5; }
+
+  /* floating gradient-border tab capsule */
+  .tabglass { position:absolute; left:50%; transform:translateX(-50%); bottom:26px; width:320px; height:62px; border-radius:14px; z-index:6;
+    display:flex; justify-content:space-around; align-items:center;
+    background:rgba(255,255,255,0.72); backdrop-filter:blur(28px) saturate(190%); -webkit-backdrop-filter:blur(28px) saturate(190%);
+    box-shadow:0 10px 30px rgba(49,39,88,0.18); border:1px solid transparent; }
+  .tabglass::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px;
+    background:linear-gradient(270deg,var(--line-grad-a),var(--line-grad-b) 25%,var(--line-grad-b) 75%,var(--line-grad-a));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+  .dark .tabglass { background:rgba(30,28,52,0.66); box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+  .tabglass div { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9px; font-weight:500; color:var(--muted); }
+  .tabglass svg { width:21px; height:21px; }
+  .tabglass .on { color:var(--accent); font-weight:600; }
+  .dark .tabglass .on { color:#A9B1F2; }
+
+  .spec { max-width:780px; }
+  .spec table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+  .spec th { text-align:left; padding:10px 12px; background:var(--tint); color:var(--ink); }
+  .spec td { padding:10px 12px; border-top:1px solid rgba(89,99,168,0.12); color:var(--ink); }
+  .spec code { background:var(--tint); padding:1px 6px; border-radius:4px; font-size:12px; color:var(--ink); }
+  .note { max-width:780px; font-size:14px; line-height:1.65; color:var(--ink); margin-top:8px; }
+</style>
+</head>
+<body>
+<h1 class="pt">RealWuhan — Glass Mockup v2 · Lenso UI edition（真实取色自 lenso.ai）
+  <small>Tokens: ink #312758 · headings #1C1E25 · muted #A5A8C5 · accent #5A66E9 · gradient #7983ED→#343FD7 · tint #F4F5FE · card r12 + shadow rgba(89,99,168,.16) · Noto Sans。玻璃 = 白 62% + blur 28 + Lenso 渐变描边。</small></h1>
+
+<!-- ==================== LIGHT ==================== -->
+<div class="phone">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="nt">Places</div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search places</span><span class="cta" style="margin-left:auto;padding:8px 16px;">Search</span></div>
+
+    <div class="sect">Near you</div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Yellow Crane Tower</div><div class="zh" style="font-size:11px;color:var(--muted);margin-top:2px;">黄鹤楼</div></div>
+        <span class="km">2.1 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Day entry 08:30-18:00 · ¥70</div>
+      <div class="tip">Buy tickets early and go at sunset for skyline views.</div>
+    </div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Hubei Provincial Museum</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">湖北省博物馆</div></div>
+        <span class="km">3.4 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Weekdays 9:00-17:30 · Mon closed</div>
+      <div class="tip">Book 5 days ahead on official channels; bring passport/ID.</div>
+    </div>
+
+    <div class="sect">All places</div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">East Lake</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">东湖</div></div>
+        <span class="km">4.0 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Greenway open all day · free</div>
+      <div class="tip">Use the cycling path near Luojiashan entrance.</div>
+    </div>
+    <div class="glass pcard">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Jiqing Street</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">吉庆街</div></div>
+        <span class="km">1.2 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Late night · street prices</div>
+      <div class="tip">Night counterpart to Hubu Alley: 老通城, 四季美, 蔡林记.</div>
+    </div>
+  </div>
+  <div class="tabglass">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/></svg>Plan</div>
+  </div>
+</div>
+
+<!-- ==================== DARK ==================== -->
+<div class="phone dark">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="nt">Places</div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search places</span><span class="cta" style="margin-left:auto;padding:8px 16px;">Search</span></div>
+
+    <div class="sect">Near you</div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Yellow Crane Tower</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">黄鹤楼</div></div>
+        <span class="km">2.1 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Day entry 08:30-18:00 · ¥70</div>
+      <div class="tip">Buy tickets early and go at sunset for skyline views.</div>
+    </div>
+    <div class="glass pcard" style="margin-bottom:14px;">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">Hubei Provincial Museum</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">湖北省博物馆</div></div>
+        <span class="km">3.4 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Weekdays 9:00-17:30 · Mon closed</div>
+      <div class="tip">Book 5 days ahead on official channels; bring passport/ID.</div>
+    </div>
+
+    <div class="sect">All places</div>
+    <div class="glass pcard">
+      <div class="row" style="display:flex;align-items:flex-start;">
+        <div style="flex:1;"><div class="nm">East Lake</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">东湖</div></div>
+        <span class="km">4.0 km</span>
+      </div>
+      <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Greenway open all day · free</div>
+      <div class="tip">Use the cycling path near Luojiashan entrance.</div>
+    </div>
+  </div>
+  <div class="tabglass">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/></svg>Plan</div>
+  </div>
+</div>
+
+<!-- ==================== SPEC ==================== -->
+<div class="spec">
+  <h1 class="pt" style="margin-bottom:14px;">Lenso tokens → glass 规范</h1>
+  <table>
+    <tr><th>元素</th><th>Lenso 原值（实测）</th><th>玻璃化处理</th></tr>
+    <tr><td>卡片</td><td><code>#FFF · r12 · shadow rgba(89,99,168,.16) 0 2 8</code></td><td>白 62% + blur 28 + <b>渐变描边</b>（#C8C9F8 系，Lenso 标志性 fake-border）</td></tr>
+    <tr><td>CTA / 强调</td><td><code>#5A66E9</code>，渐变 <code>#7983ED→#343FD7</code></td><td>渐变保留在按钮上；玻璃元素不再叠加渐变填充</td></tr>
+    <tr><td>文字</td><td><code>#312758</code> / 标题 <code>#1C1E25</code> / 弱化 <code>#A5A8C5</code></td><td>玻璃上文字用 ink 色，弱化信息用 muted</td></tr>
+    <tr><td>浅色底</td><td><code>#F4F5FE</code> + 紫罗兰渐变光斑</td><td>页面底改为 Lenso 式渐变光斑，玻璃卡浮于其上</td></tr>
+    <tr><td>深色底</td><td><code>radial #312758→#1C1E25</code></td><td>深色玻璃 = 黑紫 55% + blur 28，描边换 #7983ED 系</td></tr>
+    <tr><td>字体</td><td>Noto Sans 500/600/700，基准 16px，H1 30px</td><td>App 内沿用 SF Pro 语义字体；若要完全对齐可换 Noto Sans</td></tr>
+  </table>
+  <div class="note">
+    <b>与上一稿（glass-preview.html）的区别：</b>上一稿是「无色彩倾向的纯玻璃」；这一稿按 Lenso 的真实设计语言调整——直角倾向（r12/r4 而非大圆角）、靛蓝渐变 CTA、渐变描边替代纯白描边、淡紫罗兰底色光斑、muted 色偏紫。毛玻璃仍只用四处：搜索面板、跨区大卡、列表卡、悬浮 Tab。
+  </div>
+</div>
+</body>
+</html>

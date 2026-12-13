@@ -1,0 +1,181 @@
+{
+  "id": "taxis-and-didi-in-wuhan",
+  "slug": "taxis-and-didi-in-wuhan",
+  "title": "Taxis, DiDi and Ride-Hailing in Wuhan",
+  "summary": "Taxi fares in Wuhan, how to set up DiDi with a foreign phone and card, what the ride types cost, and where robotaxis fit in.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "transport",
+    "practical",
+    "wuhan"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/taxis-and-didi-in-wuhan.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/taxis-and-didi-in-wuhan-img-1.webp",
+      "alt": "Jianghan Road pedestrian street at night seen from above, crowds walking between lit historic facades and modern towers"
+    },
+    {
+      "src": "images/taxis-and-didi-in-wuhan-img-2.webp",
+      "alt": "The Wuhan Yangtze River Bridge lit at night above the river"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Published Wuhan taxi fare standards and local fare Q&A pages, cross-checked on 2026-11-15.",
+        "DiDi's current mainland app setup for foreign users: registration with an international number, payment linking and ride types: from 2026 guides and rider reports.",
+        "Fares move and platforms discount. Treat the numbers as planning figures, not quotes."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The taxi baseline",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's taxis are cheap by international standards. The flagfall is around ¥10 for the first short stretch of the ride, then roughly ¥2-2.5 per kilometre, rising to about ¥3.5 per kilometre on longer runs. Late-night pickups carry a higher flagfall: sources put it near ¥14: and slow traffic or waiting time adds a small charge."
+    },
+    {
+      "type": "paragraph",
+      "value": "Two habits make taxi rides smoother:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Ask for a receipt: 发票: it prints the plate number if you leave something behind.",
+        "Have your destination written in Chinese. The survival language guide covers the phrases; the card trick below covers the rest."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "Most Wuhan cabs are teal-and-silver or white; legitimate taxis have meters and roof lights. If a driver near a tourist spot quotes a flat price without a meter, walk to the curb and use the app instead."
+    },
+    {
+      "type": "image",
+      "value": "images/taxis-and-didi-in-wuhan-img-1.webp",
+      "caption": "Jianghan Road pedestrian street at night seen from above, crowds walking between lit historic facades and modern towers"
+    },
+    {
+      "type": "heading",
+      "value": "DiDi: the app that solves the language problem",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "DiDi is China's default ride-hailing app, and the mainland version now works for foreign travellers without a Chinese phone number or Chinese payment card:"
+    },
+    {
+      "type": "listOrdered",
+      "items": [
+        "Download the DiDi app (the mainland China version) before or after arrival.",
+        "Register with your international phone number: more than sixty countries are supported.",
+        "Link Alipay, or add an international card directly.",
+        "Enter your destination in English or drop a map pin; the app matches a car, usually within a few minutes in Wuhan.",
+        "Payment settles automatically at the end of the ride."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "The app offers several ride classes. Express (快车) is the standard private car; Premier (专车) sends a nicer vehicle for roughly 40-60 percent more; the Taxi option dispatches a metered city cab and you pay the meter. Base fares across Chinese cities run about ¥6-12, with per-kilometre rates of roughly ¥1.2-2.5 and surge pricing in rain and rush hour."
+    },
+    {
+      "type": "paragraph",
+      "value": "Driver communication is the rough edge. The international app's chat translation is limited, so keep a few phrases ready: 我在门口 means I am at the entrance, and 在这里停 means stop here. The app's map pin and your landmark beat any sentence."
+    },
+    {
+      "type": "image",
+      "value": "images/taxis-and-didi-in-wuhan-img-2.webp",
+      "caption": "The Wuhan Yangtze River Bridge lit at night above the river"
+    },
+    {
+      "type": "heading",
+      "value": "Robotaxis: Wuhan's curiosity",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan is one of the few cities where you can hail a driverless robotaxi: Luobo Kuaipao (萝卜快跑) operates across parts of the city with fixed pickup points and transparent pricing. It is a genuine experience, and cheap; it is also slower and rigid about stops, so use it when time is not the constraint."
+    },
+    {
+      "type": "heading",
+      "value": "When each option wins",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Situation | Pick |",
+        "| Short hop inside one district | Taxi from the curb, or DiDi Express |",
+        "| Rain, rush hour, long distance | DiDi with upfront fare check |",
+        "| Airport run | See the airport transfer guide: taxis run ¥40-50 to Hankou |",
+        "| Midnight after the metro closes | Ride-hailing, or the airport bus if you are at Tianhe |",
+        "| Language worry | DiDi's map pin, plus the address card from your hotel |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Peak hours and surge",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan traffic peaks around 8:00-9:30 and 17:30-19:00 on weekdays, and DiDi adds surge pricing during rain. A ride that costs ¥15 in mid-afternoon can reach ¥25-30 in those windows. Taxis ignore surge but queue at the same lights. For early flights and train departures, book the ride the night before: the app allows scheduled pickups, and drivers accept them more reliably than street hails at 5 a.m."
+    },
+    {
+      "type": "heading",
+      "value": "Costs in context",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "A cross-town ride of five kilometres lands around ¥15-18 by taxi. From Jianghan Road to Optics Valley: a genuine cross-city trip: expect ¥50-70 and thirty to fifty minutes depending on traffic. The metro beats both on price and predictability during the day; the transportation guide and metro guide cover when the train wins."
+    },
+    {
+      "type": "heading",
+      "value": "Where this fits",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Ride-hailing is one leg of the whole network: start from the transportation guide, add the metro guide for the daily workhorse, and the airport transfer guide for the arrival day. Late-night riders usually end up at the night markets."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Local fare standards for Wuhan taxis covering the flagfall, the per-kilometre rates and the night charges: https://www.autohome.com.cn/ask/8246810.html and https://m.yoojia.com/wenda/1215968.html",
+        "The Getting Around China 2026 transportation guide, which covers the DiDi mainland app setup, international numbers and ride types: https://www.lyriktrip.com/guides/getting-around-china-2026-the-complete-transportation-guide-for-international-travelers",
+        "How to Use DiDi in China: 2026 guide (registration, payment, app scope): https://letstraveltochina.com/how-to-use-didi-app-in-china/",
+        "DiDi for foreigners 2026 (chat translation limits, pickup phrases, pricing ranges): https://chinaneighbor.com/es/guide/transport/didi-for-foreigners-guide-2026/"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a fare, app detail or rule here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what changed. Platform pricing moves often; I re-check the fare standard and the app flow before updating."
+    }
+  ]
+}

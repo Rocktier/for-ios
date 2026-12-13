@@ -1,0 +1,256 @@
+{
+  "id": "hot-dry-noodles-ultimate-guide",
+  "slug": "hot-dry-noodles-ultimate-guide",
+  "title": "Hot Dry Noodles: Wuhan's Iconic Dish",
+  "summary": "Everything you need to know about reganmian: Wuhan's hot dry noodles. The history, the ingredients, and where to find the best bowl.",
+  "publishedAt": "2026-07-23T00:00:00.000Z",
+  "updatedAt": "2026-11-04T00:00:00.000Z",
+  "tags": [
+    "breakfast",
+    "food",
+    "guide"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/hot-dry-noodles-ultimate-guide.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/hot-dry-noodles-ultimate-guide-img-1.webp",
+      "alt": "Wuhan hot dry noodles close-up with sesame paste coating every strand"
+    },
+    {
+      "src": "images/hot-dry-noodles-ultimate-guide-img-2.webp",
+      "alt": "Mixing Wuhan hot dry noodles with chopsticks, sesame paste coating the alkaline noodles"
+    }
+  ],
+  "lastChecked": "2026-11-04",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Historical facts follow the Wuhan Commerce Bureau's 2025 report on hot dry noodles.",
+        "The shop list below is the official government selection, not a personal \"best\" ranking.",
+        "Tasting notes and preparation diagrams are practical, not official doctrine.",
+        "There is no perfect bowl. There is only the bowl you order, whether you understand it, and whether you eat it in time."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The bowl people expect vs the bowl this is",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The first time I ate reganmian, I was nineteen and had just moved to Hankou. The sesame paste hit the back of my throat and I thought someone had made a mistake: too thick, too nutty, nothing like the soft noodles I grew up eating in Shanxi."
+    },
+    {
+      "type": "paragraph",
+      "value": "For years afterwards, I treated it as a confusing rite of Wuhan breakfast. It is not a puzzle you solve once. It is a specific street food: breakfast for people who need to eat quickly, walk quickly, and get to work."
+    },
+    {
+      "type": "paragraph",
+      "value": "Some Wuhan people will argue about the right sesame paste, the right noodles or the right vendor for an entire meal. That is not the point of my guide. The point is leaving you able to order, eat, and understand."
+    },
+    {
+      "type": "heading",
+      "value": "What is in the bowl",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "A standard bowl has five components."
+    },
+    {
+      "type": "paragraph",
+      "value": "The noodles. Wheat noodles containing alkaline salts. These give the noodle its yellow-green tint and a chewy bite. They are cooked briefly, drained, and served with sauces."
+    },
+    {
+      "type": "paragraph",
+      "value": "The sesame paste. Roasted sesame seeds ground into paste form, then thinned with water, oil or soy sauce. Wuhan stalls vary in whether the paste is dense, dry, sweet, or poured freely."
+    },
+    {
+      "type": "paragraph",
+      "value": "The chili oil. A hot-oil extraction of dried chilli. It is not Sichuan style; the heat lands directly, and mala never becomes part of the bowl."
+    },
+    {
+      "type": "paragraph",
+      "value": "The aromatics are pickled radish, chopped spring onion and some sesame-based dressings; without the radish, the paste never really moves off the tongue."
+    },
+    {
+      "type": "paragraph",
+      "value": "Optional vinegar. Many people add a little vinegar just before eating to lift the flavour. I do."
+    },
+    {
+      "type": "heading",
+      "value": "What the government report says",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The Wuhan Commerce Bureau reported that hot dry noodles originated in Changdi Street in Hankou in the 1930s. The report identifies two origin stories: small-business man Li Bao, and Cai Mingwei, the founder of Cai Lin Ji. Both passed through Changdi Street and sold snacks before hot dry noodles became known."
+    },
+    {
+      "type": "paragraph",
+      "value": "The report gives a concrete verifiable list of places to eat. Those are not a guarantee of quality, but they are authoritative enough for navigation."
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Shop | Hours | Address | Government note |",
+        "| 老四传统热干面 | 06:00-11:00 | 汉中街道京汉大道建乐社区（近硚口路地铁站C2口） | traditional option |",
+        "| 三毛热干面 | 05:00-11:30 | 长堤街观音阁生鲜市场（近武胜路地铁站A口） | thinner noodles |",
+        "| 咪咪早点 | 05:30-13:00 | 建国路103号（近硚口路地铁站A口） | six-yuan bowl |",
+        "| 熊腊生热干面 | 05:30-12:30 | 集贤路1号1层7号（近武胜路地铁站Q口） | dark sesame paste |",
+        "| 面面不忘 | 05:00-13:00 | 集贤路31号（近武胜路地铁站Q口） | freshly drained noodles |"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "There are no names from outside Wuhan in the same government text. The street-level reality is more complicated; Tribunal snack stalls are too many to describe here."
+    },
+    {
+      "type": "heading",
+      "value": "What I like about the older schools",
+      "level": 2
+    },
+    {
+      "type": "heading",
+      "value": "Hankou school",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "This is the old-industrial tradition. Thicker sesame paste, stronger texture, and more emphasis on the stickiness of the noodles and paste. The government material places this street tradition in Changdi Street. Go there and ask, and you may get different answers from different shops; that is a feature, not a defect."
+    },
+    {
+      "type": "heading",
+      "value": "Wuchang school",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "More experimental and younger. Styles mixing peanut, soy sauce, extra crunch or larger portions are all possible, but the difference is shop-level, not citywide. If you are staying near a university and you finish one breakfast spot too fast, try a second nearby. The bowl changes more than you expect."
+    },
+    {
+      "type": "heading",
+      "value": "Hanyang school",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "Less publicised. Home-style shops in Hanyang sit closer to how many Wuhan families make the bowl at home: less stylish, more texture, and more vinegar or soy depending on the cook."
+    },
+    {
+      "type": "paragraph",
+      "value": "The three-school frame is a useful way to argue, but a simplification. Each shop makes its own version; no generalisation survives contact with the actual bowl."
+    },
+    {
+      "type": "heading",
+      "value": "Where to eat, as of 2026-11-04",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "If you are staying near Hankou Railway Station and want a concrete recommendation from the government, use the five shops above.",
+        "If you are staying near Optics Valley and need an older choice, choose an established 老字号 branch that has been operating for years rather than a bowl-of-noodle stall I cannot verify. I cannot guarantee every current branch.",
+        "If you see a shop with a long queue of local residents and an open freezer or a visible wok, the odds are often better than the sign in English.",
+        "If you want the cheapest possible full answer, ask for 一碗热干面 and add 辣油 according to your tolerance."
+      ]
+    },
+    {
+      "type": "image",
+      "value": "images/hot-dry-noodles-ultimate-guide-img-1.webp",
+      "caption": "Wuhan hot dry noodles close-up with sesame paste coating every strand"
+    },
+    {
+      "type": "paragraph",
+      "value": "This is not a precision product. The paste and oil will change the texture in minutes."
+    },
+    {
+      "type": "heading",
+      "value": "What happens in five minutes",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "A bowl of reganmian does not wait. The noodles absorb the paste, straighten out, and weigh down under the strands. If you wait for ten minutes, the texture is gone."
+    },
+    {
+      "type": "heading",
+      "value": "How to eat it (yes, there is a technique)",
+      "level": 2
+    },
+    {
+      "type": "image",
+      "value": "images/hot-dry-noodles-ultimate-guide-img-2.webp",
+      "caption": "Mixing Wuhan hot dry noodles with chopsticks, sesame paste coating the alkaline noodles"
+    },
+    {
+      "type": "paragraph",
+      "value": "Grab chopsticks and stir the noodles vigorously from the bottom until all strands are covered. The paste sinks, so lifting it upward is the only way to coat the bowl properly, and the bowl does not wait for you to be polite about it. Add chili oil only after your first stir; then lift everything together and keep working until the bottom two layers are visibly gone or the bowl is impossible to lift cleanly."
+    },
+    {
+      "type": "heading",
+      "value": "Practical info",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Item | Note |",
+        "| Price | Government report lists a CNY 6 bowl; check the shop. Prices vary by vendor and year. |",
+        "| Typical hours | The five official shops open from 05:00 to 13:00; each has its own cutoff. |",
+        "| Payment | WeChat Pay and Alipay usually accepted; cash works in some shops. |",
+        "| Language | Pointing is enough. \"一碗热干面\" is usually enough. |",
+        "| Eat comfortably | Sit if there is a chair; otherwise eat standing. |",
+        "| Vegan suitability | The noodles are vegan; paste may contain sesame and soy. |",
+        "| Gluten-free | No. |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Related reading",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuhan Breakfast Culture: A Guo Zao Guide: the six-dish context",
+        "3 Days in Wuhan: A Local's Itinerary: Day 1 starts with guo zao",
+        "Where to Stay in Wuhan: pick a neighborhood with good early shops",
+        "How Wuhan Talks: the first words you need to say"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[武汉市商务局：武汉这里，热干面水平NO.1，2025-12-25](https://sw.wuhan.gov.cn/xwdt/mtbd/202512/t20251225_2702092.shtml)",
+        "[湖北省文化和旅游厅：志说湖北，武汉豆皮大王老通城](http://wlt.hubei.gov.cn/bmdt/ztzl/zshb/201912/t20191226_1799476.shtml)",
+        "Wuhan breakfast culture guide"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If something here is out of date or wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what you found. I check the official source or the operator's own notice before changing a fact, and the checked date at the top moves when I do."
+    }
+  ]
+}

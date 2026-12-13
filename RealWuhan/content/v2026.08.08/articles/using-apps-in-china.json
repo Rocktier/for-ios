@@ -1,0 +1,172 @@
+{
+  "id": "using-apps-in-china",
+  "slug": "using-apps-in-china",
+  "title": "Using Apps in China: A Setup Guide for Visitors",
+  "summary": "The apps that make China work offline: Alipay, WeChat, DiDi, 12306 and Amap, how to install, register with a foreign passport, and fix the common login walls.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "foreigner",
+    "practical",
+    "guide"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/using-apps-in-china.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/using-apps-in-china-img-1.webp",
+      "alt": "Passengers passing through Wuhan Metro gates using QR code payment on their phones"
+    },
+    {
+      "src": "images/using-apps-in-china-img-2.webp",
+      "alt": "Two QR code signs for WeChat Pay and Alipay payments in China"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The r/travelchina megathread and its follow-up threads, where travellers report the exact setup failures they hit in 2025-2026, the Amap login wall, the Alipay verification loop, the 12306 name-format trap.",
+        "The official registration flows for Alipay, WeChat Pay, DiDi and 12306, checked on 2026-11-15.",
+        "App interfaces change monthly. Screenshots in this guide describe behaviour reported in late 2026."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Install these five before you fly",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "China runs on five apps, and every one of them is better set up at home, on your own Wi-Fi, with your passport on the desk:"
+    },
+    {
+      "type": "listOrdered",
+      "items": [
+        "Alipay (支付宝), the payment app you will use most.",
+        "WeChat (微信), messages, payments, mini-programs, official accounts.",
+        "DiDi (滴滴出行), the mainland ride-hailing version, not the international DiDi Rider.",
+        "12306 (铁路12306), the official China Railway ticketing app, with an English interface.",
+        "Amap / Gaode (高德地图), the map app that handles walking, driving and real-time bus info better than Google Maps, which does not work on mainland networks."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "A good sixth install is a translation app with an offline Chinese pack. The transportation guide shows how these apps map onto the city's transport, and the foreigner community guide covers the social apps expats actually use. The transportation guide shows how these apps map onto the city's transport, and the foreigner community guide covers the social apps expats actually use. On top of these, Wuhan's own metro gates accept QR codes straight from Alipay, the whole network switched to QR entry, which means the payment app you set up at home opens the metro gates on day one."
+    },
+    {
+      "type": "image",
+      "value": "images/using-apps-in-china-img-1.webp",
+      "caption": "Passengers passing through Wuhan Metro gates using QR code payment on their phones"
+    },
+    {
+      "type": "heading",
+      "value": "Alipay and WeChat: the two you cannot skip",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Both apps let foreign passports through the same flow: register with your phone number, then verify identity by scanning the passport and recording a short video of yourself. Once verified, link an international card, Visa, Mastercard, and in most cases JCB and American Express work."
+    },
+    {
+      "type": "paragraph",
+      "value": "Three limits matter, and travellers still get surprised by all three:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Transactions above ¥200 carry a service charge of about 3 percent on the foreign-card side.",
+        "Single transactions are capped at $5,000, and the annual volume ceiling is $50,000 per person. Both limits were raised from $1,000 and $10,000 in 2024.",
+        "You cannot top up a wallet balance without a Chinese bank account, and person-to-person transfers from foreign cards sometimes fail."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "The practical consequence: use the linked-card mode for everything, and keep a few hundred yuan in cash as the backup. Set up both apps, because some vendors only take one of them. Alipay in particular does not work in Hong Kong or Macau, where the separate AlipayHK app is needed."
+    },
+    {
+      "type": "heading",
+      "value": "Amap and the login wall",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Amap is the map app locals use, and it works offline once loaded. The snag travellers report: after a day of use it demands a login before showing attraction details, and login by WeChat or Alipay then asks for a Chinese phone number."
+    },
+    {
+      "type": "paragraph",
+      "value": "The workaround travellers have verified: register a throwaway email account, use it to create an Amap account, and set the account region to somewhere other than mainland China. It sounds absurd, but it unlocks the app for the rest of the trip. The alternative is Baidu Maps, which has the same strength inside China with the same login friction."
+    },
+    {
+      "type": "heading",
+      "value": "DiDi, 12306 and the rest",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The mainland DiDi app accepts international phone numbers at registration and links to Alipay, so the ride payment never touches cash. The taxi and DiDi guide compares the ride classes and the taxi meter. The 12306 English app takes a passport number as the travel document: enter your surname first, keep the whole name under thirty characters, and remember that ticket machines read only Chinese ID cards, passport travellers use staffed windows. The full walk-through lives in the train ticket guide."
+    },
+    {
+      "type": "paragraph",
+      "value": "Two more apps earn their space:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Nihao China, the official tourism app, with discount coupons that work at chains.",
+        "Trip.com, for booking in English when 12306's name rules reject you."
+      ]
+    },
+    {
+      "type": "image",
+      "value": "images/using-apps-in-china-img-2.webp",
+      "caption": "Two QR code signs for WeChat Pay and Alipay payments in China"
+    },
+    {
+      "type": "heading",
+      "value": "TikTok, Google and the network reality",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Mainland networks do not carry Google services, WhatsApp, Instagram or the western TikTok app, those apps fail on Chinese SIMs and Wi-Fi. The Chinese equivalents, Douyin for TikTok, Baidu for search, Amap for maps, all work without any setup. Travellers who need their own accounts online use international roaming data or a travel eSIM, which routes data outside the mainland; ByteSIM and Trip.com's own eSIM come up repeatedly in traveller threads as the working options. Independent VPN use sits in a legal grey zone that this guide does not cover."
+    },
+    {
+      "type": "paragraph",
+      "value": "One more note: eSIMs and roaming do not make the payment apps redundant. Hotels, restaurants and the metro gates all settle through Alipay or WeChat, which is why the payment guide pairs with this one."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "r/travelchina megathread and follow-ups (Amap login-wall workaround, eSIM reports, TikTok/Douyin behaviour): https://www.reddit.com/r/travelchina/comments/1rw9k9d/quick_questionquick_answer_megathread/",
+        "Global Times reporting on the raised mobile-payment limits for foreign visitors, published when the change took effect: https://m.sohu.com/a/920044198_121620820/",
+        "China Airline Travel, Tianhe Airport to downtown (metro QR entry): https://www.chinaairlinetravel.com/airport-guide/wuhan-wuh/get-to-downtown.html",
+        "China Highlights, How to Buy Train Tickets at www.12306.cn: https://www.chinahighlights.com/china-trains/buy-train-ticket.htm"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If an app name, step or limit here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what you saw. App interfaces change monthly; I re-verify against current traveller reports before updating."
+    }
+  ]
+}

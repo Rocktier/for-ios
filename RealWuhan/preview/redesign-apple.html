@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealWuhan — From-scratch Redesign (Apple-factor edition)</title>
+<style>
+  /* ============================================================
+     RealWuhan · from-scratch redesign · Apple-factor edition
+     First principles: a local's guide must feel trustworthy before
+     it feels clever. System typography, translucent materials over
+     warm paper, one accent (terracotta), depth by layering.
+     ============================================================ */
+  :root {
+    --paper: #FAF7F2;
+    --paper-2: #F3EFE7;
+    --card: #FFFFFF;
+    --ink: #16181D;
+    --body: #45413C;
+    --muted: rgba(60,56,50,0.66);
+    --faint: rgba(60,56,50,0.40);
+    --line: rgba(60,56,50,0.12);
+    --accent: #A13A2A;
+    --accent-deep: #7E2C1F;
+    --accent-soft: rgba(161,58,42,0.08);
+    --gold: #C89B3C;
+    --r-s: 10px; --r-m: 16px; --r-l: 22px; --r-xl: 28px;
+    --sh-1: 0 1px 2px rgba(28,30,37,0.05), 0 6px 20px rgba(28,30,37,0.06);
+    --sh-2: 0 2px 6px rgba(28,30,37,0.08), 0 20px 48px rgba(28,30,37,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: clip; }
+  body {
+    background: #E7E4DD;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Noto Sans", sans-serif;
+    color: var(--body);
+    padding: 46px;
+    display: flex; flex-wrap: wrap; gap: 46px; align-items: flex-start;
+    -webkit-font-smoothing: antialiased;
+  }
+  .pt { width: 100%; font-size: 20px; font-weight: 600; color: #3A3D45; }
+  .pt small { display: block; font-size: 13px; color: #7A7E88; font-weight: 400; margin-top: 5px; line-height: 1.5; }
+
+  .frame { background: var(--paper); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(20,24,40,0.24); flex: 0 0 auto; }
+  .frame.desktop { width: 1220px; }
+  .frame.mobile { width: 390px; }
+  .frame.dark { --paper:#141518; --paper-2:#1B1C20; --card:#202226; --ink:#F5F3EE; --body:#D9D4CB; --muted:rgba(217,212,203,0.62); --faint:rgba(217,212,203,0.4); --line:rgba(255,255,255,0.10); --accent:#D97B62; --accent-deep:#E08A70; --accent-soft:rgba(217,123,98,0.12); --tint:#232428; }
+
+  /* ===== nav: translucent material, Apple-style ===== */
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 28px;
+    padding: 14px 40px;
+    background: rgba(250,247,242,0.72);
+    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 0.5px solid var(--line);
+  }
+  .dark .nav { background: rgba(20,21,24,0.72); }
+  .logo { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px; }
+  .logo em { font-style: normal; color: var(--accent); }
+  .nav a.link { font-size: 13.5px; font-weight: 500; color: var(--body); text-decoration: none; padding: 6px 2px; border-radius: 6px; }
+  .nav a.link:hover { color: var(--ink); }
+  .nav a.link.on { color: var(--accent); font-weight: 600; }
+  .nav .sp { flex: 1; }
+  .nav .search { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--faint); background: rgba(60,56,50,0.05); border: 0.5px solid var(--line); border-radius: 999px; padding: 7px 15px; }
+  .dark .nav .search { background: rgba(255,255,255,0.06); }
+  .nav .search svg { width: 14px; height: 14px; }
+
+  /* ===== hero: full-bleed photo, large title, glass actions ===== */
+  .hero { position: relative; height: 500px; overflow: hidden; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,13,16,0.16) 0%, rgba(12,13,16,0.30) 52%, rgba(250,247,242,1) 100%); }
+  .hero .inner { position: absolute; left: 40px; right: 40px; bottom: 34px; }
+  .hero .kick { font-size: 12px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: rgba(255,255,255,0.85); margin-bottom: 12px; }
+  .hero h1 { font-size: 52px; line-height: 1.05; letter-spacing: -1.6px; font-weight: 700; color: #fff; max-width: 820px; text-shadow: 0 2px 30px rgba(0,0,0,0.35); }
+  .hero h1 em { font-style: normal; color: #F5C542; }
+  .hero .sub { margin-top: 14px; font-size: 17px; line-height: 1.5; color: rgba(255,255,255,0.88); max-width: 560px; }
+  .hero .acts { display: flex; gap: 12px; margin-top: 22px; }
+  .hero .acts a { text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 22px; border-radius: 999px; }
+  .hero .acts .primary { background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(126,44,31,0.4); }
+  .hero .acts .ghost { background: rgba(255,255,255,0.14); color: #fff; border: 0.5px solid rgba(255,255,255,0.4); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+  /* ===== glass surfaces ===== */
+  .glass { background: rgba(255,255,255,0.6); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); border: 0.5px solid rgba(255,255,255,0.7); box-shadow: var(--sh-2); border-radius: var(--r-l); }
+  .dark .glass { background: rgba(32,33,38,0.6); border-color: rgba(255,255,255,0.12); }
+
+  /* ===== start here ===== */
+  .startHere { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 18px; padding: 30px 40px 6px; margin-top: -70px; position: relative; z-index: 3; }
+  .sh-main { grid-row: span 2; background: var(--ink); color: #F2EDE4; border-radius: var(--r-l); padding: 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--sh-2); }
+  .sh-main .k { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+  .sh-main .t { font-size: 21px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+  .sh-main p { font-size: 14px; line-height: 1.6; color: rgba(242,237,228,0.78); }
+  .sh-main a { color: #F5C542; font-size: 14px; font-weight: 600; text-decoration: none; margin-top: auto; }
+  .sh { background: var(--card); border: 0.5px solid var(--line); border-radius: var(--r-l); padding: 20px; box-shadow: var(--sh-1); transition: transform .18s ease, box-shadow .18s ease; }
+  .sh:hover { transform: translateY(-3px); box-shadow: var(--sh-2); }
+  .sh .k { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+  .sh .t { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .sh p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  /* ===== sections ===== */
+  .wrap { padding: 30px 40px 0; }
+  .h2row { display: flex; align-items: baseline; gap: 14px; margin: 30px 0 18px; }
+  .h2row h2 { font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -0.5px; }
+  .h2row a { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; margin-left: auto; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .pcard { background: var(--card); border: 0.5px solid var(--line); border-radius: var(--r-l); overflow: hidden; box-shadow: var(--sh-1); transition: transform .18s ease, box-shadow .18s ease; }
+  .pcard:hover { transform: translateY(-4px); box-shadow: var(--sh-2); }
+  .pcard img { width: 100%; height: 172px; object-fit: cover; display: block; }
+  .pcard .pad { padding: 16px 18px 20px; }
+  .pcard .cat { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--accent); text-transform: uppercase; }
+  .pcard .t { font-size: 17px; font-weight: 600; color: var(--ink); margin: 6px 0 6px; line-height: 1.35; }
+  .pcard p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  .ft { border-top: 0.5px solid var(--line); margin-top: 40px; padding: 30px 40px 44px; display: flex; gap: 60px; font-size: 13px; color: var(--muted); background: var(--paper-2); }
+  .ft b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 10px; }
+  .ft a { display: block; color: var(--muted); text-decoration: none; padding: 2.5px 0; }
+  .ft .brand { font-size: 17px; font-weight: 700; color: var(--ink); }
+  .ft .brand em { font-style: normal; color: var(--accent); }
+
+  /* ===== article page ===== */
+  .art { display: grid; grid-template-columns: 230px minmax(0, 780px); gap: 44px; justify-content: center; padding: 36px 40px 70px; }
+  .crumb { font-size: 12.5px; color: var(--faint); margin-bottom: 14px; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .art h1 { font-size: 38px; line-height: 1.12; letter-spacing: -1px; font-weight: 700; color: var(--ink); }
+  .art .meta { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); margin: 16px 0 8px; }
+  .art .lead { font-size: 19px; line-height: 1.55; color: var(--body); margin-bottom: 8px; }
+  .toc { background: var(--card); border: 0.5px solid var(--line); border-radius: var(--r-m); padding: 16px 18px; box-shadow: var(--sh-1); position: sticky; top: 76px; }
+  .toc .t { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  .toc a { display: block; font-size: 13.5px; color: var(--body); text-decoration: none; padding: 3.5px 0; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.d3 { padding-left: 14px; color: var(--muted); }
+  .qf { background: var(--tint); border-radius: var(--r-m); padding: 18px 20px; margin: 16px 0; }
+  .qf .t { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  .qf table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .qf td { padding: 5px 0; vertical-align: top; }
+  .qf td:first-child { color: var(--muted); width: 110px; }
+  .qf td:last-child { color: var(--ink); font-weight: 500; }
+  .body { font-size: 17px; line-height: 1.72; color: var(--body); }
+  .body p { margin-bottom: 16px; }
+  .body h2 { font-size: 25px; font-weight: 700; color: var(--ink); letter-spacing: -0.4px; margin: 30px 0 12px; }
+  .body a { color: var(--accent); font-weight: 500; }
+  .fig { border-radius: var(--r-m); overflow: hidden; margin: 20px 0; box-shadow: var(--sh-1); }
+  .fig img { width: 100%; display: block; }
+  .rel { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 8px; }
+  .rel .r { background: var(--card); border: 0.5px solid var(--line); border-radius: var(--r-m); padding: 14px 16px; font-size: 14px; font-weight: 600; color: var(--ink); box-shadow: var(--sh-1); }
+  .rel .r span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+
+  .ic { width: 16px; height: 16px; flex: 0 0 auto; }
+</style>
+</head>
+<body>
+<h1 class="pt">RealWuhan — 从零重设计 · Apple-factor edition
+  <small>第一性原理：一个本地人写的、经得起核验的旅行指南。设计只服务三件事——可信（真实照片与来源）、可读（系统字体 + 大字号长文）、可用（玻璃导航 + 目录 + 速览盒）。内容与线上完全一致。文件：preview/redesign-apple.html</small></h1>
+
+<!-- ==================== HOME · desktop ==================== -->
+<div class="frame desktop">
+  <div class="nav">
+    <div class="logo">Real <em>Wuhan</em></div>
+    <a class="link on" href="#">Posts</a>
+    <a class="link" href="#">Tags</a>
+    <a class="link" href="#">About</a>
+    <span class="sp"></span>
+    <span class="search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search</span>
+  </div>
+  <div class="hero">
+    <img src="../武汉对外/public/images/posts/yellow-crane-tower/yellow-crane-tower-sunset-hero.webp" alt="">
+    <div class="veil"></div>
+    <div class="inner">
+      <div class="kick">Wuhan, China · written by a local</div>
+      <h1>The city between two rivers, <em>beyond the guidebooks</em></h1>
+      <div class="sub">Food, history and daily life in Wuhan — checked against official sources, written by someone who lives here.</div>
+      <div class="acts">
+        <a class="primary" href="#">Start reading</a>
+        <a class="ghost" href="#">Browse places</a>
+      </div>
+    </div>
+  </div>
+  <div class="startHere">
+    <div class="sh-main">
+      <div class="k">Start here</div>
+      <div class="t">First time in Wuhan?</div>
+      <p>Three days covers the tower, the rivers, the food streets and the museums. The itinerary is written by a resident — with tickets, prices and metro exits checked against official sources.</p>
+      <a href="#">Read the 3-day itinerary →</a>
+    </div>
+    <div class="sh">
+      <div class="k">Visa & entry</div>
+      <div class="t">240-hour visa-free transit</div>
+      <p>57 nationalities can enter Wuhan visa-free for ten days. Check the rules and the airport flow.</p>
+    </div>
+    <div class="sh">
+      <div class="k">Money</div>
+      <div class="t">Paying without cash</div>
+      <p>How foreign cards work with Alipay and WeChat — fees, limits and the cash fallback.</p>
+    </div>
+    <div class="sh">
+      <div class="k">Survival</div>
+      <div class="t">The small stuff</div>
+      <p>Tap water, tissues, plugs, pharmacies — the details daily life runs on.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="h2row"><h2>Latest from Wuhan</h2><a href="#">All posts →</a></div>
+    <div class="grid3">
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/wuhan-metro-guide/地铁-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Transport · Guide</div>
+          <div class="t">Using Apps in China: A Setup Guide</div>
+          <p>The five apps that make China work — Alipay, WeChat, DiDi, 12306 and Amap — set up with a foreign passport.</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/paying-in-china/payguide-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Money · Guide</div>
+          <div class="t">Paying in China: Cards, Cash and Fees</div>
+          <p>Foreign card fees and limits, where cash still wins, and the banking history hiding in Hankou.</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/china-survival-details/survdetail-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Daily life · Guide</div>
+          <div class="t">China Survival Details</div>
+          <p>Water, toilets, plugs, pharmacies — the small stuff daily life runs on.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft">
+    <div><div class="brand">Real <em>Wuhan</em></div>A local's guide to Wuhan — food, culture, travel.<br>© 2026 Raymond Dang</div>
+    <div><b>Site</b><a href="#">Posts</a><a href="#">Tags</a><a href="#">About</a><a href="#">Archives</a></div>
+    <div><b>Trust</b><a href="#">Editorial policy</a><a href="#">Corrections</a><a href="#">Privacy</a></div>
+  </div>
+</div>
+
+<!-- ==================== ARTICLE · desktop ==================== -->
+<div class="frame desktop">
+  <div class="nav">
+    <div class="logo">Real <em>Wuhan</em></div>
+    <a class="link" href="#">Posts</a>
+    <a class="link" href="#">Tags</a>
+    <a class="link" href="#">About</a>
+    <span class="sp"></span>
+    <span class="search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search</span>
+  </div>
+  <div class="art">
+    <aside>
+      <div class="toc">
+        <div class="t">On this page</div>
+        <a href="#">What this guide is based on</a>
+        <a href="#" class="d3">Sources and verification</a>
+        <a href="#">Getting there</a>
+        <a href="#" class="d3">From Tianhe Airport</a>
+        <a href="#">The metro system</a>
+        <a href="#">Taxis and ride-hailing</a>
+        <a href="#">The Yangtze ferry</a>
+        <a href="#">Quick facts</a>
+      </div>
+      <div class="qf">
+        <div class="t">Quick facts</div>
+        <table>
+          <tr><td>Best time</td><td>Oct – Nov</td></tr>
+          <tr><td>Metro</td><td>Lines 2 / 5 / 8</td></tr>
+          <tr><td>Tower ticket</td><td>¥70 adult</td></tr>
+          <tr><td>Museum</td><td>Free, book 5 days ahead</td></tr>
+          <tr><td>Days needed</td><td>2 – 3</td></tr>
+        </table>
+      </div>
+    </aside>
+    <div>
+      <div class="crumb"><a href="#">Posts</a> › Guides › Transport</div>
+      <h1>Getting around Wuhan: metro, taxis, ferries and the airport</h1>
+      <div class="meta"><span>By Raymond Dang</span><span>·</span><span>Updated Nov 4, 2026</span><span>·</span><span>11 min read</span></div>
+      <div class="lead">Wuhan is bigger than most visitors expect: three towns separated by two rivers, stitched together by one of the largest metro networks in China.</div>
+      <div class="fig"><img src="../武汉对外/public/images/posts/wuhan-transport/wuhan-metro-hero.webp" alt=""></div>
+      <div class="qf">
+        <div class="t">Quick facts</div>
+        <table>
+          <tr><td>Best time</td><td>Oct – Nov</td></tr>
+          <tr><td>Metro</td><td>Lines 2 / 5 / 8</td></tr>
+          <tr><td>Tower ticket</td><td>¥70 adult</td></tr>
+          <tr><td>Museum</td><td>Free, book 5 days ahead</td></tr>
+          <tr><td>Days needed</td><td>2 – 3</td></tr>
+        </table>
+      </div>
+      <div class="body">
+        <p>Wuhan is bigger than most visitors expect: three towns separated by two rivers, stitched together by one of the largest metro networks in China. This guide covers the ways that matter — from Tianhe Airport into the city, the metro lines you will actually use, taxis, and the ferries that make the river part of the trip.</p>
+        <h2>From the airport</h2>
+        <p>Tianhe Airport sits north of the city. Metro Line 2 runs from the Ground Transportation Center under Terminal 3 straight through Hankou; the intercity train reaches Hankou Station in twelve minutes for ¥7, and taxis cover the same run in 30-40 minutes.</p>
+        <h2>The metro system</h2>
+        <p>Trains are modern, signage is bilingual, and fares are distance-based. Lines 2, 4 and 8 carry most of the trips a visitor will make.</p>
+      </div>
+      <div class="rel">
+        <div class="r">Using Apps in China<span>A setup guide for visitors</span></div>
+        <div class="r">Paying in China<span>Cards, cash and fees</span></div>
+        <div class="r">China Survival Details<span>Water, toilets, plugs</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft">
+    <div><div class="brand">Real <em>Wuhan</em></div>A local's guide to Wuhan — food, culture, travel.<br>© 2026 Raymond Dang</div>
+    <div><b>Site</b><a href="#">Posts</a><a href="#">Tags</a><a href="#">About</a><a href="#">Archives</a></div>
+    <div><b>Trust</b><a href="#">Editorial policy</a><a href="#">Corrections</a><a href="#">Privacy</a></div>
+  </div>
+</div>
+
+<!-- ==================== HOME · mobile (dark) ==================== -->
+<div class="frame mobile dark">
+  <div class="nav" style="padding:14px 20px;">
+    <div class="logo">Real <em>Wuhan</em></div>
+    <span class="sp"></span>
+    <span class="search" style="padding:8px 12px;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+  </div>
+  <div class="hero" style="height:320px;">
+    <img src="../武汉对外/public/images/posts/yellow-crane-tower/yellow-crane-tower-sunset-hero.webp" alt="">
+    <div class="veil"></div>
+    <div class="inner" style="left:20px;right:20px;bottom:24px;">
+      <div class="kick">Wuhan, China</div>
+      <h1 style="font-size:32px;">The city between two rivers, <em>beyond the guidebooks</em></h1>
+      <div class="acts">
+        <a class="primary" href="#">Start reading</a>
+        <a class="ghost" href="#">Places</a>
+      </div>
+    </div>
+  </div>
+  <div class="startHere" style="grid-template-columns:1fr; padding:22px 20px 6px; gap:12px; margin-top:-56px;">
+    <div class="sh-main" style="grid-row:auto;">
+      <div class="k">Start here</div>
+      <div class="t">First time in Wuhan?</div>
+      <p>Three days covers the tower, the rivers, the food streets and the museums.</p>
+      <a href="#">Read the 3-day itinerary →</a>
+    </div>
+  </div>
+  <div class="wrap" style="padding:18px 20px 40px;">
+    <div class="h2row" style="margin:8px 0 14px;"><h2 style="font-size:21px;">Latest from Wuhan</h2></div>
+    <div class="grid3" style="grid-template-columns:1fr; gap:14px;">
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/wuhan-metro-guide/地铁-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Transport · Guide</div>
+          <div class="t">Using Apps in China: A Setup Guide</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img src="../武汉对外/public/images/posts/paying-in-china/payguide-1.webp" alt="">
+        <div class="pad">
+          <div class="cat">Money · Guide</div>
+          <div class="t">Paying in China: Cards, Cash and Fees</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft" style="padding:22px;">
+    <div><div class="brand">Real <em>Wuhan</em></div>© 2026 Raymond Dang</div>
+  </div>
+</div>
+</body>
+</html>

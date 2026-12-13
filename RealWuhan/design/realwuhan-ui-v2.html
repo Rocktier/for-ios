@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RealWuhan · palette v2 (light + dark)</title>
+<style>
+  :root {
+    --board: #E7E3DB;
+    --board-ink: #2A2620;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 44px 56px;
+    background: var(--board);
+    color: var(--board-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: 22px; letter-spacing: -0.3px; margin: 0 0 6px; }
+  .sub { font-size: 13px; color: #6B6459; margin: 0 0 22px; max-width: 880px; line-height: 1.5; }
+  .swatches { display: flex; gap: 10px; margin: 0 0 30px; flex-wrap: wrap; }
+  .sw { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4A443B; }
+  .sw i { width: 26px; height: 26px; border-radius: 7px; display: block; border: 1px solid rgba(0,0,0,.10); }
+  .legend { display: flex; gap: 40px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .label { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: #6B6459; }
+
+  /* ---------- phone ---------- */
+  .phone {
+    width: 390px; height: 844px;
+    border-radius: 44px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+    box-shadow: 0 18px 40px rgba(30,25,18,.16);
+    font-size: 15px;
+  }
+  .light {
+    --canvas: #F7F4EE; --surface: #FFFFFF; --muted: #EFEAE1; --line: #E4DED3;
+    --ink: #12161A; --ink2: #525A63; --ink3: #646D76;
+    --accent: #A83A28; --wash: #F3E3DE; --on-accent: #FFFFFF;
+    --river: #0C6B63; --river-wash: #DFEDEA;
+    --shadow: 0 2px 10px rgba(30,25,18,.06);
+    background: var(--canvas); color: var(--ink);
+  }
+  .dark {
+    --canvas: #0F1216; --surface: #1A1F25; --muted: #232A31; --line: #2C343D;
+    --ink: #F3F4F6; --ink2: #AFB7C1; --ink3: #8E98A3;
+    --accent: #E6755C; --wash: #3A241E; --on-accent: #1B0F0B;
+    --river: #5FC8BD; --river-wash: #16302E;
+    --shadow: none;
+    background: var(--canvas); color: var(--ink);
+  }
+  .statusbar {
+    height: 54px; flex: none; padding: 0 30px 0 36px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding-bottom: 6px; font-size: 15px; font-weight: 600; letter-spacing: -.2px;
+  }
+  .statusbar .right { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; }
+  .bars i { width: 3px; background: currentColor; border-radius: 1px; display: block; }
+  .batt { width: 24px; height: 12px; border: 1.4px solid currentColor; border-radius: 3.5px; position: relative; opacity: .95; }
+  .batt::after { content: ""; position: absolute; inset: 2px; right: 6px; background: currentColor; border-radius: 1.5px; }
+
+  .navrow { display: flex; align-items: center; justify-content: flex-end; padding: 4px 20px 0; height: 34px; flex: none; }
+  .navrow svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.7; }
+  .title { font-size: 34px; font-weight: 700; letter-spacing: -.9px; padding: 0 20px; margin: 2px 0 14px; flex: none; }
+
+  .search {
+    margin: 0 20px 18px; height: 38px; border-radius: 11px; background: var(--muted);
+    display: flex; align-items: center; gap: 7px; padding: 0 10px; color: var(--ink3);
+    font-size: 16px; flex: none;
+  }
+  .search svg { width: 16px; height: 16px; stroke: var(--ink3); fill: none; stroke-width: 2; }
+
+  .scroll { flex: 1; padding: 0 20px 22px; overflow: hidden; }
+  .hero { height: 210px; border-radius: 22px; overflow: hidden; position: relative; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(0,0,0,.72) 100%); }
+  .hero .copy { position: absolute; left: 18px; right: 18px; bottom: 16px; color: #fff; }
+  .hero .kicker { font-size: 11px; font-weight: 700; letter-spacing: 2px; opacity: .88; }
+  .hero .h { font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin-top: 3px; }
+
+  .card {
+    background: var(--surface); border: .5px solid var(--line); border-radius: 22px;
+    padding: 24px; box-shadow: var(--shadow); margin-top: 18px;
+  }
+  .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
+  .eyebrow b { display: block; width: 18px; height: 2px; background: var(--accent); }
+  .card h2 { font-size: 22px; line-height: 1.22; letter-spacing: -.35px; margin: 12px 0 8px; font-weight: 700; }
+  .card p { font-size: 15px; line-height: 1.42; color: var(--ink2); margin: 0; }
+  .rule { height: .5px; background: var(--line); margin: 16px 0 12px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink3); }
+  .meta .link { color: var(--accent); font-weight: 600; display: flex; gap: 4px; align-items: center; }
+
+  .sect { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--ink3); margin: 26px 0 10px; }
+  .tiles { display: flex; gap: 10px; }
+  .tile {
+    flex: 1; background: var(--surface); border: .5px solid var(--line); border-radius: 16px;
+    padding: 18px 8px 16px; text-align: center; box-shadow: var(--shadow);
+  }
+  .tile .disc { width: 42px; height: 42px; border-radius: 21px; background: var(--wash); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
+  .tile .disc svg { width: 19px; height: 19px; stroke: var(--accent); fill: none; stroke-width: 1.8; }
+  .tile .t { font-size: 14px; font-weight: 600; }
+  .tile .s { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+  .chips { display: flex; gap: 8px; overflow: hidden; margin-bottom: 16px; }
+  .chip {
+    font-size: 12px; font-weight: 600; padding: 7px 13px; border-radius: 999px;
+    background: var(--muted); color: var(--ink2); border: .5px solid var(--line); white-space: nowrap;
+  }
+  .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  .place { background: var(--surface); border: .5px solid var(--line); border-radius: 22px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .place .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .place h3 { font-size: 17px; font-weight: 700; letter-spacing: -.2px; margin: 0; }
+  .star { width: 20px; height: 20px; stroke: var(--ink3); fill: none; stroke-width: 1.6; flex: none; margin-top: 2px; }
+  .badge { display: inline-flex; margin-top: 8px; font-size: 10.5px; font-weight: 600; color: var(--river); background: var(--river-wash); border-radius: 999px; padding: 4px 8px; display: flex; gap: 3px; align-items: center; white-space: nowrap; }
+  .badge svg { width: 11px; height: 11px; stroke: var(--river); fill: none; stroke-width: 2; }
+  .place .addr { display: flex; gap: 6px; color: var(--ink2); font-size: 14px; margin-top: 12px; line-height: 1.35; }
+  .place .addr svg { width: 13px; height: 13px; stroke: var(--ink3); fill: none; stroke-width: 2; flex: none; margin-top: 2px; }
+  .place .hours { display: flex; gap: 6px; color: var(--ink3); font-size: 12.5px; margin-top: 10px; align-items: center; }
+  .place .hours svg { width: 12px; height: 12px; stroke: var(--ink3); fill: none; stroke-width: 2; }
+  .pay { display: flex; gap: 6px; margin-top: 12px; }
+  .pay span { font-size: 11px; font-weight: 500; color: var(--ink2); background: var(--muted); border-radius: 999px; padding: 5px 10px; }
+  .place .tip { font-size: 12px; color: var(--ink3); margin-top: 12px; line-height: 1.4; }
+
+  .tabbar {
+    flex: none; height: 78px; background: var(--surface); border-top: .5px solid var(--line);
+    display: flex; align-items: flex-start; padding-top: 9px;
+  }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--ink3); font-size: 10px; font-weight: 500; }
+  .tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  .tab.on { color: var(--accent); }
+  .home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .25; }
+</style>
+</head>
+<body>
+  <h1>RealWuhan · palette v2</h1>
+  <p class="sub">
+    Light-first editorial palette: warm paper canvas, crisp white cards, Chuhan brick red for action, Yangtze teal for
+    verified states. Dark mode is a separately tuned charcoal set, not the light palette inverted. Every value below is
+    the token used in <code>DesignSystem.swift</code>.
+  </p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#A83A28"></i>accent · #A83A28</div>
+    <div class="sw"><i style="background:#0C6B63"></i>river · #0C6B63</div>
+    <div class="sw"><i style="background:#F7F4EE"></i>canvas · #F7F4EE</div>
+    <div class="sw"><i style="background:#FFFFFF"></i>surface · #FFFFFF</div>
+    <div class="sw"><i style="background:#E6755C"></i>accent dark · #E6755C</div>
+    <div class="sw"><i style="background:#0F1216"></i>canvas dark · #0F1216</div>
+    <div class="sw"><i style="background:#1A1F25"></i>surface dark · #1A1F25</div>
+  </div>
+
+  <div class="legend">
+    <div class="col">
+      <div class="label">Home · Light</div>
+      <div class="phone light">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="right">
+            <span class="bars"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span>
+            <span class="batt"></span>
+          </span>
+        </div>
+        <div class="navrow">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </div>
+        <div class="title">RealWuhan</div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Search articles, places, tips…
+        </div>
+        <div class="scroll">
+          <div class="hero">
+            <img src="../RealWuhan/Assets.xcassets/HeroBridge.imageset/hero-bridge.jpg" alt="" />
+            <div class="shade"></div>
+            <div class="copy">
+              <div class="kicker">WUHAN · CHINA</div>
+              <div class="h">The city between two rivers</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="eyebrow"><b></b>FEATURED</div>
+            <h2>3 Days in Wuhan: A Local's Itinerary</h2>
+            <p>Three days, three neighborhoods, planned by a Wuhan resident. Personal picks, official ticket and reservation links.</p>
+            <div class="rule"></div>
+            <div class="meta"><span>Jul 23, 2026</span><span class="link">Read the guide&nbsp;↗</span></div>
+          </div>
+
+          <div class="sect">EXPLORE</div>
+          <div class="tiles">
+            <div class="tile">
+              <div class="disc"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg></div>
+              <div class="t">Stories</div><div class="s">City guides</div>
+            </div>
+            <div class="tile">
+              <div class="disc"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+              <div class="t">Places</div><div class="s">Landmarks</div>
+            </div>
+            <div class="tile">
+              <div class="disc"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/></svg></div>
+              <div class="t">Survival</div><div class="s">Arrival tips</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg>Stories</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Places</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/></svg>Survival</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/></svg>Plan</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="label">Home · Dark</div>
+      <div class="phone dark">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="right">
+            <span class="bars"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span>
+            <span class="batt"></span>
+          </span>
+        </div>
+        <div class="navrow">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </div>
+        <div class="title">RealWuhan</div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Search articles, places, tips…
+        </div>
+        <div class="scroll">
+          <div class="hero">
+            <img src="../RealWuhan/Assets.xcassets/HeroBridge.imageset/hero-bridge.jpg" alt="" />
+            <div class="shade"></div>
+            <div class="copy">
+              <div class="kicker">WUHAN · CHINA</div>
+              <div class="h">The city between two rivers</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="eyebrow"><b></b>FEATURED</div>
+            <h2>3 Days in Wuhan: A Local's Itinerary</h2>
+            <p>Three days, three neighborhoods, planned by a Wuhan resident. Personal picks, official ticket and reservation links.</p>
+            <div class="rule"></div>
+            <div class="meta"><span>Jul 23, 2026</span><span class="link">Read the guide&nbsp;↗</span></div>
+          </div>
+
+          <div class="sect">EXPLORE</div>
+          <div class="tiles">
+            <div class="tile">
+              <div class="disc"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg></div>
+              <div class="t">Stories</div><div class="s">City guides</div>
+            </div>
+            <div class="tile">
+              <div class="disc"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+              <div class="t">Places</div><div class="s">Landmarks</div>
+            </div>
+            <div class="tile">
+              <div class="disc"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/></svg></div>
+              <div class="t">Survival</div><div class="s">Arrival tips</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg>Stories</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Places</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/></svg>Survival</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/></svg>Plan</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend" style="margin-top:44px">
+    <div class="col">
+      <div class="label">Places · Light</div>
+      <div class="phone light">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="right">
+            <span class="bars"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span>
+            <span class="batt"></span>
+          </span>
+        </div>
+        <div class="navrow">
+          <svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+        </div>
+        <div class="title">Places</div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Search places
+        </div>
+        <div class="scroll">
+          <div class="chips">
+            <span class="chip on">All</span><span class="chip">Campus</span><span class="chip">District</span><span class="chip">Food</span>
+          </div>
+
+          <div class="place">
+            <div class="head"><h3>Yellow Crane Tower</h3><svg class="star" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg></div>
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>English OK</span>
+            <div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>1 Snake Hill Rd, Wuchang District, Wuhan</div>
+            <div class="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Day entry 08:30–18:00; night show tickets sold…</div>
+            <div class="pay"><span>Mobile pay</span><span>Card</span><span>Cash</span></div>
+            <div class="tip">Buy tickets early and go at sunset for skyline views.</div>
+          </div>
+
+          <div class="place">
+            <div class="head"><h3>Hubei Provincial Museum</h3><svg class="star" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg></div>
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>English OK</span>
+            <div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>156 Donghu Rd, Wuchang District, Wuhan</div>
+            <div class="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Weekdays 9:00–17:30, weekends 9:00–20:30</div>
+            <div class="pay"><span>Mobile pay</span><span>Card</span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg>Stories</div>
+          <div class="tab on"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Places</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/></svg>Survival</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/></svg>Plan</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="label">Places · Dark</div>
+      <div class="phone dark">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="right">
+            <span class="bars"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span>
+            <span class="batt"></span>
+          </span>
+        </div>
+        <div class="navrow">
+          <svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+        </div>
+        <div class="title">Places</div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          Search places
+        </div>
+        <div class="scroll">
+          <div class="chips">
+            <span class="chip on">All</span><span class="chip">Campus</span><span class="chip">District</span><span class="chip">Food</span>
+          </div>
+
+          <div class="place">
+            <div class="head"><h3>Yellow Crane Tower</h3><svg class="star" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg></div>
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>English OK</span>
+            <div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>1 Snake Hill Rd, Wuchang District, Wuhan</div>
+            <div class="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Day entry 08:30–18:00; night show tickets sold…</div>
+            <div class="pay"><span>Mobile pay</span><span>Card</span><span>Cash</span></div>
+            <div class="tip">Buy tickets early and go at sunset for skyline views.</div>
+          </div>
+
+          <div class="place">
+            <div class="head"><h3>Hubei Provincial Museum</h3><svg class="star" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/></svg></div>
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>English OK</span>
+            <div class="addr"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>156 Donghu Rd, Wuchang District, Wuhan</div>
+            <div class="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Weekdays 9:00–17:30, weekends 9:00–20:30</div>
+            <div class="pay"><span>Mobile pay</span><span>Card</span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg>Stories</div>
+          <div class="tab on"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Places</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/></svg>Survival</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/></svg>Plan</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

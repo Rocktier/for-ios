@@ -1,0 +1,268 @@
+{
+  "id": "wuhan-city-of-lakes",
+  "slug": "wuhan-city-of-lakes",
+  "title": "Wuhan's Lakes: A Lake-City of Surprises",
+  "summary": "Wuhan is known for its many lakes. This guide explains what shapes them, which ones matter to daily life, and why lake counts can vary by definition.",
+  "publishedAt": "2026-07-28T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "tags": [
+    "culture",
+    "nature",
+    "outdoors"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-city-of-lakes.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-city-of-lakes-img-1.webp",
+      "alt": "Aerial view of Wuhan's lakes scattered across the urban landscape, showing the contrast between city buildings and large water surfaces"
+    },
+    {
+      "src": "images/wuhan-city-of-lakes-img-2.webp",
+      "alt": "Map showing the distribution of major lakes across Wuhan, including Tangxun Lake, East Lake, South Lake, and Sha Lake"
+    },
+    {
+      "src": "images/wuhan-city-of-lakes-img-3.webp",
+      "alt": "Tangxun Lake in Wuhan, a large urban lake, with calm water and city skyline in the distance"
+    },
+    {
+      "src": "images/wuhan-city-of-lakes-img-4.webp",
+      "alt": "Sha Lake Park in Wuchang at sunset, with residents jogging and walking along the lakeside trail, high-rise apartments in the background"
+    }
+  ],
+  "lastChecked": "2026-11-09",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Official Wuhan and Hubei material checked on 2026-11-09, including Wuhan government reporting on Tangxun Lake and a Wuhan Water Affairs reply about Tangxun Lake planning and governance.",
+        "Local observation for how people use lakeshore parks and how the city feels in summer. These notes are experience, not official statistics.",
+        "Park access, water quality, boat services, and lake conditions can change. Check current notices before planning a visit around a specific lake area."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "A city shaped by water",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The first time I flew into Wuhan, the ground looked broken into pieces of blue. Lakes sat between roads, neighborhoods, and factory roofs. From above, the city seemed to fit into the spaces left by water."
+    },
+    {
+      "type": "paragraph",
+      "value": "I grew up in Shanxi, where water was scarce. Wuhan felt different from the start. The rivers divide the city, and I have written about the Yangtze and the two rivers before. This guide is about the still water: the lakes that sit inside the urban area and shape how people move, rest, and live."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-city-of-lakes-img-1.webp",
+      "caption": "Aerial view of Wuhan's lakes scattered across the urban landscape, showing the contrast between city buildings and large water surfaces"
+    },
+    {
+      "type": "paragraph",
+      "value": "From above, lakes cut blue gaps through the street grid."
+    },
+    {
+      "type": "heading",
+      "value": "Why Wuhan has so many lakes",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan sits on the Jianghan Plain where the Yangtze and Han rivers meet. Rivers moved over long periods, floods came and went, and low ground kept water. Some old channels became lakes. Some depressions held water after floods. The flat plain made it easy for water to stay."
+    },
+    {
+      "type": "paragraph",
+      "value": "A satellite view makes the pattern clear. Many urban blocks sit in the gaps between lakes. Water shapes the map too."
+    },
+    {
+      "type": "paragraph",
+      "value": "That structure brings risk. A floodplain city can flood, and the Yangtze has flooded Wuhan before. Lakes do not remove that risk by themselves. When river levels rise, connected water systems can come under pressure. That is one reason lake protection, drainage, and flood control remain active policy issues in Wuhan."
+    },
+    {
+      "type": "heading",
+      "value": "How many lakes does Wuhan have?",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "This question sounds simple. The answer depends on what counts as a lake."
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan is widely called a \"city of a hundred lakes.\" Official material about the city and its wetlands often uses the figure of 166 lakes. At the same time, totals can change with definitions: some counts focus on lakes within a planning boundary, some separate large lakes from smaller water bodies, and some discussions use different survey years or management categories."
+    },
+    {
+      "type": "paragraph",
+      "value": "For readers, the useful point is practical. Wuhan has many lakes spread through different districts, and several of them are large enough to shape traffic, housing, parks, and local weather. Exact totals should be read with the counting method in mind."
+    },
+    {
+      "type": "paragraph",
+      "value": "Area figures can also vary. A lake may be described by its water surface, by a planning blue line, or by a wider scenic or management area. East Lake and Tangxun Lake are good examples. East Lake's administration describes a water area of 34.15 square kilometers in its scenic area overview. Wuhan's water affairs material describes Tangxun Lake's blue-line water area as 47.62 square kilometers. These numbers come from different official contexts, so they should not be mixed as if they measured the same boundary."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-city-of-lakes-img-2.webp",
+      "caption": "Map showing the distribution of major lakes across Wuhan, including Tangxun Lake, East Lake, South Lake, and Sha Lake"
+    },
+    {
+      "type": "paragraph",
+      "value": "Major lakes sit across Wuchang, Hankou, Hanyang, and the southern districts."
+    },
+    {
+      "type": "heading",
+      "value": "Lakes that shape daily life",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "East Lake gets most of the attention. It has greenways, gardens, and room for a long day outside. Still, East Lake is only one part of a much wider lake system."
+    },
+    {
+      "type": "paragraph",
+      "value": "**Tangxun Lake (汤逊湖)** sits in the south of the city. Wuhan government reporting describes it as the largest urban lake in Asia, and Wuhan water affairs material gives a blue-line water area of 47.62 square kilometers. Visitors often pass it without stopping. For residents nearby, it is part of the everyday landscape."
+    },
+    {
+      "type": "paragraph",
+      "value": "**East Lake (东湖)** is the easiest lake to visit on a short trip. The scenic area administration describes a water area of 34.15 square kilometers and a large greenway network. Cherry blossoms, lotus season, and evening walks all happen here, depending on the time of year."
+    },
+    {
+      "type": "paragraph",
+      "value": "**South Lake (南湖)** sits near university campuses. It is smaller than East Lake or Tangxun Lake, yet it matters to student routines. Paths, dorm views, and evening walks give it a strong local role."
+    },
+    {
+      "type": "paragraph",
+      "value": "**Sha Lake (沙湖)** is an urban lake in Wuchang, close to housing, offices, and parks. People walk, exercise, and rest by the water after work. It shows how a lake can stay useful inside dense blocks of the city."
+    },
+    {
+      "type": "paragraph",
+      "value": "**Hou Lake (后湖)** in Hankou belongs to a changing residential area. Parks and paths make the water feel local. It works as a neighborhood space, not a major destination."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-city-of-lakes-img-3.webp",
+      "caption": "Tangxun Lake in Wuhan, a large urban lake, with calm water and city skyline in the distance"
+    },
+    {
+      "type": "paragraph",
+      "value": "Tangxun Lake covers a wide area in southern Wuhan and feels far larger than a city park pond."
+    },
+    {
+      "type": "heading",
+      "value": "What lake life feels like",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Lakes change the air. Wuhan summers are hot and humid, and the season can be hard on visitors. Water can make the air feel cooler near the shore at certain times of day. It can also make humidity feel heavier. The effect depends on weather, wind, and where you stand."
+    },
+    {
+      "type": "paragraph",
+      "value": "Lakes also change how people use public space. In the early morning, residents walk, jog, dance, or practice tai chi beside the water. In the evening, families return after work or school. Weekends bring more crowds, especially around popular parks."
+    },
+    {
+      "type": "paragraph",
+      "value": "Housing follows the same pattern. A view of water can make an apartment more attractive. That pressure is one reason lake protection matters. A lake is scenery, yet it is also open space, drainage capacity, and part of a neighborhood's daily routine."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-city-of-lakes-img-4.webp",
+      "caption": "Sha Lake Park in Wuchang at sunset, with residents jogging and walking along the lakeside trail, high-rise apartments in the background"
+    },
+    {
+      "type": "paragraph",
+      "value": "Sha Lake Park mixes exercise paths, apartment towers, and evening light on the water."
+    },
+    {
+      "type": "heading",
+      "value": "Lotus season",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Summer brings lotus leaves and flowers to many lakes in Wuhan. East Lake has formal lotus areas, and other lakes show lotus growth in less planned ways. The season changes the color of the water's edge and gives the city a softer look during its hottest months."
+    },
+    {
+      "type": "paragraph",
+      "value": "Lotus is also food. The root, called 莲藕, appears in home kitchens and restaurant soups. In winter, lotus root and pork rib soup is a common comfort dish. I wrote more about that in Lotus Root and Pork Rib Soup: The Taste of a Wuhan Home."
+    },
+    {
+      "type": "heading",
+      "value": "Lakes, flood control, and care",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's lakes are part of the city's water system. Protection work can include sewage interception, wetland restoration, shoreline management, and long-term planning. The Tangxun Lake projects described by Wuhan officials show how lake governance can involve engineering, ecology, and public space at the same time."
+    },
+    {
+      "type": "paragraph",
+      "value": "For travelers, the lesson is simple. A lake in Wuhan is rarely separate from the city around it. It may be a park, a flood buffer, a habitat, a view from a highway, or all of those at once."
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Lake | Official or commonly used area note | Where | Good for |",
+        "| Tangxun Lake | 47.62 sq km blue-line water area, per Wuhan water affairs material | South Wuhan | Understanding scale, nearby drives, local views |",
+        "| East Lake | 34.15 sq km water area, per East Lake scenic area overview | Central Wuchang | Greenway walks, gardens, seasonal flowers |",
+        "| South Lake | Smaller urban lake; check current park details locally | University district | Evening walks and campus atmosphere |",
+        "| Sha Lake | Smaller urban lake; check current park details locally | Central Wuchang | Short exercise loops and city park life |",
+        "| Hou Lake | Lake cluster; conditions vary by section | North Hankou | Neighborhood parks and local routines |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[Wuhan Municipal People's Government: 总工揭秘亚洲最大城中湖“生态绿花”背后的故事](https://www.wuhan.gov.cn/sy/whyw/202403/t20240324_2377179.shtml)",
+        "[Wuhan Water Affairs Bureau: 市水务局对市政协十四届二次会议第20230498号提案的答复](https://swj.wuhan.gov.cn/xxgk/new_qtzdgknr/jytabl/202309/t20230926_2271330.html)",
+        "[East Lake Scenic Area Administration: 东湖风景区概况](https://www.whdonghu.gov.cn/zwgk_6255/xxgkml/jgsz/dwjj)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If any figure, lake description, or access detail in this guide is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page and the source you checked. I review official notices before changing a number, and I date each correction above."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "paragraph",
+      "value": "*Wuhan's lakes are part of the city's wider water story. Read more: East Lake, the Yangtze river culture, and when to visit Wuhan.*"
+    },
+    {
+      "type": "paragraph",
+      "value": "Related:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Lotus Root and Pork Rib Soup: The Taste of a Wuhan Home, a winter dish connected to Wuhan's lotus harvest",
+        "East Lake: Wuhan's Green Heart, the lake most visitors choose first",
+        "The River Is the City: Wuhan's Yangtze Culture, the moving water beside the lake system",
+        "Two Rivers, Three Towns, the geography behind Wuhan's shape",
+        "Best Time to Visit Wuhan, seasonal planning for lotus, blossoms, and heat",
+        "Wuhan and the Floods: A City Defined by the Yangtze, flood history and river pressure",
+        "Why Wuhan's Retirees Own This City, morning exercise culture along the water"
+      ]
+    }
+  ]
+}

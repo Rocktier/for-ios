@@ -1,0 +1,148 @@
+import SwiftUI
+
+struct Currency: Identifiable {
+    let id: String
+    let code: String
+    let name: String
+    let symbol: String
+    let rateToCNY: Double // 1 CNY = X this currency
+}
+
+// Exchange rates as of 2026, static bundled rates for offline use
+let Currencies: [Currency] = [
+    Currency(id: "usd", code: "USD", name: "US Dollar", symbol: "$", rateToCNY: 0.14),
+    Currency(id: "eur", code: "EUR", name: "Euro", symbol: "€", rateToCNY: 0.13),
+    Currency(id: "gbp", code: "GBP", name: "British Pound", symbol: "£", rateToCNY: 0.11),
+    Currency(id: "jpy", code: "JPY", name: "Japanese Yen", symbol: "¥", rateToCNY: 20.5),
+    Currency(id: "krw", code: "KRW", name: "South Korean Won", symbol: "₩", rateToCNY: 185),
+    Currency(id: "hkd", code: "HKD", name: "Hong Kong Dollar", symbol: "HK$", rateToCNY: 1.09),
+    Currency(id: "twd", code: "TWD", name: "Taiwan Dollar", symbol: "NT$", rateToCNY: 4.45),
+    Currency(id: "sgd", code: "SGD", name: "Singapore Dollar", symbol: "S$", rateToCNY: 0.19),
+    Currency(id: "aud", code: "AUD", name: "Australian Dollar", symbol: "A$", rateToCNY: 0.21),
+    Currency(id: "cad", code: "CAD", name: "Canadian Dollar", symbol: "C$", rateToCNY: 0.19),
+    Currency(id: "chf", code: "CHF", name: "Swiss Franc", symbol: "Fr", rateToCNY: 0.12),
+    Currency(id: "rub", code: "RUB", name: "Russian Ruble", symbol: "₽", rateToCNY: 12.5),
+    Currency(id: "thb", code: "THB", name: "Thai Baht", symbol: "฿", rateToCNY: 4.9),
+    Currency(id: "myr", code: "MYR", name: "Malaysian Ringgit", symbol: "RM", rateToCNY: 0.65),
+    Currency(id: "idr", code: "IDR", name: "Indonesian Rupiah", symbol: "Rp", rateToCNY: 2150),
+]
+
+@MainActor
+final class CurrencyConverterViewModel: ObservableObject {
+    @Published var selectedCurrency: Currency?
+    @Published var cnyAmount: String = ""
+    @Published var convertedAmount: Double = 0
+
+    func selectCurrency(_ currency: Currency) {
+        selectedCurrency = currency
+        convert()
+    }
+
+    func convert() {
+        guard let selected = selectedCurrency,
+              let cny = Double(cnyAmount) else {
+            convertedAmount = 0
+            return
+        }
+        convertedAmount = cny * selected.rateToCNY
+    }
+
+    func cnyFromConverted(_ amount: Double) -> Double {
+        guard let selected = selectedCurrency else { return 0 }
+        return amount / selected.rateToCNY
+    }
+
+    var formattedResult: String {
+        guard let selected = selectedCurrency else { return "" }
+        if convertedAmount == 0 {
+            return ""
+        }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = selected.code
+        formatter.maximumFractionDigits = 2
+        return formatter.string(from: NSNumber(value: convertedAmount)) ?? "\(selected.symbol)\(String(format: "%.2f", convertedAmount))"
+    }
+}
+
+struct CurrencyConverterView: View {
+    @StateObject private var vm = CurrencyConverterViewModel()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+            DesignSystem.sectionLabel("Currency Converter")
+
+            Text("Select your currency:")
+                .font(DesignSystem.Typeface.caption)
+                .foregroundStyle(DesignSystem.textSecondary)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignSystem.Space.sm) {
+                    ForEach(Currencies) { currency in
+                        Button {
+                            vm.selectCurrency(currency)
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(currency.code)
+                                    .font(DesignSystem.Typeface.caption.weight(.semibold))
+                                    .foregroundStyle(vm.selectedCurrency?.id == currency.id ? DesignSystem.textOnAccent : DesignSystem.textPrimary)
+                                Text(currency.name.components(separatedBy: " ").first!)
+                                    .font(DesignSystem.Typeface.caption2)
+                                    .foregroundStyle(vm.selectedCurrency?.id == currency.id ? DesignSystem.textOnAccent.opacity(0.75) : DesignSystem.textTertiary)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(
+                                vm.selectedCurrency?.id == currency.id
+                                    ? DesignSystem.accent
+                                    : DesignSystem.surfaceMuted
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+
+            if vm.selectedCurrency != nil {
+                VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+                    Text("Amount in Chinese Yuan (CNY):")
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.textSecondary)
+
+                    TextField("Enter CNY amount", text: $vm.cnyAmount)
+                        .keyboardType(.decimalPad)
+                        .padding()
+                        .background(DesignSystem.surfaceMuted)
+                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
+                        .onChange(of: vm.cnyAmount) { _, _ in
+                            vm.convert()
+                        }
+
+                    if !vm.cnyAmount.isEmpty, !vm.formattedResult.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Result:")
+                                .font(DesignSystem.Typeface.caption)
+                                .foregroundStyle(DesignSystem.textSecondary)
+                            Text(vm.formattedResult)
+                                .font(DesignSystem.Typeface.title.weight(.bold))
+                                .foregroundStyle(DesignSystem.textPrimary)
+                        }
+                        .padding(.top, 4)
+                    }
+
+                    if let selected = vm.selectedCurrency, vm.convertedAmount > 0 {
+                        Text(String(format: "Rate: 1 CNY = %.4f %@", selected.rateToCNY, selected.code))
+                            .font(DesignSystem.Typeface.caption2)
+                            .foregroundStyle(DesignSystem.textTertiary)
+                    }
+                }
+            }
+
+            Text("Rates are static (2026). For precise calculations, use your bank's app.")
+                .font(DesignSystem.Typeface.caption2)
+                .foregroundStyle(DesignSystem.textTertiary)
+        }
+    }
+}

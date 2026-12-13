@@ -1,0 +1,333 @@
+{
+  "id": "wuhan-healthcare-foreigner-guide",
+  "slug": "wuhan-healthcare-foreigner-guide",
+  "title": "Wuhan Healthcare: A Foreigner's Guide",
+  "summary": "How Wuhan's hospitals work, which clinics have English-speaking staff, what to bring, and how to pay without Chinese insurance.",
+  "publishedAt": "2026-09-15T00:00:00.000Z",
+  "updatedAt": "2026-11-04T00:00:00.000Z",
+  "tags": [
+    "foreigner",
+    "guide",
+    "practical",
+    "safety"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-healthcare-foreigner-guide.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-healthcare-foreigner-guide-img-1.webp",
+      "alt": "Interior of a busy Wuhan hospital waiting area with patients and medical staff"
+    },
+    {
+      "src": "images/wuhan-healthcare-foreigner-guide-img-2.webp",
+      "alt": "Hospital registration area in Wuhan with queue machines and digital kiosks where patients begin the visit"
+    },
+    {
+      "src": "images/wuhan-healthcare-foreigner-guide-img-3.webp",
+      "alt": "A 24-hour pharmacy in Wuhan with a consultation counter where a pharmacist speaks to a customer"
+    },
+    {
+      "src": "images/wuhan-healthcare-foreigner-guide-img-4.webp",
+      "alt": "The emergency entrance of a Wuhan hospital at night, lit and active with patients and staff"
+    }
+  ],
+  "lastChecked": "2026-11-04",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Hospital departments, addresses, phone numbers and appointment rules come from Tongji Hospital and Union Hospital official pages, checked on 2026-11-04.",
+        "The emergency number and the legal duty to treat emergency patients come from Wuhan Public Security and the Basic Healthcare and Health Promotion Law.",
+        "Prices and waiting times in this guide are general observations rather than quotes. They change by department and by hospital."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The short answer",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan has good hospitals and too many patients. The care is often excellent, especially at the top tier, but the process is not designed around a foreign visitor. You register, queue, pay, queue again, and collect results from a different counter."
+    },
+    {
+      "type": "paragraph",
+      "value": "Two hospitals have international departments with English-speaking staff and appointment systems: Tongji and Union, both in Hankou. For anything serious, start there. For a cold or a sprained ankle, a community health centre or a pharmacy is faster and cheaper."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-healthcare-foreigner-guide-img-1.webp",
+      "caption": "Interior of a busy Wuhan hospital waiting area with patients and medical staff"
+    },
+    {
+      "type": "paragraph",
+      "value": "A large Wuhan hospital at midday. The scale is the first thing visitors notice."
+    },
+    {
+      "type": "heading",
+      "value": "How hospitals are sorted",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Chinese hospitals are graded, and the grade matters more than the name. Tier-3A (三级甲等) is the top level: large complexes with every specialty, heavy equipment and long queues. Tier-2 and community hospitals handle simpler cases with shorter waits."
+    },
+    {
+      "type": "paragraph",
+      "value": "For a fever, a minor cut or a prescription refill, go to a community health centre (社区卫生服务中心). They are in every neighbourhood, they take walk-ins, and the cost is low. Bring your passport."
+    },
+    {
+      "type": "paragraph",
+      "value": "For specialist care, a suspected fracture, or anything that needs imaging, go to a Tier-3A hospital. Tongji and Union are the two names most foreigners hear, and both deserve the reputation."
+    },
+    {
+      "type": "paragraph",
+      "value": "Private clinics fill the gap for dental, dermatology and eye care. They cost more, open later, and are more likely to have English-speaking staff. Quality varies, so ask other foreigners for a recommendation rather than picking the first clinic you see."
+    },
+    {
+      "type": "heading",
+      "value": "The two international departments",
+      "level": 2
+    },
+    {
+      "type": "heading",
+      "value": "Tongji Hospital",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "Tongji's International Medical Department sits at the Hankou campus, 1095 Jiefang Avenue, in Building 6 of the main hospital complex. It books senior specialists, adds an interpreter, and bills many international insurers directly. The department also has a Guanggu campus location in D3."
+    },
+    {
+      "type": "paragraph",
+      "value": "Book by email before you go: ims@tjh.tjmu.edu.cn for Hankou, or ggims@tjh.tjmu.edu.cn for Guanggu. Email is the reliable channel; phone staff may not speak English."
+    },
+    {
+      "type": "heading",
+      "value": "Union Hospital",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "Union's International Clinic is on the ninth floor of the new outpatient building at 1277 Jiefang Avenue. It has 40 clinical specialties, English-speaking nurses and a separate waiting area. Appointments are required at least 24 hours ahead."
+    },
+    {
+      "type": "paragraph",
+      "value": "The clinic runs Monday to Friday, 8:00-12:00 and 14:30-17:30. The appointment line is 027-85726646. There is a 24-hour emergency contact on 18302702030."
+    },
+    {
+      "type": "paragraph",
+      "value": "Both departments work with international insurance providers. Confirm your plan and the direct-billing arrangement before treatment, not at the payment window."
+    },
+    {
+      "type": "heading",
+      "value": "What to bring",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Passport. Insurance card or policy number. A payment method that works in China: Alipay or WeChat Pay with a foreign card linked, plus some cash. A translation app with medical vocabulary downloaded for offline use."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you have previous records, bring them. Chinese doctors will read a foreign lab report or imaging disc, but they will not spend twenty minutes translating it for you. A short written summary in Chinese helps."
+    },
+    {
+      "type": "heading",
+      "value": "The registration flow",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The sequence is different from a Western clinic, and understanding it saves an hour."
+    },
+    {
+      "type": "paragraph",
+      "value": "You register first, either at a desk or through the hospital's app or WeChat account. Registration creates a patient record and assigns you a department. You pay the registration fee, then wait for your number."
+    },
+    {
+      "type": "paragraph",
+      "value": "When you see the doctor, you describe the problem, and the doctor orders tests or writes a prescription. You pay for those at a payment window or in the app before you go to the lab, imaging room or pharmacy. Results come back to the doctor or to a machine, depending on the test."
+    },
+    {
+      "type": "paragraph",
+      "value": "Each step is a separate queue. Ask at the information desk for the order if you are unsure. Staff are used to confused patients, and miming works better than you expect."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-healthcare-foreigner-guide-img-2.webp",
+      "caption": "Hospital registration area in Wuhan with queue machines and digital kiosks where patients begin the visit"
+    },
+    {
+      "type": "paragraph",
+      "value": "Registration is the first queue. Bring your passport and expect to use a machine."
+    },
+    {
+      "type": "heading",
+      "value": "Language",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Doctors at top hospitals read English medical journals, but that does not mean they speak English with patients. The international departments are the exception. Outside them, assume you will need a translator."
+    },
+    {
+      "type": "paragraph",
+      "value": "The cheapest solution is a Chinese friend who can come with you. For serious matters, a professional medical interpreter is worth the fee, and some insurance policies cover it. Ask your insurer before you hire one."
+    },
+    {
+      "type": "paragraph",
+      "value": "Translation apps handle technical terms better than long descriptions. \"Pain\" and \"dizzy\" are easy. \"It hurts when I press here and also when I lie flat\" is harder. Write the key facts down in short sentences and show the screen."
+    },
+    {
+      "type": "heading",
+      "value": "Paying without Chinese insurance",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Foreigners are not covered by China's resident health insurance unless they are enrolled through an employer. You will pay out of pocket or through private insurance."
+    },
+    {
+      "type": "paragraph",
+      "value": "International insurance with direct billing is the smoothest option. The international department contacts your insurer, and you pay only the part your policy does not cover. Not every policy has this arrangement, so check before you arrive."
+    },
+    {
+      "type": "paragraph",
+      "value": "Travel insurance usually requires you to pay first and claim later. Keep every receipt, the itemised bill, the doctor's note and the discharge summary, and photograph each one. Photograph them before you leave the hospital, because thermal paper fades."
+    },
+    {
+      "type": "paragraph",
+      "value": "A general consultation at a public hospital is cheap by Western standards, usually tens of yuan before tests. Imaging, lab work and drugs add up. A night in hospital costs far more, and intensive care can run into tens of thousands of yuan. That is why travel medical cover matters."
+    },
+    {
+      "type": "paragraph",
+      "value": "Emergency departments must stabilise emergency patients before payment is settled. The law is clear that pre-hospital emergency services cannot refuse or delay care for critical patients over payment, and doctors are prohibited from refusing emergency treatment. Non-emergency care is billed as you go."
+    },
+    {
+      "type": "heading",
+      "value": "At night",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The emergency departments at Tongji and Union run 24 hours. They are busy at 2 AM, and the wait can be hours for anything that is not immediately life-threatening."
+    },
+    {
+      "type": "paragraph",
+      "value": "Call 120 for an ambulance. The operator may not speak English. If you can, have a Chinese speaker call, or give the address in Chinese through a translation app. The address matters more than the symptoms."
+    },
+    {
+      "type": "paragraph",
+      "value": "For a high fever, a bad sprain or a stomach bug, consider waiting until morning and going to a clinic. For chest pain, difficulty breathing, uncontrolled bleeding or a serious injury, go straight to the emergency department."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-healthcare-foreigner-guide-img-3.webp",
+      "caption": "A 24-hour pharmacy in Wuhan with a consultation counter where a pharmacist speaks to a customer"
+    },
+    {
+      "type": "paragraph",
+      "value": "A 24-hour pharmacy counter. For common problems, this is faster than a hospital."
+    },
+    {
+      "type": "heading",
+      "value": "Pharmacies",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Pharmacies (药店) are everywhere, and many stay open late. Look for the green cross. Pharmacists can advise on colds, pain, stomach problems and minor injuries, and most basic medicines are sold without a prescription."
+    },
+    {
+      "type": "paragraph",
+      "value": "Bring your own prescription medicines from home if you take them regularly. Chinese pharmacies may stock the same ingredient under a different brand, and the dosage can differ. Show the box or the prescription, not just the name."
+    },
+    {
+      "type": "heading",
+      "value": "Traditional Chinese medicine",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Every major hospital has a TCM department offering acupuncture, cupping and herbal prescriptions. Some of it has evidence for chronic pain and recovery; some does not. If you are curious, a hospital TCM department is safer than a private shop, because the practitioners are licensed and the herbs are regulated."
+    },
+    {
+      "type": "paragraph",
+      "value": "Tell the doctor about any Western medication you take. Herbal formulas can interact with drugs, and the interaction is not always listed on the packet."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-healthcare-foreigner-guide-img-4.webp",
+      "caption": "The emergency entrance of a Wuhan hospital at night, lit and active with patients and staff"
+    },
+    {
+      "type": "paragraph",
+      "value": "The emergency entrance at night. Go here for chest pain, breathing trouble or serious injury."
+    },
+    {
+      "type": "heading",
+      "value": "Before you need it",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Save the two international department contacts and the 120 number in your phone. Check whether your insurance offers direct billing in Wuhan, and ask for that answer in writing before you travel."
+    },
+    {
+      "type": "paragraph",
+      "value": "Find the nearest community health centre and the nearest 24-hour pharmacy to where you are staying. Ask your hotel which hospital it uses for guests."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you are staying in a private home, remember the 24-hour accommodation registration rule. It is covered in the safety guide, and it is separate from anything medical."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[华中科技大学同济医学院附属同济医院：国际医疗部，汉口院区6号楼与光谷院区D3](https://www.tjh.com.cn/contents/1423/50696.html)",
+        "[华中科技大学同济医学院附属协和医院：国际门诊部，预约电话与工作时间](https://www.whuh.com/guide/gjmzb.htm)",
+        "[武汉市应急管理局：120急救与应急电话](https://yjj.wuhan.gov.cn/)",
+        "[中华人民共和国基本医疗卫生与健康促进法：急救中心不得因未付费拒绝急救](https://www.nhc.gov.cn/fzs/c100048/202007/e1192329ea4d45ef892892cd8232d385.shtml)",
+        "[国家移民管理局：外国人住宿登记](https://www.nia.gov.cn/n897453/c1806111/content.html)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a phone number, address or rule here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page and what you found. I check the hospital's own page before changing anything, and the date at the top moves when I do."
+    },
+    {
+      "type": "paragraph",
+      "value": "Related:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Is Wuhan Safe? A Local's Honest Guide: traffic, heat, police and registration",
+        "Getting Around Wuhan: Transportation Guide: how to reach the hospitals",
+        "Wuhan Survival Language: Every Phrase You Need: phrases for a pharmacy or clinic",
+        "Wuhan Foreigner Community: where to ask for a recommendation",
+        "3 Days in Wuhan: A Local's Itinerary: plan around a clinic visit"
+      ]
+    }
+  ]
+}

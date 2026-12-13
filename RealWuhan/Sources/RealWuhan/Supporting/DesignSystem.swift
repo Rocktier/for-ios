@@ -1,0 +1,327 @@
+import Foundation
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+/// Editorial travel palette for RealWuhan.
+///
+/// Every token resolves per `userInterfaceStyle`, so light and dark each get a
+/// deliberately designed set of surfaces instead of one hardcoded scheme being
+/// painted under the other. The accent is a Chuhan brick red drawn from the
+/// hero photography; the river teal is reserved for "verified / open" states.
+///
+/// Contrast (WCAG 2.1, normal text):
+/// - primary on canvas: 16.6:1 light / 17.1:1 dark
+/// - secondary on canvas: 6.4:1 light / 9.3:1 dark
+/// - tertiary on surface: 5.3:1 light / 5.7:1 dark
+/// - accent on canvas: 5.8:1 light / 6.3:1 dark
+/// - text on accent fill: 6.4:1 light / 6.3:1 dark
+public struct DesignSystem {
+
+    /// A colour pair: one value per appearance. Declared once so SwiftUI and
+    /// UIKit chrome can never drift apart.
+    public struct Tone {
+        public let light: String
+        public let dark: String
+        public init(light: String, dark: String) {
+            self.light = light
+            self.dark = dark
+        }
+        func hex(for style: UIUserInterfaceStyleCompat) -> String {
+            style == .dark ? dark : light
+        }
+    }
+
+    public enum Palette {
+        // Brand
+        static let brand        = Tone(light: "A83A28", dark: "E6755C")
+        static let brandWash    = Tone(light: "F3E3DE", dark: "3A241E")
+        static let onBrand      = Tone(light: "FFFFFF", dark: "1B0F0B")
+        static let river        = Tone(light: "0C6B63", dark: "5FC8BD")
+        static let riverWash    = Tone(light: "DFEDEA", dark: "16302E")
+
+        // Status
+        static let success      = Tone(light: "1B7F4B", dark: "4CD08A")
+        static let danger       = Tone(light: "B3261E", dark: "FF7A6E")
+        static let warning      = Tone(light: "9A6100", dark: "FFB84D")
+
+        // Surfaces
+        static let canvas       = Tone(light: "F7F4EE", dark: "0F1216")
+        static let surface      = Tone(light: "FFFFFF", dark: "1A1F25")
+        static let surfaceMuted = Tone(light: "EFEAE1", dark: "232A31")
+        static let surfaceRaised = Tone(light: "FFFFFF", dark: "20262D")
+        static let hairline     = Tone(light: "E4DED3", dark: "2C343D")
+
+        // Text
+        static let ink          = Tone(light: "12161A", dark: "F3F4F6")
+        static let inkSecondary = Tone(light: "525A63", dark: "AFB7C1")
+        static let inkTertiary  = Tone(light: "646D76", dark: "8E98A3")
+    }
+
+    // MARK: - Brand
+
+    /// Chuhan brick red: primary action, selection, links.
+    public static let accent = color(Palette.brand)
+    /// Soft accent wash for icon discs and selected chips.
+    public static let accentLight = color(Palette.brandWash)
+    /// Text/icon placed on top of an accent fill.
+    public static let textOnAccent = color(Palette.onBrand)
+    /// Yangtze teal: verified badges, opening-state hints.
+    public static let river = color(Palette.river)
+    public static let riverSoft = color(Palette.riverWash)
+
+    // MARK: - Semantic status
+
+    public static let warmGreen = color(Palette.success)
+    public static let warmRed = color(Palette.danger)
+    public static let warmAmber = color(Palette.warning)
+
+    // MARK: - Surfaces
+    // Warm paper canvas + crisp white cards in light mode; layered charcoal in
+    // dark mode. Cards use a hairline instead of a translucent white wash so
+    // the border never disappears when the material underneath changes.
+
+    public static let background = color(Palette.canvas)
+    public static let canvas = background
+    public static let card = color(Palette.surface)
+    public static let surface = card
+    public static let surfaceMuted = color(Palette.surfaceMuted)
+    public static let cardElevated = color(Palette.surfaceRaised)
+    public static let divider = color(Palette.hairline)
+    public static let hairline = divider
+
+    public static let textPrimary = color(Palette.ink)
+    public static let textSecondary = color(Palette.inkSecondary)
+    public static let textTertiary = color(Palette.inkTertiary)
+
+    /// Soft card lift. Invisible on dark surfaces by design.
+    public static let cardShadow = Color(uiColorCompat: { style in
+        style == .dark
+            ? UIColorCompat.clear
+            : UIColorCompat.black.withAlphaComponent(0.07)
+    })
+
+    // MARK: - UIKit chrome
+
+    #if canImport(UIKit)
+    public static let uiTextPrimary = uiColor(Palette.ink)
+    public static let uiTextTertiary = uiColor(Palette.inkTertiary)
+    public static let uiSurface = uiColor(Palette.surface)
+    public static let uiHairline = uiColor(Palette.hairline)
+    public static let uiAccent = uiColor(Palette.brand)
+    #endif
+
+    // MARK: - Typography
+    // Semantic styles scale with Dynamic Type; fixed sizes are only used by
+    // decorative chrome (tracking labels), never for body copy.
+
+    public enum Typeface {
+        public static let largeTitle  = Font.largeTitle.weight(.bold)
+        public static let title       = Font.title.weight(.bold)
+        public static let title2      = Font.title2.weight(.bold)
+        public static let title3      = Font.title3.weight(.semibold)
+        public static let headline    = Font.headline
+        public static let body        = Font.body
+        public static let callout     = Font.callout
+        public static let subheadline = Font.subheadline
+        public static let footnote    = Font.footnote
+        public static let caption     = Font.caption.weight(.medium)
+        public static let caption2    = Font.caption2.weight(.medium)
+        public static let overline    = Font.caption2.weight(.semibold)
+        public static let mono        = Font.system(.footnote, design: .monospaced)
+    }
+
+    // MARK: - Spacing
+
+    public enum Space {
+        public static let xs  = CGFloat(6)
+        public static let sm  = CGFloat(10)
+        public static let md  = CGFloat(18)
+        public static let lg  = CGFloat(24)
+        public static let xl  = CGFloat(32)
+        public static let xxl = CGFloat(44)
+    }
+
+    // MARK: - Radius
+
+    public enum Radius {
+        public static let sm   = CGFloat(10)
+        public static let md   = CGFloat(16)
+        public static let lg   = CGFloat(22)
+        public static let xl   = CGFloat(26)
+        public static let pill = CGFloat(999)
+    }
+
+    // MARK: - Section primitives
+
+    public static func sectionLabel(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(Typeface.caption.weight(.semibold))
+            .tracking(1.2)
+            .foregroundStyle(textSecondary)
+            .padding(.top, Space.md)
+            .padding(.bottom, Space.xs)
+    }
+
+    // MARK: - Adaptive color plumbing
+
+    static func color(_ tone: Tone) -> Color {
+        Color(uiColorCompat: { style in
+            UIColorCompat(hex: tone.hex(for: style))
+        })
+    }
+
+    #if canImport(UIKit)
+    static func uiColor(_ tone: Tone) -> UIColor {
+        UIColor { traits in
+            UIColor(hex: tone.hex(for: traits.userInterfaceStyle == .dark ? .dark : .light))
+        }
+    }
+    #endif
+}
+
+// MARK: - View Modifiers
+
+extension View {
+    public func modernListBackground() -> some View {
+        modifier(ModernListBackground())
+    }
+
+    public func cardListCell() -> some View {
+        modifier(CardSurface(cornerRadius: DesignSystem.Radius.lg, padding: DesignSystem.Space.md))
+    }
+
+    public func dsDisabledOpacity(_ disabled: Bool) -> some View {
+        opacity(disabled ? 0.35 : 1)
+    }
+
+    /// Standard surface card: solid fill + hairline + soft lift.
+    public func nothingCard(cornerRadius: CGFloat = DesignSystem.Radius.lg) -> some View {
+        modifier(CardSurface(cornerRadius: cornerRadius, padding: nil))
+    }
+
+    /// Kept for source compatibility with earlier call sites; now resolves to
+    /// the same solid surface instead of a light-mode material that washed out.
+    func glassCard(cornerRadius: CGFloat = DesignSystem.Radius.lg) -> some View {
+        modifier(CardSurface(cornerRadius: cornerRadius, padding: nil))
+    }
+
+    /// Quieter inset surface for search-like rows and secondary chips.
+    func glassThin(cornerRadius: CGFloat = DesignSystem.Radius.md) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(DesignSystem.surfaceMuted)
+        )
+    }
+
+    /// Small capsule chip (filters, payment methods, metadata).
+    func dsChip(selected: Bool = false) -> some View {
+        self
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(selected ? DesignSystem.accent : DesignSystem.surfaceMuted)
+            )
+            .foregroundStyle(selected ? DesignSystem.textOnAccent : DesignSystem.textSecondary)
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(
+                        selected ? Color.clear : DesignSystem.hairline,
+                        lineWidth: 0.5
+                    )
+            )
+    }
+}
+
+// MARK: - Modifiers
+
+struct ModernListBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background(DesignSystem.canvas.ignoresSafeArea())
+            .foregroundStyle(DesignSystem.textPrimary)
+    }
+}
+
+struct CardSurface: ViewModifier {
+    let cornerRadius: CGFloat
+    let padding: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .padding(padding ?? 0)
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(DesignSystem.surface)
+                    .shadow(color: DesignSystem.cardShadow, radius: 10, x: 0, y: 3)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(DesignSystem.hairline, lineWidth: 0.5)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+// MARK: - Color Hex Extension
+
+extension Color {
+    init(hex: String) {
+        self.init(uiColorCompat: { _ in UIColorCompat(hex: hex) })
+    }
+
+    init(uiColorCompat provider: @escaping (UIUserInterfaceStyleCompat) -> UIColorCompat) {
+        #if canImport(UIKit)
+        self.init(uiColor: UIColor { traits in
+            provider(traits.userInterfaceStyle == .dark ? .dark : .light)
+        })
+        #elseif canImport(AppKit)
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            return provider(isDark ? .dark : .light)
+        })
+        #else
+        self.init(red: 0, green: 0, blue: 0)
+        #endif
+    }
+}
+
+public enum UIUserInterfaceStyleCompat {
+    case light, dark
+}
+
+extension UIColorCompat {
+    convenience init(hex: String) {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var value: UInt64 = 0
+        Scanner(string: cleaned).scanHexInt64(&value)
+        let r, g, b: UInt64
+        switch cleaned.count {
+        case 3:
+            (r, g, b) = ((value >> 8) * 17, (value >> 4 & 0xF) * 17, (value & 0xF) * 17)
+        case 6:
+            (r, g, b) = (value >> 16, value >> 8 & 0xFF, value & 0xFF)
+        default:
+            (r, g, b) = (0, 0, 0)
+        }
+        self.init(
+            red: CGFloat(r) / 255,
+            green: CGFloat(g) / 255,
+            blue: CGFloat(b) / 255,
+            alpha: 1
+        )
+    }
+}
+
+// MARK: - Platform color typealiases
+
+#if canImport(UIKit)
+public typealias UIColorCompat = UIColor
+#elseif canImport(AppKit)
+public typealias UIColorCompat = NSColor
+#endif

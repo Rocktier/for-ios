@@ -1,0 +1,291 @@
+{
+  "id": "hankou-history-river-port",
+  "slug": "hankou-history-river-port",
+  "title": "Hankou: The River Port Called China's Chicago",
+  "summary": "How a shift in the Han River created Hankou, and how a treaty port became one of China's great trading cities. A walk through what is left.",
+  "publishedAt": "2026-07-25T00:00:00.000Z",
+  "updatedAt": "2026-11-05T00:00:00.000Z",
+  "tags": [
+    "history",
+    "culture",
+    "wuhan",
+    "hankou"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/hankou-history-river-port.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/hankou-history-river-port-img-1.webp",
+      "alt": "Historic buildings along Hankou's riverfront in Wuhan, the commercial heart that grew from a river bank"
+    },
+    {
+      "src": "images/hankou-history-river-port-img-2.webp",
+      "alt": "Old Hankou port and trading boats on the Yangtze River, the thoroughfare of nine provinces in Wuhan"
+    },
+    {
+      "src": "images/hankou-history-river-port-img-3.webp",
+      "alt": "Jianghan Customs House in Hankou, Wuhan, the 1924 clock tower that marked the old port"
+    },
+    {
+      "src": "images/hankou-history-river-port-img-4.webp",
+      "alt": "Hankou's Jianghan Road in the 1920s, Wuhan's commercial golden age with early twentieth-century architecture"
+    }
+  ],
+  "lastChecked": "2026-11-05",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "The date of the Han River's change of course and Hankou's early growth come from the Jianghan and Qiaokou district government histories.",
+        "The 1861 opening, the concession dates and the customs house history come from the Wuhan Archives, the Wuhan municipal government and the Jianghan Customs House Museum.",
+        "The 1911 fire, the 1927 merger and the 1938 occupation come from Wuhan municipal and Hubei provincial histories.",
+        "The walking route is my own suggestion. The historical dates are sourced; the experience of the streets is not an official tour."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "A city made by a river shift",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "In the 1460s, the land that became Hankou was a low, wet bank between two rivers. The Han River reached the Yangtze through a shifting set of channels south of Guishan, and the north bank was not yet a city."
+    },
+    {
+      "type": "paragraph",
+      "value": "Then the Han changed course. During the Chenghua period (1465-1487), the main channel cut north of Guishan and entered the Yangtze between Longwangmiao and Nanzuizui. The new mouth gave boats a sheltered anchorage at the junction of two major waterways, and a settlement grew on the north bank. That settlement was Hankou."
+    },
+    {
+      "type": "paragraph",
+      "value": "The shift also created the shape of modern Wuhan. Hanyang kept the south bank, Wuchang held the east bank, and Hankou grew on the north. The three towns were separated by water and connected by ferries, which is why they developed as three cities before they became one."
+    },
+    {
+      "type": "image",
+      "value": "images/hankou-history-river-port-img-1.webp",
+      "caption": "Historic buildings along Hankou's riverfront in Wuhan, the commercial heart that grew from a river bank"
+    },
+    {
+      "type": "paragraph",
+      "value": "Hankou's historic riverfront, where a river bank became one of China's great commercial cities."
+    },
+    {
+      "type": "heading",
+      "value": "The thoroughfare of nine provinces",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Hankou's success was not an accident. The Yangtze carried goods east to the sea, the Han carried them south from the central plains, and Hankou sat at the junction. Rice, tea, salt, cotton, tobacco and medicinal herbs all passed through the port."
+    },
+    {
+      "type": "paragraph",
+      "value": "The Chinese called the city \"九省通衢\", the thoroughfare of nine provinces. By the Ming and Qing periods, Hankou was counted among the \"Four Great Towns\" of China, alongside Foshan in Guangdong, Jingdezhen in Jiangxi and Zhuxianzhen in Henan. It was a commercial town, not an imperial capital, and its wealth came from the river."
+    },
+    {
+      "type": "paragraph",
+      "value": "Hankou did not have a full imperial city wall like Wuchang or Hanyang. In 1864, local merchants built a red-stone bastion with a moat to keep out the Nian rebels. The wall was demolished in 1907, and its line became 中山大道, the road that still cuts across the old city. The absence of a permanent wall is part of why Hankou grew so fast: goods and people could move in and out without passing through a gate."
+    },
+    {
+      "type": "image",
+      "value": "images/hankou-history-river-port-img-2.webp",
+      "caption": "Old Hankou port and trading boats on the Yangtze River, the thoroughfare of nine provinces in Wuhan"
+    },
+    {
+      "type": "paragraph",
+      "value": "The thoroughfare of nine provinces. Hankou's river trade made it one of Qing China's largest commercial cities."
+    },
+    {
+      "type": "heading",
+      "value": "1861: the treaty port",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The Second Opium War ended with China defeated again. The Treaty of Tianjin, signed in 1858, opened more ports to foreign trade, and Hankou was one of them. The British arrived in March 1861, surveyed the riverbank and marked out a concession."
+    },
+    {
+      "type": "paragraph",
+      "value": "The other powers followed. Germany opened its concession in 1895, France and Russia in 1896, and Japan in 1898. By the early 1900s, the Hankou riverfront was divided into five foreign concessions, each with its own flag, police and municipal council. They ran in a line along the river: British, Russian, French, German and Japanese."
+    },
+    {
+      "type": "paragraph",
+      "value": "The concessions were not just European neighbourhoods. They were extraterritorial zones. Foreign residents lived under their own consuls and courts, not Chinese law, and the concession authorities controlled roads, taxes and policing. The system was imposed after a military defeat, and it lasted for decades."
+    },
+    {
+      "type": "paragraph",
+      "value": "The concessions also changed the city. Foreign firms and the customs service built banks, warehouses, telegraph lines and modern port facilities. The Jianghan Customs House, completed in 1924, was designed by a British firm and built by a Chinese contractor. Its clock tower is 45.85 metres high and was the tallest building in Hankou when it opened. The customs service was foreign-run, but the building became the symbol of the port."
+    },
+    {
+      "type": "paragraph",
+      "value": "The cost was sovereignty. The concessions were foreign-run enclaves on Chinese soil, and the wealth they generated came with a loss of control. That contradiction is still visible in the architecture: grand banks and consulates on one side of the street, dense Chinese neighbourhoods on the other."
+    },
+    {
+      "type": "image",
+      "value": "images/hankou-history-river-port-img-3.webp",
+      "caption": "Jianghan Customs House in Hankou, Wuhan, the 1924 clock tower that marked the old port"
+    },
+    {
+      "type": "paragraph",
+      "value": "The Jianghan Customs House, completed in 1924, still marks the old river entrance to Hankou."
+    },
+    {
+      "type": "heading",
+      "value": "1911: fire on the riverfront",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "When the Wuchang Uprising broke out on 10 October 1911, Hankou became a battlefield. The Qing sent troops south to crush the revolution, and the fighting moved street by street through the city. The campaign is known as the Battle of Yangxia, and it lasted more than a month."
+    },
+    {
+      "type": "paragraph",
+      "value": "Qing forces set fire to the commercial district to deny the revolutionaries cover. The fire burned for days and destroyed much of the old commercial heart. Hankou's business circles helped the revolutionary army with transport and medical support, and some joined the fighting. The Qing burned the city, but the city had already chosen sides."
+    },
+    {
+      "type": "paragraph",
+      "value": "The revolution succeeded and the Qing dynasty fell. Hankou was left with a burned commercial district and a long rebuilding job. The old street grid survived, and the new buildings that replaced the destroyed ones were taller, denser and more modern."
+    },
+    {
+      "type": "heading",
+      "value": "The 1920s and 1930s",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Rebuilt Hankou in the 1920s was a different city. The concessions were still there, but Chinese-run businesses had grown up around them. Jianghan Road became the main commercial street, lined with banks, department stores and trading houses. Tea from Hubei and Hunan was processed in the city and shipped to London and Moscow, and Hankou became one of China's four great trading ports and the largest inland international trade city. Foreign observers called it \"the Chicago of China\"."
+    },
+    {
+      "type": "paragraph",
+      "value": "In January 1927, the three towns were merged as Wuhan for the first time. The boundaries changed again in 1930, but the name stuck. The merger was an attempt to turn three river cities into one political and economic unit, and it set the pattern that continues today."
+    },
+    {
+      "type": "paragraph",
+      "value": "The good years did not last. Japan invaded China in 1937, and the war reached Wuhan in 1938. The city was bombed for months before the Japanese army reached the outskirts, and much of the population had already fled. Hankou fell on 25 October 1938, and the occupation lasted seven years."
+    },
+    {
+      "type": "image",
+      "value": "images/hankou-history-river-port-img-4.webp",
+      "caption": "Hankou's Jianghan Road in the 1920s, Wuhan's commercial golden age with early twentieth-century architecture"
+    },
+    {
+      "type": "paragraph",
+      "value": "Jianghan Road in the 1920s, when Hankou was one of China's great trading cities."
+    },
+    {
+      "type": "heading",
+      "value": "War, occupation and after",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The retreating Chinese forces destroyed factories and infrastructure before they left, and the Japanese ran the city as an occupied port. The war ended in 1945, and the last foreign concession, the French one, was formally returned in 1946."
+    },
+    {
+      "type": "paragraph",
+      "value": "After 1949, the new government nationalised the banks, factories and trading houses. Hankou became a centre of state-owned industry: textile mills, machine factories and food processing plants. The river still carried goods, but the private trading networks that had built the city were gone."
+    },
+    {
+      "type": "paragraph",
+      "value": "The 1980s brought reform. Private shops returned, then markets, then shopping centres. In 2000, Jianghan Road was turned into a pedestrian street, and the old concession area became a place for walking rather than shipping. The Bund, once the front yard of foreign banks, became a public promenade."
+    },
+    {
+      "type": "heading",
+      "value": "What you can still see today",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Site | What it is | Era |",
+        "| Jianghan Customs House | The 1924 customs building, now a museum | 1924 |",
+        "| Hankou Bund | 7 km of riverfront promenade and concession buildings | 1861-1946 |",
+        "| Jianghan Road | Pedestrian shopping street, pedestrianised in 2000 | 1900s-1930s |",
+        "| Jiqing Street | Food street in the old commercial district | 20th century |",
+        "| Dazhimen Station | Southern terminus of the Beijing-Hankou railway, closed in 1991 | 1903 |",
+        "| Lihuangpi Road | Cafes and restored houses in the old Russian and French area | early 20th century |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "A walk through the old port",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Start at the Jianghan Customs House, at the corner of Yanjiang Avenue and Jianghan Road. The museum is free and open Tuesday to Sunday, and the building itself is worth ten minutes even if you do not go in. From there, walk north along Yanjiang Avenue."
+    },
+    {
+      "type": "paragraph",
+      "value": "You pass the old British concession first, then the Russian, French, German and Japanese sections. The architecture changes slowly: stone banks, brick warehouses, consulates with verandas, and the occasional building that has been repaired into something too clean. The river is on your left, the old city on your right."
+    },
+    {
+      "type": "paragraph",
+      "value": "Turn inland at Lihuangpi Road, a short street of cafes and restored houses. From there, walk north-east to Jiqing Street, where the food stalls take over in the evening. The whole route is about 4 km and takes two to three hours if you stop."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you only have an afternoon, do the customs house and the stretch between Jianghan Road and Lihuangpi Road. That is the densest part of the old concession area, and it gives you the clearest sense of how the port city was laid out."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[武汉市江汉区人民政府：汉口镇发源与明成化年间汉江改道](https://www.jianghan.gov.cn/mljh/jbgk/201802/t20180201_11566.shtml)",
+        "[武汉市硚口区人民政府：汉江改道与汉口形成](https://www.qiaokou.gov.cn/qkgk/qkjj/201405/t20140530_146885.shtml)",
+        "[武汉市人民政府：武汉历史沿革，1858年《天津条约》与1861年开埠](https://hbj.wuhan.gov.cn/gkxx/202101/t20210106_1589885.html)",
+        "[武汉市档案馆：汉口旧领事馆，五国租界与“东方芝加哥”](https://www.whda.org.cn/dawh/whjy/202512/t20251223_2699332.shtml)",
+        "[武汉市档案馆：1907年拆除汉镇堡垣，修筑后城马路](https://www.whda.org.cn/dawh/whjy/202512/t20251223_2699326.shtml)",
+        "[江汉关博物馆：江汉关大楼1924年落成](http://www.jhgmuseum.com/article-365.html)",
+        "[武汉市人民政府：江汉关大楼1924年竣工，高45.85米](https://www.wuhan.gov.cn/sy/tswh/202211/t20221105_2087541.shtml)",
+        "[武汉市人民政府：1927年汉口、武昌合并为武汉市](https://hbj.wuhan.gov.cn/gkxx/202101/t20210106_1589885.html)",
+        "[武汉市人民政府：1938年10月25日武汉沦陷](https://gdb.wuhan.gov.cn/mfzc/kpxc/202001/t20200113_795734.shtml)",
+        "[武汉市文化和旅游局：2000年江汉路步行街开街](https://wlj.wuhan.gov.cn/whly/wlcy/202111/t20211115_1834129.shtml)",
+        "[武汉市人民政府：汉口江滩全长7公里](https://www.wuhan.gov.cn/zjwh/whrw/202408/t20240816_2442774.shtml)",
+        "[人民网：中国四大名镇，汉口、景德镇、朱仙镇、佛山](http://politics.people.com.cn/n/2014/1109/c70731-25998712.html)",
+        "[辛亥革命网：武汉工商界与辛亥革命，运输、救护与参战](http://www.xhgmw.com/m/view.php?aid=3939&pageno=4)",
+        "[新浪历史：阳夏战争与汉口大火](https://news.sina.com.cn/c/2010-07-15/024517806772s.shtml)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a date, address or opening time here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page and what you found. I check the archive or the operator's own notice before changing a figure, and the date at the top moves when I do."
+    },
+    {
+      "type": "paragraph",
+      "value": "Related:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Hankou's Bund: The European Quarter, the concessions, building by building",
+        "Wuhan's Lifang: The Vanishing Alleyways of Old Hankou, the old red-brick alleys where Hankou's merchants lived",
+        "The Wuchang Uprising: How Wuhan Ended 2,000 Years of Empire, the revolution that started in Wuchang and burned Hankou",
+        "Wuhan at War: The Battle That Changed WWII in China, when Hankou was bombed and occupied",
+        "The River Is the City: Wuhan's Yangtze Culture, the river that made Hankou rich",
+        "Two Rivers, Three Towns, why Wuhan is three cities",
+        "Wuhan Breakfast Culture: Guo Zao, Hankou's early food culture",
+        "Where to Stay in Wuhan, why Hankou is the best base for visitors",
+        "Wuhan and the Floods: A City Defined by the Yangtze, the river that made and destroyed Hankou",
+        "The Tea Port: How Hankou Fueled the World's Tea Habit, the trade that built the Bund"
+      ]
+    }
+  ]
+}

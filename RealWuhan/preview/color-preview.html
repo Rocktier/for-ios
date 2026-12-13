@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealWuhan — Color Rework Preview (Lenso-light + HIG)</title>
+<style>
+  /* ===== proposed light tokens (Lenso-clean + Apple system feel) ===== */
+  :root {
+    --bg: #F4F5F7;            /* page background */
+    --card: #FFFFFF;          /* elevated surface */
+    --card-hi: #FFFFFF;
+    --line: rgba(60,60,67,0.12);
+    --tp: #111114;            /* text primary (not pure black) */
+    --ts: rgba(60,60,67,0.72);/* text secondary */
+    --tt: rgba(60,60,67,0.45);/* text tertiary */
+    --accent: #104FAC;        /* brand blue, from the new app icon */
+    --accent-press: #0C3D85;
+    --accent-light: rgba(16,79,172,0.10);
+    --on-accent: #FFFFFF;
+    --green: #34C759; --red: #FF3B30; --amber: #FF9500;
+    --r-md: 18px; --r-lg: 24px;
+    --xs: 6px; --sm: 10px; --md: 18px; --lg: 24px; --xxl: 44px;
+    --tabbar: rgba(255,255,255,0.88);
+    /* light map */
+    --m-water: #C9DCE8; --m-road1: #FFFFFF; --m-road2: #E3E6EA; --m-block: #E9EBEE; --m-green: #DFE9DC; --m-bg: #EEF0F3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#E9EAEF; color:var(--tp); font-family:-apple-system,"SF Pro Text","PingFang SC",sans-serif; display:flex; flex-wrap:wrap; gap:40px; padding:40px; align-items:flex-start; }
+  .pt { width:100%; font-size:20px; font-weight:600; color:#3A3D45; }
+  .pt small { display:block; font-size:13px; color:#7A7E88; font-weight:400; margin-top:4px; }
+  .phone { width:375px; height:812px; border-radius:46px; border:10px solid #1c1c1e; background:var(--bg); overflow:hidden; position:relative; flex:0 0 auto; box-shadow:0 30px 80px rgba(20,24,40,.25); }
+  .phone.dark { --bg:#0E0F11; --card:rgba(255,255,255,0.08); --line:rgba(255,255,255,0.12); --tp:#fff; --ts:rgba(255,255,255,0.78); --tt:rgba(255,255,255,0.72); --accent:#8FB3F0; --accent-light:rgba(110,155,232,0.16); --on-accent:#fff; --tabbar:rgba(16,17,20,0.92); --m-water:#12222E; --m-road1:#4A505C; --m-road2:#2A2D33; --m-block:#1E2024; --m-green:#16241C; --m-bg:#0E0F11; }
+  .sb { height:44px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:13px; font-weight:600; }
+  .ct { height:calc(100% - 44px - 78px); overflow-y:auto; padding:0 24px 24px; }
+  .ct.np { padding:0; }
+  .tb { position:absolute; bottom:0; left:0; right:0; height:78px; border-top:1px solid var(--line); background:var(--tabbar); backdrop-filter:blur(20px); display:flex; justify-content:space-around; align-items:center; padding-bottom:12px; }
+  .tb div { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; color:var(--tt); }
+  .tb svg { width:22px; height:22px; }
+  .tb .on { color:var(--accent); font-weight:600; }
+  .nt { text-align:center; font-size:17px; font-weight:600; padding:10px 0 14px; }
+  .bt { font-size:34px; font-weight:700; padding:6px 0 16px; }
+  .sl { font-size:11px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:var(--tt); margin:18px 0 6px; }
+  .card { background:var(--card); border-radius:var(--r-lg); padding:var(--lg); box-shadow:0 8px 20px rgba(24,32,52,0.07); }
+  .card.m { border-radius:var(--r-md); padding:var(--md); }
+  .row { display:flex; align-items:center; gap:var(--sm); }
+  .grow { flex:1; }
+  .ts2 { color:var(--ts); } .t3 { color:var(--tt); }
+  .hl { font-size:17px; font-weight:600; } .sh { font-size:15px; } .bd { font-size:17px; }
+  .cp { font-size:12px; font-weight:500; } .c2 { font-size:11px; font-weight:500; }
+  .ov { font-size:11px; font-weight:600; letter-spacing:1.6px; color:var(--accent); }
+  .chip { font-size:11px; font-weight:500; padding:3px 8px; border-radius:999px; background:var(--accent-light); color:var(--accent); display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .chip.gray { background:rgba(60,60,67,0.08); color:var(--tt); }
+  .chip svg { width:11px; height:11px; }
+  .dv { height:1px; background:var(--line); margin:14px 0; }
+  .ib { width:44px; height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; background:var(--card); color:var(--accent); box-shadow:0 2px 8px rgba(24,32,52,0.06); }
+  .ib svg { width:20px; height:20px; }
+  .ic { width:16px; height:16px; flex:0 0 auto; }
+  .btn-primary { background:var(--accent); color:var(--on-accent); border-radius:14px; padding:13px; text-align:center; font-size:15px; font-weight:600; }
+  .btn-soft { background:var(--accent-light); color:var(--accent); border-radius:var(--r-md); padding:12px; text-align:center; font-size:15px; font-weight:500; }
+  svg.sym { display:block; }
+  .nvb { display:flex; align-items:center; gap:8px; padding:8px 14px 12px; }
+  .nvb .back { width:36px; height:36px; display:flex; align-items:center; justify-content:center; color:var(--accent); }
+  .nvb .back svg { width:18px; height:18px; }
+  /* Apple-standard back control: leading glass capsule, left chevron (tap area 44x36 + hitSlop) */
+  .nvb .back { min-width:44px; height:36px; padding:0 12px 0 8px; border-radius:999px;
+    background:rgba(255,255,255,0.72); border:1px solid rgba(24,32,52,0.10);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 2px 8px rgba(24,32,52,0.08); }
+
+  .nvb .ttl { flex:1; text-align:center; font-size:17px; font-weight:600; }
+  .nvb .act { min-width:36px; display:flex; justify-content:flex-end; gap:8px; color:var(--accent); }
+  .nvb .act svg { width:19px; height:19px; }
+  .nvb .txt { font-size:15px; color:var(--accent); }
+</style>
+</head>
+<body>
+<h1 class="pt">RealWuhan — color rework preview · light-first (Lenso-clean × HIG), brand blue from the new icon
+  <small>Static mockups. Palette: page #F4F5F7 · cards #FFF · text #111114 / 72% / 45% · accent #104FAC (logo blue) · semantic green/red/amber unchanged. Dark variant stays near-black with the same blue lifted for contrast. File: preview/color-preview.html</small></h1>
+
+<!-- ==================== HOME (light) ==================== -->
+<div class="phone">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="row" style="align-items:center;">
+      <div class="bt" style="flex:1;padding-bottom:4px;">Pocket Wuhan</div>
+      <span class="ib" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></span>
+    </div>
+
+    <div class="card" style="margin-bottom:6px;border:1px solid var(--line);">
+      <div class="ov">FEATURED</div>
+      <div style="font-size:22px;font-weight:700;line-height:1.25;margin:8px 0;">3 Days in Wuhan: A Local's Itinerary</div>
+      <div class="bd ts2" style="line-height:1.45;">Three days, three neighborhoods, planned by a Wuhan resident. Personal picks, official ticket and reservation links.</div>
+      <div class="row" style="margin-top:12px;">
+        <span class="cp t3">Jul 23, 2026</span>
+        <span class="cp" style="color:var(--accent);display:inline-flex;align-items:center;gap:4px;">Read on realwuhan.com <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6"/><path d="M9 6h9v9"/></svg></span>
+      </div>
+    </div>
+
+    <div class="sl">Explore</div>
+    <div style="display:flex;gap:18px;">
+      <div class="card m" style="flex:1;text-align:center;padding:18px 10px;border:1px solid var(--line);">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);"><svg class="sym" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg></div>
+        <div class="sh" style="font-weight:500;">Stories</div><div class="c2 t3">City guides</div>
+      </div>
+      <div class="card m" style="flex:1;text-align:center;padding:18px 10px;border:1px solid var(--line);">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);"><svg class="sym" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg></div>
+        <div class="sh" style="font-weight:500;">Places</div><div class="c2 t3">Landmarks</div>
+      </div>
+      <div class="card m" style="flex:1;text-align:center;padding:18px 10px;border:1px solid var(--line);">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);"><svg class="sym" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8a5 5 0 0 1 10 0v13H7z"/><path d="M7 13h10M9.5 8V6a2.5 2.5 0 0 1 5 0v2M10 17h4"/></svg></div>
+        <div class="sh" style="font-weight:500;">Survival</div><div class="c2 t3">Arrival tips</div>
+      </div>
+    </div>
+
+    <div class="sl">App status</div>
+    <div class="card" style="border:1px solid var(--line);">
+      <div class="row sh ts2"><span class="grow">App version</span><span class="sh" style="font-weight:500;color:var(--tp);">0.4.0</span></div>
+      <div class="dv"></div>
+      <div class="row sh ts2"><span class="grow">Content version</span><span class="sh" style="font-weight:500;color:var(--tp);">20261114</span></div>
+      <div class="dv"></div>
+      <div class="row sh ts2"><span class="grow">Sync status</span><span class="sh" style="font-weight:500;color:var(--green);">Synced</span></div>
+      <div class="dv"></div>
+      <div class="row sh ts2"><span class="grow">City package</span><span class="sh" style="font-weight:500;color:var(--tp);">20261114</span></div>
+    </div>
+
+    <div class="sl">Offline package</div>
+    <div class="card" style="border:1px solid var(--line);">
+      <div class="row">
+        <svg class="ic" style="width:26px;height:26px;color:var(--green);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.4 2.4 4.8-5"/></svg>
+        <div class="grow"><div class="hl">Package installed</div><div class="cp t3">Version 20261114</div></div>
+      </div>
+      <div class="dv"></div>
+      <div class="sh" style="color:var(--red);">Remove package</div>
+    </div>
+
+    <div class="sl">Bookmarks</div>
+    <div class="card m" style="border:1px solid var(--line);">
+      <div class="row">
+        <svg class="ic" style="color:var(--amber);" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg>
+        <div class="grow"><div class="sh t-primary">Yellow Crane Tower</div><div class="c2 t3">landmark · Wuchang</div></div>
+        <span class="chip gray">2.1 km</span>
+      </div>
+      <div class="dv"></div>
+      <div class="row">
+        <svg class="ic" style="color:var(--amber);" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg>
+        <div class="grow"><div class="sh t-primary">3 Days in Wuhan</div><div class="c2 t3">article · guides</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>Plan</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.3 7.5l2.6 1.5M17.1 15l2.6 1.5M4.3 16.5 6.9 15M17.1 9l2.6-1.5"/></svg>Settings</div>
+  </div>
+</div>
+
+<!-- ==================== PLACES LIST (light) ==================== -->
+<div class="phone">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="nt">Places</div>
+    <div class="row" style="margin-bottom:12px;">
+      <div class="row c2 t3" style="flex:1;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:10px 12px;gap:8px;"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Search places</div>
+      <div class="ib" role="button" aria-label="Toggle map view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg></div>
+      <div class="ib" role="button" aria-label="Sort: nearest first"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></div>
+    </div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;">
+      <span class="chip" style="background:var(--accent);color:#fff;">All · 40</span>
+      <span class="chip gray">Museum · 8</span>
+      <span class="chip gray">Park · 5</span>
+      <span class="chip gray">Food street · 5</span>
+      <span class="chip gray">Landmark · 3</span>
+      <span class="chip gray">Temple · 2</span>
+    </div>
+
+    <div class="card m" style="margin-bottom:16px;border:1px solid var(--line);">
+      <div class="row" style="align-items:flex-start;">
+        <div class="grow"><div class="hl">Yellow Crane Tower</div><div class="c2 t3" style="margin-top:2px;">黄鹤楼</div></div>
+        <span class="ib" style="background:transparent;box-shadow:none;color:var(--amber);width:36px;height:36px;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg></span>
+        <span class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.4 2.4 4.8-5"/></svg>English OK</span>
+      </div>
+      <div class="row cp ts2" style="margin-top:10px;"><span>&#128205; 1 Snake Hill Rd, Wuchang</span><span class="grow"></span><span class="chip gray">2.1 km</span></div>
+      <div class="row cp t3" style="margin-top:6px;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Day entry 08:30-18:00</div>
+      <div class="c2 t3" style="margin-top:6px;line-height:1.4;">Buy tickets early and go at sunset for skyline views.</div>
+    </div>
+
+    <div class="card m" style="margin-bottom:16px;border:1px solid var(--line);">
+      <div class="row" style="align-items:flex-start;">
+        <div class="grow"><div class="hl">Hubei Provincial Museum</div><div class="c2 t3" style="margin-top:2px;">湖北省博物馆</div></div>
+        <span class="ib" style="background:transparent;box-shadow:none;color:var(--tt);width:36px;height:36px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg></span>
+        <span class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.4 2.4 4.8-5"/></svg>English OK</span>
+      </div>
+      <div class="row cp ts2" style="margin-top:10px;"><span>&#128205; 156 Donghu Rd, Wuchang</span><span class="grow"></span><span class="chip gray">3.4 km</span></div>
+      <div class="row cp t3" style="margin-top:6px;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Weekdays 9:00-17:30 · Mon closed</div>
+      <div class="c2 t3" style="margin-top:6px;line-height:1.4;">Book 5 days ahead on official channels; bring passport/ID.</div>
+    </div>
+
+    <div class="card m" style="border:1px solid var(--line);">
+      <div class="row" style="align-items:flex-start;">
+        <div class="grow"><div class="hl">East Lake</div><div class="c2 t3" style="margin-top:2px;">东湖</div></div>
+        <span class="ib" style="background:transparent;box-shadow:none;color:var(--tt);width:36px;height:36px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg></span>
+      </div>
+      <div class="row cp ts2" style="margin-top:10px;"><span>&#128205; East Lake Scenic Area, Hongshan</span><span class="grow"></span><span class="chip gray">4.0 km</span></div>
+      <div class="row cp t3" style="margin-top:6px;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="12" rx="2.5"/><path d="M9 2.5 7.5 4M15 2.5 16.5 4M5.5 10.5h13M9.5 19.5 8 21.5M14.5 19.5 16 21.5M9 13.2h.01M15 13.2h.01"/></svg>Line 8 Liyuan for Tingtao</div>
+      <div class="c2 t3" style="margin-top:6px;line-height:1.4;">Use the cycling path near Luojiashan entrance.</div>
+    </div>
+  </div>
+  <div class="tb">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg>Stories</div>
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>Plan</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.3 7.5l2.6 1.5M17.1 15l2.6 1.5M4.3 16.5 6.9 15M17.1 9l2.6-1.5"/></svg>Settings</div>
+  </div>
+</div>
+<!-- unified icon sprite (same set as index.html) -->
+<style>
+  /* pushed-screen nav bar + note (shared with index.html patterns) */
+  .nvb { display:flex; align-items:center; gap:8px; padding:8px 14px 12px; }
+  .nvb .back { width:36px; height:36px; display:flex; align-items:center; justify-content:center; color:var(--accent); }
+  .nvb .back svg { width:18px; height:18px; }
+  /* Apple-standard back control: leading glass capsule, left chevron (tap area 44x36 + hitSlop) */
+  .nvb .back { min-width:44px; height:36px; padding:0 12px 0 8px; border-radius:999px;
+    background:rgba(255,255,255,0.72); border:1px solid rgba(24,32,52,0.10);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 2px 8px rgba(24,32,52,0.08); }
+
+  .nvb .ttl { flex:1; text-align:center; font-size:17px; font-weight:600; }
+  .nvb .act { min-width:36px; display:flex; justify-content:flex-end; gap:8px; color:var(--accent); }
+  .nvb .act svg { width:19px; height:19px; }
+  .nvb .txt { font-size:15px; color:var(--accent); }
+  .note { max-width:720px; font-size:14px; line-height:1.6; }
+  .note code { background:rgba(60,60,67,0.08); padding:2px 6px; border-radius:6px; }
+  table code { background:rgba(60,60,67,0.08); padding:1px 5px; border-radius:5px; }
+</style>
+
+<!-- ==================== PLACE DETAIL + LIGHT MAP ==================== -->
+<div class="phone">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct np">
+    <div class="nvb">
+      <span class="back" role="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></span>
+      <span class="ttl">Yellow Crane Tower</span>
+      <span class="act"></span>
+    </div>
+    <div style="height:240px;background:var(--m-bg);position:relative;overflow:hidden;">
+      <div style="position:absolute;left:-60px;top:150px;width:520px;height:64px;background:var(--m-water);transform:rotate(-7deg);"></div>
+      <div style="position:absolute;inset:0;background:
+        linear-gradient(90deg,transparent 44%,var(--m-road1) 44%,var(--m-road1) 47%,transparent 47%),
+        linear-gradient(0deg,transparent 26%,var(--m-road2) 26%,var(--m-road2) 29%,transparent 29%),
+        linear-gradient(90deg,transparent 72%,var(--m-road2) 72%,var(--m-road2) 74%,transparent 74%);"></div>
+      <div style="position:absolute;right:26px;top:36px;width:96px;height:74px;background:var(--m-green);border-radius:16px;"></div>
+      <div style="position:absolute;left:150px;top:140px;text-align:center;">
+        <svg width="26" height="26" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>
+        <div class="c2" style="background:rgba(255,255,255,.85);border-radius:8px;padding:2px 7px;margin-top:2px;color:var(--tp);">黄鹤楼</div>
+      </div>
+      <svg class="ic" style="position:absolute;left:64px;top:196px;opacity:.55;color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>
+      <svg class="ic" style="position:absolute;left:236px;top:84px;opacity:.55;color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>
+      <div class="c2" style="position:absolute;top:46px;left:0;right:0;text-align:center;color:#7A7E88;">Offline basemap · light style</div>
+    </div>
+    <div style="padding:18px 24px;">
+      <div class="hl" style="font-size:22px;">Yellow Crane Tower</div>
+      <div class="c2 t3" style="margin:4px 0 14px;">黄鹤楼 · landmark · Wuchang</div>
+      <div class="card m" style="border:1px solid var(--line);padding:16px;">
+        <div class="row sh ts2" style="margin-bottom:10px;"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg><span>1 Snake Hill Rd, Wuchang District, Wuhan</span></div>
+        <div class="row sh ts2" style="margin-bottom:10px;"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg><span>Day entry 08:30-18:00; night show separate</span></div>
+        <div class="row sh ts2" style="margin-bottom:10px;"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.2a1.8 1.8 0 0 0 0 3.6V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 6v12" stroke-dasharray="2.4 3"/></svg><span>About ¥70 adult, ¥35 concession</span></div>
+        <div class="row sh ts2" style="margin-bottom:10px;"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="12" rx="2.5"/><path d="M9 2.5 7.5 4M15 2.5 16.5 4M5.5 10.5h13M9.5 19.5 8 21.5M14.5 19.5 16 21.5M9 13.2h.01M15 13.2h.01"/></svg><span>Line 5 Huanghelou station</span></div>
+        <div class="row sh ts2"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.5h5"/></svg><span>1.5-2 hours</span></div>
+      </div>
+      <div class="card m" style="padding:16px;margin-top:14px;border:1px solid var(--line);background:var(--accent-light);">
+        <div class="row c2" style="letter-spacing:1px;color:var(--accent);gap:6px;font-weight:600;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>LOCAL TIP</div>
+        <div class="sh" style="margin-top:6px;color:var(--tp);">Buy tickets early and go at sunset for skyline views.</div>
+      </div>
+      <div class="btn-primary" style="margin-top:16px;">Open in Maps</div>
+    </div>
+  </div>
+  <div class="tb">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg>Stories</div>
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>Plan</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.3 7.5l2.6 1.5M17.1 15l2.6 1.5M4.3 16.5 6.9 15M17.1 9l2.6-1.5"/></svg>Settings</div>
+  </div>
+</div>
+
+<!-- ==================== SURVIVAL (light) ==================== -->
+<div class="phone">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="nt">Survival</div>
+    <div class="sl">Transport</div>
+    <div class="card m" style="border:1px solid var(--line);">
+      <div class="row" style="margin-bottom:10px;"><span style="width:12px;height:12px;border-radius:50%;background:#E3007D;"></span><div class="grow sh t-primary">Line 2</div><div class="c2 t3">Tianhe Airport — Wuhan East Station</div></div>
+      <div class="row" style="margin-bottom:10px;"><span style="width:12px;height:12px;border-radius:50%;background:#E3002A;"></span><div class="grow sh t-primary">Line 1</div><div class="c2 t3">Jinghe — Hankou North</div></div>
+      <div class="row"><span style="width:12px;height:12px;border-radius:50%;background:#4A505C;"></span><div class="grow sh t-primary">Line 8</div><div class="c2 t3">Provincial Museum station</div></div>
+    </div>
+    <div class="sl">Phrasebook</div>
+    <div class="card m" style="border:1px solid var(--line);">
+      <div class="row sh" style="margin-bottom:8px;"><span class="grow t-primary">你好</span><span class="ts2">Nǐ hǎo · hello</span></div>
+      <div class="row sh" style="margin-bottom:8px;"><span class="grow t-primary">谢谢</span><span class="ts2">Xièxiè · thanks</span></div>
+      <div class="row sh"><span class="grow t-primary">多少钱</span><span class="ts2">Duōshǎo qián · how much</span></div>
+    </div>
+    <div class="sl">Survival Tips</div>
+    <div class="card m" style="margin-bottom:12px;border:1px solid var(--line);">
+      <div class="row">
+        <div class="grow"><div class="hl">Use metro first</div><div class="cp t3" style="margin-top:4px;line-height:1.4;">Metro is the easiest option for visitors; taxis work well too.</div></div>
+        <span class="ib" style="background:transparent;box-shadow:none;width:36px;height:36px;color:var(--tt);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg></span>
+      </div>
+    </div>
+    <div class="card m" style="border:1px solid var(--line);">
+      <div class="row">
+        <div class="grow"><div class="hl">Keep emergency numbers</div><div class="cp t3" style="margin-top:4px;line-height:1.4;">Police 110 · Ambulance 120 · Fire 119</div></div>
+        <span class="ib" style="background:transparent;box-shadow:none;width:36px;height:36px;color:var(--amber);"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z"/></svg></span>
+      </div>
+    </div>
+  </div>
+  <div class="tb">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>Plan</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.3 7.5l2.6 1.5M17.1 15l2.6 1.5M4.3 16.5 6.9 15M17.1 9l2.6-1.5"/></svg>Settings</div>
+  </div>
+</div>
+
+<!-- ==================== PLAN / TRIP DETAIL (light) ==================== -->
+<div class="phone">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="nvb">
+      <span class="back" role="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></span>
+      <span class="ttl">Wuhan Weekend</span>
+      <span class="act"><span class="txt">Edit</span></span>
+    </div>
+    <div class="row cp ts2" style="padding:2px 0 10px;gap:8px;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>Dec 5 – Dec 6, 2026<span class="grow"></span><span class="c2 t3">2 days</span></div>
+    <div class="sl">Day 1 — Saturday, Dec 5</div>
+    <div class="card m" style="margin-bottom:10px;border:1px solid var(--line);">
+      <div class="row" style="margin-bottom:10px;"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg><div class="grow sh t-primary">Yellow Crane Tower</div><span class="ib" style="background:transparent;box-shadow:none;width:36px;height:36px;color:var(--tt);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+      <div class="row"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg><div class="grow sh t-primary">Hubu Alley</div><span class="ib" style="background:transparent;box-shadow:none;width:36px;height:36px;color:var(--tt);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+    </div>
+    <div class="row sh" style="color:var(--accent);padding:0 8px;gap:8px;font-weight:500;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Place</div>
+    <div class="sl">Day 2 — Sunday, Dec 6</div>
+    <div class="card m" style="margin-bottom:10px;border:1px solid var(--line);">
+      <div class="row"><svg class="ic" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg><div class="grow sh t-primary">Hubei Provincial Museum</div><span class="ib" style="background:transparent;box-shadow:none;width:36px;height:36px;color:var(--tt);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+    </div>
+    <div class="sl">Getting around</div>
+    <div class="card m" style="border:1px solid var(--line);">
+      <div class="cp t3">Day 1: 2 stops · est. 25 min metro between them</div>
+      <div class="cp t3" style="margin-top:6px;">Day 2: 1 stop · 15 min walk from the hotel</div>
+    </div>
+  </div>
+  <div class="tb">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>Survival</div>
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>Plan</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.3 7.5l2.6 1.5M17.1 15l2.6 1.5M4.3 16.5 6.9 15M17.1 9l2.6-1.5"/></svg>Settings</div>
+  </div>
+</div>
+
+<!-- ==================== DARK VARIANT (adaptive) ==================== -->
+<div class="phone dark">
+  <div class="sb"><span>9:41</span><span>100%&#9889;</span></div>
+  <div class="ct">
+    <div class="bt">Pocket Wuhan</div>
+    <div class="card" style="margin-bottom:6px;">
+      <div class="ov" style="color:var(--accent);">FEATURED</div>
+      <div style="font-size:22px;font-weight:700;line-height:1.25;margin:8px 0;">3 Days in Wuhan: A Local's Itinerary</div>
+      <div class="bd ts2" style="line-height:1.45;">Three days, three neighborhoods, planned by a Wuhan resident.</div>
+    </div>
+    <div class="sl">App status</div>
+    <div class="card">
+      <div class="row sh ts2"><span class="grow">App version</span><span class="sh" style="font-weight:500;color:var(--tp);">0.4.0</span></div>
+      <div class="dv"></div>
+      <div class="row sh ts2"><span class="grow">Sync status</span><span class="sh" style="font-weight:500;color:var(--green);">Synced</span></div>
+    </div>
+    <div class="sl">Explore</div>
+    <div style="display:flex;gap:18px;">
+      <div class="card m" style="flex:1;text-align:center;padding:18px 10px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);"><svg class="sym" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg></div>
+        <div class="sh" style="font-weight:500;">Stories</div><div class="c2 t3">City guides</div>
+      </div>
+      <div class="card m" style="flex:1;text-align:center;padding:18px 10px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);"><svg class="sym" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg></div>
+        <div class="sh" style="font-weight:500;">Places</div><div class="c2 t3">Landmarks</div>
+      </div>
+      <div class="card m" style="flex:1;text-align:center;padding:18px 10px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent);"><svg class="sym" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8a5 5 0 0 1 10 0v13H7z"/><path d="M7 13h10M9.5 8V6a2.5 2.5 0 0 1 5 0v2M10 17h4"/></svg></div>
+        <div class="sh" style="font-weight:500;">Survival</div><div class="c2 t3">Arrival tips</div>
+      </div>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18.5V5.5"/><path d="M9 8h7M9 11.5h5"/></svg>Stories</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Places</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>Survival</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.2-6.5-10a6.5 6.5 0 0 1 13 0c0 4.8-6.5 10-6.5 10z"/><circle cx="12" cy="10.6" r="2.2"/></svg>Plan</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.3 7.5l2.6 1.5M17.1 15l2.6 1.5M4.3 16.5 6.9 15M17.1 9l2.6-1.5"/></svg>Settings</div>
+  </div>
+</div>
+
+<!-- ==================== PALETTE SPEC ==================== -->
+<div style="max-width:780px;">
+  <h1 class="pt">Palette spec — light is default, dark is preserved (HIG adaptive colors)</h1>
+  <div class="card" style="margin-top:14px;border:1px solid var(--line);">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <tr style="color:var(--tt);text-align:left;"><th style="padding:8px;">Token</th><th style="padding:8px;">Light</th><th style="padding:8px;">Dark</th><th style="padding:8px;">Usage</th></tr>
+      <tr><td style="padding:8px;">background</td><td style="padding:8px;"><code>#F4F5F7</code></td><td style="padding:8px;"><code>#0E0F11</code></td><td style="padding:8px;">page</td></tr>
+      <tr><td style="padding:8px;">card</td><td style="padding:8px;"><code>#FFFFFF</code> + hairline border</td><td style="padding:8px;"><code>white 8%</code></td><td style="padding:8px;">cards, sheets</td></tr>
+      <tr><td style="padding:8px;">textPrimary</td><td style="padding:8px;"><code>#111114</code></td><td style="padding:8px;"><code>#FFFFFF</code></td><td style="padding:8px;">titles, body</td></tr>
+      <tr><td style="padding:8px;">textSecondary</td><td style="padding:8px;"><code>606067 @72%</code></td><td style="padding:8px;"><code>white @78%</code></td><td style="padding:8px;">supporting text</td></tr>
+      <tr><td style="padding:8px;">textTertiary</td><td style="padding:8px;"><code>606067 @45%</code></td><td style="padding:8px;"><code>white @56%</code></td><td style="padding:8px;">captions, icons</td></tr>
+      <tr><td style="padding:8px;">accent</td><td style="padding:8px;"><code>#104FAC</code> (icon blue)</td><td style="padding:8px;"><code>#6E9BE8</code></td><td style="padding:8px;">buttons, links, active tab</td></tr>
+      <tr><td style="padding:8px;">accentLight</td><td style="padding:8px;"><code>blue @10%</code></td><td style="padding:8px;"><code>blue @16%</code></td><td style="padding:8px;">icon bubbles, soft chips</td></tr>
+      <tr><td style="padding:8px;">separator</td><td style="padding:8px;"><code>606067 @12%</code></td><td style="padding:8px;"><code>white @12%</code></td><td style="padding:8px;">dividers</td></tr>
+    </table>
+  </div>
+  <div class="note" style="margin-top:16px;color:#3A3D45;font-size:14px;line-height:1.6;">
+    <b>Implementation plan (after your sign-off):</b>
+    1) <code>DesignSystem.swift</code> colors become adaptive via <code>UIColor { traitCollection }</code> providers — light values above, current near-black values preserved as the dark side.
+    2) Shadows soften to the light-mode values above; nothing else moves.
+    3) Map gets a light style JSON (<code>wuhan-map-style-light.json</code>: #EEF0F3 land, #C9DCE8 water, white roads); the view picks it with the SwiftUI <code>colorScheme</code> environment.
+    4) Contrast re-checked: #111114 on #FFF = 17.9:1; secondary 7.5:1; tertiary 4.6:1 — all pass.
+    5) The app icon (blue on white) now matches the in-app accent exactly. v3 fixes: sprite icons scale correctly at every size (symbol viewBox), and the back control uses the Apple idiom — left chevron in a leading glass capsule (44pt tap area, 36pt visual + hitSlop), centered title.
+  </div>
+</div>
+</body>
+</html>

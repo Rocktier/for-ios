@@ -1,0 +1,228 @@
+{
+  "id": "wuhan-mahjong",
+  "slug": "wuhan-mahjong",
+  "title": "Wuhan Mahjong: Blood River and Empires",
+  "summary": "Wuhan's local mahjong variant (血流成河) is louder, faster, and stranger than anything you've played before.",
+  "publishedAt": "2026-09-29T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "tags": [
+    "culture",
+    "daily-life",
+    "society"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-mahjong.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-mahjong-img-1.webp",
+      "alt": "Close-up of Wuhan mahjong tiles spread on a green felt table surface with score chips scattered around"
+    },
+    {
+      "src": "images/wuhan-mahjong-img-2.webp",
+      "alt": "Wuhan living-room parlour with four players seated around a square mahjong table, tea cups and a water bottle visible"
+    },
+    {
+      "src": "images/wuhan-mahjong-img-3.webp",
+      "alt": "People playing mahjong at a street-side table under an awning in Wuhan, with onlookers and a nearby barbecue grill"
+    },
+    {
+      "src": "images/wuhan-mahjong-img-4.webp",
+      "alt": "Close-up of table corner showing paper scorecard, 5 RMB and 10 RMB notes, cigarette pack, and a half-empty tea cup"
+    }
+  ],
+  "lastChecked": "2026-11-09",
+  "bodyBlocks": [
+    {
+      "type": "paragraph",
+      "value": "In Wuhan, mahjong is a familiar social game in homes, tea houses, and neighborhood spaces. One local variant people often talk about is 血流成河, sometimes translated as Blood River. It is known for fast play, quick decisions, and rounds where more than one winning hand can appear before the deal ends."
+    },
+    {
+      "type": "paragraph",
+      "value": "This guide explains the basic feel of that variant and the social setting around it. It is about culture and everyday play, not about gambling."
+    },
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "This article is based on public cultural information and general observation checked 2026-11-09. Rules, customs, and venues vary by table and group. Where money is involved, local laws and limits matter, and this guide does not promote gambling."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-mahjong-img-1.webp",
+      "caption": "Close-up of Wuhan mahjong tiles spread on a green felt table surface with score chips scattered around"
+    },
+    {
+      "type": "paragraph",
+      "value": "Many Wuhan tables use a streamlined tile set: characters (万), dots (筒), and bamboo (条), without winds, dragons, or flowers."
+    },
+    {
+      "type": "heading",
+      "value": "How Wuhan play differs",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Mahjong has many regional forms. Players who know Cantonese mahjong or other common rule sets may notice that Wuhan style play, linked to the Sichuan family of rules, can feel quicker and more direct."
+    },
+    {
+      "type": "paragraph",
+      "value": "The name 血流成河 points to a round that can keep moving after one player wins. In many rule descriptions, other players may continue, and more winning hands can be declared in the same deal. Exact scoring and end conditions depend on the house rules used at the table."
+    },
+    {
+      "type": "heading",
+      "value": "Common rules and terms",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "A common Wuhan setup uses 108 tiles: the three suits from one to nine, four copies of each. Removing honor and flower tiles keeps attention on suit patterns and speeds up decisions."
+    },
+    {
+      "type": "paragraph",
+      "value": "缺一门 (missing one suit): before play begins, each player usually chooses one suit to avoid for that round. The player then tries to build a winning hand using the remaining two suits. If tiles from the avoided suit remain in the hand at the end, penalties may apply under local rules."
+    },
+    {
+      "type": "paragraph",
+      "value": "查花猪 (checking for a pig hand): some tables penalize a player who finishes while still holding tiles from the declared missing suit. The name and penalty can vary, so players should confirm the rule before starting."
+    },
+    {
+      "type": "paragraph",
+      "value": "胡 (hu): a winning hand. In 血流成河 style play, a win does not always end the round right away. Other players may continue until the deal reaches the stopping point set by that group."
+    },
+    {
+      "type": "paragraph",
+      "value": "Because every group can adjust details, the safest approach is to ask how that table handles suit choice, penalties, scoring, and when a round ends."
+    },
+    {
+      "type": "heading",
+      "value": "Why the game fits local social life",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan is a city where people often gather around food, tea, and conversation. Mahjong fits that pattern. A table gives friends, neighbors, and family members a shared activity that can last for hours without needing much formal planning."
+    },
+    {
+      "type": "paragraph",
+      "value": "The fast pace of 血流成河 also suits groups that want steady action and frequent turns. For many players, the value of the game is time spent together, talk between hands, and the rhythm of play."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-mahjong-img-2.webp",
+      "caption": "Wuhan living-room parlour with four players seated around a square mahjong table, tea cups and a water bottle visible"
+    },
+    {
+      "type": "paragraph",
+      "value": "A home table can be as central to local play as any public venue."
+    },
+    {
+      "type": "heading",
+      "value": "Where people may play",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Mahjong in Wuhan can appear in many settings: family living rooms, tea houses, community spaces, and, in some neighborhoods, outdoor tables. The atmosphere, noise level, and pace can differ a lot from one place to another."
+    },
+    {
+      "type": "paragraph",
+      "value": "Visitors are more likely to see casual games as part of daily social life than as a formal attraction. If you are invited to watch or join, follow the host's lead and treat the table as someone else's social space."
+    },
+    {
+      "type": "paragraph",
+      "value": "For more on neighborhood street life, see Wuhan Lifang Old Alleyways. For evening street scenes, see Wuhan Night Markets After Dark."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-mahjong-img-3.webp",
+      "caption": "People playing mahjong at a street-side table under an awning in Wuhan, with onlookers and a nearby barbecue grill"
+    },
+    {
+      "type": "paragraph",
+      "value": "Street side games, when they appear, are part of a wider mix of food, conversation, and neighborhood routine."
+    },
+    {
+      "type": "heading",
+      "value": "Playing respectfully",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Mahjong is first a social activity. Conversation, snacks, and friendly comments are often part of the experience. If you are new to the table, it helps to observe first and ask clear questions about the local rules."
+    },
+    {
+      "type": "paragraph",
+      "value": "Simple etiquette that usually travels well:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wait for an invitation or a clear open seat before you sit down.",
+        "Before play starts, confirm the suit choice, scoring, and how the round ends.",
+        "Handle tiles with care so the table stays in order.",
+        "When you win, announce it clearly.",
+        "Keep the mood friendly and match the group's pace."
+      ]
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-mahjong-img-4.webp",
+      "caption": "Close-up of table corner showing paper scorecard, 5 RMB and 10 RMB notes, cigarette pack, and a half-empty tea cup"
+    },
+    {
+      "type": "paragraph",
+      "value": "Scorekeeping tools and small table items vary by group, but the focus is usually on keeping the round clear for everyone."
+    },
+    {
+      "type": "heading",
+      "value": "A note on money and law",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Some groups play with no stakes at all. Others may agree on small amounts in advance, but rules, customs, and legal limits vary by place and situation. If any payment is involved, keep it modest, transparent, and within local law. When in doubt, treat the game as social play only."
+    },
+    {
+      "type": "heading",
+      "value": "What the game reflects",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan mahjong can reflect parts of city life: quick choices, close social ties, and a preference for shared time over quiet solitude. The table brings people into the same rhythm, whether they are regulars or guests."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you want a broader view of how people spend free time in the city, read Weekends in Wuhan: What Young People Actually Do and Two Rivers, Three Towns: How Geography Shaped Wuhan."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[Mahjong (Wikipedia)](https://en.wikipedia.org/wiki/Mahjong)",
+        "[Sichuan mahjong (Wikipedia)](https://en.wikipedia.org/wiki/Sichuan_mahjong)",
+        "[Wuhan (Wikipedia)](https://en.wikipedia.org/wiki/Wuhan)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If you spot an error or have a source that improves this guide, please email [showtime4ever@126.com](mailto:showtime4ever@126.com)."
+    }
+  ]
+}

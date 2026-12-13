@@ -1,0 +1,299 @@
+{
+  "sections": [
+    {
+      "id": "getting-connected",
+      "title": "Getting Connected",
+      "icon": "antenna.radiowaves.left.and.right",
+      "items": [
+        {
+          "id": "sim-card",
+          "title": "Buy a Local SIM Card",
+          "subtitle": "Get a Chinese phone number for calls and data",
+          "body": "China's three major carriers — China Mobile, China Unicom, and China Telecom — all offer prepaid SIM cards for foreign visitors. You'll need your passport to purchase one at any carrier store or airport kiosk. Tourist SIM plans typically include 10-30GB of data and are valid for 7-30 days for around 50-200 RMB.",
+          "steps": [
+            "Bring your passport to any China Mobile, China Unicom, or China Telecom store (airport locations are most convenient).",
+            "Ask for a 'prepaid SIM for tourists' and choose a data plan that suits your stay length.",
+            "Show your passport for registration — the store staff will handle the activation.",
+            "Insert the SIM and verify your data connection works before leaving the store."
+          ]
+        },
+        {
+          "id": "esim",
+          "title": "eSIM (Recommended for Short Stays)",
+          "subtitle": "Instant connectivity without a physical SIM card",
+          "body": "eSIM is the most convenient option for short stays of 1-3 weeks. Providers like Airalo, Holafly, and Nomad offer China-specific eSIM plans that you can purchase and activate online before your trip. Plans typically include unlimited data (often throttled after a daily cap) and connect to local Chinese networks.",
+          "steps": [
+            "Check if your phone supports eSIM (iPhone XR/XS and newer, most recent Android flagships).",
+            "Download the Airalo, Holafly, or Nomad app before your trip to China.",
+            "Purchase a China eSIM data plan — Airalo's 'Chinaco' plan is popular for short visits.",
+            "Install the eSIM profile and activate it when you arrive in China.",
+            "Note: eSIMs usually provide data only, not a Chinese phone number for calls/SMS."
+          ]
+        },
+        {
+          "id": "pocket-wifi",
+          "title": "Pocket WiFi",
+          "subtitle": "Rent a portable hotspot device",
+          "body": "Pocket WiFi devices are available for rent at Wuhan Tianhe Airport (WUH) and can be booked online in advance through providers like Vision, Klook, or rental counters at the airport. These devices create a personal WiFi hotspot for up to 5-10 devices and typically cost 15-40 RMB per day. Battery life is usually 6-10 hours.",
+          "steps": [
+            "Book a Pocket WiFi device online through Klook, Vision, or directly at an airport rental counter.",
+            "Pick up the device at the airport upon arrival or have it delivered to your hotel.",
+            "Charge the device fully — a power bank is recommended for full-day outings.",
+            "Connect your phone and other devices to the Pocket WiFi network (password is printed on the device).",
+            "Return the device at the airport before your departure flight."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vpn-guide",
+      "title": "VPN Guide",
+      "icon": "lock.shield",
+      "items": [
+        {
+          "id": "why-vpn",
+          "title": "Why You Need a VPN",
+          "subtitle": "Understanding China's internet restrictions",
+          "body": "China's Great Firewall blocks many foreign websites and services, including Google, Gmail, Facebook, Instagram, X (Twitter), WhatsApp, and many news sites. Without a VPN, you will not be able to access these services while in China. A VPN (Virtual Private Network) encrypts your internet traffic and routes it through a server outside China, allowing you to bypass these restrictions.",
+          "steps": [
+            "Install a reliable VPN app on your phone and laptop BEFORE traveling to China (VPN websites are blocked inside China).",
+            "Choose a VPN that supports obfuscation technology (see our recommendations below).",
+            "Test your VPN connection while still in your home country.",
+            "Keep your VPN app updated and download backup configuration files just in case."
+          ]
+        },
+        {
+          "id": "vpn-providers",
+          "title": "Recommended VPN Providers",
+          "subtitle": "Services that work reliably in China",
+          "body": "Not all VPNs work in China — the Great Firewall actively blocks many. ExpressVPN and NordVPN are popular choices that maintain servers optimized for China, though reliability can vary. Astrill is specifically designed for the China market and is often cited as the most reliable option. For tech-savvy users, setting up a personal V2Ray or Shadowsocks server on a VPS provides the most reliable and customizable connection.",
+          "steps": [
+            "ExpressVPN: Has dedicated obfuscated servers for China. Subscribe and download the app before arriving.",
+            "NordVPN: Offers large server network with obfuscation. Use OpenVPN TCP port 443 for best results in China.",
+            "AstrillVPN: Purpose-built for China with features like OpenWeb and StealthVPN protocols.",
+            "V2Ray/Shadowsocks: Set up a personal server on a VPS (e.g., Vultr, DigitalOcean) for the most reliable and customizable option."
+          ]
+        },
+        {
+          "id": "vpn-tips",
+          "title": "VPN Tips for China",
+          "subtitle": "Maximize your connection stability",
+          "body": "VPN connections in China can be unpredictable. Always have at least two VPN providers installed as backups. Use obfuscation protocols (like OpenVPN over TCP 443 or Shadowsocks) that make your traffic look like regular HTTPS. Avoid using your VPN for long periods of inactivity — the connection may be detected and dropped. If your VPN stops working, try switching protocols, servers, or using a different provider.",
+          "steps": [
+            "Install at least 2 VPN providers before arriving in China as backup.",
+            "Use obfuscation features — enable 'stealth' or 'obfuscated' modes in your VPN settings.",
+            "Try switching protocols (OpenVPN TCP 443, WireGuard, Shadowsocks) if one is blocked.",
+            "Keep your VPN apps updated, and download configuration files for manual setup as a last resort.",
+            "If all VPNs fail, try using a personal V2Ray server on a non-standard port."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "essential-apps",
+      "title": "Essential Apps",
+      "icon": "square.stack.3d.up.fill",
+      "items": [
+        {
+          "id": "wechat",
+          "title": "WeChat (微信)",
+          "subtitle": "China's all-in-one super app",
+          "body": "WeChat is essential for travel in China. It's a messaging app, social network, payment system, and mini-program platform all in one. You'll use WeChat to pay at stores, scan QR codes, message hotels and hosts, and access mini-programs for services like train booking and food delivery. Download and set up your account before arriving, as some features require verification.",
+          "steps": [
+            "Download WeChat from your app store and register with your phone number (international numbers work).",
+            "Add your passport information for full feature access (required for payment features).",
+            "Link a foreign credit card (Visa, Mastercard) to WeChat Pay for QR code payments.",
+            "Explore the 'Discover' tab to find mini-programs for Didi, train tickets, and more.",
+            "Use the built-in scan function to scan QR codes for payments, menus, and WiFi login."
+          ]
+        },
+        {
+          "id": "alipay",
+          "title": "Alipay (支付宝)",
+          "subtitle": "Digital wallet for payments and services",
+          "body": "Alipay is the other dominant mobile payment platform in China, even more widely accepted than WeChat Pay for many services. It supports international credit cards (Visa, Mastercard) and offers a 'Tour Pass' feature for short-term visitors. Beyond payments, Alipay has mini-programs for Didi (ride-hailing), hotel booking, flight tickets, and even a translation feature.",
+          "steps": [
+            "Download Alipay and register with your phone number.",
+            "Link your foreign credit card under 'Cards' in the profile settings.",
+            "Explore the 'Mini Programs' section for services like Didi and hotel booking.",
+            "Use the 'Translate' feature in the app for menus and signs.",
+            "Enable the 'International' mode for an English-friendly interface."
+          ]
+        },
+        {
+          "id": "didi",
+          "title": "Didi (滴滴出行)",
+          "subtitle": "China's ride-hailing service",
+          "body": "Didi is the Chinese equivalent of Uber and is the most reliable way to get around Wuhan. The app has an English interface option and can be accessed as a standalone app or through the WeChat/Alipay mini-programs. You can pay with Alipay, WeChat Pay, or cash. Didi offers various ride options including Express, Premier (luxury), and Taxi.",
+          "steps": [
+            "Download the Didi app or use the mini-program in WeChat or Alipay.",
+            "Switch to English mode in the settings (top-right menu).",
+            "Set your pickup location using the map or by typing the address.",
+            "Enter your destination — the app shows the fare upfront.",
+            "Pay through Alipay/WeChat Pay linked to your account, or pay the driver in cash."
+          ]
+        },
+        {
+          "id": "maps",
+          "title": "Maps & Navigation",
+          "subtitle": "Get around Wuhan with these map apps",
+          "body": "Google Maps does not work reliably in China due to firewall restrictions. Apple Maps is the best option for English-speaking visitors as it uses Chinese map data with a familiar interface. Amap (高德地图) and Baidu Maps (百度地图) are the dominant local options but are primarily in Chinese. They offer the most accurate transit directions, real-time traffic, and public transport information.",
+          "steps": [
+            "Use Apple Maps for English-friendly navigation — it works offline if you download maps in advance.",
+            "Download Amap or Baidu Maps for the most accurate transit and walking directions in Wuhan.",
+            "For Amap, use the translation feature or screenshot key directions in Chinese to show taxi drivers.",
+            "Save your hotel and key destinations in Chinese characters to show drivers."
+          ]
+        },
+        {
+          "id": "tripcom",
+          "title": "Trip.com (携程)",
+          "subtitle": "Book trains, hotels, and attractions",
+          "body": "Trip.com is the international version of Ctrip and is essential for booking high-speed train tickets, hotels, and attraction tickets in China. The app is fully available in English and accepts international credit cards. It is the most reliable way to book train tickets for foreign travelers, as it handles the real-name verification required by Chinese railways.",
+          "steps": [
+            "Download the Trip.com app and create an account with your email or phone number.",
+            "Enter your passport details for real-name verification (required for train and flight bookings).",
+            "Search for high-speed trains between Wuhan and other cities — the app shows schedules and prices.",
+            "Book hotels with free cancellation and international card payment.",
+            "Use the 'Attractions' tab to book tickets for popular Wuhan sights like Yellow Crane Tower."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "title": "Payments",
+      "icon": "creditcard.fill",
+      "items": [
+        {
+          "id": "mobile-payment",
+          "title": "WeChat Pay & Alipay",
+          "subtitle": "QR code payments are everywhere in China",
+          "body": "China is nearly a cashless society — everyone pays by scanning QR codes with their phones. WeChat Pay and Alipay are accepted at almost every store, restaurant, and even street food vendors. Foreign visitors can now link their international Visa or Mastercard to both apps. Simply ask the merchant to scan your payment QR code, or scan the merchant's QR code and enter the amount.",
+          "steps": [
+            "Open WeChat → tap 'Me' → 'Services' → 'WeChat Pay' → add your international credit card.",
+            "Open Alipay → tap 'Me' → 'Cards' → link your international credit card.",
+            "To pay: open the app and tap 'Pay' or 'Scan' — show your QR code to the merchant.",
+            "For street vendors: use the 'Scan' feature to scan their QR code, enter the amount, and confirm.",
+            "Check for any foreign transaction fees from your bank before using these apps."
+          ]
+        },
+        {
+          "id": "cash",
+          "title": "Cash & ATMs",
+          "subtitle": "Having some cash is still useful",
+          "body": "While mobile payments dominate, having some cash is useful for small transactions, tipping hotel porters, or emergencies. You can exchange foreign currency at banks, airports, and major hotels. ATMs that accept foreign cards are widely available at Bank of China, ICBC, and other major banks. The daily withdrawal limit is typically 3,000-5,000 RMB per transaction.",
+          "steps": [
+            "Exchange currency at your home bank before departure for the best rates.",
+            "At Wuhan Tianhe Airport, use the Bank of China counter in the arrival hall for currency exchange.",
+            "Use ATMs at Bank of China, ICBC, or China Construction Bank — they accept Visa, Mastercard, and UnionPay.",
+            "Notify your bank of your travel dates to avoid card blocks.",
+            "Keep 500-1,000 RMB in cash for small purchases, metro top-ups, and taxis that don't accept mobile payment."
+          ]
+        },
+        {
+          "id": "credit-cards",
+          "title": "Credit Cards",
+          "subtitle": "Limited acceptance compared to mobile payments",
+          "body": "International credit cards (Visa, Mastercard, Amex) are accepted at international hotels, high-end restaurants, and large shopping malls in Wuhan, but are not widely accepted at smaller establishments. Most daily transactions are done via QR code payments. UnionPay cards are the most widely accepted — if you have one, it will work at most places that accept cards.",
+          "steps": [
+            "Carry a Visa or Mastercard as a backup — use at international hotels and chain stores.",
+            "UnionPay cards are the most widely accepted in China; consider getting one before your trip.",
+            "Always ask 'Can I pay by card?' before assuming card payment is accepted.",
+            "For smaller shops and restaurants, have Alipay/WeChat Pay or cash ready as a backup."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-tips",
+      "title": "Quick Tips",
+      "icon": "lightbulb.fill",
+      "items": [
+        {
+          "id": "pre-departure",
+          "title": "Pre-Departure Checklist",
+          "subtitle": "What to do before you leave home",
+          "body": "A little preparation goes a long way for a smooth trip to China. Install essential apps, download your VPN, and prepare offline content before you leave. Many services require Chinese phone number verification, so having a plan for connectivity is essential.",
+          "steps": [
+            "Install and configure a VPN on all your devices — test it before departure.",
+            "Download WeChat and Alipay, and link your international credit card.",
+            "Download offline maps of Wuhan (Apple Maps or Google Maps offline).",
+            "Save screenshots of your hotel address, key destinations, and emergency contacts in Chinese.",
+            "Download translation apps like Google Translate or Apple Translate for offline use."
+          ]
+        },
+        {
+          "id": "wifi",
+          "title": "Free WiFi in Wuhan",
+          "subtitle": "Stay connected without mobile data",
+          "body": "Free WiFi is widely available in Wuhan and can help you save on mobile data. Most hotels, cafes, and shopping malls offer free WiFi, though you may need to log in with your Chinese phone number. Wuhan Metro also offers free WiFi on all lines. The connection speed is generally good but may require accepting terms or using a Chinese phone number for verification.",
+          "steps": [
+            "Hotel WiFi: Ask the front desk for the WiFi password at check-in.",
+            "Wuhan Metro WiFi: Connect to 'Wuhan Metro WiFi' network and follow the login page instructions.",
+            "Cafes: Starbucks, Costa, and local cafes offer free WiFi — ask staff for the password.",
+            "Shopping malls: Major malls like Wuhan International Plaza and Wushang Mall offer free WiFi.",
+            "Airport WiFi: Connect to 'Wuhan Airport Free WiFi' and verify via SMS or passport scan at kiosks."
+          ]
+        },
+        {
+          "id": "power",
+          "title": "Power & Charging",
+          "subtitle": "China uses Type A and Type I plugs",
+          "body": "China uses 220V voltage at 50Hz with Type A (two flat pins, same as US/Japan) and Type I (three flat pins, same as Australia) plugs. Most modern phone and laptop chargers support 100-240V, so you likely only need a plug adapter, not a voltage converter. Power banks are popular in China and can be rented at convenience stores via apps like Jiedian.",
+          "steps": [
+            "Check your charger label — if it says '100-240V', you only need a plug adapter.",
+            "Bring a universal travel adapter with Type A (US-style) or Type I (Australian-style) plugs.",
+            "Power banks are available at convenience stores (7-Eleven, FamilyMart) if you need one.",
+            "For power bank rental, look for 'Jiedian' (街电) or 'Laidian' (来电) stations in cafes and restaurants.",
+            "Most hotel rooms have both Type A and universal sockets, but confirm with your hotel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wuhan-wifi",
+      "title": "WiFi Hotspots",
+      "icon": "wifi",
+      "items": [
+        {
+          "id": "airport-wifi",
+          "title": "Wuhan Tianhe Airport (WUH)",
+          "subtitle": "Free WiFi at the airport",
+          "body": "Wuhan Tianhe Airport offers free WiFi throughout the terminal buildings. You can connect by scanning your passport at self-service kiosks located near the information desks, or by receiving a verification code via SMS on your phone. The connection is stable enough for messaging, browsing, and video calls.",
+          "steps": [
+            "Select the 'Wuhan Airport Free WiFi' network on your device.",
+            "Open your browser — you'll be redirected to the login page.",
+            "Option 1: Enter your phone number and enter the SMS verification code received.",
+            "Option 2: Visit a self-service kiosk near the information desk, scan your passport, and receive a login code.",
+            "Once logged in, you'll have free WiFi access throughout your time at the airport."
+          ]
+        },
+        {
+          "id": "hotel-wifi",
+          "title": "Hotel WiFi",
+          "subtitle": "Most hotels offer free WiFi",
+          "body": "Nearly all hotels in Wuhan, from budget hostels to five-star hotels, offer free WiFi to guests. The connection speed is usually good enough for streaming and video calls. Some hotels may require you to log in with your room number or phone number. Business hotels often provide faster connections for work purposes.",
+          "steps": [
+            "Check the WiFi name and password on your room key card sleeve or at the front desk.",
+            "Connect to the hotel WiFi network and enter the password when prompted.",
+            "Some hotels may redirect you to a login page — enter your room number or phone number.",
+            "If the connection is slow, contact the front desk — they may offer a dedicated connection for streaming."
+          ]
+        },
+        {
+          "id": "cafe-wifi",
+          "title": "Cafes & Restaurants",
+          "subtitle": "Free WiFi at cafes and restaurants",
+          "body": "Most cafes and restaurants in Wuhan offer free WiFi for customers. International chains like Starbucks and Costa Coffee provide reliable connections. Local cafes and restaurants also offer WiFi, though the password is usually displayed on a sign at the counter or written on the menu. Connection speeds vary but are generally sufficient for browsing and messaging.",
+          "steps": [
+            "Look for the WiFi name and password on signs at the counter or on the table.",
+            "International chains (Starbucks, Costa, McDonald's, KFC) have reliable WiFi — ask staff for the password.",
+            "Local cafes often display the WiFi password on a small card at the table or counter.",
+            "Some venues may require SMS verification — have a local SIM ready for this."
+          ]
+        }
+      ]
+    }
+  ]
+}

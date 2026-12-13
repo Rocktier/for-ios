@@ -1,0 +1,180 @@
+{
+  "id": "wuhan-airport-to-city",
+  "slug": "wuhan-airport-to-city",
+  "title": "Tianhe Airport to Central Wuhan: Four Ways",
+  "summary": "Metro Line 2, the ¥7 intercity train, airport buses and taxis from Tianhe Airport to Wuhan's three towns: prices, times and which to pick at night.",
+  "publishedAt": "2026-11-15T00:00:00.000Z",
+  "updatedAt": "2026-11-15T00:00:00.000Z",
+  "tags": [
+    "transport",
+    "practical",
+    "guide"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-airport-to-city.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-airport-to-city-img-1.webp",
+      "alt": "Map of the Wuhan Metro network"
+    },
+    {
+      "src": "images/wuhan-airport-to-city-img-2.webp",
+      "alt": "The Wuhan Yangtze River Bridge at sunset with the Tortoise Mountain TV Tower beyond"
+    }
+  ],
+  "lastChecked": "2026-11-15",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuhan Tianhe International Airport's official transport guidance and the Wuhan municipal government's airport page, checked on 2026-11-15.",
+        "Fare and frequency figures cross-checked against local reporting on the airport's Ground Transportation Center and the metro operator's distance-based pricing.",
+        "Prices and timetables move. Confirm the last departure of the day before you land."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The airport, in one paragraph",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Tianhe International Airport (WUH) sits about 25-30 kilometres north of downtown Wuhan. It is a 4F-class hub where flights, intercity rail, Metro Line 2, airport buses and taxis meet in one Ground Transportation Center under Terminal 3. Four ways connect it to the three towns: metro, intercity train, airport bus, and taxi or ride-hailing."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-airport-to-city-img-1.webp",
+      "caption": "Map of the Wuhan Metro network"
+    },
+    {
+      "type": "heading",
+      "value": "Metro Line 2: the default choice",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The airport has its own station: Tianhe International Airport (天河机场): on Line 2, in the B2 level of the Ground Transportation Center next to Terminal 3. Line 2 runs through Hankou Railway Station and on to the Optics Valley side of the city."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Fare: distance-based, roughly ¥5-7 to Hankou Railway Station or Optics Valley Square; the system starts at ¥2.",
+        "Time: about 30-50 minutes into the city, depending on your stop.",
+        "Service: roughly 6:00 to 22:30-23:00, a few minutes between trains."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "Line 2 is the sensible pick if your luggage is manageable and your hotel sits near the line. Transferring to other lines means stairs and escalators, which is the one real cost. From Wuhan Railway Station across the river, the ride is Lines 4, 8 then 2: about 85 minutes and ¥8."
+    },
+    {
+      "type": "heading",
+      "value": "Intercity train: the ¥7 shortcut to Hankou",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "An intercity railway links Tianhe Airport with Hankou Railway Station in about twelve minutes for ¥7, running a bus-like schedule of roughly 37-40 trains a day. The air-rail combined product lets some passengers complete check-in and baggage drop at Hankou station before riding out to the airport."
+    },
+    {
+      "type": "paragraph",
+      "value": "This is the fastest rail option into town, and it shines when your next leg is a high-speed train from Hankou. If you are going straight to a hotel in Wuchang or Hanyang, the metro is usually simpler."
+    },
+    {
+      "type": "heading",
+      "value": "Airport bus: the late-night fallback",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Airport coaches leave from the Ground Transportation Center and fan out across the three towns, stopping at Hankou Railway Station, Wuchang's Fujiapo terminal and major hotel districts. Fares run roughly ¥12-40 depending on the line, buses depart about every thirty minutes, and service stretches to meet the last flight of the night."
+    },
+    {
+      "type": "paragraph",
+      "value": "That last part is the selling point. The metro closes before midnight; the buses do not. If you land at 1 a.m., the coach or a pre-booked ride is the realistic choice. Lines and stops shift with the season, so confirm the stop nearest your hotel on arrival."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-airport-to-city-img-2.webp",
+      "caption": "The Wuhan Yangtze River Bridge at sunset with the Tortoise Mountain TV Tower beyond"
+    },
+    {
+      "type": "heading",
+      "value": "Taxi and ride-hailing: door to door",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "A taxi or ride-hail car covers the airport expressway into Hankou in about 30-40 minutes, typically ¥40-50 to the core districts and rarely more than ¥100 to the far side of the city. Taxis are metered; ask for a receipt (发票)."
+    },
+    {
+      "type": "paragraph",
+      "value": "Ride-hailing works through the DiDi app with an international phone number and Alipay or a linked card: the separate guide to taxis and DiDi in Wuhan covers the setup. Wuhan also runs Luobo Kuaipao robotaxis, which are price-transparent but slower; fine for a relaxed afternoon, less so for a tight connection."
+    },
+    {
+      "type": "heading",
+      "value": "Practical details at the Ground Transportation Center",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The metro station sits two levels below the terminal, and elevators connect the arrivals hall to the platform, so trolleys work the whole way. Ride-hailing cars use marked pickup zones in the Ground Transportation Center; follow the signs rather than crossing the expressway. Travellers with reduced mobility should ask airline staff for the buggy between terminals: the walks are short but the halls are long."
+    },
+    {
+      "type": "heading",
+      "value": "Which one, quickly",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Situation | Pick |",
+        "| Landing daytime, light luggage, hotel on Line 2 | Metro Line 2 |",
+        "| Connecting to a high-speed train | Intercity train or airport bus to Hankou |",
+        "| Landing after midnight | Airport bus or pre-booked ride-hail |",
+        "| Family, heavy luggage, far hotel | Taxi or ride-hailing |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Where this fits",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "The metro side of this journey is covered in detail by the Wuhan Metro guide, the city-wide picture by the transportation guide, and the entry rules that get you through the airport by the 240-hour transit guide. Choosing a hotel near a Line 2 or Line 8 station simplifies every arrival: see where to stay."
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Wuhan municipal government, Airport (intercity rail, metro and bus overview): https://3g.wuhan.gov.cn/wwwz/ywwz_1/travel/transportation/202110/t20211026_1819463.shtml",
+        "China Airline Travel, Tianhe Airport to downtown (Line 2 details, bus and taxi): https://www.chinaairlinetravel.com/airport-guide/wuhan-wuh/get-to-downtown.html",
+        "Local reporting on the Ground Transportation Center with fares and first and last trains, published in October 2026: https://3g.sina.com.cn/news/article/comos_niwhtfw1540106.html",
+        "Qunar airport and station reference for Wuhan (bus lines and terminals): https://touch.go.qunar.com/utilinfo/502?destId=300133"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a fare, timetable or stop here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page URL and what changed. Fares are distance-based and bus lines rotate; I re-check against the airport's current notice before updating."
+    }
+  ]
+}

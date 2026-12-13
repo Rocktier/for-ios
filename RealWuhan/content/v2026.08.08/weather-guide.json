@@ -1,0 +1,148 @@
+{
+  "seasons": [
+    {
+      "id": "spring",
+      "name": "Spring",
+      "months": "March - May",
+      "icon": "leaf.fill",
+      "temperatureRange": "10°C - 25°C (50°F - 77°F)",
+      "description": "Spring in Wuhan is mild and pleasant, with flowers blooming across the city. Cherry blossoms at Wuhan University are the highlight. However, spring is also the rainy season — expect frequent drizzles and occasional downpours. Temperatures are comfortable but unpredictable, swinging from cool to warm within days.",
+      "pros": [
+        "Cherry blossom season (March-April) — a must-see",
+        "Comfortable temperatures for walking and sightseeing",
+        "Fewer tourists than autumn",
+        "Lush greenery and parks at their best"
+      ],
+      "cons": [
+        "Frequent rain — pack an umbrella",
+        "High humidity, especially in May",
+        "Temperature swings can be sudden",
+        "Some outdoor attractions may be muddy"
+      ],
+      "tips": [
+        "Book accommodation early for cherry blossom season",
+        "Visit Wuhan University early morning to avoid crowds",
+        "Bring a light rain jacket and waterproof shoes",
+        "Check the East Lake cherry blossom forecast before planning",
+        "April is the sweet spot — warm but not hot"
+      ],
+      "clothingAdvice": "Layers are key. Light jacket or sweater for mornings/evenings, t-shirt for midday. Waterproof jacket and umbrella essential. Pack a mix of long sleeves and short sleeves.",
+      "specialEvents": [
+        "Wuhan Cherry Blossom Festival (March-April)",
+        "Qingming Festival (early April)"
+      ]
+    },
+    {
+      "id": "summer",
+      "name": "Summer",
+      "months": "June - August",
+      "icon": "sun.max.fill",
+      "temperatureRange": "25°C - 38°C (77°F - 100°F)",
+      "description": "Wuhan is famous as one of China's 'Three Furnaces' — summers are intensely hot and humid. Temperatures regularly exceed 35°C (95°F) with humidity making it feel even hotter. Afternoon thunderstorms are common. Most locals stay indoors during peak heat (12-3pm) and come alive in the evening.",
+      "pros": [
+        "Vibrant nightlife and night market scene",
+        "Crawfish season (小龙虾) — at its best June-August",
+        "Yangtze River evening cruises are spectacular",
+        "Lush green scenery throughout the city"
+      ],
+      "cons": [
+        "Extreme heat and humidity — can be exhausting",
+        "Frequent afternoon thunderstorms",
+        "Air conditioning is essential everywhere",
+        "Outdoor sightseeing is challenging midday"
+      ],
+      "tips": [
+        "Plan outdoor activities for early morning (before 11am) or evening (after 5pm)",
+        "Stay hydrated — carry a water bottle at all times",
+        "Use the metro — it's air-conditioned and efficient",
+        "Visit indoor attractions (museums, malls) during peak heat",
+        "Try Wuhan's famous crawfish — it's a summer tradition",
+        "Sunscreen, hat, and sunglasses are essential",
+        "A portable fan or cooling towel is a lifesaver"
+      ],
+      "clothingAdvice": "Lightweight, breathable fabrics (cotton, linen). Short sleeves, shorts, skirts. Sun hat and sunglasses. Quick-dry clothing recommended. Air-conditioned spaces can be cold — carry a light scarf or wrap.",
+      "specialEvents": [
+        "Wuhan International Crawfish Festival (June-August)",
+        "Dragon Boat Festival (June)"
+      ]
+    },
+    {
+      "id": "autumn",
+      "name": "Autumn",
+      "months": "September - November",
+      "icon": "wind.snow",
+      "temperatureRange": "10°C - 28°C (50°F - 82°F)",
+      "description": "The best season to visit Wuhan. The oppressive summer heat gives way to cool, crisp air and clear skies. September can still be warm, but October and November are perfect for outdoor activities. The autumn foliage at East Lake and the city's parks is stunning.",
+      "pros": [
+        "Best weather of the year — comfortable and clear",
+        "Perfect for outdoor sightseeing and hiking",
+        "Autumn foliage at East Lake is spectacular",
+        "Low rainfall — reliable weather for planning"
+      ],
+      "cons": [
+        "Peak tourist season — attractions can be crowded",
+        "Prices for accommodation and flights are higher",
+        "November evenings can be quite chilly",
+        "Some summer-only attractions close in October"
+      ],
+      "tips": [
+        "Book flights and hotels well in advance",
+        "October is the ideal month — National Day holiday week (Oct 1-7) is very busy",
+        "Visit East Lake for spectacular autumn colors",
+        "Perfect weather for the Yangtze River cable car",
+        "Evenings cool down — bring a light jacket"
+      ],
+      "clothingAdvice": "Light layers for September, warmer layers by November. T-shirts with a light jacket work for most days. Pack a sweater or fleece for November evenings. Comfortable walking shoes are essential.",
+      "specialEvents": [
+        "National Day Golden Week (October 1-7)",
+        "Mid-Autumn Festival (September-October)",
+        "Wuhan International Tourism Festival"
+      ]
+    },
+    {
+      "id": "winter",
+      "name": "Winter",
+      "months": "December - February",
+      "icon": "snowflake",
+      "temperatureRange": "0°C - 12°C (32°F - 54°F)",
+      "description": "Wuhan winters are cold and damp, with temperatures occasionally dropping below freezing. Snow is rare but possible. The humidity makes the cold feel more penetrating than the thermometer suggests. Indoor spaces are generally not well-heated compared to northern cities.",
+      "pros": [
+        "Fewer tourists — popular spots are less crowded",
+        "Lower hotel and flight prices",
+        "Hot pot season — nothing beats a Wuhan hot pot in winter",
+        "The city looks beautiful in a light dusting of snow"
+      ],
+      "cons": [
+        "Cold and damp — can feel colder than the temperature suggests",
+        "Heating in buildings is inconsistent",
+        "Some outdoor attractions close or have limited hours",
+        "Short daylight hours (sunset around 5:30pm)"
+      ],
+      "tips": [
+        "Dress warmly in layers — thermal underwear recommended",
+        "Indoor heating is not as strong as in northern China",
+        "Hot pot (火锅) is the perfect winter meal — don't miss it",
+        "Visit museums and indoor attractions during the coldest part of the day",
+        "Hand warmers and thermal socks are a good idea",
+        "Check opening hours — some attractions have winter schedules"
+      ],
+      "clothingAdvice": "Warm coat (down jacket recommended), thermal layers, scarf, gloves, and hat. Insulated shoes with good grip. Thermal underwear for very cold days. Indoor spaces can be chilly — dress in layers you can adjust.",
+      "specialEvents": [
+        "Chinese New Year / Spring Festival (January-February)",
+        "Lantern Festival at Happy Valley Wuhan"
+      ]
+    }
+  ],
+  "generalTips": [
+    "Check the weather forecast daily — Wuhan weather can change quickly",
+    "Download a weather app like 'Weather China' or use Apple Weather",
+    "Air quality can vary — check AQI readings before planning outdoor activities",
+    "Umbrella is useful year-round (rain or sun protection)",
+    "Most indoor spaces (metro, malls, museums) are air-conditioned in summer",
+    "Winter heating is less common in public buildings than in northern Chinese cities",
+    "The best months for travel are April, May, October, and November",
+    "Avoid traveling during Chinese National Day (Oct 1-7) — everything is overcrowded",
+    "Summer thunderstorms usually pass quickly — wait them out in a cafe",
+    "Wear comfortable walking shoes — you'll walk more than expected"
+  ]
+}

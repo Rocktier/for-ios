@@ -1,0 +1,310 @@
+{
+  "id": "wuhan-summer-furnace-city",
+  "slug": "wuhan-summer-furnace-city",
+  "title": "Wuhan in Summer: Surviving the Furnace City",
+  "summary": "Wuhan's summer is hot, wet and long. How the humidity works, how the city adapts, and how to stay safe in 40°C heat.",
+  "publishedAt": "2026-07-31T00:00:00.000Z",
+  "updatedAt": "2026-11-06T00:00:00.000Z",
+  "tags": [
+    "culture",
+    "guide",
+    "season"
+  ],
+  "offlineCapable": true,
+  "cityIds": [
+    "wuhan"
+  ],
+  "canonicalURL": "https://realwuhan.com/posts/wuhan-summer-furnace-city.html",
+  "website": "https://realwuhan.com",
+  "images": [
+    {
+      "src": "images/wuhan-summer-furnace-city-img-1.webp",
+      "alt": "Summer street scene in Wuhan with intense sunlight, pedestrians carrying umbrellas for shade, and heat haze rising from the pavement"
+    },
+    {
+      "src": "images/wuhan-summer-furnace-city-img-2.webp",
+      "alt": "Wuhan residents walking along the Yangtze River at sunset in summer, seeking relief from the heat by the water"
+    },
+    {
+      "src": "images/wuhan-summer-furnace-city-img-3.webp",
+      "alt": "Wuhan city skyline at dusk in summer, showing lights coming on as the city comes alive after the daytime heat subsides"
+    }
+  ],
+  "lastChecked": "2026-11-06",
+  "bodyBlocks": [
+    {
+      "type": "heading",
+      "value": "What this guide is based on",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "Temperature figures come from the Wuhan municipal government's city profile and the China Weather city page, both checked on 2026-11-06.",
+        "The \"furnace\" nickname and the bamboo-bed years are cultural background, not measurements.",
+        "Heat-safety advice is general public-health guidance. If someone is confused, collapses or stops sweating in extreme heat, call 120."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The city that breathes steam",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan's summer starts in June and can run into September. July and August are the core. The China Weather city page says most July days reach 37 to 39°C, with lows around 29 to 30°C, and humidity high enough to make the heat feel much worse. The municipal profile records an extreme high of 41.3°C on 10 August 1934."
+    },
+    {
+      "type": "paragraph",
+      "value": "The number is only half the story. Wuhan sits on the Jianghan Plain where the Yangtze and Han rivers meet, and the city is full of lakes. Water evaporates into already hot air. The result is heat that clings to your skin instead of passing through."
+    },
+    {
+      "type": "heading",
+      "value": "Why the shade does not help",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "In dry heat, sweat evaporates and cools you. In Wuhan's humidity, sweat sits on your skin and does very little. Shade blocks sunlight, but it barely lowers the air temperature. A covered walkway can feel almost the same as standing in the open."
+    },
+    {
+      "type": "paragraph",
+      "value": "The city also holds heat. Concrete, asphalt and dense blocks release stored warmth after sunset, so the night can stay above 30°C. A flat without air conditioning never fully cools. The walls are warm at midnight."
+    },
+    {
+      "type": "heading",
+      "value": "The furnace nickname",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Wuhan has long been grouped with Nanjing and Chongqing as one of the Yangtze basin's \"furnace\" cities. The nickname is older than air conditioning. It is not a meteorological category; it is shorthand for the same geography: a river basin, heavy summer humidity and weak wind."
+    },
+    {
+      "type": "paragraph",
+      "value": "That geography is why the heat feels different from a dry 40°C in northern China. The thermometer may read lower in Wuhan, and the body still feels worse."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-summer-furnace-city-img-1.webp",
+      "caption": "Summer street scene in Wuhan with intense sunlight, pedestrians carrying umbrellas for shade, and heat haze rising from the pavement"
+    },
+    {
+      "type": "paragraph",
+      "value": "August in Wuhan: umbrellas and heat haze."
+    },
+    {
+      "type": "heading",
+      "value": "The bamboo bed years",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Before air conditioning, Wuhan families moved their evenings outside. They carried bamboo beds (竹床) into the street, set them end to end, and slept there. The beds were narrow, woven and cool to the touch. Neighbours shared watermelon, iced mung bean soup and conversation until the air finally moved."
+    },
+    {
+      "type": "paragraph",
+      "value": "The practice faded as air conditioning spread in the 1990s. Older residents remember streets packed with beds and children running until midnight because the apartments were too hot to enter. It was miserable heat and a social ritual at the same time."
+    },
+    {
+      "type": "paragraph",
+      "value": "The bamboo beds are gone. The memory survives in local histories, in museum displays and in the occasional old alley."
+    },
+    {
+      "type": "heading",
+      "value": "How the city adapts",
+      "level": 2
+    },
+    {
+      "type": "heading",
+      "value": "The day splits in two",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "The outdoor window is early morning and after sunset. Between roughly 11:00 and 16:00, the city slows. Some small shops in older neighbourhoods still pull down their metal doors and nap through the worst of it. Construction crews shift their hours. Offices run on air conditioning and hope."
+    },
+    {
+      "type": "heading",
+      "value": "Cold food, hot food",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "Mung bean soup (绿豆汤) is the standard summer drink: boiled with sugar, chilled, sold in convenience stores and noodle stalls. Cold noodles (凉面) with sesame sauce, cucumber and chili oil replace the hot breakfast menu at many stalls. Cold rice wine and cold soy milk appear alongside them."
+    },
+    {
+      "type": "paragraph",
+      "value": "Hot food has its own logic. A bowl of hot dry noodles with extra chili makes you sweat, and the sweat cools you for a few minutes after you finish. It is not a cure. It is a ritual that makes the heat feel manageable."
+    },
+    {
+      "type": "paragraph",
+      "value": "Night markets exist partly because of the heat. Eating indoors at 19:00, when the wall is still radiating warmth, is unpleasant. Eating outside with a cold beer and a breeze is bearable. Crayfish season turns the whole city into an outdoor dining room from May to September."
+    },
+    {
+      "type": "heading",
+      "value": "The river at dusk",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "The Yangtze promenade fills after sunset. Families bring folding stools, old men fish, children run near the water, and the breeze off the river does what the apartment cannot. The East Lake greenway works the same way for the eastern districts."
+    },
+    {
+      "type": "paragraph",
+      "value": "This is the modern version of the bamboo bed: the heat drives people to the water, and the water gives them a few hours of relief."
+    },
+    {
+      "type": "heading",
+      "value": "Air conditioning as public space",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "value": "Malls, museums, cinemas and the metro become cooling centres. People sit in food courts for hours without buying much. Students do homework on benches. Retired people read newspapers in the atrium. Nobody treats it as loitering, because everyone understands the purpose."
+    },
+    {
+      "type": "paragraph",
+      "value": "The Hubei Provincial Museum is the best version of this: free, air-conditioned, and large enough to absorb a hot afternoon."
+    },
+    {
+      "type": "heading",
+      "value": "Heat safety for visitors",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Drink water before you feel thirsty. The humidity hides how much you are sweating, so thirst is a poor guide. Add electrolytes if you are sweating heavily or spending hours outdoors."
+    },
+    {
+      "type": "paragraph",
+      "value": "Avoid the midday window. Plan outdoor sights for early morning or after sunset, and put museums, malls and the metro in the middle of the day."
+    },
+    {
+      "type": "paragraph",
+      "value": "Wear loose, light clothing and a hat. Cotton and linen breathe better than synthetic fabrics in this humidity. Sandals are fine in dry weather, but the streets can be slick after a storm."
+    },
+    {
+      "type": "paragraph",
+      "value": "Know the difference between heat exhaustion and heat stroke. Heat exhaustion brings heavy sweating, weakness, dizziness, nausea and headache. Move the person to a cool place, loosen clothing, cool the skin with water and fanning, and give small sips of water if they are fully conscious."
+    },
+    {
+      "type": "paragraph",
+      "value": "Heat stroke is an emergency. The signs include confusion, collapse, hot skin and little or no sweating. Call 120 immediately and start cooling the person while you wait. Do not leave a child or a pet in a parked car, even for a few minutes."
+    },
+    {
+      "type": "paragraph",
+      "value": "Air conditioning helps, but do not set it to arctic temperatures and sit in the draft all day. The shock when you step outside is real, and the dry air can dehydrate you."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-summer-furnace-city-img-2.webp",
+      "caption": "Wuhan residents walking along the Yangtze River at sunset in summer, seeking relief from the heat by the water"
+    },
+    {
+      "type": "paragraph",
+      "value": "The river at dusk: the city's original air conditioning."
+    },
+    {
+      "type": "heading",
+      "value": "If you visit in summer",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Get up at dawn. The coolest window is roughly 05:00 to 09:00, when locals walk, cycle and exercise around East Lake and the riverside parks. By 10:00 the heat is building. By noon it is punishing."
+    },
+    {
+      "type": "paragraph",
+      "value": "Use the middle of the day for indoor sights. The Hubei Provincial Museum, shopping malls, movie theatres and the metro are all cooler than the street. A long lunch is a sensible plan, not a waste of a day."
+    },
+    {
+      "type": "paragraph",
+      "value": "Eat after sunset. The breakfast stalls still open early, but the real summer food culture happens at night: night markets, beer streets, riverside stalls and crayfish restaurants."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you can choose your dates, come in April, May, October or November. Those are the months when the weather is kind and the city is at its best. My season-by-season guide explains the trade-offs."
+    },
+    {
+      "type": "heading",
+      "value": "Why summer is worth it",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "Summer strips the city down to food, water and shade. Nobody is dressing up for 40°C. The days reduce to food, water, shade and sleep, and the nights become communal because everyone is outside at the same time."
+    },
+    {
+      "type": "paragraph",
+      "value": "The prettiest parts of Wuhan, the Bund architecture and the cherry blossoms, belong to spring and autumn. Summer belongs to the river, the night markets, the cold beer and the conversation that starts at 23:00 because the sidewalk has finally become tolerable."
+    },
+    {
+      "type": "paragraph",
+      "value": "If you can avoid it, avoid it. If you cannot, you will see a side of the city that tourists in October never do."
+    },
+    {
+      "type": "image",
+      "value": "images/wuhan-summer-furnace-city-img-3.webp",
+      "caption": "Wuhan city skyline at dusk in summer, showing lights coming on as the city comes alive after the daytime heat subsides"
+    },
+    {
+      "type": "paragraph",
+      "value": "August, 20:00. The temperature has dropped to 36°C. The city wakes up."
+    },
+    {
+      "type": "heading",
+      "value": "Practical info",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "items": [
+        "| Item | Detail |",
+        "| July-August high | Usually 37-39°C |",
+        "| Record high | 41.3°C, 10 August 1934 |",
+        "| Nights | Often 29-30°C; flats without AC stay warm |",
+        "| Best outdoor hours | 05:00-09:00 and after sunset |",
+        "| Best months to visit | April-May, October-November |",
+        "| Emergency | 120 ambulance, 110 police |"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Sources",
+      "level": 2
+    },
+    {
+      "type": "list",
+      "items": [
+        "[武汉市人民政府：武汉市概况，极端最高气温41.3℃（1934年8月10日）](https://www.wuhan.gov.cn/zjwh/whgk/202004/t20200414_999422.shtml)",
+        "[中国天气网：武汉城市介绍，7月最高气温多在37-39℃，夜间最低29-30℃](http://www.weather.com.cn/cityintro/101200101.shtml)",
+        "[武汉市水务局：武汉湖泊与防汛](https://swj.wuhan.gov.cn/)"
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Corrections",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "value": "If a temperature, date or safety detail here is wrong, email [showtime4ever@126.com](mailto:showtime4ever@126.com) with the page and what you found. I check the official record before changing a figure, and the date at the top moves when I do."
+    },
+    {
+      "type": "paragraph",
+      "value": "Related:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Best Time to Visit Wuhan: A Season-by-Season Guide: why summer is not the answer",
+        "The River Is the City: Wuhan's Yangtze Culture: the river that causes and relieves the heat",
+        "Wuhan's Night Markets: After Dark: heat adaptation as food culture",
+        "Wuhan's Crayfish Summer: The Social Ritual: the summer food that takes over the city",
+        "East Lake: Wuhan's Green Heart: the best place to escape the heat",
+        "Wuhan's Year: Festivals and Events Calendar: where summer sits in the year"
+      ]
+    }
+  ]
+}
