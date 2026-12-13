@@ -43,3 +43,28 @@ jobs:
       - name: Build UI package (tokens compile)
         working-directory: BoneAndInk
         run: swift build --package-path Packages/BoneAndInkUI
+
+  app-build:
+    # Dispatch 2：XcodeGen 工程接通后，验证 5 屏 SwiftUI 源码可在模拟器 SDK 编译。
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: BoneAndInk
+        run: xcodegen generate --spec project.yml
+
+      - name: Build iOS app (simulator, no signing)
+        working-directory: BoneAndInk
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project BoneAndInk.xcodeproj \
+            -scheme BoneAndInkApp \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -200

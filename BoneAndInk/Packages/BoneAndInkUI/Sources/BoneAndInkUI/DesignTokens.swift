@@ -4,7 +4,7 @@ import BoneAndInkCore
 // MARK: - 宣纸昼 / 松烟夜（§2.1 Token，色值即合同）
 
 /// 宣纸昼 Warm Xuan Paper Light：暖宣纸底 + 徽墨主字 + 朱砂印泥 + 远山青瓷。
-public struct BnInkTheme: Identifiable, Sendable, Equatable {
+public struct BnInkTheme: Identifiable, Sendable, Equatable, Hashable {
     public enum Appearance: String, Sendable { case light, dark }
 
     public let id: String
@@ -33,6 +33,11 @@ public struct BnInkTheme: Identifiable, Sendable, Equatable {
         self.inkSecondary = inkSecondary
         self.cinnabar = cinnabar
         self.celadon = celadon
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(appearance.rawValue)
     }
 }
 
@@ -91,6 +96,24 @@ public extension EnvironmentValues {
     var bnInkTheme: BnInkTheme {
         get { self[BnInkThemeKey.self] }
         set { self[BnInkThemeKey.self] = newValue }
+    }
+}
+
+// MARK: - 全呈现边界统一注入（继承 Rocktier iOS 矩阵铁律：防 Sheet 深底黑字）
+
+public extension View {
+    /// 每个 sheet / fullScreenCover 根都必须显式套用，禁止逐页硬编码颜色。
+    /// `followSystem = true` 时不覆盖系统深浅模式，仅注入主题环境。
+    @ViewBuilder
+    func applyTheme(_ theme: BnInkTheme, followSystem: Bool = false) -> some View {
+        if followSystem {
+            self.environment(\.bnInkTheme, theme)
+                .background(theme.background.ignoresSafeArea())
+        } else {
+            self.environment(\.bnInkTheme, theme)
+                .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
+                .background(theme.background.ignoresSafeArea())
+        }
     }
 }
 

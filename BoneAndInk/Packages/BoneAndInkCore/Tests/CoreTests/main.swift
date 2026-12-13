@@ -76,4 +76,19 @@ var withPath = g
 withPath.stages[0].svgPath = "M0,0 L10,10"
 check("hasAncientArtwork true with oracle path", withPath.hasAncientArtwork)
 
+// ---- 6. 矢量插值引擎 ----
+
+print("Glyph interpolation")
+check("identical paths interpolate", GlyphInterpolation.interpolate("M0,0 L10,10", to: "M0,0 L10,10", progress: 0.5) != nil)
+check("structure mismatch returns nil",
+      GlyphInterpolation.interpolate("M0,0", to: "M0,0 L10,10", progress: 0.5) == nil)
+checkEqual("midpoint interpolation",
+           GlyphInterpolation.interpolate("M0,0 L10,10", to: "M10,10 L20,20", progress: 0.5) ?? "",
+           "M5.00,5.00 L15.00,15.00")
+var morphGlyph = g
+morphGlyph.stages[0].svgPath = "M0,0 L10,10"
+morphGlyph.stages[1].svgPath = "M10,10 L20,20"
+check("glyph stage morph uses interpolation",
+      GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 0.5) != nil)
+
 reportAndExit("CoreTests")

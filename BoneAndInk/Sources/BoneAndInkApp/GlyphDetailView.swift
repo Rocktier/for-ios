@@ -1,0 +1,141 @@
+import SwiftUI
+import AVFoundation
+import BoneAndInkCore
+import BoneAndInkUI
+
+struct GlyphDetailView: View {
+    let glyph: Glyph
+    @Environment(\.bnInkTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var position: Double = 0
+    private let haptics = GlyphHaptics()
+    private let speech = AVSpeechSynthesizer()
+
+    private var stages: [GlyphStage] { glyph.stages }
+
+    private var lowerIndex: Int {
+        guard !stages.isEmpty else { return 0 }
+        return Int(min(max(position, 0), Double(stages.count - 1)).rounded(.down))
+    }
+
+    private var currentStage: GlyphStage? {
+        stages.indices.contains(lowerIndex) ? stages[lowerIndex] : nil
+    }
+
+    private var morphPath: String? {
+        guard stages.count > 1, lowerIndex < stages.count - 1 else { return nil }
+        let fraction = position - Double(lowerIndex)
+        return GlyphMorph.path(from: stages[lowerIndex], to: stages[lowerIndex + 1], progress: fraction)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                stageCanvas
+                timeline
+                formula
+                poem
+                tattooNote
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+        }
+        .background(theme.background.ignoresSafeArea())
+        .navigationTitle(glyph.hanzi)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var stageCanvas: some View {
+        GlyphPathCanvas(stage: currentStage, pathOverride: morphPath, fallback: glyph.hanzi)
+            .frame(maxWidth: 290)
+            .aspectRatio(1, contentMode: .fit)
+            .padding(16)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
+    }
+
+    private var timeline: some View {
+        VStack(spacing: 10) {
+            HStack {
+                ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
+                    Text(stage.era.displayLabel)
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            Slider(value: Binding(
+                get: { self.position },
+                set: { newValue in
+                    let next = Int(newValue.rounded())
+                    if next != self.lowerIndex && !self.reduceMotion { self.haptics.ratchet() }
+                    self.position = newValue
+                }
+            ), in: 0...Double(max(0, stages.count - 1)))
+            .tint(theme.cinnabar)
+            if let stage = currentStage {
+                Text(stage.note)
+                    .font(.footnote)
+                    .foregroundStyle(theme.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: lowerIndex)
+            }
+        }
+    }
+
+    private var formula: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("DECOMPOSITION")
+                .font(.caption.weight(.semibold))
+                .tracking(1.4)
+                .foregroundStyle(theme.inkSecondary)
+            HStack(spacing: 8) {
+                ForEach(glyph.formula, id: \.hanzi) { part in
+                    Text("\(part.hanzi) · \(part.meaning)")
+                        .font(.subheadline)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(theme.card, in: Capsule())
+                        .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var poem: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(glyph.poemEcho.chinese)
+                .font(.system(.body, design: .serif))
+                .foregroundStyle(theme.ink)
+            Text(glyph.poemEcho.english)
+                .font(.footnote)
+                .foregroundStyle(theme.inkSecondary)
+            Text(glyph.poemEcho.author)
+                .font(.caption2)
+                .foregroundStyle(theme.cinnabar)
+            Button {
+                let utterance = AVSpeechUtterance(string: glyph.poemEcho.chinese)
+                utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+                speech.speak(utterance)
+            } label: {
+                Label("Listen", systemImage: "speaker.wave.2")
+                    .font(.subheadline)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .foregroundStyle(theme.celadon)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var tattooNote: some View {
+        DisclosureGroup("Tattoo & Cultural Note") {
+            Text(glyph.tattooNote)
+                .font(.footnote)
+                .foregroundStyle(theme.inkSecondary)
+                .padding(.top, 4)
+        }
+        .foregroundStyle(theme.ink)
+    }
+}
