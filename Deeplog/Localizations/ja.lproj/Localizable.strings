@@ -13,6 +13,7 @@
 "%@ hours. You stopped counting a while ago." = "%@ 時間。もう数えるのをやめた頃です。";
 "%@ · %@ · %lld days" = "%@ · %@ · %lld 日";
 "%@ · running" = "%@ · 進行中";
+"%lld days" = "%lld 日";
 "%lld h %@ min" = "%lld h %@ 分";
 "%lld min" = "%lld 分";
 "%lld min invested" = "累計 %lld 分";
@@ -35,6 +36,7 @@
 "Added %lld projects and %lld sessions." = "%lld 個のプロジェクトと %lld 件の記録を追加しました。";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "%lld 個のプロジェクトと %lld 件の記録を追加しました。既にあった %lld 件は飛ばしました。";
 "Afternoon" = "午後";
+"Annual focus rings" = "年間フォーカスリング";
 "Appearance" = "外観";
 "Archive" = "アーカイブ";
 "Archive \"%@\"?" = "「%@」をアーカイブしますか？";
@@ -122,6 +124,7 @@
 "Keep timing" = "計測を続ける";
 "LAST 12 MONTHS" = "過去 12 か月";
 "LIGHT" = "ライト";
+"Language" = "言語";
 "Last: %@ · %@" = "前回：%@ · %@";
 "Late night" = "深夜";
 "Leaving the app marks this session interrupted" = "アプリを離れるとこの記録は中断になります";
@@ -191,6 +194,7 @@
 "See your practice compound" = "積み上がる練習を見る";
 "See your practice compound." = "積み上がる練習を見てみましょう。";
 "Session focus" = "この練習の集中内容";
+"Session poster" = "セッションポスター";
 "Sessions can be at most %lld hours" = "1 回の記録は最長 %lld 時間です";
 "Set a passcode so only you can end the session." = "パスコードを設定すると、このセッションを終了できるのはあなただけになります。";
 "Settings" = "設定";
@@ -258,6 +262,8 @@
 "You log most of your time in the %@." = "記録時間の多くは%@に集中しています。";
 "Your why — shown on Home" = "あなたの理由 — ホームに表示";
 "Your why — shown under the title on Home" = "あなたの理由 — ホームのタイトルの下に表示";
+"Your year in focus" = "集中したあなたの一年";
+"active days" = "活動した日";
 "adding a session" = "記録の追加";
 "closing the previous session" = "前回の記録の終了";
 "discarding the session" = "この記録の破棄";
@@ -265,6 +271,7 @@
 "e.g. Piano" = "例：ピアノ";
 "finishing the session" = "記録の終了";
 "h today" = "時間";
+"hours" = "時間";
 "hours total" = "累計時間";
 "iCloud Sync" = "iCloud 同期";
 "iOS doesn't allow apps to lock the device, so Deep Mode is honest: leaving the app marks the session interrupted — no punishment." = "iOS ではアプリが端末をロックできないので、ディープモードは正直です。アプリを離れると中断として記録されます — 罰はありません。";

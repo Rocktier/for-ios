@@ -133,7 +133,8 @@ public struct AnnualRingPoster: View {
             : String(format: "%.1f", totalHours)
     }
 
-    private func stat(value: String, label: String) -> some View {
+    /// label 收 LocalizedStringKey：Text(String) 是原文直出、不查表。
+    private func stat(value: String, label: LocalizedStringKey) -> some View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.system(size: 34, weight: .semibold, design: .monospaced))

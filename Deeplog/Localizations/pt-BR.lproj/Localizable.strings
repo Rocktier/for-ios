@@ -13,6 +13,7 @@
 "%@ hours. You stopped counting a while ago." = "%@ horas. Você parou de contar há algum tempo.";
 "%@ · %@ · %lld days" = "%@ · %@ · %lld dias";
 "%@ · running" = "%@ · em andamento";
+"%lld days" = "%lld dias";
 "%lld h %@ min" = "%lld h e %@ min";
 "%lld min" = "%lld min.";
 "%lld min invested" = "%lld min investidos";
@@ -35,6 +36,7 @@
 "Added %lld projects and %lld sessions." = "Foram adicionados %lld projetos e %lld sessões.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "Foram adicionados %lld projetos e %lld sessões. %lld já existentes foram ignorados.";
 "Afternoon" = "à tarde";
+"Annual focus rings" = "Anéis de foco anuais";
 "Appearance" = "Aparência";
 "Archive" = "Arquivar";
 "Archive \"%@\"?" = "Arquivar “%@”?";
@@ -122,6 +124,7 @@
 "Keep timing" = "Continuar cronometrando";
 "LAST 12 MONTHS" = "ÚLTIMOS 12 MESES";
 "LIGHT" = "CLARO";
+"Language" = "Idioma";
 "Last: %@ · %@" = "Última: %@ · %@";
 "Late night" = "de madrugada";
 "Leaving the app marks this session interrupted" = "Sair do app marca esta sessão como interrompida";
@@ -191,6 +194,7 @@
 "See your practice compound" = "Veja sua prática crescer";
 "See your practice compound." = "Veja sua prática crescer.";
 "Session focus" = "Foco da sessão";
+"Session poster" = "Pôster de sessão";
 "Sessions can be at most %lld hours" = "Uma sessão pode durar no máximo %lld horas";
 "Set a passcode so only you can end the session." = "Defina uma senha para que só você possa encerrar a sessão.";
 "Settings" = "Ajustes";
@@ -258,6 +262,8 @@
 "You log most of your time in the %@." = "Você registra a maior parte do seu tempo em %@.";
 "Your why — shown on Home" = "Seu porquê — exibido no Início";
 "Your why — shown under the title on Home" = "Seu porquê — exibido sob o título no Início";
+"Your year in focus" = "Seu ano em foco";
+"active days" = "dias ativos";
 "adding a session" = "adicionar uma sessão";
 "closing the previous session" = "encerrar a sessão anterior";
 "discarding the session" = "descartar a sessão";
@@ -265,6 +271,7 @@
 "e.g. Piano" = "p. ex. Piano";
 "finishing the session" = "concluir a sessão";
 "h today" = "h hoje";
+"hours" = "horas";
 "hours total" = "horas no total";
 "iCloud Sync" = "Sincronização com iCloud";
 "iOS doesn't allow apps to lock the device, so Deep Mode is honest: leaving the app marks the session interrupted — no punishment." = "O iOS não permite que apps bloqueiem o dispositivo, então o modo profundo é honesto: sair do app marca a sessão como interrompida — sem punição.";

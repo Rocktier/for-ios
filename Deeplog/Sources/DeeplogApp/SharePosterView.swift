@@ -3,6 +3,20 @@ import UIKit
 import DeeplogCore
 import DeeplogUI
 
+/// 海报模板。年轮数据到位时，sheet 内可切换到年轮模板并导出。
+enum PosterTemplate: Hashable {
+    case session
+    case annual
+}
+
+/// 年轮海报所需的数据，由 InsightsView 从真实会话聚合后传入。
+struct AnnualPosterData {
+    let year: Int
+    let days: [AnnualRingDay]
+    let totalHours: Double
+    let activeDays: Int
+}
+
 /// 分享海报（Phase 2，定调 record for yourself）：
 /// 把一段长期投入渲染成图片卡——只有数字与记录，没有炫耀性文案。
 /// 渲染尺寸 600×800（scale 3 → 1800×2400），内容全部来自真实聚合数据。
@@ -112,8 +126,11 @@ struct SharePosterSheet: View {
     /// 只显示在 sheet 里、**不画进海报图片**——分享出去的是这次练习，
     /// 不是一张成就证书。
     var milestoneLine: String? = nil
+    /// 年轮海报数据。nil 时只显示原有的会话/月度海报模板。
+    let annual: AnnualPosterData?
 
     @State private var posterImage: UIImage?
+    @State private var template: PosterTemplate
     @State private var saveState: SaveState = .idle
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 手指拖动位移（clamp 到 ±120），映射成 ±6° 的 3D 微倾。
@@ -121,6 +138,28 @@ struct SharePosterSheet: View {
 
     private enum SaveState {
         case idle, saved
+    }
+
+    /// 保留原有调用点；传入 annual 时默认直接落在年轮模板，省去用户再切一次。
+    init(
+        theme: Theme,
+        title: String,
+        hours: Double,
+        targetHours: Double?,
+        focusLine: String?,
+        dateText: String,
+        milestoneLine: String? = nil,
+        annual: AnnualPosterData? = nil
+    ) {
+        self.theme = theme
+        self.title = title
+        self.hours = hours
+        self.targetHours = targetHours
+        self.focusLine = focusLine
+        self.dateText = dateText
+        self.milestoneLine = milestoneLine
+        self.annual = annual
+        _template = State(initialValue: annual == nil ? .session : .annual)
     }
 
     /// 拖动 → 角度：120pt 对应 6°，超出即夹住，海报不会被拧成纸片。
@@ -175,7 +214,21 @@ struct SharePosterSheet: View {
                                         }
                                     }
                             )
-                            .accessibilityLabel(Text("Practice poster preview"))
+                            .accessibilityLabel(Text(
+                                template == .annual
+                                    ? LocalizedStringKey("Annual focus rings")
+                                    : LocalizedStringKey("Practice poster preview")
+                            ))
+
+                        if annual != nil {
+                            Picker("Share poster", selection: $template) {
+                                Text("Session poster").tag(PosterTemplate.session)
+                                Text("Annual focus rings").tag(PosterTemplate.annual)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .padding(.horizontal, 20)
+                        }
 
                         if let milestoneLine {
                             Text(milestoneLine)
@@ -227,24 +280,41 @@ struct SharePosterSheet: View {
                 }
             }
             .onAppear { renderPoster() }
+            .onChange(of: template) { _, _ in renderPoster() }
         }
         .preferredColorScheme(theme.appearance == .dark ? .dark : .light)
     }
 
     private func renderPoster() {
-        guard posterImage == nil else { return }
-        let renderer = ImageRenderer(
-            content: PosterView(
-                theme: theme,
-                title: title,
-                hours: hours,
-                targetHours: targetHours,
-                focusLine: focusLine,
-                dateText: dateText
+        let image: UIImage?
+        if template == .annual, let annual {
+            let renderer = ImageRenderer(
+                content: AnnualRingPoster(
+                    year: annual.year,
+                    days: annual.days,
+                    totalHours: annual.totalHours,
+                    activeDays: annual.activeDays,
+                    accent: theme.accent,
+                    background: theme.background
+                )
             )
-        )
-        renderer.scale = 3
-        posterImage = renderer.uiImage
+            renderer.scale = 3
+            image = renderer.uiImage
+        } else {
+            let renderer = ImageRenderer(
+                content: PosterView(
+                    theme: theme,
+                    title: title,
+                    hours: hours,
+                    targetHours: targetHours,
+                    focusLine: focusLine,
+                    dateText: dateText
+                )
+            )
+            renderer.scale = 3
+            image = renderer.uiImage
+        }
+        posterImage = image
     }
 
     private func saveToPhotos(_ image: UIImage) {

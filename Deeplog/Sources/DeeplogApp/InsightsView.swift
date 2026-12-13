@@ -42,7 +42,7 @@ struct InsightsView: View {
                 .applyTheme(theme)
         }
         .sheet(isPresented: $showAnnualPoster) {
-            annualRingPosterSheet
+            annualPosterSheet
                 .applyTheme(theme)
         }
     }
@@ -50,7 +50,7 @@ struct InsightsView: View {
     @ViewBuilder
     private var annualRingSection: some View {
         let year = Calendar.current.component(.year, from: app.now)
-        let days = Aggregation.annualRings(year: year, in: app.sessions, at: app.now)
+        let days = Aggregation.annualRings(year: year, sessions: app.sessions, calendar: .current, now: app.now)
         let activeDays = days.filter { $0.hours > 0 }.count
         if activeDays > 0 {
             VStack(alignment: .leading, spacing: 10) {
@@ -93,37 +93,28 @@ struct InsightsView: View {
         }
     }
 
+    /// 年轮海报复用海报分享 sheet：模板默认落在年轮，可切回会话海报，
+    /// 并直接 ShareLink / 存入相册导出。数据全部来自真实会话。
     @ViewBuilder
-    private var annualRingPosterSheet: some View {
+    private var annualPosterSheet: some View {
         let year = Calendar.current.component(.year, from: app.now)
-        let days = Aggregation.annualRings(year: year, in: app.sessions, at: app.now)
+        let days = Aggregation.annualRings(year: year, sessions: app.sessions, calendar: .current, now: app.now)
         let total = days.reduce(0) { $0 + $1.hours }
         let active = days.filter { $0.hours > 0 }.count
-        NavigationStack {
-            ScrollView {
-                AnnualRingPoster(
-                    year: year,
-                    days: days,
-                    totalHours: total,
-                    activeDays: active,
-                    accent: theme.accent,
-                    background: theme.background
-                )
-                .scaleEffect(0.48)
-                .frame(width: 640 * 0.48, height: 800 * 0.48)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .padding(.vertical, 24)
-                .frame(maxWidth: .infinity)
-            }
-            .background(theme.background.ignoresSafeArea())
-            .navigationTitle("Annual focus rings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Close") { showAnnualPoster = false }
-                }
-            }
-        }
+        SharePosterSheet(
+            theme: theme,
+            title: String(localized: "Your year in focus"),
+            hours: total,
+            targetHours: nil,
+            focusLine: nil,
+            dateText: String(year),
+            annual: AnnualPosterData(
+                year: year,
+                days: days,
+                totalHours: total,
+                activeDays: active
+            )
+        )
     }
 
     /// 月度回顾海报：复用会话海报的版面，但内容换成一个月的账。

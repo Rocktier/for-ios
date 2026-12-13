@@ -13,6 +13,7 @@
 "%@ hours. You stopped counting a while ago." = "%@ 小時。你早就不數了。";
 "%@ · %@ · %lld days" = "%@ · %@ · %lld 天";
 "%@ · running" = "%@ · 進行中";
+"%lld days" = "%lld 天";
 "%lld h %@ min" = "%lld h %@ 分鐘";
 "%lld min" = "%lld 分鐘";
 "%lld min invested" = "投入 %lld 分鐘";
@@ -35,6 +36,7 @@
 "Added %lld projects and %lld sessions." = "新增 %lld 個專案、%lld 條紀錄。";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "新增 %lld 個專案、%lld 條紀錄，略過 %lld 個已存在的。";
 "Afternoon" = "下午";
+"Annual focus rings" = "年度專注年輪";
 "Appearance" = "外觀";
 "Archive" = "封存";
 "Archive \"%@\"?" = "封存「%@」？";
@@ -122,6 +124,7 @@
 "Keep timing" = "繼續計時";
 "LAST 12 MONTHS" = "近 12 個月";
 "LIGHT" = "淺色";
+"Language" = "語言";
 "Last: %@ · %@" = "最近：%@ · %@";
 "Late night" = "深夜";
 "Leaving the app marks this session interrupted" = "離開 App 會把這次紀錄標記為中斷";
@@ -191,6 +194,7 @@
 "See your practice compound" = "看見你的練習在複利";
 "See your practice compound." = "看見你的練習在複利。";
 "Session focus" = "本次專注";
+"Session poster" = "單次海報";
 "Sessions can be at most %lld hours" = "單條工作階段最長 %lld 小時";
 "Set a passcode so only you can end the session." = "設定密碼，只有你能結束這次工作階段。";
 "Settings" = "設定";
@@ -258,6 +262,8 @@
 "You log most of your time in the %@." = "你的大部分時間記錄在%@。";
 "Your why — shown on Home" = "你的初衷 —— 顯示在首頁";
 "Your why — shown under the title on Home" = "你的初衷 —— 顯示在首頁標題下方";
+"Your year in focus" = "你的專注之年";
+"active days" = "活躍天數";
 "adding a session" = "補登紀錄";
 "closing the previous session" = "關閉上一次紀錄";
 "discarding the session" = "捨棄這次紀錄";
@@ -265,6 +271,7 @@
 "e.g. Piano" = "例如：鋼琴";
 "finishing the session" = "結束計時";
 "h today" = "小時";
+"hours" = "小時";
 "hours total" = "小時累計";
 "iCloud Sync" = "iCloud 同步";
 "iOS doesn't allow apps to lock the device, so Deep Mode is honest: leaving the app marks the session interrupted — no punishment." = "iOS 不允許 App 鎖定裝置，所以深度模式是誠實的：離開 App 會把這次紀錄標記為中斷 —— 不懲罰。";

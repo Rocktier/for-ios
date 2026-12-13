@@ -13,6 +13,7 @@
 "%@ hours. You stopped counting a while ago." = "%@시간. 꽤 전에 세는 걸 그만뒀죠.";
 "%@ · %@ · %lld days" = "%@ · %@ · %lld일";
 "%@ · running" = "%@ · 진행 중";
+"%lld days" = "%lld일";
 "%lld h %@ min" = "%lld h %@분";
 "%lld min" = "%lld분";
 "%lld min invested" = "누적 %lld분";
@@ -35,6 +36,7 @@
 "Added %lld projects and %lld sessions." = "프로젝트 %lld개, 기록 %lld개를 추가했어요.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "프로젝트 %lld개, 기록 %lld개를 추가했어요. 이미 있던 %lld개는 건너뛰었어요.";
 "Afternoon" = "오후";
+"Annual focus rings" = "연간 집중 링";
 "Appearance" = "화면 설정";
 "Archive" = "보관";
 "Archive \"%@\"?" = "'%@'을(를) 보관할까요?";
@@ -122,6 +124,7 @@
 "Keep timing" = "계속 측정";
 "LAST 12 MONTHS" = "최근 12개월";
 "LIGHT" = "밝게";
+"Language" = "언어";
 "Last: %@ · %@" = "최근: %@ · %@";
 "Late night" = "늦은 밤";
 "Leaving the app marks this session interrupted" = "앱을 떠나면 이 기록은 중단으로 표시돼요";
@@ -191,6 +194,7 @@
 "See your practice compound" = "쌓여가는 연습 보기";
 "See your practice compound." = "쌓여가는 연습을 보세요.";
 "Session focus" = "세션 집중";
+"Session poster" = "세션 포스터";
 "Sessions can be at most %lld hours" = "한 번의 기록은 최대 %lld시간입니다";
 "Set a passcode so only you can end the session." = "암호를 설정하면 본인만 세션을 끝낼 수 있어요.";
 "Settings" = "설정";
@@ -258,6 +262,8 @@
 "You log most of your time in the %@." = "대부분의 시간을 %@에 기록하고 있어요.";
 "Your why — shown on Home" = "나의 이유 — 홈에 표시";
 "Your why — shown under the title on Home" = "나의 이유 — 홈 제목 아래에 표시";
+"Your year in focus" = "집중으로 채운 한 해";
+"active days" = "활동한 날";
 "adding a session" = "기록 추가하기";
 "closing the previous session" = "이전 기록 마무리하기";
 "discarding the session" = "기록 버리기";
@@ -265,6 +271,7 @@
 "e.g. Piano" = "예: 피아노";
 "finishing the session" = "기록 마무리하기";
 "h today" = "시간";
+"hours" = "시간";
 "hours total" = "누적 시간";
 "iCloud Sync" = "iCloud 동기화";
 "iOS doesn't allow apps to lock the device, so Deep Mode is honest: leaving the app marks the session interrupted — no punishment." = "iOS는 앱이 기기를 잠글 수 없어서 딥 모드는 정직해요. 앱을 떠나면 세션이 중단으로 기록되고, 벌은 없어요.";
