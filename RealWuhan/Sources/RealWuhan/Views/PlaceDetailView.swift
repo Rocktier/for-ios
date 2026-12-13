@@ -268,7 +268,6 @@ struct PlaceOnOfflineMapView: View {
 
     var body: some View {
         WuhanOfflineMapView(places: [place], focus: place) { _ in }
-            .ignoresSafeArea(edges: .bottom)
             .navigationTitle(place.name)
             .navigationBarTitleDisplayMode(.inline)
     }

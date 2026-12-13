@@ -81,35 +81,39 @@ struct PlanTabView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: DesignSystem.Space.sm) {
-            Image(systemName: "map")
-                .font(.largeTitle)
-                .foregroundStyle(DesignSystem.textTertiary)
-            Text("No trips yet")
-                .font(DesignSystem.Typeface.headline)
-                .foregroundStyle(DesignSystem.textPrimary)
-            Text("Create your first Wuhan itinerary!")
-                .font(DesignSystem.Typeface.body)
-                .foregroundStyle(DesignSystem.textSecondary)
-            templatesSection
-                .padding(.top, DesignSystem.Space.lg)
-            Button {
-                viewModel.showingNewTrip = true
-            } label: {
-                Text("Create Trip")
-                    .font(DesignSystem.Typeface.subheadline.weight(.medium))
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(
-                        Capsule()
-                            .fill(DesignSystem.accent)
-                    )
-                    .foregroundStyle(DesignSystem.textOnAccent)
+        ScrollView {
+            VStack(spacing: DesignSystem.Space.sm) {
+                Image(systemName: "map")
+                    .font(.largeTitle)
+                    .foregroundStyle(DesignSystem.textTertiary)
+                Text("No trips yet")
+                    .font(DesignSystem.Typeface.headline)
+                    .foregroundStyle(DesignSystem.textPrimary)
+                Text("Create your first Wuhan itinerary!")
+                    .font(DesignSystem.Typeface.body)
+                    .foregroundStyle(DesignSystem.textSecondary)
+                templatesSection
+                    .padding(.top, DesignSystem.Space.lg)
+                Button {
+                    viewModel.showingNewTrip = true
+                } label: {
+                    Text("Create Trip")
+                        .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .background(
+                            Capsule()
+                                .fill(DesignSystem.accent)
+                        )
+                        .foregroundStyle(DesignSystem.textOnAccent)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, DesignSystem.Space.sm)
             }
-            .buttonStyle(.plain)
-            .padding(.top, DesignSystem.Space.sm)
+            .padding(.vertical, DesignSystem.Space.xl)
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     // MARK: - Templates

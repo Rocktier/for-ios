@@ -157,7 +157,6 @@ struct PlacesView: View {
             ) { place in
                 previewPlace = place
             }
-            .ignoresSafeArea(edges: .bottom)
 
             Button {
                 if locationService.userLocation != nil {
@@ -175,13 +174,13 @@ struct PlacesView: View {
                     .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
             }
             .buttonStyle(.plain)
-            .padding(.trailing, DesignSystem.Space.lg)
-            .padding(.bottom, DesignSystem.Space.xxl + 56)
+            .padding(.trailing, DesignSystem.Space.md)
+            .padding(.bottom, DesignSystem.Space.md)
             .accessibilityLabel("Recenter on my location")
         }
         .sheet(item: $previewPlace) { place in
             PlacePreviewSheet(place: place)
-                .presentationDetents([.height(280), .medium])
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
     }
