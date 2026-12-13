@@ -1,0 +1,539 @@
+import AppIntents
+import WidgetKit
+import SwiftUI
+import DeeplogData
+import DeeplogUI
+
+/// 桌面组件的三尺寸视图从扩展 target 挪到这里，是为了让 App target 也编译它们，
+/// 从而能在单元测试里用 ImageRenderer 直接渲染小/中/大三个尺寸出图。
+/// 没有真机时，这是「组件在三种尺寸下长什么样、有没有溢出」唯一的证据来源。
+/// 扩展 target 同样编译 Sources/DeeplogShared，所以两边的视图是同一份代码。
+
+// MARK: - 时间线条目
+
+/// 组件渲染的输入。放在共享目录，App target 也能构造它来渲染出图。
+struct SimpleEntry: TimelineEntry {
+    let date: Date
+    let snapshot: WidgetSnapshot?
+}
+
+// MARK: - 入口视图
+
+struct WidgetEntryView: View {
+    @Environment(\.widgetFamily) private var environmentFamily
+    @Environment(\.colorScheme) private var environmentScheme
+    @Environment(\.showsWidgetContainerBackground) private var environmentShowsBackground
+    @Environment(\.widgetRenderingMode) private var environmentRenderingMode
+
+    let entry: SimpleEntry
+
+    /// 只有渲染测试会传这几个值。`EnvironmentValues` 里的 widgetFamily / colorScheme
+    /// 都是只读的（`get` only），没法用 `.environment(\.widgetFamily, ...)` 覆盖，
+    /// 所以尺寸、配色、宿主行为必须能从外面显式给。生产路径留 nil，走环境。
+    var familyOverride: WidgetFamily?
+    var schemeOverride: ColorScheme?
+    /// StandBy 床头模式：系统会把容器背景剥掉（`showsWidgetContainerBackground == false`）
+    var showsContainerBackgroundOverride: Bool?
+    var renderingModeOverride: WidgetRenderingMode?
+
+    init(
+        entry: SimpleEntry,
+        familyOverride: WidgetFamily? = nil,
+        schemeOverride: ColorScheme? = nil,
+        showsContainerBackgroundOverride: Bool? = nil,
+        renderingModeOverride: WidgetRenderingMode? = nil
+    ) {
+        self.entry = entry
+        self.familyOverride = familyOverride
+        self.schemeOverride = schemeOverride
+        self.showsContainerBackgroundOverride = showsContainerBackgroundOverride
+        self.renderingModeOverride = renderingModeOverride
+    }
+
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
+    private var scheme: ColorScheme { schemeOverride ?? environmentScheme }
+    private var showsContainerBackground: Bool {
+        showsContainerBackgroundOverride ?? environmentShowsBackground
+    }
+    private var renderingMode: WidgetRenderingMode {
+        renderingModeOverride ?? environmentRenderingMode
+    }
+
+    private var theme: Theme { WidgetTheme.resolved(for: scheme) }
+
+    var body: some View {
+        if showsContainerBackground {
+            content.containerBackground(for: .widget) {
+                theme.background
+            }
+        } else {
+            // StandBy / 锁屏类宿主不给容器背景：自己画底色就是一块突兀的方砖，
+            // 所以这里改用「高对比、居中、数字最大」的床头排布。
+            content
+        }
+    }
+
+    private var content: some View {
+        Group {
+            if !showsContainerBackground {
+                StandByView(
+                    snapshot: entry.snapshot,
+                    accent: theme.accent,
+                    accentOnly: renderingMode == .accented
+                )
+            } else if let snap = entry.snapshot {
+                switch family {
+                case .systemMedium:
+                    MediumView(snapshot: snap, theme: theme)
+                case .systemLarge:
+                    LargeView(snapshot: snap, theme: theme)
+                default:
+                    SmallView(snapshot: snap, theme: theme)
+                }
+            } else {
+                EmptyWidgetView(theme: theme)
+            }
+        }
+    }
+}
+
+// MARK: - StandBy / 床头模式
+
+/// 床头横放时的组件。系统在这里会剥掉容器背景、整体走 vibrancy，
+/// 所以：不画底色、只用白 + 强调色、字放大、内容居中。
+/// `accentOnly`（`.accented` 渲染模式）下，白与强调色会被系统重映射、透明度差被压缩，
+/// 所以这里把次级文字的不透明度从 0.6 提到 0.8，主次主要靠字号与字重撑住。
+struct StandByView: View {
+    let snapshot: WidgetSnapshot?
+    let accent: Color
+    var accentOnly = false
+
+    private var secondary: Color {
+        accentOnly ? .white.opacity(0.8) : .white.opacity(0.6)
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let snapshot {
+                Text(snapshot.projectTitle)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(secondary)
+                    .lineLimit(1)
+
+                // 数字单独一行、不带任何兄弟视图：单位若跟在同一行，
+                // HStack 会把「数字 + 单位」整体居中，数字本身就被推到中线左边
+                // （渲染图 widget-standby 实测偏左约 40pt）。床头三步之外只认那个数字，
+                // 所以单位与状态降成它下面的一行——与锁屏/床头的会话卡片同一种读法。
+                Text(WidgetFormat.hourValue(snapshot.todayHours))
+                    .font(.system(size: 52, weight: .light, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+
+                HStack(spacing: 6) {
+                    Text("h today")
+                        .font(.footnote)
+                        .foregroundStyle(secondary)
+                    if snapshot.isRunning {
+                        Text("·")
+                            .font(.footnote)
+                            .foregroundStyle(secondary.opacity(0.6))
+                        Text("running")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(accent)
+                    }
+                }
+            } else {
+                Image(systemName: "circle.dashed")
+                    .font(.title3)
+                    .foregroundStyle(accent)
+                Text("Open Deeplog to start")
+                    .font(.caption2)
+                    .foregroundStyle(secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+}
+
+// MARK: - 组件上的原地动作胶囊
+
+/// Start / Pause 共用的一颗胶囊。
+///
+/// 抽出来是因为中号与大号都要它，而且按钮外观必须一模一样——「同样的动作在不同尺寸里
+/// 长得不一样」是组件最容易犯的错。
+struct ActionChip: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let theme: Theme
+    /// 大号组件的行高更高，胶囊跟着缩一点，免得把那一行撑歪
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.system(size: compact ? 8 : 9, weight: .bold))
+            Text(title)
+                .font(compact ? .caption2.weight(.semibold) : .caption.weight(.semibold))
+        }
+        .padding(.horizontal, compact ? 9 : 12)
+        .padding(.vertical, compact ? 5 : 7)
+        .background(Capsule().fill(theme.accent))
+        .foregroundStyle(theme.buttonText)
+    }
+}
+
+// MARK: - 小尺寸：当前项目 + 今日
+
+struct SmallView: View {
+    let snapshot: WidgetSnapshot
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                if snapshot.isRunning {
+                    Circle()
+                        .fill(theme.accent)
+                        .frame(width: 6, height: 6)
+                }
+                Text(snapshot.projectTitle)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.foreground.opacity(0.75))
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 4)
+
+            Text(WidgetFormat.hourValue(snapshot.todayHours))
+                .font(.system(size: 34, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(theme.foreground)
+            Text("today")
+                .font(.caption2)
+                .foregroundStyle(theme.foreground.opacity(0.5))
+
+            Spacer(minLength: 4)
+
+            if let target = snapshot.targetHours, target > 0 {
+                WidgetProgressBar(
+                    value: min(1, snapshot.projectHours / target),
+                    accent: theme.accent,
+                    track: theme.foreground.opacity(0.12)
+                )
+                Text("of \(WidgetFormat.whole(target)) h · \(WidgetFormat.hourValue(snapshot.projectHours)) h")
+                    .font(.system(size: 9))
+                    .foregroundStyle(theme.foreground.opacity(0.5))
+                    .lineLimit(1)
+                    // 德语作「von 100 Std. · 42.5 Std.」，比英文长约四成；
+                    // 小号卡片只有 126pt 宽，缩字能救，换行会被裁掉。
+                    .minimumScaleFactor(0.75)
+            } else {
+                Text("\(WidgetFormat.hourValue(snapshot.projectHours)) h total")
+                    .font(.system(size: 9))
+                    .foregroundStyle(theme.foreground.opacity(0.5))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - 中尺寸：今日 + 近 7 天 + 一键开练
+
+struct MediumView: View {
+    let snapshot: WidgetSnapshot
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 1) {
+                    // 三元里混了插值会被推成 String → Text(String) 不查表，拆两支。
+                    if snapshot.isRunning {
+                        Text("\(snapshot.projectTitle) · running")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.foreground.opacity(0.75))
+                            .lineLimit(1)
+                    } else {
+                        Text(snapshot.projectTitle)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.foreground.opacity(0.75))
+                            .lineLimit(1)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(WidgetFormat.hourValue(snapshot.todayHours))
+                            .font(.system(size: 26, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.foreground)
+                        Text("today")
+                            .font(.caption2)
+                            .foregroundStyle(theme.foreground.opacity(0.5))
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                // 原地开练 / 暂停：iOS 17 起 `Button(intent:)` 在桌面直接执行 intent，
+                // 不必先打开 App。旧实现走 `deeplog://start` 深链，等于把「四步」只压成三步；
+                // 现在连 App 都不用起（intent 在扩展进程里写同一个 App Group store）。
+                if snapshot.isRunning {
+                    Button(intent: PauseSessionIntent()) {
+                        ActionChip(icon: "pause.fill", title: "Pause", theme: theme)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(intent: StartPracticeIntent()) {
+                        ActionChip(icon: "play.fill", title: "Start", theme: theme)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            WeekBars(values: snapshot.weekHours ?? [], accent: theme.accent, muted: theme.foreground)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+/// 近 7 天迷你柱（旧 → 新），今天用强调色高亮。
+struct WeekBars: View {
+    let values: [Double]
+    let accent: Color
+    let muted: Color
+
+    private var peak: Double {
+        max(values.max() ?? 0, 0.25)
+    }
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            ForEach(values.indices, id: \.self) { i in
+                VStack(spacing: 3) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(i == values.count - 1 ? accent : accent.opacity(0.35))
+                        .frame(height: max(3, CGFloat(values[i] / peak) * 30))
+                    Text(WidgetFormat.dayInitial(offsetFromToday: values.count - 1 - i))
+                        .font(.system(size: 8))
+                        .foregroundStyle(muted.opacity(i == values.count - 1 ? 0.65 : 0.35))
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 42)
+    }
+}
+
+// MARK: - 大尺寸：进度环 + 最近三条
+
+struct LargeView: View {
+    let snapshot: WidgetSnapshot
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // 标题与动作同一行：`alignment: .center` 而不是 `.firstTextBaseline`——
+            // 胶囊没有文字基线，用基线对齐会被当成「底边贴齐」，把标题顶高一截。
+            HStack(alignment: .center) {
+                Text(snapshot.projectTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.foreground)
+                    .lineLimit(1)
+                Spacer()
+                // 状态即动作：原来那行小字 "running" 只是陈述，现在同一个位置能按下去
+                if snapshot.isRunning {
+                    Button(intent: PauseSessionIntent()) {
+                        ActionChip(icon: "pause.fill", title: "Pause", theme: theme, compact: true)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(intent: StartPracticeIntent()) {
+                        ActionChip(icon: "play.fill", title: "Start", theme: theme, compact: true)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            HStack(spacing: 18) {
+                ZStack {
+                    Circle()
+                        .stroke(theme.accent.opacity(0.15), lineWidth: 8)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 1) {
+                        Text(WidgetFormat.hourValue(snapshot.projectHours))
+                            .font(.system(size: 20, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.foreground)
+                        Text("h")
+                            .font(.system(size: 9))
+                            .foregroundStyle(theme.foreground.opacity(0.5))
+                    }
+                }
+                .frame(width: 86, height: 86)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    if let target = snapshot.targetHours, target > 0 {
+                        Text("of \(WidgetFormat.whole(target)) h target")
+                            .font(.caption)
+                            .foregroundStyle(theme.foreground.opacity(0.6))
+                    }
+                    Text("\(WidgetFormat.hourValue(snapshot.todayHours)) h today")
+                        .font(.caption)
+                        .foregroundStyle(theme.foreground.opacity(0.6))
+                    if let total = snapshot.totalHours {
+                        Text("\(WidgetFormat.hourValue(total)) h all projects")
+                            .font(.caption)
+                            .foregroundStyle(theme.foreground.opacity(0.6))
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+
+            Rectangle()
+                .fill(theme.foreground.opacity(0.1))
+                .frame(height: 1)
+
+            Text("RECENT")
+                .font(.system(size: 9, weight: .medium))
+                .tracking(1.5)
+                .foregroundStyle(theme.foreground.opacity(0.4))
+
+            VStack(spacing: 8) {
+                ForEach(snapshot.recent ?? []) { item in
+                    HStack(spacing: 8) {
+                        Text(WidgetFormat.duration(item.seconds))
+                            .font(.caption.weight(.medium))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.foreground)
+                        Text(item.projectTitle)
+                            .font(.caption)
+                            .foregroundStyle(theme.foreground.opacity(0.55))
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(WidgetFormat.relativeDay(item.endedAt))
+                            .font(.system(size: 9))
+                            .foregroundStyle(theme.foreground.opacity(0.4))
+                    }
+                }
+                if (snapshot.recent ?? []).isEmpty {
+                    Text("No sessions yet")
+                        .font(.caption)
+                        .foregroundStyle(theme.foreground.opacity(0.45))
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            // 底部补一条 7 天带：大尺寸空间足够，让「最近这段时间」也看得见
+            WeekBars(values: snapshot.weekHours ?? [], accent: theme.accent, muted: theme.foreground)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var progress: Double {
+        guard let target = snapshot.targetHours, target > 0 else { return 0 }
+        return min(1, snapshot.projectHours / target)
+    }
+}
+
+// MARK: - 兜底
+
+struct WidgetProgressBar: View {
+    let value: Double
+    let accent: Color
+    let track: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(track)
+                Capsule()
+                    .fill(accent)
+                    .frame(width: max(3, geo.size.width * value))
+            }
+        }
+        .frame(height: 4)
+        .padding(.bottom, 4)
+    }
+}
+
+struct EmptyWidgetView: View {
+    let theme: Theme
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "circle.dashed")
+                .font(.title3)
+                .foregroundStyle(theme.accent)
+            Text("Open Deeplog to start")
+                .font(.caption2)
+                .foregroundStyle(theme.foreground.opacity(0.6))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - 扩展内格式化（不依赖 App target 的 Format）
+
+private enum WidgetFormat {
+    /// < 10 h 保留一位小数，否则整数小时。
+    static func hourValue(_ h: Double) -> String {
+        if h < 10 { return String(format: "%.1f", h) }
+        return String(format: "%.0f", h)
+    }
+
+    static func whole(_ value: Double) -> String {
+        String(format: "%.0f", value)
+    }
+
+    /// 组件里是 String（不是 Text），单位必须整句查表；扩展 bundle 有自己的目录。
+    static func duration(_ seconds: TimeInterval) -> String {
+        let mins = Int(max(0, seconds) / 60)
+        if mins < 60 { return String(localized: "\(mins) min") }
+        return String(localized: "\(mins / 60) h \(String(format: "%02d", mins % 60))")
+    }
+
+    static func relativeDay(_ date: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return String(localized: "Today") }
+        if cal.isDateInYesterday(date) { return String(localized: "Yest.") }
+        let df = DateFormatter()
+        df.dateFormat = "MMM d"
+        return df.string(from: date)
+    }
+
+    /// 近 7 天柱状图的单字母星期（offsetFromToday 0 = 今天）。
+    static func dayInitial(offsetFromToday: Int) -> String {
+        let cal = Calendar.current
+        guard let day = cal.date(byAdding: .day, value: -offsetFromToday, to: Date()) else { return "" }
+        let idx = cal.component(.weekday, from: day) - 1
+        // 用系统的 veryShort 星期符号而不是写死 ["S","M","T","W","T","F","S"]：
+        // 英文输出逐字相同，中文自动变成「日 一 二 三 四 五 六」，
+        // 也避开了 "S"/"T" 在 key 里重复、无法一一对应译文的问题。
+        let symbols = cal.veryShortWeekdaySymbols
+        guard symbols.indices.contains(idx) else { return "" }
+        return symbols[idx]
+    }
+}
+
+// MARK: - 预览数据
+
+extension WidgetSnapshot {
+    static let preview = WidgetSnapshot(
+        projectTitle: "Piano",
+        projectHours: 52.4,
+        targetHours: 100,
+        todayHours: 1.5,
+        isRunning: true,
+        weekHours: [0.5, 0, 1.2, 0.8, 0, 1.4, 1.5],
+        recent: [
+            WidgetRecentSession(projectTitle: "Piano", seconds: 2700, endedAt: Date()),
+            WidgetRecentSession(projectTitle: "Language", seconds: 1800, endedAt: Date().addingTimeInterval(-86400)),
+            WidgetRecentSession(projectTitle: "Piano", seconds: 3600, endedAt: Date().addingTimeInterval(-172800))
+        ],
+        totalHours: 74.2
+    )
+}

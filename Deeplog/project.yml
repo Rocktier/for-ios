@@ -1,0 +1,194 @@
+name: Deeplog
+options:
+  bundleIdPrefix: com.rocktier
+  deploymentTarget:
+    iOS: "17.0"
+  groupSortPosition: top
+  # 基准语言 = 英文。所有英文文案原样保留，zh-Hans / zh-Hant 走 Resources/Localizable.xcstrings
+  developmentLanguage: en
+
+packages:
+  DeeplogCore:
+    path: Packages/DeeplogCore
+  DeeplogData:
+    path: Packages/DeeplogData
+  DeeplogUI:
+    path: Packages/DeeplogUI
+
+schemes:
+  DeeplogApp:
+    build:
+      targets:
+        DeeplogApp: all
+        DeeplogWidget: all
+        DeeplogUITests: [test]
+        DeeplogTests: [test]
+    run:
+      config: Debug
+      # StoreKit 本地测试配置：模拟器即可验证购买/试用/恢复（无需 ASC 沙盒）
+      storeKitConfiguration: Configuration.storekit
+    test:
+      config: Debug
+      targets:
+        - DeeplogUITests
+        - DeeplogTests
+
+targets:
+  DeeplogApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogApp
+      - path: Sources/DeeplogShared
+      # 本地化构建输入：Localizations/<lang>.lproj/Localizable.strings（脚本生成）。
+      # 为什么不是 .xcstrings 直接进 target：xcodegen 只对普通目录下的 .lproj 生成
+      # PBXVariantGroup 并把语言写进 knownRegions；直接把 .xcstrings 塞进 resources
+      # 得到的是「原样拷贝」，App bundle 里没有 zh-Hans.lproj，运行时回落英文
+      # （CI run 47597488027 实测）。源目录仍是 Resources/Localizable.xcstrings，
+      # 由 scripts/sync_localizations.py 摊平，CI 用 --check 防漂移。
+      - path: Localizations
+    dependencies:
+      - package: DeeplogCore
+      - package: DeeplogData
+      - package: DeeplogUI
+      - target: DeeplogWidget
+        embed: true
+    info:
+      path: Sources/DeeplogApp/Info.plist
+      properties:
+        CFBundleDisplayName: Deeplog
+        CFBundleIdentifier: com.rocktier.deeplog
+        # 基准语言英文（文案本身就是英文，翻译只加在 zh-Hans / zh-Hant）
+        CFBundleDevelopmentRegion: en
+        # 声明「这个 App 支持哪些语言」。只放 .lproj 目录不够：iOS 判定可用语言看的是
+        # 这一项，缺了就会出现「文件进了包、系统就是不切中文」（CI run 47599089310 实测）。
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr]
+        UILaunchScreen: {}
+        # 竖屏专属（产品即 iPhone 竖屏计时器）；UIRequiresFullScreen 使 iPad
+        # 多任务校验不要求全四方向（ASC 上传校验 ITMS-90474）
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        # 只用 Apple 系统标准加密（HTTPS/CloudKit/StoreKit），豁免出口合规：
+        # 上传自动标记合规，绕开 ASC 加密问卷（法国分发文书要求也一并绕开）
+        ITSAppUsesNonExemptEncryption: false
+        # 分享海报「存入相册」（仅写入权限）
+        NSPhotoLibraryAddUsageDescription: Save your practice poster to Photos.
+        # Deep Mode / 会话的锁屏与灵动岛（ActivityKit）
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: false
+        # 桌面组件「Start」一键开练：deeplog://start
+        CFBundleURLTypes:
+          - CFBundleURLName: com.rocktier.deeplog
+            CFBundleURLSchemes: [deeplog]
+        # 版本号在发版时统一改。archive 时的 build 号由
+        # release.yml 的 build_number 输入覆盖（ASC 全局递增，1.2 用到 5，1.3 用 6，1.4 用 7，1.5 用 8，1.6 用 9）。
+        CFBundleShortVersionString: "1.6"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+    entitlements:
+      path: Sources/DeeplogApp/DeeplogApp.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.rocktier.deeplog]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.security.application-groups: [group.com.rocktier.deeplog]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEVELOPMENT_LANGUAGE: en
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+          PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+          PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog
+  DeeplogWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogWidget
+      - path: Sources/DeeplogShared
+      # 扩展必须有自己那份 .lproj：Widget 运行时读的是扩展 bundle 里的
+      # Localizable.strings，App 里的那份不在它的查找路径上（漏了就是英文原文）。
+      - path: Localizations
+    dependencies:
+      - package: DeeplogCore
+      - package: DeeplogData
+      - package: DeeplogUI
+    info:
+      path: Sources/DeeplogWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Deeplog Widget
+        # 扩展自己的中文查找同样依赖这一项（它读的是扩展 bundle，不是 App 的）
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Sources/DeeplogWidget/DeeplogWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.rocktier.deeplog]
+        # 扩展要与 App 开**同一个** SwiftData 容器：store 在 App Group 里，
+        # 而 ModelConfiguration 的 CloudKit 设置必须两边一致，否则同一个库会被
+        # 以两种配置打开。交互式 Widget / ControlWidget 的 intent 就在扩展里执行。
+        # 对应 App ID com.rocktier.deeplog.widget 的 iCloud/CloudKit capability。
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.rocktier.deeplog]
+        com.apple.developer.icloud-services: [CloudKit]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
+        DEVELOPMENT_LANGUAGE: en
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+
+  DeeplogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogUITests
+    dependencies:
+      - target: DeeplogApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.uitests
+        TEST_TARGET_NAME: DeeplogApp
+        GENERATE_INFOPLIST_FILE: YES
+
+  # 付费链路单元测试（StoreKitTest）。与 UI 走查互补：这里断言状态机，
+  # UI 那边断言看得见的界面。.storekit 必须随 bundle 打包，
+  # 否则 SKTestSession(configurationFileNamed:) 找不到配置。
+  DeeplogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Sources/DeeplogTests
+      - path: Configuration.storekit
+        buildPhase: resources
+    dependencies:
+      - target: DeeplogApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DeeplogApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeeplogApp"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+# DeeplogWidget (app-extension) 于 2026-12-01 正式放开（1.1 期间整块注释，
+# 原因是没有 App ID 就拿不到 profile，archive 必失败）。
+# 已注册：bundle id com.rocktier.deeplog.widget（portal 内部 id 46ZR6XDJ79），
+# 并分配 App Group group.com.rocktier.deeplog（显示名 Deeplog Widget Data）。
+# 扩展的 CURRENT_PROJECT_VERSION 由 release.yml archive 时统一覆盖，
+# 保证 build 号与 App 同步。

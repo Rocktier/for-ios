@@ -1,0 +1,95 @@
+import SwiftUI
+
+/// 类 GitHub 贡献图的投入热力图。
+/// 行 = 星期（7 行），列 = 周，从旧到新、自左向右；
+/// 首列按系统 firstWeekday 对齐，尾列补齐当前周（未来日画幽灵格占位——
+/// 行业惯例：GitHub 贡献图右缘对齐、日历类画空心占位；矩形轮廓一眼可读，
+/// 今天自然落在最右列，本周进度一目了然）。
+/// 超过一屏宽度时可横向滚动（年度视图用）。
+public struct HeatmapView: View {
+    let data: [Date: TimeInterval]
+    let accent: Color
+    let days: Int
+    var cellSize: CGFloat
+    var spacing: CGFloat
+    /// 进场按列错落淡入（每列 0.015s）。UI 测试/ReduceMotion 时关掉，直接落位。
+    var animated: Bool
+
+    @State private var revealed = false
+
+    public init(
+        data: [Date: TimeInterval],
+        accent: Color,
+        days: Int = 30,
+        cellSize: CGFloat = 10,
+        spacing: CGFloat = 3,
+        animated: Bool = false
+    ) {
+        self.data = data
+        self.accent = accent
+        self.days = days
+        self.cellSize = cellSize
+        self.spacing = spacing
+        self.animated = animated
+    }
+
+    /// 强度：1 小时为满格。
+    private func intensity(_ seconds: TimeInterval) -> Double {
+        min(1, seconds / 3600)
+    }
+
+    public var body: some View {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let ordered = (0..<days).reversed().compactMap {
+            cal.date(byAdding: .day, value: -$0, to: today)
+        }
+        // 首列空格数：让第一天落在正确的星期行上
+        let leadingBlanks: Int = {
+            guard let first = ordered.first else { return 0 }
+            return (cal.component(.weekday, from: first) - cal.firstWeekday + 7) % 7
+        }()
+        // 尾部幽灵格：补齐当前周（今天之后的未来日）
+        let todayOffset = (cal.component(.weekday, from: today) - cal.firstWeekday + 7) % 7
+        let trailingGhosts = ordered.isEmpty ? 0 : 6 - todayOffset
+        let rows = Array(
+            repeating: GridItem(.fixed(cellSize), spacing: spacing),
+            count: 7
+        )
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHGrid(rows: rows, spacing: spacing) {
+                ForEach(0..<(leadingBlanks + ordered.count + trailingGhosts), id: \.self) { i in
+                    if i < leadingBlanks {
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(.clear)
+                            .frame(width: cellSize, height: cellSize)
+                    } else if i < leadingBlanks + ordered.count {
+                        let day = ordered[i - leadingBlanks]
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(accent.opacity(0.12 + 0.88 * intensity(data[day] ?? 0)))
+                            .frame(width: cellSize, height: cellSize)
+                            .opacity(revealed ? 1 : 0)
+                            .animation(columnAnimation(i), value: revealed)
+                    } else {
+                        // 幽灵格：未来日占位（与全 App 未选中填充色 token 一致）
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(Color.primary.opacity(0.05))
+                            .frame(width: cellSize, height: cellSize)
+                            .opacity(revealed ? 1 : 0)
+                            .animation(columnAnimation(i), value: revealed)
+                    }
+                }
+            }
+        }
+        .onAppear { revealed = true }
+        .accessibilityElement(children: .ignore)
+        // 显式 Text 重载：字符串重载是原文直出，读屏不会查表
+        .accessibilityLabel(Text("Practice heatmap for the last \(days) days"))
+    }
+
+    /// 每列（7 行）延迟 0.015s：自左向右的极轻错落，不是波浪。
+    private func columnAnimation(_ index: Int) -> Animation? {
+        guard animated else { return nil }
+        return .easeOut(duration: 0.28).delay(Double(index / 7) * 0.015)
+    }
+}

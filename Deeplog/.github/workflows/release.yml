@@ -1,0 +1,121 @@
+name: Release
+
+# 手动触发（workflow_dispatch）。前置条件（见 README「上架待办」）：
+# 1. App Store Connect 已建 App 记录（bundle id com.rocktier.deeplog）与 IAP
+# 2. GitHub Secrets 已配置：
+#    ASC_KEY_ID / ASC_ISSUER_ID / ASC_PRIVATE_KEY（.p8 内容）/ ASC_TEAM_ID
+# 产物：Archive → Export（destination=upload，Xcode 校验后直传 ASC/TestFlight）。
+# build_number：每次上传必须递增（ASC 对同版本拒绝重复 build 号），
+# 默认 1，后续触发时在 workflow input 里递增。
+#
+# runner 必须是 macos-26+：ASC 要求 iOS 26 SDK（Xcode 26+）打包
+# （macos-15 上 Xcode 16.4 = iOS 18.5 SDK 会被校验拒绝）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'CFBundleVersion（每次上传递增）'
+        required: false
+        default: '1'
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Set up App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/private_keys
+          printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Generate project
+        run: xcodegen generate --spec project.yml
+
+      # 全新 runner 的 keychain 里没有开发证书私钥，archive 时 Xcode 会自动新建一张
+      # displayName = `Created via API` 的 DEVELOPMENT 证书。Apple 对这类证书有配额上限，
+      # 连着发几个版本就会占满，下一个版本直接失败在签名环节。
+      # 这里先清掉旧的，让本次 archive 重新建一张；只删 displayName 精确等于
+      # `Created via API` 的 DEVELOPMENT 证书，个人证书与 DISTRIBUTION 一律不碰
+      # （口径见 scripts/prune_api_dev_certs.py 头注）。
+      # continue-on-error：清理失败不该挡住发版——配额真满时 archive 自己会报错。
+      - name: Prune orphan CI development certificates
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/prune_api_dev_certs.py --apply
+
+      - name: Archive
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Deeplog.xcarchive \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tail -30
+
+      - name: Export ipa and upload to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_TEAM_ID: ${{ secrets.ASC_TEAM_ID }}
+        run: |
+          set -o pipefail
+          mkdir -p build
+          cat > build/exportOptions.plist << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>__TEAM_ID__</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>destination</key>
+            <string>upload</string>
+          </dict>
+          </plist>
+          EOF
+          sed -i '' "s/__TEAM_ID__/$ASC_TEAM_ID/" build/exportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath build/Deeplog.xcarchive \
+            -exportPath build \
+            -exportOptionsPlist build/exportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tail -40
+
+      - name: Locate ipa
+        if: always()
+        run: |
+          ls -la build/
+
+      - name: Upload ipa artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deeplog-ipa
+          path: build/*.ipa

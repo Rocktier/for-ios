@@ -1,0 +1,33 @@
+{
+  "identifier" : "6D2F1A44-9E1C-4A5F-9C2B-7E84D3A0B1C2",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [
+    {
+      "displayPrice" : "6.99",
+      "familyShareable" : false,
+      "internalID" : "6840288258",
+      "localizations" : [
+        {
+          "description" : "Unlimited projects, full-year heatmap, complete history, and CSV export.",
+          "displayName" : "Deeplog Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.rocktier.deeplog.pro",
+      "referenceName" : "Deeplog Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [ ]
+  },
+  "subscriptionGroups" : [ ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0,
+    "patch" : 0
+  }
+}

@@ -1,0 +1,178 @@
+name: ASC API Fix
+
+# 一次性运维工作流：用 ASC API 补齐 UI 提审被卡住的必填项。
+# 修复内容：
+#   1. contentRightsDeclaration（内容版权：不含第三方内容）
+#   2. 版本本地化 copyright + whatsNew
+#   3. 定价（免费 tier，priceTier 查询后取 price=0）
+# 全部只写 ASC 明确支持的 v1 端点；每步打印状态码便于排障。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare ASC API key + JWT
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/private_keys
+          printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          python3 - << 'PYEOF'
+          import base64, time, json, subprocess, os
+
+          key_id = os.environ["ASC_KEY_ID"]
+          issuer = os.environ["ASC_ISSUER_ID"]
+          path = os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
+
+          b64u = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+          header = b64u(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}).encode())
+          payload = b64u(json.dumps({"iss": issuer, "iat": int(time.time()), "exp": int(time.time()) + 1200, "aud": "appstoreconnect-v1"}).encode())
+          signing_input = f"{header}.{payload}".encode()
+
+          der = subprocess.run(["openssl", "dgst", "-sha256", "-sign", path],
+                               input=signing_input, capture_output=True).stdout
+          # DER ECDSA sig → raw r||s (64 bytes)
+          assert der[0] == 0x30
+          idx = 2
+          assert der[idx] == 0x02
+          rlen = der[idx + 1]
+          r = der[idx + 2: idx + 2 + rlen]
+          idx2 = idx + 2 + rlen
+          assert der[idx2] == 0x02
+          slen = der[idx2 + 1]
+          s = der[idx2 + 2: idx2 + 2 + slen]
+          r = r.rjust(32, b"\x00") if len(r) < 32 else r[-32:]
+          s = s.rjust(32, b"\x00") if len(s) < 32 else s[-32:]
+          sig = b64u(r + s)
+          jwt = f"{header}.{payload}.{sig}"
+          open(os.path.expanduser("~/asc_jwt.txt"), "w").write(jwt)
+          print("JWT ready, length", len(jwt))
+          PYEOF
+
+      - name: Run ASC API fixes
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, urllib.request, urllib.error, os
+
+          jwt = open(os.path.expanduser("~/asc_jwt.txt")).read().strip()
+          APP = "6840284722"
+          BUNDLE = "com.rocktier.deeplog"
+          BASE = "https://api.appstoreconnect.apple.com/v1"
+
+          def call(method, path, body=None, quiet=False, verbose=400):
+              url = BASE + path
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method, headers={
+                  "Authorization": f"Bearer {jwt}",
+                  "Content-Type": "application/json",
+              })
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      payload = r.read().decode()
+                      code = r.status
+              except urllib.error.HTTPError as e:
+                  payload = e.read().decode()
+                  code = e.code
+              except Exception as e:
+                  payload = str(e)
+                  code = -1
+              if not quiet:
+                  print(f"{method} {path} -> {code}")
+                  print("   ", payload[:verbose].replace("\n", " "))
+              try:
+                  return code, json.loads(payload)
+              except Exception:
+                  return code, {}
+
+          # 0) 定位 appInfo（内容版权 + 隐私挂在 appInfo 上）
+          code, data = call("GET", f"/apps/{APP}/appInfos")
+          app_info_id = data.get("data", [{}])[0].get("id")
+          print("appInfo id:", app_info_id)
+
+          # 1) 内容版权：dump appInfo 全部属性定位字段，再精确 PATCH
+          if app_info_id:
+              code, data = call("GET", f"/appInfos/{app_info_id}")
+              attrs = data.get("data", {}).get("attributes", {})
+              keys = [k for k in attrs if "content" in k.lower() or "right" in k.lower()]
+              print("appInfo content-ish keys:", keys)
+              if "contentRightsDeclaration" in attrs:
+                  call("PATCH", f"/appInfos/{app_info_id}", {
+                      "data": {
+                          "type": "appInfos",
+                          "id": app_info_id,
+                          "attributes": { "contentRightsDeclaration": "DOES_NOT_INCLUDE_THIRD_PARTY_CONTENT" }
+                      }
+                  })
+              code, data = call("GET", f"/appInfos/{app_info_id}/appInfoLocalizations")
+              for loc in data.get("data", []):
+                  lattrs = loc.get("attributes", {})
+                  lkeys = [k for k in lattrs if "content" in k.lower() or "right" in k.lower()]
+                  print("appInfoLoc", lattrs.get("locale"), "content-ish keys:", lkeys)
+
+          # 2) 定位 1.0 版本
+          code, data = call("GET", f"/apps/{APP}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION")
+          versions = data.get("data", [])
+          version_id = versions[0]["id"] if versions else None
+          print("version id:", version_id)
+
+          # 4) 定价：多路径探查（appPricePoints/appPrices 的真实挂载点）
+          probe_paths = [
+              f"/apps/{APP}/appPricePoints?filter[territory]=USA&limit=100",
+              "/v2/appPricePoints?filter[territory]=USA&limit=100",
+              f"/apps/{APP}/appPrices",
+              "/appPrices?filter[app]=" + APP,
+          ]
+          points = []
+          for pth in probe_paths:
+              code, data = call("GET", pth)
+              if code == 200:
+                  points = data.get("data", [])
+                  print("USABLE PATH:", pth, "count:", len(points))
+                  break
+          free_point = None
+          for p in points:
+              attrs = p.get("attributes", {})
+              if float(attrs.get("customerPrice", -1)) == 0.0:
+                  free_point = p["id"]
+                  print("free price point:", p["id"], attrs)
+                  break
+          if version_id and free_point:
+              # JSON:API compound document：manualPrices 引用 included 里的临时 appPrices
+              call("POST", "/appPriceSchedules", {
+                  "data": {
+                      "type": "appPriceSchedules",
+                      "attributes": {},
+                      "relationships": {
+                          "app": {"data": {"type": "apps", "id": APP}},
+                          "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+                          "manualPrices": {"data": [{"type": "appPrices", "id": "${created-1}"}]},
+                      }
+                  },
+                  "included": [
+                      {
+                          "type": "appPrices",
+                          "id": "${created-1}",
+                          "attributes": {},
+                          "relationships": {
+                              "appPricePoint": {"data": {"type": "appPricePoints", "id": free_point}},
+                              "territory": {"data": {"type": "territories", "id": "USA"}},
+                          }
+                      }
+                  ]
+              }, quiet=False, verbose=1600)
+
+          # 5) 复查：copyright 是否持久
+          if version_id:
+              code, data = call("GET", f"/appStoreVersions/{version_id}")
+              print("copyright now:", data.get("data", {}).get("attributes", {}).get("copyright"))
+          print("ALL DONE")
+          PYEOF

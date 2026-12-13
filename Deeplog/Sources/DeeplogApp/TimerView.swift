@@ -1,0 +1,402 @@
+import DeeplogCore
+import SwiftUI
+import DeeplogUI
+
+/// 全屏沉浸计时页：环 + 时钟 + Pause/End + focus 行 + Deep Mode 入口。
+/// 离开页面（‹）不结束会话（R1Q2）；跳字不加动画（monospacedDigit）。
+///
+/// Card 4 起它不是 `fullScreenCover`，而是 `ContentView` 根层 ZStack 里的一层覆盖：
+/// 所以「返回」不再走 `@Environment(\.dismiss)`（覆盖层没有呈现事务，dismiss 是空操作），
+/// 而是回调 `onClose`，由 ContentView 把 `isTimerPresented` 置回 false。
+struct TimerView: View {
+    /// 与 Home 的大环共用的命名空间；nil = ReduceMotion，只做淡入淡出。
+    let ringNamespace: Namespace.ID?
+    /// 收起覆盖层。会话结束/丢弃后的自动退出也走它。
+    let onClose: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var focusText = ""
+    @State private var showEndSheet = false
+    @State private var showDeepModeSheet = false
+    /// End sheet 保存成功后的海报数据（非 nil 时弹分享）
+    @State private var posterData: EndedPosterData?
+    /// 机械快门触感：Pause / Resume / End 各 +1。
+    @State private var feedbackTick = 0
+    @FocusState private var focusFieldFocused: Bool
+
+    /// 时钟数字随 Dynamic Type 放大，封顶 64pt（环直径也有上限，再大就装不下）。
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 48
+
+    init(ringNamespace: Namespace.ID? = nil, onClose: @escaping () -> Void = {}) {
+        self.ringNamespace = ringNamespace
+        self.onClose = onClose
+    }
+
+    var body: some View {
+        Group {
+            if let session = app.runningSession {
+                // Deep Mode 会话 → 倒计时环视图（R1Q5：无暂停）
+                if session.deepMode {
+                    DeepModeView(session: session)
+                        .transition(.opacity)
+                } else {
+                    content(session)
+                }
+            } else if let open = app.openPausedSession {
+                if open.deepMode {
+                    DeepModeView(session: open, isPaused: true)
+                        .transition(.opacity)
+                } else {
+                    content(open, isPaused: true)
+                }
+            } else if let completed = app.justCompletedDeepMode {
+                // Deep Mode 到点已自动收尾（数据已按承诺时刻落盘）：
+                // 停留展示完成态，等用户 Done，而不是把人踢回 Home
+                DeepModeCompletionView(session: completed, onDone: onClose)
+                    .transition(.opacity)
+            } else if posterData != nil {
+                // 会话已保存：停留展示海报分享（不立刻踢回 Home）
+                Color.clear
+            } else {
+                // 无运行会话：直接收起覆盖层（回 Home）
+                Color.clear.onAppear { onClose() }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background)
+        // 进入/离开 Deep Mode 的 0.22s 交叉淡入：关门专注，不是硬切。
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: app.runningSession?.deepMode)
+        .sheet(isPresented: $showEndSheet) {
+            EndSheetView { data in
+                posterData = data
+            }
+        }
+        .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
+            SharePosterSheet(
+                theme: theme,
+                title: data.projectTitle,
+                hours: data.hours,
+                // 会话海报不传项目目标：拿「这一次 25 分钟」去比「项目 100 小时目标」，
+                // 进度条永远是 0.4% 那么一小截，看的人只会以为你在原地踏步。
+                // 目标是项目级概念，只有项目详情页那张海报拿总时长比才有意义。
+                targetHours: nil,
+                focusLine: data.focusLine,
+                dateText: Format.posterStamp(Date()),
+                milestoneLine: data.milestoneLine
+            )
+        }
+        .sheet(isPresented: $showDeepModeSheet) {
+            DeepModeSheet()
+        }
+        // 注意：大字号覆盖不能挂在这里。修饰器加在 body 上只会作用于 body 的内容，
+        // 读不到 TimerView 自己的 @Environment / @ScaledMetric（实测字高没变）。
+        // 挂在承载它的那一侧：见 ContentView 根层 ZStack 里的 `.modifier(DynamicTypeOverride())`。
+    }
+
+    @ViewBuilder
+    private func content(_ session: PracticeSession, isPaused: Bool = false) -> some View {
+        let project = app.projects.first { $0.id == session.projectId }
+        let elapsed = TimerEngine.totalSeconds(of: session, at: app.now)
+
+        VStack(spacing: 0) {
+            // 顶部：返回 + 项目名
+            HStack {
+                Button {
+                    onClose()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("Back"))
+                Spacer()
+                Text(project?.title ?? "")
+                    .font(.headline.weight(.semibold))
+                Spacer()
+                Color.clear.frame(width: 44, height: 44)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+
+            Spacer(minLength: 24)
+
+            // 沉浸环：运行段无固定比例，只画轨道；Deep Mode 走 DeepModeView 的倒计时环
+            ImmersiveRing(
+                accent: theme.accent,
+                trackOpacity: isPaused ? 0.12 : 0.18,
+                // 自由计时没有比例可看，「时间在走」就只剩数字在跳。给轨道一点低频呼吸，
+                // 是这一页唯一不靠数字表达「还活着」的方式。暂停即停。
+                breathes: !isPaused
+            ) {
+                VStack(spacing: 6) {
+                    Text(Format.clock(elapsed))
+                        .font(.system(size: min(clockSize, 64), weight: .semibold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(countsDown: false))
+                        // UI 走查下每秒都有的补间会让「等空闲」一直等到超时。
+                        .animation(reduceMotion || AmbientMotion.isUITesting ? nil : .easeOut(duration: 0.2), value: elapsed)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .accessibilityIdentifier("timer-clock")
+                    // 三元里的两个字面量必须显式标成 LocalizedStringKey：
+                    // 混合了插值的那一支会被推成 String，Text(String) 是原文直出。
+                    Text(isPaused
+                         ? LocalizedStringKey("paused")
+                         : LocalizedStringKey("running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        // 大字号下这行会被环的内径挤成 "since 6:5…"：时间被截掉，
+                        // 而这行的全部信息就是那个时间。宁可折两行也不截断。
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(28)
+            }
+            // 转场的「目标」：Home 那颗 240pt 环长成这一颗 280pt 环。
+            // 只标环，不标整页——速度曲线由发起方那一侧的 withAnimation 决定。
+            .modifier(SessionRingMatch(namespace: ringNamespace, isSource: false))
+
+            Text("Today \(Format.naturalDuration(hours: app.todayHours())) · Total \(Format.naturalDuration(hours: project.map { app.totalHours(of: $0) } ?? 0))")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 36)
+
+            Spacer()
+
+            // Pause / End（暂停 = 中性底 + 强调色文字；结束 = 强调色底）
+            HStack(spacing: 12) {
+                Button {
+                    feedbackTick += 1
+                    if isPaused {
+                        if let project {
+                            Task { await app.resumeTimer(for: project) }
+                        }
+                    } else {
+                        Task { await app.pauseTimer() }
+                    }
+                } label: {
+                    Text(isPaused ? "Resume" : "Pause")
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(PressableBorderedStyle(tint: theme.accent))
+
+                Button {
+                    feedbackTick += 1
+                    showEndSheet = true
+                } label: {
+                    Text("End session")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.buttonText)
+                        // 两个按钮并排，一个折成两行就会把这一对拉成一高一低
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+            }
+            .padding(.horizontal, 36)
+
+            // focus 行（开始后自动聚焦一次；提交即落盘）
+            TextField("What's today's focus?", text: $focusText)
+                .font(.subheadline)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 18)
+                .background(
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(theme.foreground.opacity(0.05))
+                )
+                .padding(.horizontal, 36)
+                .padding(.top, 20)
+                .focused($focusFieldFocused)
+                .submitLabel(.done)
+                .onSubmit {
+                    Task { await app.updateFocus(focusText) }
+                    focusFieldFocused = false
+                }
+                .onChange(of: focusFieldFocused) { _, focused in
+                    if !focused, !focusText.isEmpty {
+                        Task { await app.updateFocus(focusText) }
+                    }
+                }
+                .accessibilityLabel(Text("Session focus"))
+
+            // Deep Mode 入口（R1Q6：只从计时页进）
+            Button {
+                showDeepModeSheet = true
+            } label: {
+                Text("Deep Mode ›")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(theme.accent)
+            }
+            .accessibilityIdentifier("deepmode-entry")
+            .padding(.top, 24)
+            .padding(.bottom, 24)
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+        .onAppear {
+            focusText = session.focus ?? ""
+        }
+        .onDisappear {
+            if !focusText.isEmpty {
+                Task { await app.updateFocus(focusText) }
+            }
+        }
+    }
+}
+
+/// End sheet 保存后给海报分享的数据包（TimerView 弹 SharePosterSheet）。
+struct EndedPosterData: Identifiable {
+    let id = UUID()
+    let projectTitle: String
+    let hours: Double
+    let focusLine: String?
+    /// 本次恰好跨过里程碑时的一句话（否则 nil）。
+    var milestoneLine: String? = nil
+}
+
+/// End 确认 sheet（R1Q1）：时长回顾 + 反思备注 + Save / Discard（二次确认，R2Q2）。
+struct EndSheetView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// 保存成功回调（TimerView 据此弹海报分享）。
+    var onSaved: ((EndedPosterData) -> Void)? = nil
+
+    @State private var reflection = ""
+    @State private var confirmDiscard = false
+    /// 时长数字入场滚动（odometer）：0 → 实际值一次落定，给记录以重量感
+    @State private var revealDuration = false
+    @State private var feedbackTick = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(.secondary.opacity(0.4))
+                .frame(width: 36, height: 5)
+                .padding(.top, 10)
+
+            HStack {
+                Text("Great session")
+                    .font(.headline.weight(.semibold))
+                Spacer()
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+
+            if let session = app.activeSession {
+                let project = app.projects.first { $0.id == session.projectId }
+                let currentTotal = TimerEngine.totalSeconds(of: session, at: app.now)
+                VStack(spacing: 6) {
+                    Text("\(Format.clock(revealDuration ? currentTotal : 0)) · \(project?.title ?? "")")
+                        .font(.system(.title, design: .default, weight: .semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .contentTransition(.numericText())
+                    Text("Started \(session.startedAt.formatted(date: .omitted, time: .shortened)) · ended \(app.now.formatted(date: .omitted, time: .shortened))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.top, 20)
+                .onAppear {
+                    if reduceMotion {
+                        revealDuration = true
+                    } else {
+                        withAnimation(.easeOut(duration: 0.7).delay(0.15)) {
+                            revealDuration = true
+                        }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("REFLECTION (OPTIONAL)")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    TextField("Where did you improve today?", text: $reflection, axis: .vertical)
+                        .lineLimit(3...5)
+                        .textFieldStyle(.plain)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(theme.foreground.opacity(0.06))
+                        )
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+
+                Spacer()
+
+                Button {
+                    feedbackTick += 1
+                    Task {
+                        guard let session = app.activeSession else { return }
+                        let project = app.projects.first { $0.id == session.projectId }
+                        await app.endTimer(note: reflection)
+                        // 从模型取结束后的最终时长（endTimer 已折算运行段）
+                        let finalHours = (app.sessions.first { $0.id == session.id }?
+                            .accumulatedSeconds ?? session.accumulatedSeconds) / 3600
+                        let focusLine = [session.focus, reflection.isEmpty ? nil : reflection]
+                            .compactMap { $0 }
+                            .first
+                        onSaved?(EndedPosterData(
+                            projectTitle: project?.title ?? "",
+                            hours: finalHours,
+                            focusLine: focusLine,
+                            milestoneLine: app.justReachedMilestone?.line
+                        ))
+                        dismiss()
+                    }
+                } label: {
+                    Text("Save session")
+                        .font(.headline)
+                        .foregroundStyle(theme.buttonText)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+                .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+                .padding(.horizontal, 24)
+
+                Button {
+                    confirmDiscard = true
+                } label: {
+                    Text("Discard")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(theme.accent)
+                }
+                .padding(.top, 16)
+
+                Text("Discard removes this session entirely")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 20)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .confirmationDialog(
+            "This time won't be saved",
+            isPresented: $confirmDiscard,
+            titleVisibility: .visible
+        ) {
+            Button("Discard session", role: .destructive) {
+                Task {
+                    await app.discardRunningSession()
+                    dismiss()
+                }
+            }
+            Button("Keep timing", role: .cancel) {}
+        } message: {
+            Text("Discarding removes this session entirely. This cannot be undone.")
+        }
+    }
+}

@@ -1,0 +1,26 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.xcodeproj/project.xcworkspace/
+*.xcodeproj/xcuserdata/
+.DS_Store
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# Signing & CI secrets
+*.mobileprovision
+*.p12
+*.cer
+fastlane/report.xml
+
+# widget 编译校验的临时产物（scripts/verify-widget-compile.sh）
+.widget-build/
+
+# Python 脚本自检产物（scripts/prune_api_dev_certs.py 等）
+__pycache__/

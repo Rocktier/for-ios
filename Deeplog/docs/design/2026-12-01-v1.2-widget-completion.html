@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { margin: 0; background: #EDEDF0; }
+  #canvas {
+    position: relative; width: 1240px; height: 1080px;
+    background: #EDEDF0; overflow: hidden; padding: 0;
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  .mono { font-variant-numeric: tabular-nums; }
+
+  .title { position: absolute; left: 80px; top: 44px; font-size: 26px; font-weight: 700; color: #17181B; letter-spacing: -0.4px; }
+  .subtitle { position: absolute; left: 80px; top: 82px; font-size: 13px; color: #6E7076; }
+
+  .sec { position: absolute; font-size: 10px; font-weight: 600; letter-spacing: 1.6px; color: #9A9CA3; }
+
+  .widget { position: absolute; border-radius: 24px; padding: 16px; overflow: hidden; }
+
+  /* ---------- SMALL ---------- */
+  #small { left: 80px; top: 150px; width: 158px; height: 158px; background: #0E1116; color: #F5F5F5; }
+  #small .row { display: flex; align-items: center; gap: 5px; }
+  #small .dot { width: 6px; height: 6px; border-radius: 3px; background: #9ED4F2; }
+  #small .name { font-size: 13px; font-weight: 600; color: rgba(245,245,245,.75); }
+  #small .big { margin-top: 24px; font-size: 34px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+  #small .cap { margin-top: 3px; font-size: 11px; color: rgba(245,245,245,.5); }
+  #small .track { margin-top: 16px; height: 4px; border-radius: 2px; background: rgba(245,245,245,.12); }
+  #small .fill { height: 4px; width: 52%; border-radius: 2px; background: #9ED4F2; }
+  #small .foot { margin-top: 6px; font-size: 9px; color: rgba(245,245,245,.5); }
+
+  /* ---------- SMALL · light theme ---------- */
+  #smallLight { left: 80px; top: 336px; width: 158px; height: 158px; background: #F5F2EB; color: #262626; }
+  #smallLight .row { display: flex; align-items: center; gap: 5px; }
+  #smallLight .dot { width: 6px; height: 6px; border-radius: 3px; background: #8CAD8C; }
+  #smallLight .name { font-size: 13px; font-weight: 600; color: rgba(38,38,38,.75); }
+  #smallLight .big { margin-top: 24px; font-size: 34px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+  #smallLight .cap { margin-top: 3px; font-size: 11px; color: rgba(38,38,38,.5); }
+  #smallLight .track { margin-top: 16px; height: 4px; border-radius: 2px; background: rgba(38,38,38,.12); }
+  #smallLight .fill { height: 4px; width: 52%; border-radius: 2px; background: #8CAD8C; }
+  #smallLight .foot { margin-top: 6px; font-size: 9px; color: rgba(38,38,38,.5); }
+
+  /* ---------- MEDIUM ---------- */
+  #medium { left: 268px; top: 150px; width: 338px; height: 158px; background: #0E1116; color: #F5F5F5; }
+  #medium .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  #medium .name { font-size: 13px; font-weight: 600; color: rgba(245,245,245,.75); }
+  #medium .todayRow { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; }
+  #medium .big { font-size: 26px; font-weight: 600; letter-spacing: -0.6px; line-height: 1.05; }
+  #medium .cap { font-size: 11px; color: rgba(245,245,245,.5); }
+  #medium .start {
+    display: flex; align-items: center; gap: 5px;
+    background: #9ED4F2; color: #141414;
+    font-size: 12px; font-weight: 600;
+    padding: 7px 13px; border-radius: 999px;
+  }
+  #medium .play { font-size: 9px; }
+  #medium .bars { display: flex; align-items: flex-end; gap: 8px; margin-top: 16px; }
+  #medium .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #medium .bar { width: 100%; border-radius: 2px; background: rgba(158,212,242,.35); }
+  #medium .bar.on { background: #9ED4F2; }
+  #medium .bar.zero { background: rgba(158,212,242,.16); }
+  #medium .day { font-size: 8px; color: rgba(245,245,245,.35); }
+
+  /* ---------- LARGE ---------- */
+  #large { left: 268px; top: 336px; width: 338px; height: 354px; background: #0E1116; color: #F5F5F5; }
+  #large .head { display: flex; justify-content: space-between; align-items: baseline; }
+  #large .name { font-size: 15px; font-weight: 600; }
+  #large .run { font-size: 9px; font-weight: 500; color: #9ED4F2; }
+  #large .mid { display: flex; align-items: center; gap: 18px; margin-top: 14px; }
+  #large .ringWrap { position: relative; width: 86px; height: 86px; flex: none; }
+  #large .ringTxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #large .ringNum { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; line-height: 1; }
+  #large .ringUnit { font-size: 9px; color: rgba(245,245,245,.5); }
+  #large .metrics { display: flex; flex-direction: column; gap: 6px; }
+  #large .metric { font-size: 12px; color: rgba(245,245,245,.6); }
+  #large .divider { height: 1px; background: rgba(245,245,245,.1); margin-top: 16px; }
+  #large .recTitle { margin-top: 14px; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; color: rgba(245,245,245,.4); }
+  #large .rec { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  #large .dur { font-size: 13px; font-weight: 500; }
+  #large .proj { font-size: 13px; color: rgba(245,245,245,.55); }
+  #large .when { margin-left: auto; font-size: 9px; color: rgba(245,245,245,.4); }
+  #large .week { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: flex-end; gap: 8px; }
+  #large .wcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #large .wbar { width: 100%; border-radius: 2px; background: rgba(158,212,242,.35); }
+  #large .wbar.on { background: #9ED4F2; }
+  #large .wbar.zero { background: rgba(158,212,242,.16); }
+  #large .wday { font-size: 8px; color: rgba(245,245,245,.35); }
+
+  /* ---------- PHONE ---------- */
+  #phone {
+    position: absolute; left: 660px; top: 150px;
+    width: 390px; height: 844px;
+    background: #0E1116; border-radius: 44px;
+    color: #F5F5F5; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.22);
+  }
+  #phone .status { display: flex; justify-content: space-between; padding: 18px 30px 0; font-size: 13px; font-weight: 600; }
+  #phone .back { padding: 14px 26px 0; font-size: 22px; color: rgba(245,245,245,.45); }
+  #phone .ring { position: relative; width: 160px; height: 160px; margin: 58px auto 0; }
+  #phone .check { position: absolute; inset: 0; }
+  #phone .lead { margin-top: 28px; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  #phone .proj { margin-top: 6px; text-align: center; font-size: 15px; color: rgba(245,245,245,.55); }
+  #phone .focus { margin-top: 12px; text-align: center; font-size: 13px; color: rgba(245,245,245,.55); }
+  #phone .bottom { position: absolute; left: 36px; right: 36px; bottom: 56px; }
+  #phone .total { text-align: center; font-size: 13px; color: rgba(245,245,245,.55); margin-bottom: 18px; }
+  #phone .done {
+    height: 50px; border-radius: 12px; background: #9ED4F2; color: #141414;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600;
+  }
+  #phone .saved { text-align: center; margin-top: 13px; font-size: 11px; color: rgba(245,245,245,.45); }
+
+  .caption { position: absolute; font-size: 11px; color: #85878E; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div class="title">Deeplog 1.2 — Presence</div>
+  <div class="subtitle">New surfaces: Deep Mode completion + three widget sizes. Widgets inherit the app theme.</div>
+
+  <div class="sec" style="left: 80px; top: 120px;">SMALL</div>
+  <div class="sec" style="left: 268px; top: 120px;">MEDIUM / LARGE</div>
+  <div class="sec" style="left: 660px; top: 120px;">DEEP MODE COMPLETE</div>
+
+  <!-- SMALL · dark -->
+  <div class="widget" id="small">
+    <div class="row"><div class="dot"></div><div class="name">Piano</div></div>
+    <div class="big mono">1.5</div>
+    <div class="cap">today</div>
+    <div class="track"><div class="fill"></div></div>
+    <div class="foot mono">of 100 h &middot; 52.4 h</div>
+  </div>
+
+  <!-- SMALL · light -->
+  <div class="widget" id="smallLight">
+    <div class="row"><div class="dot"></div><div class="name">Piano</div></div>
+    <div class="big mono">1.5</div>
+    <div class="cap">today</div>
+    <div class="track"><div class="fill"></div></div>
+    <div class="foot mono">of 100 h &middot; 52.4 h</div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="widget" id="medium">
+    <div class="top">
+      <div>
+        <div class="name">Piano &middot; running</div>
+        <div class="todayRow"><div class="big mono">1.5</div><div class="cap">today</div></div>
+      </div>
+      <div class="start"><span class="play">&#9654;</span><span>Start</span></div>
+    </div>
+    <div class="bars">
+      <div class="col"><div class="bar" style="height: 10px;"></div><div class="day">M</div></div>
+      <div class="col"><div class="bar zero" style="height: 3px;"></div><div class="day">T</div></div>
+      <div class="col"><div class="bar" style="height: 23px;"></div><div class="day">W</div></div>
+      <div class="col"><div class="bar" style="height: 15px;"></div><div class="day">T</div></div>
+      <div class="col"><div class="bar zero" style="height: 3px;"></div><div class="day">F</div></div>
+      <div class="col"><div class="bar" style="height: 26px;"></div><div class="day">S</div></div>
+      <div class="col"><div class="bar on" style="height: 30px;"></div><div class="day" style="color: rgba(245,245,245,.65);">S</div></div>
+    </div>
+  </div>
+
+  <!-- LARGE -->
+  <div class="widget" id="large">
+    <div class="head"><div class="name">Piano</div><div class="run">running</div></div>
+    <div class="mid">
+      <div class="ringWrap">
+        <svg width="86" height="86" viewBox="0 0 86 86">
+          <circle cx="43" cy="43" r="39" fill="none" stroke="rgba(158,212,242,0.15)" stroke-width="8"/>
+          <circle cx="43" cy="43" r="39" fill="none" stroke="#9ED4F2" stroke-width="8" stroke-linecap="round"
+                  stroke-dasharray="245" stroke-dashoffset="118" transform="rotate(-90 43 43)"/>
+        </svg>
+        <div class="ringTxt"><div class="ringNum mono">52.4</div><div class="ringUnit">h</div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric mono">of 100 h target</div>
+        <div class="metric mono">1.5 h today</div>
+        <div class="metric mono">74.2 h all projects</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="recTitle">RECENT</div>
+    <div class="rec"><div class="dur mono">45 min</div><div class="proj">Piano</div><div class="when">Today</div></div>
+    <div class="rec"><div class="dur mono">30 min</div><div class="proj">Language</div><div class="when">Yest.</div></div>
+    <div class="rec"><div class="dur mono">1 h 00</div><div class="proj">Piano</div><div class="when">Nov 29</div></div>
+
+    <div class="week">
+      <div class="wcol"><div class="wbar" style="height: 10px;"></div><div class="wday">M</div></div>
+      <div class="wcol"><div class="wbar zero" style="height: 3px;"></div><div class="wday">T</div></div>
+      <div class="wcol"><div class="wbar" style="height: 23px;"></div><div class="wday">W</div></div>
+      <div class="wcol"><div class="wbar" style="height: 15px;"></div><div class="wday">T</div></div>
+      <div class="wcol"><div class="wbar zero" style="height: 3px;"></div><div class="wday">F</div></div>
+      <div class="wcol"><div class="wbar" style="height: 26px;"></div><div class="wday">S</div></div>
+      <div class="wcol"><div class="wbar on" style="height: 30px;"></div><div class="wday" style="color: rgba(245,245,245,.65);">S</div></div>
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div id="phone">
+    <div class="status"><div>9:41</div><div>&#9679;&#9679;&#9679; &#8997; &#9646;</div></div>
+    <div class="back">&#8249;</div>
+    <div class="ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="74" fill="none" stroke="rgba(158,212,242,0.16)" stroke-width="12"/>
+        <circle cx="80" cy="80" r="74" fill="none" stroke="#9ED4F2" stroke-width="12" stroke-linecap="round"/>
+      </svg>
+      <svg class="check" width="160" height="160" viewBox="0 0 160 160">
+        <path d="M48 82 L69 103 L114 53" fill="none" stroke="#9ED4F2"
+              stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="lead mono">45 min invested</div>
+    <div class="proj">Piano</div>
+    <div class="focus">Focus &middot; Nocturne bars 1&ndash;24</div>
+
+    <div class="bottom">
+      <div class="total mono">Total 52.9 h in this project</div>
+      <div class="done">Done</div>
+      <div class="saved">Saved to your record</div>
+    </div>
+  </div>
+
+  <div class="caption" style="left: 80px; top: 504px; width: 170px;">Same widget, light theme (Sage)</div>
+</div>
+</body>
+</html>

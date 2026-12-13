@@ -1,0 +1,35 @@
+name: ASC Status
+
+# 只读查询 App Store Connect 的版本 / 构建 / 内购状态。
+# 为什么要它：ASC 网页端登录态一两天就掉，查一次审核结果得重新登录 + 2FA。
+# 这条走 ASC API（用仓库已有的 ASC_KEY_ID / ASC_ISSUER_ID / ASC_PRIVATE_KEY），
+# 不需要任何人登录，也不产生任何构建、上传或状态变更。
+#
+# 用法：
+#   gh workflow run asc-status.yml --repo Rocktier/deeplog
+#   gh run view <id> --log | grep -E "^APP|^  |==="
+
+on:
+  workflow_dispatch:
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write ASC API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: Query status
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/asc_status.py
