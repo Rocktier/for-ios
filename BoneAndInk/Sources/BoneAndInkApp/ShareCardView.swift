@@ -11,7 +11,7 @@ struct ShareCardView: View {
     @Environment(\.bnInkTheme) private var envTheme
     @State private var glyphId = "ming"
     @State private var tall = false
-    @State private var shareText = ""
+    @State private var shareItems: [Any] = []
 
     private var glyph: Glyph? { glyphs.first { $0.id == glyphId } ?? glyphs.first }
 
@@ -32,10 +32,10 @@ struct ShareCardView: View {
         .background(envTheme.background.ignoresSafeArea())
         .navigationTitle("Share")
         .sheet(isPresented: Binding(
-            get: { !self.shareText.isEmpty },
-            set: { presented in if !presented { self.shareText = "" } }
+            get: { !self.shareItems.isEmpty },
+            set: { presented in if !presented { self.shareItems = [] } }
         )) {
-            ActivityShareSheet(items: [shareText])
+            ActivityShareSheet(items: shareItems)
                 .applyTheme(theme)
         }
     }
@@ -69,6 +69,17 @@ struct ShareCardView: View {
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(envTheme.hairline, lineWidth: 0.5))
     }
 
+    @MainActor
+    private func renderCard(_ glyph: Glyph) -> UIImage {
+        let size = CGSize(width: 360, height: tall ? 640 : 480)
+        let content = card(for: glyph)
+            .environment(\.bnInkTheme, envTheme)
+            .frame(width: size.width, height: size.height)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 3
+        return renderer.uiImage ?? UIImage()
+    }
+
     private var controls: some View {
         VStack(spacing: 12) {
             Picker("Aspect", selection: $tall) {
@@ -84,7 +95,7 @@ struct ShareCardView: View {
             .pickerStyle(.menu)
             Button("Share character card") {
                 guard let glyph else { return }
-                shareText = "\(glyph.hanzi) — \(glyph.meaning)\n\(glyph.formula.map { "\($0.hanzi) \($0.meaning)" }.joined(separator: " + "))\nBone & Ink"
+                shareItems = [renderCard(glyph)]
             }
             .buttonStyle(PressScaleButtonStyle())
             .foregroundStyle(envTheme.celadon)
