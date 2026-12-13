@@ -14,8 +14,10 @@ public struct HeatmapView: View {
     var spacing: CGFloat
     /// 进场按列错落淡入（每列 0.015s）。UI 测试/ReduceMotion 时关掉，直接落位。
     var animated: Bool
+    var onCellChange: ((Date?) -> Void)?
 
     @State private var revealed = false
+    @State private var selectedDay: Date?
 
     public init(
         data: [Date: TimeInterval],
@@ -23,7 +25,8 @@ public struct HeatmapView: View {
         days: Int = 30,
         cellSize: CGFloat = 10,
         spacing: CGFloat = 3,
-        animated: Bool = false
+        animated: Bool = false,
+        onCellChange: ((Date?) -> Void)? = nil
     ) {
         self.data = data
         self.accent = accent
@@ -31,6 +34,7 @@ public struct HeatmapView: View {
         self.cellSize = cellSize
         self.spacing = spacing
         self.animated = animated
+        self.onCellChange = onCellChange
     }
 
     /// 强度：1 小时为满格。
@@ -56,7 +60,15 @@ public struct HeatmapView: View {
             repeating: GridItem(.fixed(cellSize), spacing: spacing),
             count: 7
         )
-        ScrollView(.horizontal, showsIndicators: false) {
+        VStack(alignment: .leading, spacing: 6) {
+            if let selectedDay {
+                let seconds = data[selectedDay] ?? 0
+                Text(selectedValue(seconds))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("heatmap.selection")
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
             LazyHGrid(rows: rows, spacing: spacing) {
                 ForEach(0..<(leadingBlanks + ordered.count + trailingGhosts), id: \.self) { i in
                     if i < leadingBlanks {
@@ -80,11 +92,46 @@ public struct HeatmapView: View {
                     }
                 }
             }
+            .coordinateSpace(name: "heatmapGrid")
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named("heatmapGrid"))
+                    .onChanged { value in
+                        let index = cellIndex(at: value.location)
+                        let dayIndex = index - leadingBlanks
+                        guard dayIndex >= 0, dayIndex < ordered.count else { return }
+                        let day = ordered[dayIndex]
+                        if day != selectedDay {
+                            selectedDay = day
+                            onCellChange?(day)
+                        }
+                    }
+                    .onEnded { _ in
+                        selectedDay = nil
+                        onCellChange?(nil)
+                    }
+            )
+            }
         }
         .onAppear { revealed = true }
         .accessibilityElement(children: .ignore)
         // 显式 Text 重载：字符串重载是原文直出，读屏不会查表
         .accessibilityLabel(Text("Practice heatmap for the last \(days) days"))
+        .accessibilityValue(Text(selectedDay.map { selectedValue(data[$0] ?? 0) } ?? ""))
+    }
+
+    private func cellIndex(at location: CGPoint) -> Int {
+        let step = cellSize + spacing
+        let column = max(0, Int(location.x / step))
+        let row = min(6, max(0, Int(location.y / step)))
+        return column * 7 + row
+    }
+
+    private func selectedValue(_ seconds: TimeInterval) -> String {
+        let minutes = Int(seconds / 60)
+        if minutes < 60 {
+            return "\(minutes) min"
+        }
+        return String(format: "%.1f h", seconds / 3600)
     }
 
     /// 每列（7 行）延迟 0.015s：自左向右的极轻错落，不是波浪。
