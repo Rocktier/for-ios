@@ -14,6 +14,6 @@ public struct PlanLimits: Sendable {
         return activeCount < max
     }
 
-    public static let free = PlanLimits(maxActiveItems: 10)
+    public static let free = PlanLimits(maxActiveItems: 3)
     public static let paid = PlanLimits(maxActiveItems: nil)
 }

@@ -51,6 +51,7 @@
 "Format" = "Formato";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "Plano gratuito: 10 itens ativos. Arquive um ou desbloqueie o Pro.";
 "Free plan holds 10 active items. Archive one to add more." = "Plano gratuito: 10 itens. Arquive um para adicionar mais.";
+"Free plan holds 3 active items. Archive one or unlock Pro." = "O plano gratuito permite 3 itens ativos. Arquive um ou desbloqueie o Pro.";
 "Has Warranty" = "Com garantia";
 "Hide purchase price" = "Ocultar preço de compra";
 "Insights" = "Análises";
@@ -88,6 +89,7 @@
 "Private iCloud sync across devices" = "Sincronização privada via iCloud entre dispositivos";
 "Pro is already unlocked" = "Pro já está desbloqueado";
 "Pro unlocked" = "Pro desbloqueado";
+"Pro unlocks every share template." = "O Pro libera todos os modelos de compartilhamento.";
 "Progress" = "Progresso";
 "Purchase Date" = "Data de compra";
 "Recovered by Selling" = "Recuperado com venda";

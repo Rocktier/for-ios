@@ -42,7 +42,12 @@ public struct ShareStudioView: View {
     /// 手指拖动位移（clamp ±120）→ ±6° 3D 微倾，松手 spring 回正。
     @State private var tilt: CGSize = .zero
 
+    private let isPro: Bool
+    private let onProTemplateLocked: (() -> Void)?
+
     public init(
+        isPro: Bool = true,
+        onProTemplateLocked: (() -> Void)? = nil,
         items: [OwnedItem],
         summary: OwnershipSummary,
         currencyCode: String,
@@ -52,6 +57,8 @@ public struct ShareStudioView: View {
         onExport: @escaping (Data) -> Void,
         onClose: (() -> Void)? = nil
     ) {
+        self.isPro = isPro
+        self.onProTemplateLocked = onProTemplateLocked
         self.items = items
         self.summary = summary
         self.currencyCode = currencyCode
@@ -148,6 +155,12 @@ public struct ShareStudioView: View {
             .padding(.vertical, 8)
             .background(.ultraThinMaterial)
             .accessibilityIdentifier("share.save")
+        }
+        .onChange(of: template) { _, newValue in
+            if !isPro, newValue != .singleItem {
+                template = .singleItem
+                onProTemplateLocked?()
+            }
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))

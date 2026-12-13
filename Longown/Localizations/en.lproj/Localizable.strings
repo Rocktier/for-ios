@@ -51,6 +51,7 @@
 "Format" = "Format";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "Free plan holds 10 active items. Archive one or unlock Pro.";
 "Free plan holds 10 active items. Archive one to add more." = "Free plan holds 10 active items. Archive one to add more.";
+"Free plan holds 3 active items. Archive one or unlock Pro." = "Free plan holds 3 active items. Archive one or unlock Pro.";
 "Has Warranty" = "Has Warranty";
 "Hide purchase price" = "Hide purchase price";
 "Insights" = "Insights";
@@ -88,6 +89,7 @@
 "Private iCloud sync across devices" = "Private iCloud sync across devices";
 "Pro is already unlocked" = "Pro is already unlocked";
 "Pro unlocked" = "Pro unlocked";
+"Pro unlocks every share template." = "Pro unlocks every share template.";
 "Progress" = "Progress";
 "Purchase Date" = "Purchase Date";
 "Recovered by Selling" = "Recovered by Selling";

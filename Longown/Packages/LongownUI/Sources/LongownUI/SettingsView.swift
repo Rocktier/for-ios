@@ -12,6 +12,7 @@ public struct SettingsView: View {
     private let onExportJSON: () -> Void
     private let onExportPDF: () -> Void
     private let onPro: () -> Void
+    private let onProThemeLocked: (() -> Void)?
     @State private var showingThemePicker = false
 
     private static let currencies = [
@@ -28,7 +29,8 @@ public struct SettingsView: View {
         onExportCSV: @escaping () -> Void,
         onExportJSON: @escaping () -> Void,
         onExportPDF: @escaping () -> Void,
-        onPro: @escaping () -> Void
+        onPro: @escaping () -> Void,
+        onProThemeLocked: (() -> Void)? = nil
     ) {
         self.themeID = themeID
         self.currencyCode = currencyCode
@@ -39,6 +41,7 @@ public struct SettingsView: View {
         self.onExportJSON = onExportJSON
         self.onExportPDF = onExportPDF
         self.onPro = onPro
+        self.onProThemeLocked = onProThemeLocked
     }
 
     public var body: some View {
@@ -84,7 +87,7 @@ public struct SettingsView: View {
                     SectionTitle(String(localized: "Appearance"))
                 }
                 .sheet(isPresented: $showingThemePicker) {
-                    ThemePickerSheet(selectedID: themeID) { id in
+                    ThemePickerSheet(selectedID: themeID, isPro: isPro, onLocked: onProThemeLocked) { id in
                         onTheme(id)
                     }
                     .applyTheme(theme)
@@ -148,6 +151,8 @@ private struct ThemePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     let selectedID: String
+    var isPro: Bool = true
+    var onLocked: (() -> Void)? = nil
     let onSelect: (String) -> Void
 
     var body: some View {

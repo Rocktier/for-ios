@@ -7424,6 +7424,134 @@
           }
         }
       }
+    },
+    "Free plan holds 3 active items. Archive one or unlock Pro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free plan holds 3 active items. Archive one or unlock Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费版最多 3 件在役物品。归档一件或解锁 Pro。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費版最多 3 件在役物品。封存一件或解鎖 Pro。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料版は有効なアイテムが3件までです。1件をアーカイブするか Pro を解除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료 버전은 활성 항목 3개까지입니다. 하나를 보관하거나 Pro를 잠금 해제하세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der kostenlose Plan erlaubt 3 aktive Gegenstände. Archivieren Sie einen oder schalten Sie Pro frei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan gratuito admite 3 artículos activos. Archiva uno o desbloquea Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plano gratuito permite 3 itens ativos. Arquive um ou desbloqueie o Pro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le forfait gratuit permet 3 objets actifs. Archivez-en un ou débloquez Pro."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسمح الخطة المجانية بما يصل إلى 3 عناصر نشطة. أرشفة عنصر أو فتح Pro."
+          }
+        }
+      }
+    },
+    "Pro unlocks every share template.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro unlocks every share template."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro 解锁全部分享模板。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro 解鎖全部分享模板。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro で全ての共有テンプレートが使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro는 모든 공유 템플릿을 잠금 해제합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro schaltet alle Teilen-Vorlagen frei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro desbloquea todas las plantillas para compartir."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pro libera todos os modelos de compartilhamento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro débloque tous les modèles de partage."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح Pro جميع قوالب المشاركة."
+          }
+        }
+      }
     }
   },
   "version": "1"

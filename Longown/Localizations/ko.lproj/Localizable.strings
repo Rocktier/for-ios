@@ -51,6 +51,7 @@
 "Format" = "형식";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "무료 버전은 10개까지입니다. 보관하거나 Pro를 잠금 해제하세요.";
 "Free plan holds 10 active items. Archive one to add more." = "무료 버전은 10개까지입니다. 추가하려면 하나를 보관하세요.";
+"Free plan holds 3 active items. Archive one or unlock Pro." = "무료 버전은 활성 항목 3개까지입니다. 하나를 보관하거나 Pro를 잠금 해제하세요.";
 "Has Warranty" = "보증 있음";
 "Hide purchase price" = "구매가 숨기기";
 "Insights" = "인사이트";
@@ -88,6 +89,7 @@
 "Private iCloud sync across devices" = "기기 간 개인 iCloud 동기화";
 "Pro is already unlocked" = "Pro가 이미 잠금 해제됨";
 "Pro unlocked" = "Pro 잠금 해제됨";
+"Pro unlocks every share template." = "Pro는 모든 공유 템플릿을 잠금 해제합니다.";
 "Progress" = "진행률";
 "Purchase Date" = "구매일";
 "Recovered by Selling" = "판매 회수금";

@@ -82,7 +82,8 @@ public struct CostDecayChart: View {
         let days = max(2, totalDays)
         for index in 0...samples {
             let t = Double(index) / Double(samples)
-            let day = 1 + t * Double(days - 1)
+            // 平方根时间轴：把 Day 1–30 的剧烈下跌拉开，400+ 天不再压成 L 形。
+            let day = 1 + (t * t) * Double(days - 1)
             let x = CGFloat(t) * size.width
             let point = CGPoint(x: x, y: y(for: rate(atDay: day), height: size.height))
             if index == 0 { path.move(to: point) } else { path.addLine(to: point) }

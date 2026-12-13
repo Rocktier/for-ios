@@ -51,6 +51,7 @@
 "Format" = "画幅";
 "Free plan holds 10 active items. Archive one or unlock Pro." = "免费版可保留 10 件在役物品。请归档一件或解锁 Pro。";
 "Free plan holds 10 active items. Archive one to add more." = "免费版可保留 10 件在役物品，归档一件后可继续添加。";
+"Free plan holds 3 active items. Archive one or unlock Pro." = "免费版最多 3 件在役物品。归档一件或解锁 Pro。";
 "Has Warranty" = "有保修期";
 "Hide purchase price" = "隐藏买入价";
 "Insights" = "洞察";
@@ -88,6 +89,7 @@
 "Private iCloud sync across devices" = "跨设备私有 iCloud 同步";
 "Pro is already unlocked" = "Pro 已解锁";
 "Pro unlocked" = "Pro 已解锁";
+"Pro unlocks every share template." = "Pro 解锁全部分享模板。";
 "Progress" = "进度";
 "Purchase Date" = "购买日期";
 "Recovered by Selling" = "出售回收金额";

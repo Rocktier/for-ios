@@ -44,6 +44,16 @@ struct ContentView: View {
                     .sheet(item: $model.shareTemplate) { template in
                         NavigationStack {
                             ShareStudioView(
+                                isPro: store.isUnlocked,
+                                onProTemplateLocked: {
+                                    model.limitMessage = String(localized: "Pro unlocks every share template.")
+                                    model.shareTemplate = nil
+                                    model.selectedItem = nil
+                                    Task {
+                                        try? await Task.sleep(nanoseconds: 400_000_000)
+                                        model.showingPaywall = true
+                                    }
+                                },
                                 items: model.items,
                                 summary: model.summary,
                                 currencyCode: model.currencyCode,
@@ -117,7 +127,14 @@ struct ContentView: View {
                 currencyCode: model.currencyCode,
                 photos: model.photos,
                 onFilter: { model.filter = $0 },
-                onAdd: { model.showingAdd = true },
+                onAdd: {
+                    if model.canAdd {
+                        model.showingAdd = true
+                    } else {
+                        reachedLimit()
+                        showingPaywall.wrappedValue = true
+                    }
+                },
                 onSelect: { model.selectedItem = $0 },
                 onLoadSamples: { Task { await model.loadSampleItems() } }
             )
@@ -146,10 +163,16 @@ struct ContentView: View {
                 isPro: store.isUnlocked,
                 onTheme: { themeController.themeID = $0 },
                 onCurrency: { model.currencyCode = $0 },
-                onExportCSV: { model.exportCSV() },
-                onExportJSON: { model.exportJSON() },
-                onExportPDF: { model.exportPDF() },
-                onPro: { showingPaywall.wrappedValue = true }
+                onExportCSV: { if store.isUnlocked { model.exportCSV() } else { showingPaywall.wrappedValue = true } },
+                onExportJSON: { if store.isUnlocked { model.exportJSON() } else { showingPaywall.wrappedValue = true } },
+                onExportPDF: { if store.isUnlocked { model.exportPDF() } else { showingPaywall.wrappedValue = true } },
+                onPro: { showingPaywall.wrappedValue = true },
+                onProThemeLocked: {
+                    Task {
+                        try? await Task.sleep(nanoseconds: 400_000_000)
+                        showingPaywall.wrappedValue = true
+                    }
+                }
             )
         }
         .sheet(isPresented: showingPaywall) {
@@ -217,7 +240,7 @@ struct ContentView: View {
     }
 
     private func reachedLimit() {
-        model.limitMessage = String(localized: "Free plan holds 10 active items. Archive one or unlock Pro.")
+        model.limitMessage = String(localized: "Free plan holds 3 active items. Archive one or unlock Pro.")
         model.showingPaywall = true
     }
 
