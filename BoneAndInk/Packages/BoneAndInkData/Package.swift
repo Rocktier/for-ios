@@ -7,10 +7,13 @@ let package = Package(
     products: [
         .library(name: "BoneAndInkData", targets: ["BoneAndInkData"]),
     ],
+    dependencies: [
+        .package(path: "../BoneAndInkCore"),
+    ],
     targets: [
         .target(
             name: "BoneAndInkData",
-            dependencies: [.target(name: "BoneAndInkCore")],
+            dependencies: [.product(name: "BoneAndInkCore", package: "BoneAndInkCore")],
             resources: [
                 // 80 字标准数据包（canonical，data/sample-glyphs.json 已并入）。
                 .copy("Resources/glyphs.json"),
@@ -18,7 +21,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "DataTests",
-            dependencies: ["BoneAndInkData", "BoneAndInkCore"],
+            dependencies: [
+                "BoneAndInkData",
+                .product(name: "BoneAndInkCore", package: "BoneAndInkCore"),
+            ],
             path: "Tests/DataTests"
         ),
     ]

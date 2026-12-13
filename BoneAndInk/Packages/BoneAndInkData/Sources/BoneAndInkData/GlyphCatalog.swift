@@ -6,8 +6,9 @@ import BoneAndInkCore
 public enum GlyphCatalog {
 
     /// 从 Bundle 资源加载（App / 测试同一入口）。
-    public static func load(bundle: Bundle = .module) throws -> [Glyph] {
-        guard let url = bundle.url(forResource: "glyphs", withExtension: "json") else {
+    public static func load(bundle: Bundle? = nil) throws -> [Glyph] {
+        let targetBundle = bundle ?? .module
+        guard let url = targetBundle.url(forResource: "glyphs", withExtension: "json") else {
             throw CatalogError.resourceMissing
         }
         let data = try Data(contentsOf: url)

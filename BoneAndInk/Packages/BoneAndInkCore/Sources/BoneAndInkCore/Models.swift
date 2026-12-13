@@ -31,6 +31,14 @@ public struct GlyphStage: Codable, Sendable, Equatable {
     /// 视口（如 "0 0 100 100"）。svgPath 为 nil 时 UI 回退到现代字形渲染。
     public var svgViewBox: String
     public var svgPath: String?
+
+    public init(era: GlyphEra, label: String, note: String, svgViewBox: String, svgPath: String? = nil) {
+        self.era = era
+        self.label = label
+        self.note = note
+        self.svgViewBox = svgViewBox
+        self.svgPath = svgPath
+    }
 }
 
 // MARK: - 拆字公式部件
@@ -38,6 +46,11 @@ public struct GlyphStage: Codable, Sendable, Equatable {
 public struct FormulaPart: Codable, Sendable, Equatable {
     public var hanzi: String
     public var meaning: String
+
+    public init(hanzi: String, meaning: String) {
+        self.hanzi = hanzi
+        self.meaning = meaning
+    }
 }
 
 // MARK: - 古诗微摘
@@ -46,6 +59,12 @@ public struct PoemEcho: Codable, Sendable, Equatable {
     public var chinese: String
     public var english: String
     public var author: String
+
+    public init(chinese: String, english: String, author: String) {
+        self.chinese = chinese
+        self.english = english
+        self.author = author
+    }
 }
 
 // MARK: - 意象插画（ imageName 为 nil 表示插画尚未入库，UI 显示字源轮廓）
@@ -54,6 +73,12 @@ public struct GlyphArtwork: Codable, Sendable, Equatable {
     public var imageName: String?
     public var visualConcept: String
     public var generationPrompt: String
+
+    public init(imageName: String? = nil, visualConcept: String, generationPrompt: String) {
+        self.imageName = imageName
+        self.visualConcept = visualConcept
+        self.generationPrompt = generationPrompt
+    }
 }
 
 // MARK: - 五大主题（Bento 网格顺序）
@@ -93,6 +118,40 @@ public struct Glyph: Codable, Sendable, Identifiable, Equatable {
     public var poemEcho: PoemEcho
     public var tattooNote: String
     public var artwork: GlyphArtwork
+
+    public init(
+        id: String,
+        hanzi: String,
+        traditional: String,
+        pinyin: String,
+        pinyinAlt: [String],
+        meaning: String,
+        category: GlyphCategory,
+        free: Bool,
+        formula: [FormulaPart],
+        insight: String,
+        stages: [GlyphStage],
+        related: [String],
+        poemEcho: PoemEcho,
+        tattooNote: String,
+        artwork: GlyphArtwork
+    ) {
+        self.id = id
+        self.hanzi = hanzi
+        self.traditional = traditional
+        self.pinyin = pinyin
+        self.pinyinAlt = pinyinAlt
+        self.meaning = meaning
+        self.category = category
+        self.free = free
+        self.formula = formula
+        self.insight = insight
+        self.stages = stages
+        self.related = related
+        self.poemEcho = poemEcho
+        self.tattooNote = tattooNote
+        self.artwork = artwork
+    }
 
     /// 指定时代的舞台；缺档返回 nil。
     public func stage(for era: GlyphEra) -> GlyphStage? {

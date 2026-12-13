@@ -76,4 +76,4 @@ var withPath = g
 withPath.stages[0].svgPath = "M0,0 L10,10"
 check("hasAncientArtwork true with oracle path", withPath.hasAncientArtwork)
 
-await reportAndExit("CoreTests")
+reportAndExit("CoreTests")

@@ -7,7 +7,13 @@ let package = Package(
     products: [
         .library(name: "BoneAndInkUI", targets: ["BoneAndInkUI"]),
     ],
+    dependencies: [
+        .package(path: "../BoneAndInkCore"),
+    ],
     targets: [
-        .target(name: "BoneAndInkUI", dependencies: [.target(name: "BoneAndInkCore")])
+        .target(
+            name: "BoneAndInkUI",
+            dependencies: [.product(name: "BoneAndInkCore", package: "BoneAndInkCore")]
+        )
     ]
 )

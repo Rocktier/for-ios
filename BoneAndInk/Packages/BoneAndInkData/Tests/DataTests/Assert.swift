@@ -15,6 +15,10 @@ func check(_ name: String, _ condition: @autoclosure () -> Bool) {
     }
 }
 
+func checkEqual<T: Equatable>(_ name: String, _ actual: T, _ expected: T) {
+    check(name, actual == expected)
+}
+
 @MainActor
 func reportAndExit(_ suite: String) -> Never {
     print("")
