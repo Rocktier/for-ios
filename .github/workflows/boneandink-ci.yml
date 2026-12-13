@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  core-and-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -33,6 +33,12 @@ jobs:
       - name: Run Data tests (80-character catalog contract)
         working-directory: BoneAndInk
         run: swift run --package-path Packages/BoneAndInkData DataTests
+
+  ui-build:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Build UI package (tokens compile)
         working-directory: BoneAndInk
