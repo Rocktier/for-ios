@@ -32,6 +32,7 @@ targets:
       - package: BoneAndInkData
       - package: BoneAndInkUI
     info:
+      path: Sources/BoneAndInkApp/Info.plist
       properties:
         CFBundleDisplayName: "Bone & Ink"
         CFBundleIdentifier: com.rocktier.boneandink
