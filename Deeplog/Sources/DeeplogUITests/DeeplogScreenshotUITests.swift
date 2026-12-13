@@ -431,7 +431,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
         )
         snap("16-completion-share")
 
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["poster.done"].firstMatch.tap()
     }
 
     private var app: XCUIApplication!

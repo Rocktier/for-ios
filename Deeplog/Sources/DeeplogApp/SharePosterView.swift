@@ -277,6 +277,7 @@ struct SharePosterSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
+                        .accessibilityIdentifier("poster.done")
                 }
             }
             .onAppear { renderPoster() }
