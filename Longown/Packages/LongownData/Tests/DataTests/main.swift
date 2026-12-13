@@ -20,10 +20,10 @@ let jan1 = utc("2024-01-01")
 
 do {
     print("[PlanLimits]")
-    TestRunner.check(PlanLimits.free.maxActiveItems == 10, "free allows 10 active items")
+    TestRunner.check(PlanLimits.free.maxActiveItems == 3, "free allows 3 active items")
     TestRunner.check(PlanLimits.paid.maxActiveItems == nil, "paid is unlimited")
-    TestRunner.check(PlanLimits.free.canAddItem(activeCount: 9), "9 active -> can add")
-    TestRunner.check(!PlanLimits.free.canAddItem(activeCount: 10), "10 active -> blocked")
+    TestRunner.check(PlanLimits.free.canAddItem(activeCount: 2), "2 active -> can add")
+    TestRunner.check(!PlanLimits.free.canAddItem(activeCount: 3), "3 active -> blocked")
     TestRunner.check(PlanLimits.paid.canAddItem(activeCount: 10_000), "paid never blocks")
 }
 
