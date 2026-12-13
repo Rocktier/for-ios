@@ -1,0 +1,13 @@
+# WorkBuddy preview cache
+*.miora
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Xcode / Swift
+DerivedData/
+.build/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/

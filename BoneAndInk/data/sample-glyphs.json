@@ -1,0 +1,166 @@
+[
+  {
+    "id": "ming",
+    "hanzi": "明",
+    "traditional": "明",
+    "pinyin": "míng",
+    "meaning": "Bright · Clarity",
+    "category": "philosophy",
+    "formula": [
+      { "hanzi": "日", "meaning": "Sun" },
+      { "hanzi": "月", "meaning": "Moon" }
+    ],
+    "insight": "Two great lights placed side by side: the sun by day, the moon by night. Together they mean brightness, understanding, and clear vision.",
+    "stages": [
+      {
+        "era": "oracle",
+        "label": "Oracle Bone (~1200 BCE)",
+        "note": "A round sun beside a crescent moon — literally the two sources of light.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M28,32 A14,14 0 1,0 28,60 A14,14 0 1,0 28,32 M26,46 H30 M68,26 C56,34 56,66 68,74 C76,64 76,36 68,26 Z"
+      },
+      {
+        "era": "bronze",
+        "label": "Bronze (~800 BCE)",
+        "note": "Lines thicken with cast metal; the sun sometimes becomes a window letting moonlight in.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M22,30 H44 V68 H22 Z M22,49 H44 M66,24 C56,36 56,64 66,76 C75,62 75,38 66,24 Z"
+      },
+      {
+        "era": "seal",
+        "label": "Seal (~220 BCE)",
+        "note": "Standardized curves under the Qin dynasty; left and right components lock into balance.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M20,28 H42 V72 H20 Z M20,50 H42 M58,24 V76 M58,24 H76 V76 M58,44 H76 M58,60 H76"
+      },
+      {
+        "era": "modern",
+        "label": "Modern",
+        "note": "Crisp geometric balance of sun (日) on the left and moon (月) on the right.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M18,24 H40 V74 H18 Z M18,48 H40 M56,22 V78 M56,22 H78 V78 M56,42 H78 M56,58 H78"
+      }
+    ],
+    "related": ["日", "月", "旦"],
+    "poemEcho": {
+      "chinese": "举头望明月",
+      "english": "Raise my head, I watch the bright moon.",
+      "author": "Li Bai · Tang Dynasty"
+    },
+    "tattooNote": "Universal positive meaning (brightness, clarity, tomorrow). Safe and timeless as a single character.",
+    "artwork": {
+      "imageName": null,
+      "visualConcept": "Warm morning sun glowing beside a thin crescent moon over quiet ink mountains, forming the left-right balance of 明.",
+      "generationPrompt": "Minimalist East Asian ink and warm rice-paper illustration combining a golden sun disc on the left and a pale crescent moon on the right, subtle silhouette echoing the Chinese character 明, calm editorial aesthetic, no text"
+    }
+  },
+  {
+    "id": "xiu",
+    "hanzi": "休",
+    "traditional": "休",
+    "pinyin": "xiū",
+    "meaning": "Rest · Pause",
+    "category": "human",
+    "formula": [
+      { "hanzi": "亻", "meaning": "Person" },
+      { "hanzi": "木", "meaning": "Tree" }
+    ],
+    "insight": "A traveler leaning against the shade of a tree. In ancient China, rest wasn't idleness — it was returning to shelter beneath living wood.",
+    "stages": [
+      {
+        "era": "oracle",
+        "label": "Oracle Bone (~1200 BCE)",
+        "note": "A standing human figure beside a branching tree with roots below.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M30,26 V68 M30,36 L18,50 M66,22 V78 M66,38 L48,26 M66,38 L84,26 M66,62 L50,76 M66,62 L82,76"
+      },
+      {
+        "era": "bronze",
+        "label": "Bronze (~800 BCE)",
+        "note": "The person narrows to the left radical; the tree stands tall on the right.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M34,22 L18,48 M28,36 V76 M64,20 V80 M44,44 H84 M64,44 L46,74 M64,44 L82,74"
+      },
+      {
+        "era": "seal",
+        "label": "Seal (~220 BCE)",
+        "note": "Fluid symmetry between the upright person and balanced branches.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M34,20 L18,48 M28,36 V78 M64,18 V82 M44,42 H84 M64,42 C56,56 48,68 42,76 M64,42 C72,56 80,68 86,76"
+      },
+      {
+        "era": "modern",
+        "label": "Modern",
+        "note": "Person radical (亻) + Tree (木) — one of the clearest visual stories in Chinese.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M36,18 L16,52 M28,38 V82 M64,18 V82 M42,42 H86 M64,42 L42,76 M64,42 L86,76"
+      }
+    ],
+    "related": ["人", "木", "林", "森"],
+    "poemEcho": {
+      "chinese": "行到水穷处，坐看云起时",
+      "english": "Walk until the water ends; sit and watch the clouds rise.",
+      "author": "Wang Wei · Tang Dynasty"
+    },
+    "tattooNote": "Carries a calm, mindful sense of stillness and pause. Also means 'to retire/cease' in compounds — standalone 休 reads clearly as rest.",
+    "artwork": {
+      "imageName": null,
+      "visualConcept": "A solitary traveler resting against the trunk of a pine tree, posture and branches subtly echoing the strokes of 休.",
+      "generationPrompt": "Minimalist ink wash illustration on warm paper: a quiet human figure leaning against a tall tree trunk, tree branches and human silhouette subtly forming the Chinese character 休, serene atmosphere, negative space, no text"
+    }
+  },
+  {
+    "id": "yue",
+    "hanzi": "月",
+    "traditional": "月",
+    "pinyin": "yuè",
+    "meaning": "Moon · Month",
+    "category": "nature",
+    "formula": [
+      { "hanzi": "月", "meaning": "Crescent Moon" }
+    ],
+    "insight": "A direct drawing of the crescent moon — never drawn as a full circle, so it would not be confused with the sun (日).",
+    "stages": [
+      {
+        "era": "oracle",
+        "label": "Oracle Bone (~1200 BCE)",
+        "note": "A slender crescent carved into tortoise shell, with a single inner mark.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M64,18 C36,30 36,70 64,82 C74,66 74,34 64,18 Z M48,50 H64"
+      },
+      {
+        "era": "bronze",
+        "label": "Bronze (~800 BCE)",
+        "note": "Two horizontal strokes appear inside the crescent.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M40,22 V78 M40,22 C66,22 72,46 68,78 M40,44 H68 M40,60 H68"
+      },
+      {
+        "era": "seal",
+        "label": "Seal (~220 BCE)",
+        "note": "Elongated vertical curve preparing the transition to brush script.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M36,20 C34,50 32,68 26,80 M36,20 H68 V80 M36,42 H68 M36,58 H68"
+      },
+      {
+        "era": "modern",
+        "label": "Modern",
+        "note": "Retains the slanted left leg and two inner strokes of the crescent.",
+        "svgViewBox": "0 0 100 100",
+        "svgPath": "M36,20 C36,52 32,68 24,82 M36,20 H70 V82 M36,42 H70 M36,58 H70"
+      }
+    ],
+    "related": ["明", "夕", "望"],
+    "poemEcho": {
+      "chinese": "海上生明月，天涯共此时",
+      "english": "Over the sea the bright moon rises; far apart, we share this moment.",
+      "author": "Zhang Jiuling · Tang Dynasty"
+    },
+    "tattooNote": "Classic poetic symbol of longing, cycles, and quiet companionship across distance.",
+    "artwork": {
+      "imageName": null,
+      "visualConcept": "A slender crescent moon reflected on dark still water, curving like the ancient oracle bone glyph 月.",
+      "generationPrompt": "Minimalist nocturnal ink illustration: a delicate crescent moon over dark quiet water, its reflection subtly echoing the vertical curve of the Chinese character 月, muted indigo and silver tones, no text"
+    }
+  }
+]
