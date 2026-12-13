@@ -21,28 +21,28 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Deeplog
+        run: brew install xcodegen
 
       - name: Set up App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: |
         working-directory: Deeplog
+        run: |
           mkdir -p ~/private_keys
           printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
       - name: Generate project
-        run: xcodegen generate --spec project.yml
         working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
 
       - name: Archive (no export)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           xcodebuild archive \
             -project Deeplog.xcodeproj \
@@ -58,8 +58,8 @@ jobs:
             | tail -60
 
       - name: Verify appex + provisioning inside archive
-        run: |
         working-directory: Deeplog
+        run: |
           set -euo pipefail
           APP="build/Deeplog.xcarchive/Products/Applications/DeeplogApp.app"
           APPEX="$APP/PlugIns/DeeplogWidget.appex"

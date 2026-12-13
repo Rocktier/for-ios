@@ -42,15 +42,15 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: RealWuhan
+        run: brew install xcodegen
 
       - name: Set up App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           mkdir -p "$HOME/private_keys"
           printf '%s' "$ASC_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
@@ -63,8 +63,8 @@ jobs:
         env:
           ASC_CERT_P12: ${{ secrets.ASC_CERT_P12 }}
           ASC_CERT_PASSWORD: ${{ secrets.ASC_CERT_PASSWORD }}
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
           KEYCHAIN_PASS=$(uuidgen)
@@ -79,14 +79,14 @@ jobs:
           security find-identity -v -p codesigning "$KEYCHAIN"
 
       - name: Generate project
-        run: xcodegen generate --spec project.yml
         working-directory: RealWuhan
+        run: xcodegen generate --spec project.yml
 
       - name: Build Release app
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           # `xcodebuild archive` with signing disabled drops the asset catalog
           # from the bundle, so ASC rejects the export for a missing app icon.
@@ -108,8 +108,8 @@ jobs:
       - name: Package xcarchive
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           APP=build/dd/Build/Products/Release-iphoneos/RealWuhan.app
           test -f "$APP/Assets.car"
@@ -147,8 +147,8 @@ jobs:
           plutil -lint build/RealWuhan.xcarchive/Info.plist
 
       - name: Assert no debug hooks in release binary
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           BIN=build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app/RealWuhan
           if [ ! -f "$BIN" ]; then
@@ -163,8 +163,8 @@ jobs:
           echo "Release binary contains no -UITest hooks"
 
       - name: Inspect archive
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           APP=build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app
           echo "--- build settings"
@@ -182,8 +182,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_TEAM_ID: ${{ secrets.ASC_TEAM_ID }}
-        run: |
         working-directory: RealWuhan
+        run: |
           set -euo pipefail
           mkdir -p build
           cat > build/exportOptions.plist << 'EOF'
@@ -217,8 +217,8 @@ jobs:
 
       - name: Inspect export result
         if: always()
-        run: |
         working-directory: RealWuhan
+        run: |
           set -uo pipefail
           APP=build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app
           echo "--- archive assets"
@@ -237,8 +237,8 @@ jobs:
 
       - name: Report the exported IPA
         if: always()
-        run: |
         working-directory: RealWuhan
+        run: |
           set -uo pipefail
           FOUND=$(find build -name '*.ipa' -print -quit)
           echo "IPA=${FOUND:-<uploaded directly, no local copy>}"

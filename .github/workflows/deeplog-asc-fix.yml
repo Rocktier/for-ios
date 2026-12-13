@@ -21,8 +21,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: |
         working-directory: Deeplog
+        run: |
           mkdir -p ~/private_keys
           printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
           python3 - << 'PYEOF'
@@ -60,8 +60,8 @@ jobs:
       - name: Run ASC API fixes
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-        run: |
         working-directory: Deeplog
+        run: |
           python3 - << 'PYEOF'
           import json, urllib.request, urllib.error, os
 

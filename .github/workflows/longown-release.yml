@@ -26,21 +26,21 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Longown
+        run: brew install xcodegen
 
       - name: Set up App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: |
         working-directory: Longown
+        run: |
           mkdir -p ~/private_keys
           printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
       - name: Generate project
-        run: xcodegen generate --spec project.yml
         working-directory: Longown
+        run: xcodegen generate --spec project.yml
 
       # 全新 runner 的 keychain 里没有开发证书私钥，archive 时 Xcode 会自动新建一张
       # displayName = `Created via API` 的 DEVELOPMENT 证书。Apple 对这类证书有配额上限，
@@ -54,16 +54,16 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: python3 scripts/prune_api_dev_certs.py --apply
         working-directory: Longown
+        run: python3 scripts/prune_api_dev_certs.py --apply
 
       - name: Archive
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           BUILD_NUMBER: ${{ github.event.inputs.build_number }}
-        run: |
         working-directory: Longown
+        run: |
           set -o pipefail
           xcodebuild archive \
             -project Longown.xcodeproj \
@@ -83,8 +83,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_TEAM_ID: ${{ secrets.ASC_TEAM_ID }}
-        run: |
         working-directory: Longown
+        run: |
           set -o pipefail
           mkdir -p build
           cat > build/exportOptions.plist << 'EOF'
@@ -116,8 +116,8 @@ jobs:
 
       - name: Locate ipa
         if: always()
-        run: |
         working-directory: Longown
+        run: |
           ls -la build/
 
       - name: Upload ipa artifact

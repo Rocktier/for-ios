@@ -25,28 +25,28 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Deeplog
+        run: brew install xcodegen
 
       - name: Check localization tables match the catalog
         # Localizations/*.lproj/Localizable.strings 由 Resources/Localizable.xcstrings 生成。
         # 改了源目录忘记重新生成，包里就会缺译文，而这种漏翻在编译期是绿的。
-        run: python3 scripts/sync_localizations.py --check
         working-directory: Deeplog
+        run: python3 scripts/sync_localizations.py --check
 
       - name: Run pure-Swift unit tests (Core + Data)
-        run: |
         working-directory: Deeplog
+        run: |
           swift run --package-path Packages/DeeplogCore CoreTests
           swift run --package-path Packages/DeeplogData DataTests
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
         working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
 
       - name: Build iOS app (simulator, no signing)
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           xcodebuild build \
             -project Deeplog.xcodeproj \
@@ -64,23 +64,23 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Deeplog
+        run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
         working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
 
       - name: Create iOS simulator
-        run: scripts/prepare-ci-simulator.sh latest ci-iphone "iPhone 17 Pro Max" boot
         working-directory: Deeplog
+        run: scripts/prepare-ci-simulator.sh latest ci-iphone "iPhone 17 Pro Max" boot
 
       - name: Run UI screenshot walkthrough
         env:
           # 留空 = 英文 18 屏；填语言码 = 只跑多语言裁切走查（Card 2）
           SHOT_LANG: ${{ inputs.screenshot_language }}
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           # TEST_RUNNER_ 前缀变量必须作为环境变量放在命令前，
           # 写在 xcodebuild 参数尾部会被当作构建设置（已踩坑）
@@ -102,8 +102,8 @@ jobs:
       # 之前这两步没写 if: always()，失败时一张都不上传。
       - name: Collect screenshots
         if: always()
-        run: |
         working-directory: Deeplog
+        run: |
           mkdir -p screenshots
           # 兜底：若前缀转发失效，测试会回写到默认目录 /tmp/deeplog-shots
           [ -d /tmp/deeplog-shots ] && cp -R /tmp/deeplog-shots/. screenshots/ || true
@@ -138,23 +138,23 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Deeplog
+        run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
         working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
 
       - name: Create iOS simulator
-        run: scripts/prepare-ci-simulator.sh latest ci-storekit "iPhone 17 Pro Max" boot
         working-directory: Deeplog
+        run: scripts/prepare-ci-simulator.sh latest ci-storekit "iPhone 17 Pro Max" boot
 
       - name: Run StoreKit entitlement tests
         # 25 而不是 15：1.2 之后这里多了三尺寸组件的 ImageRenderer 渲染，
         # 编译 + 出图比纯逻辑用例慢；15 分钟只剩两分钟余量，容易误杀。
         timeout-minutes: 25
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           # 断言的是 StoreManager 的判定逻辑（交易→解锁 / 无交易+过期→锁定 / 重装恢复），
           # 不驱动 product.purchase() 与 AppStore.sync() 的系统弹框——那两个在
@@ -177,8 +177,8 @@ jobs:
         # 会挂住（run 46588348498 实测），归真机沙盒验。判定口径见
         # Sources/DeeplogUITests/PaywallTapUITests.swift 的头注。
         timeout-minutes: 20
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           xcodebuild test \
             -project Deeplog.xcodeproj \
@@ -196,8 +196,8 @@ jobs:
         # 组件三尺寸的 PNG 是 XCTAttachment，躺在 xcresult 里。导出来才能真看。
         # always()：测试红了更需要看图判断是布局问题还是断言问题。
         if: always()
-        run: scripts/export-widget-pngs.sh TestResults.xcresult widget-pngs
         working-directory: Deeplog
+        run: scripts/export-widget-pngs.sh TestResults.xcresult widget-pngs
 
       - name: Upload widget renders
         if: always()
@@ -230,12 +230,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Deeplog
+        run: brew install xcodegen
 
       - name: Compile widget extension (simulator, no signing)
-        run: scripts/verify-widget-compile.sh
         working-directory: Deeplog
+        run: scripts/verify-widget-compile.sh
 
   storekit-live:
     # 「StoreKit 真给不给」这一层，用**真实** StoreKit 测试会话验，不需要真机/沙盒账号。
@@ -251,13 +251,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Deeplog
+        run: brew install xcodegen
 
       - name: Ensure iOS 18.6 simulator runtime
         timeout-minutes: 40
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           if xcrun simctl list runtimes | grep -q "iOS 18.6"; then
             echo "iOS 18.6 runtime already present"
@@ -266,17 +266,17 @@ jobs:
           xcodebuild -downloadPlatform iOS -buildVersion 18.6
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
         working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
 
       - name: Prepare iOS 18.6 simulator (no-boot)
-        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" no-boot
         working-directory: Deeplog
+        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" no-boot
 
       - name: Build live StoreKit tests
         timeout-minutes: 25
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           xcodebuild build-for-testing \
             -project Deeplog.xcodeproj \
@@ -286,13 +286,13 @@ jobs:
 
       - name: Boot iOS 18.6 simulator
         timeout-minutes: 25
-        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" boot
         working-directory: Deeplog
+        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" boot
 
       - name: Run live StoreKit tests
         timeout-minutes: 25
-        run: |
         working-directory: Deeplog
+        run: |
           set -o pipefail
           xcodebuild test-without-building \
             -project Deeplog.xcodeproj \

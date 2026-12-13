@@ -21,28 +21,28 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
         working-directory: Longown
+        run: brew install xcodegen
 
       - name: Set up App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: |
         working-directory: Longown
+        run: |
           mkdir -p ~/private_keys
           printf '%s' "$ASC_PRIVATE_KEY" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
       - name: Generate project
-        run: xcodegen generate --spec project.yml
         working-directory: Longown
+        run: xcodegen generate --spec project.yml
 
       - name: Archive (no export)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
         working-directory: Longown
+        run: |
           set -o pipefail
           xcodebuild archive \
             -project Longown.xcodeproj \
@@ -58,8 +58,8 @@ jobs:
             | tail -60
 
       - name: Verify appex + provisioning inside archive
-        run: |
         working-directory: Longown
+        run: |
           set -euo pipefail
           APP="build/Longown.xcarchive/Products/Applications/LongownApp.app"
           APPEX="$APP/PlugIns/LongownWidget.appex"
