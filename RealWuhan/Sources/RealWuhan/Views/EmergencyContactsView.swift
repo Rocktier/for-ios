@@ -15,7 +15,7 @@ let EmergencyContacts: [EmergencyContact] = [
     EmergencyContact(id: "wuhan-central", name: "Wuhan Central Hospital", phone: "027-82211555", address: "39 Shengli St, Jiang'an District", icon: "building.2.fill"),
     EmergencyContact(id: "tongji", name: "Tongji Hospital", phone: "027-83663666", address: "1095 Jiefang Ave, Qiaokou District", icon: "building.2.fill"),
     EmergencyContact(id: "zhongnan", name: "Zhongnan Hospital", phone: "027-67812999", address: "169 Donghu Rd, Wuchang District", icon: "building.2.fill"),
-    EmergencyContact(id: "us-consulate", name: "US Consulate Wuhan", phone: "027-85557744", address: "Jianghan District (service suspended, call Beijing)", icon: "building.columns.fill"),
+    EmergencyContact(id: "us-consulate", name: "US Embassy Beijing", phone: "010-8531-3000", address: "Wuhan consulate suspended — call Beijing for consular help", icon: "building.columns.fill"),
     EmergencyContact(id: "uk-consulate", name: "UK Consulate Wuhan", phone: "027-82701234", address: "66 Yanjiang Ave, Jiang'an District", icon: "building.columns.fill"),
     EmergencyContact(id: "france-consulate", name: "France Consulate Wuhan", phone: "027-65797900", address: "Xinhua Road, Jianghan District", icon: "building.columns.fill"),
     EmergencyContact(id: "pharmacy-chain", name: "Lianhua Pharmacy (24h)", phone: "027-82831234", address: "Multiple locations", icon: "pill.fill"),

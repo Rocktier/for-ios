@@ -24,7 +24,7 @@ final class PhrasebookViewModel: ObservableObject {
     func load() {
         isLoading = true
         errorMessage = nil
-        guard let url = Bundle.main.url(forResource: "phrases", withExtension: "json", subdirectory: "content/v2026.08.08") else {
+        guard let url = ContentClient.shared.latestBundledContentURL(for: "phrases") else {
             errorMessage = "Phrasebook not available."
             isLoading = false
             return

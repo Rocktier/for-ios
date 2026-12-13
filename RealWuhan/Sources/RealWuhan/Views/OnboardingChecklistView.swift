@@ -24,7 +24,7 @@ struct OnboardingChecklistView: View {
             icon: "creditcard",
             title: "Link a foreign card",
             detail: "Alipay and WeChat Pay accept Visa and Mastercard. Set this up before you fly.",
-            anchor: "currency"
+            anchor: "internet"
         ),
         Item(
             icon: "antenna.radiowaves.left.and.right",

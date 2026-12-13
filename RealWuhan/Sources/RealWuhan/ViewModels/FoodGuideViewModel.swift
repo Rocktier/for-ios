@@ -9,7 +9,7 @@ final class FoodGuideViewModel: ObservableObject {
     func load() {
         isLoading = true
         errorMessage = nil
-        guard let url = Bundle.main.url(forResource: "food-guide", withExtension: "json", subdirectory: "content/v2026.08.08") else {
+        guard let url = ContentClient.shared.latestBundledContentURL(for: "food-guide") else {
             errorMessage = "Food guide not available."
             isLoading = false
             return

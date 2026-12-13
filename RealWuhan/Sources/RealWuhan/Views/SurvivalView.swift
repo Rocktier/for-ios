@@ -409,7 +409,7 @@ struct SurvivalView: View {
                 spacing: DesignSystem.Space.sm
             ) {
                 scenarioTile("Arrival & SIM", icon: "wifi", anchor: "internet", proxy: proxy)
-                scenarioTile("Pay & Money", icon: "creditcard", anchor: "currency", proxy: proxy)
+                scenarioTile("Pay & Money", icon: "creditcard", anchor: "internet", proxy: proxy)
                 scenarioTile("Metro & Taxi", icon: "tram.fill", anchor: "metro", proxy: proxy)
                 scenarioTile("Emergency & SOS", icon: "sos", anchor: "emergency", proxy: proxy)
             }
@@ -1068,7 +1068,7 @@ struct SurvivalView: View {
     private func errorView(error: String) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             HStack(spacing: DesignSystem.Space.xs) {
-                Image(systemName: "wifi.exclamationmark")
+                Image(systemName: "exclamationmark.triangle")
                     .foregroundStyle(DesignSystem.warmRed)
                 Text(error)
                     .font(DesignSystem.Typeface.subheadline)

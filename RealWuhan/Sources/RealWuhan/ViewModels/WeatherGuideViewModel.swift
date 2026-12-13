@@ -10,7 +10,7 @@ final class WeatherGuideViewModel: ObservableObject {
     func load() {
         isLoading = true
         errorMessage = nil
-        guard let url = Bundle.main.url(forResource: "weather-guide", withExtension: "json", subdirectory: "content/v2026.08.08") else {
+        guard let url = ContentClient.shared.latestBundledContentURL(for: "weather-guide") else {
             errorMessage = "Weather guide not available."
             isLoading = false
             return

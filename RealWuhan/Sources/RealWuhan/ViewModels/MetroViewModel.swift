@@ -40,7 +40,7 @@ final class MetroViewModel: ObservableObject {
     func load() {
         isLoading = true
         errorMessage = nil
-        guard let url = Bundle.main.url(forResource: "metro", withExtension: "json", subdirectory: "content/v2026.08.08") else {
+        guard let url = ContentClient.shared.latestBundledContentURL(for: "metro") else {
             errorMessage = "Metro data not available."
             isLoading = false
             return

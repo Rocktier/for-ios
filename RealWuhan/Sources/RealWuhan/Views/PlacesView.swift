@@ -405,7 +405,7 @@ struct PlacesView: View {
     private func errorView(error: String) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             HStack(spacing: DesignSystem.Space.xs) {
-                Image(systemName: "wifi.exclamationmark")
+                Image(systemName: "exclamationmark.triangle")
                     .foregroundStyle(DesignSystem.warmRed)
                 Text(error)
                     .font(DesignSystem.Typeface.subheadline)

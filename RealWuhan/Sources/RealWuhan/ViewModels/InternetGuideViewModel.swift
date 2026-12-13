@@ -9,7 +9,7 @@ final class InternetGuideViewModel: ObservableObject {
     func load() {
         isLoading = true
         errorMessage = nil
-        guard let url = Bundle.main.url(forResource: "internet-guide", withExtension: "json", subdirectory: "content/v2026.08.08") else {
+        guard let url = ContentClient.shared.latestBundledContentURL(for: "internet-guide") else {
             errorMessage = "Internet guide not available."
             isLoading = false
             return
