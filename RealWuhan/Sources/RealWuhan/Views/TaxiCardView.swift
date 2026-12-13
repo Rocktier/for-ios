@@ -11,6 +11,8 @@ struct TaxiCardView: View {
     let place: Place
     @Environment(\.dismiss) private var dismiss
     @StateObject private var speaker = SpeechSpeaker()
+    @State private var copied = false
+    @State private var previousBrightness: CGFloat?
 
     private var chineseName: String { place.nameZh?.isEmpty == false ? place.nameZh! : place.name }
     private var copyText: String {
@@ -76,9 +78,27 @@ struct TaxiCardView: View {
 
                 Spacer(minLength: 0)
 
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(["请打表", "请不要绕路", "请靠边停车", "可以扫码支付"], id: \.self) { phrase in
+                            Button {
+                                speaker.speak(phrase)
+                            } label: {
+                                Text(phrase)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 10)
+                                    .background(Capsule().fill(.white.opacity(0.12)))
+                                    .foregroundStyle(.white)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+
                 HStack(spacing: DesignSystem.Space.sm) {
                     Button {
-                        speaker.speak(chineseName)
+                        speaker.speak([chineseName, place.address].filter { !$0.isEmpty }.joined(separator: "，"))
                     } label: {
                         Label("Speak", systemImage: "speaker.wave.2.fill")
                             .font(DesignSystem.Typeface.headline)
@@ -94,8 +114,13 @@ struct TaxiCardView: View {
                         UIPasteboard.general.string = copyText
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         #endif
+                        copied = true
+                        Task {
+                            try? await Task.sleep(nanoseconds: 1_500_000_000)
+                            copied = false
+                        }
                     } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
+                        Label(copied ? "Copied ✓" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
                             .font(DesignSystem.Typeface.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
@@ -107,6 +132,17 @@ struct TaxiCardView: View {
             }
             .padding(DesignSystem.Space.lg)
             .padding(.vertical, DesignSystem.Space.md)
+        }
+        .onAppear {
+            #if canImport(UIKit)
+            previousBrightness = UIScreen.main.brightness
+            UIScreen.main.brightness = 1.0
+            #endif
+        }
+        .onDisappear {
+            #if canImport(UIKit)
+            if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+            #endif
         }
     }
 }

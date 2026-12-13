@@ -62,6 +62,7 @@ struct SurvivalView: View {
     @StateObject private var viewModel = SurvivalViewModel()
     @StateObject private var metroVM = MetroViewModel()
     @StateObject private var phraseVM = PhrasebookViewModel()
+    @State private var fullScreenPhrase: Phrase?
     @StateObject private var favStore = FavoritesStore.shared
     @StateObject private var internetVM = InternetGuideViewModel()
     @StateObject private var foodVM = FoodGuideViewModel()
@@ -601,32 +602,48 @@ struct SurvivalView: View {
         let phrases = phraseVM.phrases.filter { $0.category == category.id }
         List {
             ForEach(phrases) { phrase in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(phrase.english)
-                        .font(DesignSystem.Typeface.subheadline.weight(.medium))
-                        .foregroundStyle(DesignSystem.textPrimary)
-                    HStack(spacing: 8) {
-                        Text(phrase.chinese)
-                            .font(DesignSystem.Typeface.subheadline)
-                            .foregroundStyle(DesignSystem.textSecondary)
-                        Text(phrase.pinyin)
-                            .font(DesignSystem.Typeface.caption)
-                            .foregroundStyle(DesignSystem.textTertiary)
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(phrase.english)
+                            .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                            .foregroundStyle(DesignSystem.textPrimary)
+                        HStack(spacing: 8) {
+                            Text(phrase.chinese)
+                                .font(DesignSystem.Typeface.subheadline)
+                                .foregroundStyle(DesignSystem.textSecondary)
+                            Text(phrase.pinyin)
+                                .font(DesignSystem.Typeface.caption)
+                                .foregroundStyle(DesignSystem.textTertiary)
+                        }
                     }
-                }
-                .padding(.vertical, 4)
-                .swipeActions {
+                    Spacer(minLength: 8)
                     Button {
                         phraseVM.speak(phrase)
                     } label: {
-                        Label("Speak", systemImage: "speaker.wave.2.fill")
+                        Image(systemName: "speaker.wave.2.fill")
+                            .frame(width: 44, height: 44)
                     }
-                    .tint(DesignSystem.accent)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(DesignSystem.accent)
+                    .accessibilityLabel("Speak")
+                    Button {
+                        fullScreenPhrase = phrase
+                    } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(DesignSystem.textSecondary)
+                    .accessibilityLabel("Show full screen")
                 }
+                .padding(.vertical, 4)
             }
         }
         .listStyle(.insetGrouped)
         .navigationTitle(category.name)
+        .sheet(item: $fullScreenPhrase) { phrase in
+            PhraseFullScreenCard(phrase: phrase) { phraseVM.speak($0) }
+        }
     }
 
     // MARK: - Internet Guide section
@@ -1123,6 +1140,58 @@ struct SurvivalView: View {
         case "Medium": return DesignSystem.warmRed
         case "Spicy": return .red
         default: return DesignSystem.textSecondary
+        }
+    }
+}
+
+
+/// Full-screen Chinese phrase card for showing to a driver/waiter.
+private struct PhraseFullScreenCard: View {
+    let phrase: Phrase
+    let onSpeak: (Phrase) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 24) {
+                HStack {
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer()
+                Text(phrase.chinese)
+                    .font(.system(size: 64, weight: .bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.4)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(phrase.pinyin)
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.65))
+                Text(phrase.english)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.5))
+                Spacer()
+                Button {
+                    onSpeak(phrase)
+                } label: {
+                    Label("Speak", systemImage: "speaker.wave.2.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(Capsule().fill(.white))
+                        .foregroundStyle(.black)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(24)
         }
     }
 }
