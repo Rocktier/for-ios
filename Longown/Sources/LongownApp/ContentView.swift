@@ -49,14 +49,28 @@ struct ContentView: View {
                                 currencyCode: model.currencyCode,
                                 photos: model.photos,
                                 initialTemplate: template,
+                                initialItemId: model.selectedItem?.id,
                                 onExport: { model.saveShareImage($0) },
                                 onClose: { model.shareTemplate = nil }
                             )
                         }
                         .applyTheme(theme)
-                        .sheet(item: $model.shareFile) {
-                            ShareLink(item: $0.url)
+                        .sheet(item: $model.shareFile) { file in
+                            #if os(iOS)
+                            ActivityShareSheet(items: [file.url])
+                                .ignoresSafeArea()
                                 .applyTheme(theme)
+                            #else
+                            NavigationStack {
+                                ShareLink(item: file.url)
+                                    .toolbar {
+                                        ToolbarItem(placement: .confirmationAction) {
+                                            Button(String(localized: "Close")) { model.shareFile = nil }
+                                        }
+                                    }
+                            }
+                            .applyTheme(theme)
+                            #endif
                         }
                     }
                     .alert(String(localized: "Sold Price"), isPresented: Binding(
@@ -74,9 +88,22 @@ struct ContentView: View {
                         Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
                     }
             }
-            .sheet(item: $model.exportFile) {
-                ShareLink(item: $0.url)
+            .sheet(item: $model.exportFile) { file in
+                #if os(iOS)
+                ActivityShareSheet(items: [file.url])
+                    .ignoresSafeArea()
                     .applyTheme(theme)
+                #else
+                NavigationStack {
+                    ShareLink(item: file.url)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(String(localized: "Close")) { model.exportFile = nil }
+                            }
+                        }
+                }
+                .applyTheme(theme)
+                #endif
             }
     }
 
@@ -246,3 +273,16 @@ struct ContentView: View {
             }
     }
 }
+
+#if os(iOS)
+/// 直接唤起系统原生分享面板（自带关闭与存图/存文件能力），避免弹出只有孤立 ShareLink 的空白页。
+private struct ActivityShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+#endif

@@ -117,7 +117,7 @@ public final class StoreManager {
         }
     }
 
-    private func fetchProduct(timeoutSeconds: UInt64 = 6) async -> Product? {
+    private func fetchProduct(timeoutSeconds: UInt64 = 10) async -> Product? {
         let id = Self.productID
         return await withHardTimeout(seconds: timeoutSeconds, fallback: nil) {
             try? await Product.products(for: [id]).first

@@ -18,6 +18,7 @@ public struct ItemDetailView: View {
     private let onClose: (() -> Void)?
 
     @State private var feedbackTick = 0
+    @State private var simulatedResale = 0.0
 
     public init(
         item: OwnedItem,
@@ -62,14 +63,14 @@ public struct ItemDetailView: View {
 
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
-                        CostRateText(rate: rate, currencyCode: currencyCode, unit: unitLabel, size: 34)
+                        CostRateText(rate: rate, currencyCode: item.currencyCode, unit: unitLabel, size: 34)
                         HStack(spacing: 20) {
                             StatBlock(
                                 value: "\(days)",
                                 label: String(localized: "Days Held")
                             )
                             StatBlock(
-                                value: CurrencyFormat.string(OwnershipEngine.netCost(of: item), code: currencyCode),
+                                value: CurrencyFormat.string(OwnershipEngine.netCost(of: item), code: item.currencyCode),
                                 label: String(localized: "Net Cost")
                             )
                         }
@@ -81,10 +82,14 @@ public struct ItemDetailView: View {
                     CardSurface {
                         VStack(alignment: .leading, spacing: 10) {
                             SectionTitle(String(localized: "Cost Decay"))
-                            CostDecayChart(item: item, currencyCode: currencyCode)
+                            CostDecayChart(item: item, currencyCode: item.currencyCode)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                }
+
+                if item.status == .active && item.price > 0 {
+                    resaleSimulatorCard
                 }
 
                 CardSurface {
@@ -131,21 +136,15 @@ public struct ItemDetailView: View {
                 }
 
                 if item.status == .active {
-                    HStack(spacing: 12) {
-                        Button { onRetire() } label: {
-                            Label(String(localized: "Mark Retired"), systemImage: "archivebox")
-                                .frame(maxWidth: .infinity)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            retireButton
+                            soldButton
                         }
-                        .buttonStyle(.bordered)
-                        .tint(theme.accent)
-                        .accessibilityIdentifier("detail.retire")
-                        Button { onSold() } label: {
-                            Label(String(localized: "Mark Sold"), systemImage: "dollarsign.circle")
-                                .frame(maxWidth: .infinity)
+                        VStack(spacing: 10) {
+                            retireButton
+                            soldButton
                         }
-                        .buttonStyle(.bordered)
-                        .tint(theme.accent)
-                        .accessibilityIdentifier("detail.sold")
                     }
                 }
 
@@ -289,6 +288,53 @@ public struct ItemDetailView: View {
         case .expiringSoon: return String(format: NSLocalizedString("%lld days left — expiring soon", comment: ""), remaining)
         case .active: return String(format: NSLocalizedString("%lld days left", comment: ""), remaining)
         case .none: return String(localized: "No warranty date")
+        }
+    }
+
+    private var retireButton: some View {
+        Button { onRetire() } label: {
+            Label(String(localized: "Mark Retired"), systemImage: "archivebox")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(theme.accent)
+        .accessibilityIdentifier("detail.retire")
+    }
+
+    private var soldButton: some View {
+        Button { onSold() } label: {
+            Label(String(localized: "Mark Sold"), systemImage: "dollarsign.circle")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(theme.accent)
+        .accessibilityIdentifier("detail.sold")
+    }
+
+    private var resaleSimulatorCard: some View {
+        let simulatedRate = OwnershipEngine.simulatedNetDailyCost(of: item, estimatedResale: simulatedResale)
+        let simulatedNet = max(0, item.price - simulatedResale)
+        return CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(String(localized: "Resale"))
+                    Spacer()
+                    Text(CurrencyFormat.string(simulatedResale, code: item.currencyCode))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                }
+                Slider(value: $simulatedResale, in: 0...max(1, item.price))
+                    .tint(theme.accent)
+                HStack {
+                    CostRateText(rate: simulatedRate, currencyCode: item.currencyCode, unit: unitLabel, size: 24)
+                    Spacer()
+                    Text(CurrencyFormat.string(simulatedNet, code: item.currencyCode))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

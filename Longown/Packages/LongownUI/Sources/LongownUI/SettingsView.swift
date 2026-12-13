@@ -61,6 +61,25 @@ public struct SettingsView: View {
                     )) {
                         ForEach(Self.currencies, id: \.self) { Text($0).tag($0) }
                     }
+                    #if os(iOS)
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        HStack {
+                            Text(String(localized: "Language"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English")
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "arrow.up.forward")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.language")
+                    #endif
                 } header: {
                     SectionTitle(String(localized: "Appearance"))
                 }

@@ -93,4 +93,18 @@ public enum OwnershipEngine {
         let yesterdayBurn = summary(of: items, at: yesterday, calendar: calendar).dailyBurn
         return max(0, yesterdayBurn - todayBurn)
     }
+
+    /// 模拟若按 estimatedResale 立即转手后的净日均/单次成本，不修改原物品状态。
+    public static func simulatedNetDailyCost(
+        of item: OwnedItem,
+        estimatedResale: Double,
+        at now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> Double {
+        let net = max(0, item.price - max(0, estimatedResale))
+        let divisor = item.trackingMode == .perUse
+            ? Double(max(1, item.usageCount))
+            : Double(daysHeld(of: item, at: now, calendar: calendar))
+        return net / divisor
+    }
 }
