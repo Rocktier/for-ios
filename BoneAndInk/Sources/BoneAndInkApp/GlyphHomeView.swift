@@ -1,5 +1,6 @@
 import SwiftUI
 import BoneAndInkCore
+import BoneAndInkData
 import BoneAndInkUI
 
 struct GlyphHomeView: View {
