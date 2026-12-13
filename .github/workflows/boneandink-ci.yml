@@ -1,0 +1,39 @@
+name: BoneAndInk CI
+
+# Phase 1 = 纯 SwiftPM 三层包（无 Xcode 工程），Core/Data 测试与 UI 编译
+# 在 ubuntu runner 上即可全绿（私有仓 macOS 分钟数 30 倍计费，能省则省）。
+# 数据包完整性（80 字合同）在 DataTests 里执行——坏一处，红一片。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'BoneAndInk/**'
+      - '.github/workflows/boneandink-ci.yml'
+  pull_request:
+    paths:
+      - 'BoneAndInk/**'
+      - '.github/workflows/boneandink-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Swift toolchain
+        run: swift --version
+
+      - name: Run Core tests (aggregation / daily glyph / era ordering)
+        working-directory: BoneAndInk
+        run: swift run --package-path Packages/BoneAndInkCore CoreTests
+
+      - name: Run Data tests (80-character catalog contract)
+        working-directory: BoneAndInk
+        run: swift run --package-path Packages/BoneAndInkData DataTests
+
+      - name: Build UI package (tokens compile)
+        working-directory: BoneAndInk
+        run: swift build --package-path Packages/BoneAndInkUI
