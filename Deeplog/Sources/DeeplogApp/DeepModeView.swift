@@ -86,6 +86,7 @@ struct DeepModeView: View {
             EndSheetView()
                 .applyTheme(theme)
         }
+        }
     }
 
     /// 倒计时态：进度环（elapsed/planned）+ 剩余时间 + focus 行。
@@ -351,6 +352,7 @@ struct DeepModeCompletionView: View {
                 milestoneLine: data.milestoneLine
             )
             .applyTheme(theme)
+        }
         }
     }
 
