@@ -85,6 +85,7 @@ struct ProjectDetailView: View {
         }
         .sheet(isPresented: $showManual) {
             ManualSessionSheet(project: project)
+                .applyTheme(theme)
         }
         .sheet(isPresented: $showShare) {
             SharePosterSheet(
@@ -95,12 +96,15 @@ struct ProjectDetailView: View {
                 focusLine: posterFocusLine,
                 dateText: Format.posterStamp(Date())
             )
+            .applyTheme(theme)
         }
         .sheet(isPresented: $showEdit) {
             EditProjectSheet(project: project)
+                .applyTheme(theme)
         }
         .sheet(item: $editingSession) { session in
             EditSessionSheet(session: session)
+                .applyTheme(theme)
         }
         .confirmationDialog(
             "Delete this session?",

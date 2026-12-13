@@ -100,12 +100,12 @@ final class StoreManager {
             }
         }
         if loadProduct {
-            product = await fetchProduct(timeoutSeconds: 6)
+            product = await fetchProduct(timeoutSeconds: 10)
         }
     }
 
     /// 硬超时拉取商品：保证在 PaywallTapUITests 15 秒反馈窗内必定返回（不因底层 XPC 挂死拖垮）。
-    private func fetchProduct(timeoutSeconds: UInt64 = 6) async -> Product? {
+    private func fetchProduct(timeoutSeconds: UInt64 = 10) async -> Product? {
         let productID = Self.productID
         return await withHardTimeout(seconds: timeoutSeconds, fallback: nil) {
             try? await Product.products(for: [productID]).first
@@ -148,7 +148,7 @@ final class StoreManager {
 
     func purchase() async throws {
         if product == nil {
-            product = await fetchProduct(timeoutSeconds: 6)
+            product = await fetchProduct(timeoutSeconds: 10)
         }
         guard let product else {
             throw PurchaseError.productUnavailable

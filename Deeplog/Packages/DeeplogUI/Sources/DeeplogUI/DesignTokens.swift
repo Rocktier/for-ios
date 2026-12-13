@@ -132,6 +132,18 @@ extension EnvironmentValues {
     }
 }
 
+public extension View {
+    /// 统一注入主题、强调色与明暗外观，防止 sheet / fullScreenCover 等呈现边界丢失自定义 ThemeKey 或 colorScheme。
+    func applyTheme(_ theme: Theme, followSystem: Bool = false) -> some View {
+        let scheme: ColorScheme = theme.appearance == .dark ? .dark : .light
+        return self
+            .tint(theme.accent)
+            .environment(\.theme, theme)
+            .environment(\.colorScheme, scheme)
+            .preferredColorScheme(followSystem ? nil : scheme)
+    }
+}
+
 // MARK: - Project accent（Project.accentKey 的取值集合）
 
 /// 每个项目的强调色，与主题无关、全部低饱和。

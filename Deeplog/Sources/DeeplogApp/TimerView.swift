@@ -73,6 +73,7 @@ struct TimerView: View {
             EndSheetView { data in
                 posterData = data
             }
+            .applyTheme(theme)
         }
         .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
             SharePosterSheet(
@@ -87,9 +88,11 @@ struct TimerView: View {
                 dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine
             )
+            .applyTheme(theme)
         }
         .sheet(isPresented: $showDeepModeSheet) {
             DeepModeSheet()
+                .applyTheme(theme)
         }
         // 注意：大字号覆盖不能挂在这里。修饰器加在 body 上只会作用于 body 的内容，
         // 读不到 TimerView 自己的 @Environment / @ScaledMetric（实测字高没变）。

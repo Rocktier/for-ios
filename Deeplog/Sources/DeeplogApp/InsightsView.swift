@@ -10,6 +10,7 @@ struct InsightsView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showMonthlyPoster = false
+    @State private var showAnnualPoster = false
 
     /// 图表进场动效：ReduceMotion 与 UI 走查下直接落位。
     private var chartAnimated: Bool {
@@ -23,6 +24,7 @@ struct InsightsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 28) {
                     totalSection
+                    annualRingSection
                     heatmapSection
                     trendSection
                     monthlySection
@@ -37,6 +39,90 @@ struct InsightsView: View {
         .navigationTitle("Insights")
         .sheet(isPresented: $showMonthlyPoster) {
             monthlyPoster
+                .applyTheme(theme)
+        }
+        .sheet(isPresented: $showAnnualPoster) {
+            annualRingPosterSheet
+                .applyTheme(theme)
+        }
+    }
+
+    @ViewBuilder
+    private var annualRingSection: some View {
+        let year = Calendar.current.component(.year, from: app.now)
+        let days = Aggregation.annualRings(year: year, in: app.sessions, at: app.now)
+        let activeDays = days.filter { $0.hours > 0 }.count
+        if activeDays > 0 {
+            VStack(alignment: .leading, spacing: 10) {
+                sectionHeader("Annual focus rings") {
+                    Button("Share") {
+                        showAnnualPoster = true
+                    }
+                    .font(.caption.weight(.medium))
+                }
+                Button {
+                    showAnnualPoster = true
+                } label: {
+                    HStack(spacing: 16) {
+                        AnnualRingCanvas(days: days, accent: theme.accent, lineWidth: 1.5)
+                            .frame(width: 112, height: 112)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(String(year))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Text("Your year in focus")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text("\(activeDays) days")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(theme.foreground.opacity(0.05))
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var annualRingPosterSheet: some View {
+        let year = Calendar.current.component(.year, from: app.now)
+        let days = Aggregation.annualRings(year: year, in: app.sessions, at: app.now)
+        let total = days.reduce(0) { $0 + $1.hours }
+        let active = days.filter { $0.hours > 0 }.count
+        NavigationStack {
+            ScrollView {
+                AnnualRingPoster(
+                    year: year,
+                    days: days,
+                    totalHours: total,
+                    activeDays: active,
+                    accent: theme.accent,
+                    background: theme.background
+                )
+                .scaleEffect(0.48)
+                .frame(width: 640 * 0.48, height: 800 * 0.48)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.vertical, 24)
+                .frame(maxWidth: .infinity)
+            }
+            .background(theme.background.ignoresSafeArea())
+            .navigationTitle("Annual focus rings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Close") { showAnnualPoster = false }
+                }
+            }
         }
     }
 
@@ -127,9 +213,15 @@ struct InsightsView: View {
             )
             .frame(height: 7 * 13)
             if !app.isUnlocked {
-                Text("30-day window on the free plan — unlock for a full year.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                Button {
+                    app.paywallContext = .fullHistory
+                } label: {
+                    Text("30-day window on the free plan — unlock for a full year.")
+                        .font(.caption2)
+                        .foregroundStyle(theme.accent)
+                        .multilineTextAlignment(.leading)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

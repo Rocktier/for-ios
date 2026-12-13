@@ -40,6 +40,7 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showNewProject) {
             NewProjectSheet()
+                .applyTheme(theme)
         }
         // 小组件「Start」深链与 -uiTestCompletion 进来：若在 HomeView 首次挂载前即已置 true，
         // 必须加 initial: true，否则会错过初始赋值。

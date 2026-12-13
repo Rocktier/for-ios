@@ -14,7 +14,8 @@ struct PaywallView: View {
     @State private var errorText: String?
 
     var body: some View {
-        VStack(spacing: 0) {
+        ScrollView {
+            VStack(spacing: 0) {
             HStack {
                 Spacer()
                 Button {
@@ -33,15 +34,48 @@ struct PaywallView: View {
 
             Spacer(minLength: 12)
 
-            VStack(spacing: 8) {
-                ZStack {
-                    Circle().stroke(theme.accent.opacity(0.3), lineWidth: 8)
-                    Circle()
-                        .trim(from: 0, to: 0.7)
-                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
+            VStack(spacing: 12) {
+                if app.sessions.isEmpty {
+                    ZStack {
+                        Circle().stroke(theme.accent.opacity(0.3), lineWidth: 8)
+                        Circle()
+                            .trim(from: 0, to: 0.7)
+                            .stroke(theme.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 64, height: 64)
+                } else {
+                    ZStack(alignment: .leading) {
+                        HeatmapView(
+                            data: app.heatmap(days: 365),
+                            accent: theme.accent,
+                            days: 365,
+                            animated: false
+                        )
+                        .frame(height: 7 * 9)
+                        .blur(radius: 3.5)
+                        .mask(
+                            LinearGradient(
+                                colors: [.clear, .black.opacity(0.6), .black],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        HeatmapView(
+                            data: app.heatmap(days: 30),
+                            accent: theme.accent,
+                            days: 30,
+                            animated: false
+                        )
+                        .frame(height: 7 * 9)
+                    }
+                    .padding(10)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(theme.foreground.opacity(0.05))
+                    )
+                    .padding(.horizontal, 28)
                 }
-                .frame(width: 64, height: 64)
                 Text("See your practice compound")
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
@@ -144,8 +178,10 @@ struct PaywallView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
+            }
         }
-        .background(theme.background)
+        .scrollBounceBehavior(.basedOnSize)
+        .background(theme.background.ignoresSafeArea())
         .alert("Purchase failed", isPresented: .init(
             get: { errorText != nil },
             set: { if !$0 { errorText = nil } }

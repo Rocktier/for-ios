@@ -53,9 +53,8 @@ struct DeeplogApp: App {
                             OnboardingView()
                                 .environment(appModel)
                                 .environment(themeController)
-                                // 与 ContentView 同款对齐：sheet 不在 ContentView 子树内
-                                .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
-                                .preferredColorScheme(themeController.followSystem ? nil : (theme.appearance == .dark ? .dark : .light))
+                                // 与 ContentView 同款对齐：sheet 不在 ContentView 子树内，必须显式带齐 theme 与 colorScheme
+                                .applyTheme(theme, followSystem: themeController.followSystem)
                         }
                         // 仅供 CI 断言 entitlement，视觉上不可见（opacity 0.01）。
                         // 不用 .hidden()：那样会从可访问性树里消失，XCUI 就查不到了。
@@ -72,6 +71,7 @@ struct DeeplogApp: App {
                 }
             }
             .background(rootTheme.background.ignoresSafeArea())
+            .applyTheme(rootTheme, followSystem: themeController.followSystem)
             .modifier(DynamicTypeOverride())
             .task {
                 guard !isRunningUnitTests else { return }

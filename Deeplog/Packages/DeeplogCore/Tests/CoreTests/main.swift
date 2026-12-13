@@ -804,4 +804,82 @@ do {
     )
 }
 
+// MARK: - FocusInsights（1.7 纯逻辑）
+
+do {
+    print("[FocusInsights]")
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(secondsFromGMT: 0)!
+    let pid = UUID()
+    let base = cal.date(from: DateComponents(year: 2026, month: 2, day: 10, hour: 9))!
+
+    let focusSessions = [
+        PracticeSession(
+            projectId: pid, startedAt: base, endedAt: base.addingTimeInterval(1800),
+            accumulatedSeconds: 1800, note: "bars 1–8", focus: "  Chopin Nocturnes "
+        ),
+        PracticeSession(
+            projectId: pid, startedAt: base.addingTimeInterval(3600),
+            endedAt: base.addingTimeInterval(7200), accumulatedSeconds: 3600,
+            note: "bars 9–16", focus: "chopin   nocturnes"
+        ),
+        PracticeSession(projectId: pid, startedAt: base, endedAt: base.addingTimeInterval(60), focus: "   "),
+        PracticeSession(projectId: UUID(), startedAt: base, endedAt: base.addingTimeInterval(60), focus: "Other"),
+    ]
+    let series = Aggregation.focusSeries(for: pid, in: focusSessions, at: base.addingTimeInterval(7200))
+    TestRunner.check(series.count == 1, "focus 大小写/空白差异聚成一组")
+    TestRunner.check(series.first?.sessionCount == 2, "focus 组内会话数")
+    TestRunner.check(TestRunner.almostEqual(series.first?.totalHours ?? 0, 1.5), "focus 组内累计小时")
+    TestRunner.check(series.first?.latestNote == "bars 9–16", "取最近一次非空反思")
+    TestRunner.check(
+        Aggregation.focusSeries(for: UUID(), in: focusSessions, at: base).isEmpty,
+        "其它项目不被混入"
+    )
+
+    let jan5 = cal.date(from: DateComponents(year: 2026, month: 1, day: 5, hour: 10))!
+    let ringSessions = [
+        PracticeSession(projectId: pid, startedAt: jan5, endedAt: jan5.addingTimeInterval(1800),
+                        accumulatedSeconds: 1800),
+    ]
+    let rings = Aggregation.annualRings(year: 2026, sessions: ringSessions, calendar: cal, now: jan5)
+    TestRunner.check(rings.count == 365, "平年 365 天全量年轮")
+    TestRunner.check(rings.first?.dayOfYear == 1 && rings.last?.dayOfYear == 365, "年轮首尾序号")
+    TestRunner.check(
+        TestRunner.almostEqual(rings[4].hours, 0.5),
+        "1 月 5 日 30 分钟落在正确日格"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(rings[0].hours, 0),
+        "没练的日期是 0 而不是缺格"
+    )
+
+    let morning = cal.date(from: DateComponents(year: 2026, month: 2, day: 10, hour: 9))!
+    let evening = cal.date(from: DateComponents(year: 2026, month: 2, day: 10, hour: 20))!
+    let depthSessions = [
+        PracticeSession(projectId: pid, startedAt: morning,
+                        endedAt: morning.addingTimeInterval(1800), accumulatedSeconds: 1800),
+        PracticeSession(projectId: pid, startedAt: morning.addingTimeInterval(3600),
+                        endedAt: morning.addingTimeInterval(6300), accumulatedSeconds: 2700,
+                        deepMode: true, plannedMinutes: 45),
+        PracticeSession(projectId: pid, startedAt: evening,
+                        endedAt: evening.addingTimeInterval(2700), accumulatedSeconds: 2700,
+                        deepMode: true, plannedMinutes: 45, leftAppAt: evening.addingTimeInterval(600)),
+    ]
+    let depth = Aggregation.timeOfDayDepth(
+        sessions: depthSessions, days: 7, calendar: cal, now: morning.addingTimeInterval(86400)
+    )
+    TestRunner.check(depth.count == 4, "四个时段全部返回")
+    TestRunner.check(depth[.morning]?.sessionCount == 2, "morning 会话数")
+    TestRunner.check(
+        TestRunner.almostEqual(depth[.morning]?.averageMinutes ?? 0, 37.5),
+        "morning 平均单次 37.5 分钟"
+    )
+    TestRunner.check(depth[.morning]?.deepModeCommitment.ratio == 1, "morning Deep Mode 全部兑现")
+    TestRunner.check(
+        depth[.evening]?.deepModeCommitment.ratio == 0,
+        "evening 离开 App 记中断"
+    )
+    TestRunner.check(depth[.afternoon]?.deepModeCommitment.ratio == nil, "无数据时段 ratio 为 nil")
+}
+
 TestRunner.finish()

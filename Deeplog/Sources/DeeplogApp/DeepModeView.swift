@@ -39,7 +39,8 @@ struct DeepModeView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        ScrollView {
+            VStack(spacing: 0) {
             Text("DEEP MODE")
                 .font(.caption.weight(.medium))
                 .tracking(3)
@@ -83,6 +84,7 @@ struct DeepModeView: View {
         }
         .sheet(isPresented: $showEndSheet) {
             EndSheetView()
+                .applyTheme(theme)
         }
     }
 
@@ -177,7 +179,8 @@ struct DeepModeCompletionView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        ScrollView {
+            VStack(spacing: 0) {
             HStack {
                 Button {
                     finish()
@@ -347,6 +350,7 @@ struct DeepModeCompletionView: View {
                 dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine
             )
+            .applyTheme(theme)
         }
     }
 
@@ -368,7 +372,8 @@ struct DeepModeSheet: View {
     private let presets = [25, 45, 60]
 
     var body: some View {
-        VStack(spacing: 0) {
+        ScrollView {
+            VStack(spacing: 0) {
             Capsule()
                 .fill(.secondary.opacity(0.4))
                 .frame(width: 36, height: 5)
@@ -455,8 +460,10 @@ struct DeepModeSheet: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary.opacity(0.7))
                 .padding(.vertical, 16)
+            }
         }
-        .presentationDetents([.medium])
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.medium, .large])
         // 通知权限就在这个语境里问：用户此刻正准备一段承诺时长的专注，
         // 「到点提醒」这句话才讲得通。权限被拒不影响计时。
         .task {
@@ -471,6 +478,9 @@ struct DeepModeSheet: View {
         } label: {
             Text(label)
                 .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .background(
                     Capsule()
