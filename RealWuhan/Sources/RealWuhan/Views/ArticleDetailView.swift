@@ -20,6 +20,16 @@ struct ArticleDetailView: View {
     @StateObject private var favStore = FavoritesStore.shared
     @State private var relatedPlaces: [Place] = []
     @Environment(\.openURL) private var openURL
+    @State private var network = NetworkStatus.shared
+    @State private var showingOfflineAlert = false
+
+    private func openExternal(_ url: URL) {
+        if network.isOffline {
+            showingOfflineAlert = true
+        } else {
+            openURL(url)
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -68,7 +78,7 @@ struct ArticleDetailView: View {
             ToolbarItem(placement: .bottomBar) {
                 if let url = ContentClient.shared.canonicalURL(for: article) {
                     Button {
-                        openURL(url)
+                        openExternal(url)
                     } label: {
                         Label("Open on realwuhan.com", systemImage: "safari")
                     }
@@ -76,6 +86,11 @@ struct ArticleDetailView: View {
                 }
             }
             #endif
+        }
+        .alert("Offline", isPresented: $showingOfflineAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("This link needs the internet. Everything else in RealWuhan works offline.")
         }
         .task {
             await viewModel.load(article: article)

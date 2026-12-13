@@ -8,6 +8,7 @@ import UIKit
 struct PlaceDetailView: View {
     let place: Place
     @Environment(\.openURL) private var openURL
+    @State private var network = NetworkStatus.shared
     @StateObject private var tripVM = TripViewModel()
     @StateObject private var coverResolver = PlaceCoverResolver.shared
     @State private var showingTaxiCard = false
@@ -256,7 +257,11 @@ struct PlaceDetailView: View {
         components.queryItems = queryItems
 
         if let url = components.url {
-            openURL(url)
+            if network.isOffline {
+                showingMap = true
+            } else {
+                openURL(url)
+            }
         }
     }
 }
