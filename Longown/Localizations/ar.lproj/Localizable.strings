@@ -43,6 +43,7 @@
 "Days held" = "Days held";
 "Default Currency" = "Default Currency";
 "Edit" = "تعديل";
+"English" = "الإنجليزية";
 "Export CSV" = "تصدير CSV";
 "Export JSON Backup" = "تصدير نسخة JSON";
 "Export PDF Inventory" = "تصدير قائمة الأصول PDF";
@@ -57,6 +58,7 @@
 "Items Active" = "عناصر نشطة";
 "Items Archived" = "Items Archived";
 "Keep the things you love. Watch them cost less every day." = "Keep the things you love. Watch them cost less every day.";
+"Language" = "اللغة";
 "Load Sample Gear" = "تحميل عينة";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "تقاعد";
@@ -89,6 +91,7 @@
 "Progress" = "Progress";
 "Purchase Date" = "Purchase Date";
 "Recovered by Selling" = "Recovered by Selling";
+"Resale" = "إعادة البيع";
 "Restore Purchase" = "Restore Purchase";
 "Save" = "حفظ";
 "Save Sharing Card" = "Save Sharing Card";

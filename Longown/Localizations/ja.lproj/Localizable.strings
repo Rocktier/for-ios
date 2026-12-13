@@ -43,6 +43,7 @@
 "Days held" = "保有日数";
 "Default Currency" = "デフォルト通貨";
 "Edit" = "編集";
+"English" = "英語";
 "Export CSV" = "CSV エクスポート";
 "Export JSON Backup" = "JSON バックアップをエクスポート";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -57,6 +58,7 @@
 "Items Active" = "利用中の件数";
 "Items Archived" = "アーカイブ済み件数";
 "Keep the things you love. Watch them cost less every day." = "大切なものを、毎日少しずつお得に。";
+"Language" = "言語";
 "Load Sample Gear" = "サンプルを読み込む";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "使用終了にする";
@@ -89,6 +91,7 @@
 "Progress" = "進捗";
 "Purchase Date" = "購入日";
 "Recovered by Selling" = "売却での回収額";
+"Resale" = "リセール";
 "Restore Purchase" = "購入を復元";
 "Save" = "保存";
 "Save Sharing Card" = "シェアカードを保存";

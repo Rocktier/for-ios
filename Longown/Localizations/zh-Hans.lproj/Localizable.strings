@@ -43,6 +43,7 @@
 "Days held" = "持有天数";
 "Default Currency" = "默认货币";
 "Edit" = "编辑";
+"English" = "英语";
 "Export CSV" = "导出 CSV";
 "Export JSON Backup" = "导出 JSON 备份";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -57,6 +58,7 @@
 "Items Active" = "在役件数";
 "Items Archived" = "已归档件数";
 "Keep the things you love. Watch them cost less every day." = "珍惜长久之物，看它每天更便宜。";
+"Language" = "语言";
 "Load Sample Gear" = "加载示例物品";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "标记为退役";
@@ -89,6 +91,7 @@
 "Progress" = "进度";
 "Purchase Date" = "购买日期";
 "Recovered by Selling" = "出售回收金额";
+"Resale" = "二手转售";
 "Restore Purchase" = "恢复购买";
 "Save" = "保存";
 "Save Sharing Card" = "保存分享卡";

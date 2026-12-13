@@ -71,7 +71,7 @@ public struct SettingsView: View {
                             Text(String(localized: "Language"))
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "English")
+                            Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? String(localized: "English"))
                                 .foregroundStyle(.secondary)
                             Image(systemName: "arrow.up.forward")
                                 .font(.caption2.weight(.semibold))

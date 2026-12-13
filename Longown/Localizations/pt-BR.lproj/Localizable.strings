@@ -43,6 +43,7 @@
 "Days held" = "Dias de posse";
 "Default Currency" = "Moeda padrão";
 "Edit" = "Editar";
+"English" = "Inglês";
 "Export CSV" = "Exportar CSV";
 "Export JSON Backup" = "Exportar backup JSON";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -57,6 +58,7 @@
 "Items Active" = "Itens ativos";
 "Items Archived" = "Itens arquivados";
 "Keep the things you love. Watch them cost less every day." = "Guarde o que ama e veja o custo cair a cada dia.";
+"Language" = "Idioma";
 "Load Sample Gear" = "Carregar exemplo";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "Marcar como aposentado";
@@ -89,6 +91,7 @@
 "Progress" = "Progresso";
 "Purchase Date" = "Data de compra";
 "Recovered by Selling" = "Recuperado com venda";
+"Resale" = "Revenda";
 "Restore Purchase" = "Restaurar compra";
 "Save" = "Salvar";
 "Save Sharing Card" = "Salvar cartão";

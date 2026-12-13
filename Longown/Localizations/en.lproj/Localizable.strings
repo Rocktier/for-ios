@@ -43,6 +43,7 @@
 "Days held" = "Days held";
 "Default Currency" = "Default Currency";
 "Edit" = "Edit";
+"English" = "English";
 "Export CSV" = "Export CSV";
 "Export JSON Backup" = "Export JSON Backup";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -57,6 +58,7 @@
 "Items Active" = "Items Active";
 "Items Archived" = "Items Archived";
 "Keep the things you love. Watch them cost less every day." = "Keep the things you love. Watch them cost less every day.";
+"Language" = "Language";
 "Load Sample Gear" = "Load Sample Gear";
 "Longown Pro" = "Longown Pro";
 "Mark Retired" = "Mark Retired";
@@ -89,6 +91,7 @@
 "Progress" = "Progress";
 "Purchase Date" = "Purchase Date";
 "Recovered by Selling" = "Recovered by Selling";
+"Resale" = "Resale";
 "Restore Purchase" = "Restore Purchase";
 "Save" = "Save";
 "Save Sharing Card" = "Save Sharing Card";
