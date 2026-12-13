@@ -1,0 +1,168 @@
+import Foundation
+import CoreGraphics
+import LongownCore
+import LongownData
+
+print("Running LongownData tests...")
+
+func utc(_ text: String) -> Date {
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withFullDate]
+    return formatter.date(from: text)!
+}
+
+var utcCalendar = Calendar(identifier: .gregorian)
+utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+
+let jan1 = utc("2024-01-01")
+
+// MARK: - PlanLimits
+
+do {
+    print("[PlanLimits]")
+    TestRunner.check(PlanLimits.free.maxActiveItems == 10, "free allows 10 active items")
+    TestRunner.check(PlanLimits.paid.maxActiveItems == nil, "paid is unlimited")
+    TestRunner.check(PlanLimits.free.canAddItem(activeCount: 9), "9 active -> can add")
+    TestRunner.check(!PlanLimits.free.canAddItem(activeCount: 10), "10 active -> blocked")
+    TestRunner.check(PlanLimits.paid.canAddItem(activeCount: 10_000), "paid never blocks")
+}
+
+// MARK: - ItemRepository
+
+let repo = InMemoryItemRepository()
+let first = OwnedItem(
+    id: UUID(), name: "Laptop", category: .tech, price: 1200,
+    purchasedAt: jan1, createdAt: jan1
+)
+let second = OwnedItem(
+    id: UUID(), name: "Old coat", category: .clothing, price: 200,
+    purchasedAt: jan1.addingTimeInterval(-86_400), status: .retired,
+    endedAt: jan1, createdAt: jan1
+)
+
+try! await repo.add(first)
+try! await repo.add(second)
+
+do {
+    print("[ItemRepository]")
+    let all = try! await repo.allItems()
+    TestRunner.check(all.count == 2, "allItems count")
+    TestRunner.check(all.first?.name == "Laptop", "allItems sorted by purchase date")
+    let fetched = try! await repo.item(id: first.id)
+    TestRunner.check(fetched == first, "item(id:) returns exact value")
+    let active = try! await repo.activeCount()
+    TestRunner.check(active == 1, "retired item excluded from active count")
+
+    var updated = first
+    updated.statusRaw = ItemStatus.sold.rawValue
+    updated.soldPrice = 900
+    try! await repo.update(updated)
+    let afterUpdate = try! await repo.item(id: first.id)
+    TestRunner.check(afterUpdate?.status == .sold, "update persists status")
+    let activeAfter = try! await repo.activeCount()
+    TestRunner.check(activeAfter == 0, "sold item excluded from active count")
+
+    try! await repo.remove(id: first.id)
+    let removed = try! await repo.item(id: first.id)
+    TestRunner.check(removed == nil, "remove deletes item")
+}
+
+// MARK: - WidgetSnapshot
+
+do {
+    print("[WidgetSnapshot]")
+    let snapshot = WidgetSnapshot(
+        generatedAt: jan1,
+        activeCount: 2,
+        dailyBurn: 3.25,
+        totalHeld: 1500,
+        topItems: [
+            WidgetItemSnapshot(id: first.id, name: "Laptop", dailyCost: 3, daysHeld: 400),
+        ]
+    )
+    do {
+        let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
+        TestRunner.check(decoded == snapshot, "WidgetSnapshot Codable round-trip")
+        TestRunner.check(decoded.topItems.first?.name == "Laptop", "nested widget item preserved")
+    } catch {
+        TestRunner.check(false, "WidgetSnapshot threw: \(error)")
+    }
+}
+
+// MARK: - CSVExporter
+
+do {
+    print("[CSVExporter]")
+    let item = OwnedItem(
+        id: UUID(), name: "Winter, coat", price: 300, currencyCode: "EUR",
+        purchasedAt: jan1, status: .sold, endedAt: jan1.addingTimeInterval(90 * 86_400),
+        soldPrice: 120, note: "gift \"from\" mom"
+    )
+    let csv = CSVExporter.export([item], at: jan1, calendar: utcCalendar)
+    let lines = csv.split(separator: "\n").map(String.init)
+    TestRunner.check(lines.count == 2, "header + one row")
+    TestRunner.check(lines[0] == CSVExporter.header.joined(separator: ","), "English header exact")
+    TestRunner.check(csv.contains("2024-01-01"), "ISO 8601 date in CSV")
+    TestRunner.check(csv.contains("\"Winter, coat\""), "comma escaped with quotes")
+    TestRunner.check(csv.contains("\"gift \"\"from\"\" mom\""), "embedded quotes doubled")
+    TestRunner.check(csv.contains(",300.0,EUR,"), "price column present")
+}
+
+// MARK: - BackupCodec
+
+do {
+    print("[BackupCodec]")
+    let older = OwnedItem(id: first.id, name: "Old", price: 100, purchasedAt: jan1, createdAt: jan1)
+    let newer = OwnedItem(
+        id: first.id, name: "New", price: 200, purchasedAt: jan1,
+        createdAt: jan1.addingTimeInterval(86_400)
+    )
+    let other = OwnedItem(id: UUID(), name: "Other", price: 50, purchasedAt: jan1, createdAt: jan1)
+
+    do {
+        let encoded = try BackupCodec.encode([older, other])
+        let decoded = try BackupCodec.decode(encoded)
+        TestRunner.check(decoded.count == 2, "backup round-trip count")
+        TestRunner.check(decoded.contains(other), "backup preserves item value")
+    } catch {
+        TestRunner.check(false, "backup round-trip threw: \(error)")
+    }
+
+    let merged = BackupCodec.merge(local: [older, other], incoming: [newer])
+    TestRunner.check(merged.count == 2, "merge deduplicates by id")
+    TestRunner.check(merged.first { $0.id == first.id }?.name == "New", "merge keeps newer createdAt")
+
+    let future = BackupEnvelope(schemaVersion: 99, exportedAt: jan1, items: [])
+    do {
+        let data = try JSONEncoder().encode(future)
+        _ = try BackupCodec.decode(data)
+        TestRunner.check(false, "future schema must throw")
+    } catch BackupError.incompatibleSchema(let version) {
+        TestRunner.check(version == 99, "incompatible schema carries version")
+    } catch {
+        TestRunner.check(false, "unexpected backup error: \(error)")
+    }
+}
+
+// MARK: - PDFAssetExporter
+
+do {
+    print("[PDF]")
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    guard let context = CGContext(
+        data: nil, width: 120, height: 160, bitsPerComponent: 8,
+        bytesPerRow: 0, space: colorSpace,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ), let image = context.makeImage() else {
+        TestRunner.check(false, "test page CGImage creation")
+        TestRunner.finish()
+    }
+    if let pdf = PDFAssetExporter.export(pages: [image]) {
+        let header = String(bytes: pdf.prefix(5), encoding: .ascii) ?? ""
+        TestRunner.check(header == "%PDF-", "PDF export writes a valid header: \(header)")
+    } else {
+        TestRunner.check(false, "PDF export returned nil")
+    }
+}
+
+TestRunner.finish()

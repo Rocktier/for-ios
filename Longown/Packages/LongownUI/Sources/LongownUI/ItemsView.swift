@@ -1,0 +1,224 @@
+import SwiftUI
+import LongownCore
+
+public struct ItemsView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public enum Filter: String, Sendable {
+        case active
+        case archived
+    }
+
+    private let items: [OwnedItem]
+    private let summary: OwnershipSummary
+    private let filter: Filter
+    private let currencyCode: String
+    private let photos: [UUID: Data]
+    private let onFilter: (Filter) -> Void
+    private let onAdd: () -> Void
+    private let onSelect: (OwnedItem) -> Void
+    private let onLoadSamples: () -> Void
+
+    public init(
+        items: [OwnedItem],
+        summary: OwnershipSummary,
+        filter: Filter,
+        currencyCode: String,
+        photos: [UUID: Data] = [:],
+        onFilter: @escaping (Filter) -> Void,
+        onAdd: @escaping () -> Void,
+        onSelect: @escaping (OwnedItem) -> Void,
+        onLoadSamples: @escaping () -> Void = {}
+    ) {
+        self.items = items
+        self.summary = summary
+        self.filter = filter
+        self.currencyCode = currencyCode
+        self.photos = photos
+        self.onFilter = onFilter
+        self.onAdd = onAdd
+        self.onSelect = onSelect
+        self.onLoadSamples = onLoadSamples
+    }
+
+    private var visible: [OwnedItem] {
+        items.filter { filter == .active ? $0.status == .active : $0.status != .active }
+    }
+
+    private var todayDrop: Double {
+        OwnershipEngine.dailyCostDrop(of: items)
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                CardSurface {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionTitle(String(localized: "Daily Cost"))
+                        CostRateText(
+                            rate: summary.dailyBurn,
+                            currencyCode: currencyCode,
+                            style: .system(size: 36, weight: .semibold),
+                            size: 36
+                        )
+                        if todayDrop > 0.005 {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.down.right")
+                                    .font(.caption2.weight(.bold))
+                                Text(String(
+                                    format: NSLocalizedString("%@ less than yesterday", comment: ""),
+                                    CurrencyFormat.string(todayDrop, code: currencyCode)
+                                ))
+                            }
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(theme.accent)
+                            .accessibilityIdentifier("items.todayDrop")
+                        }
+                        HStack(spacing: 20) {
+                            StatBlock(
+                                value: CurrencyFormat.string(summary.totalHeld, code: currencyCode),
+                                label: String(localized: "Total Held")
+                            )
+                            StatBlock(
+                                value: "\(summary.activeCount)",
+                                label: String(localized: "Items Active")
+                            )
+                            StatBlock(
+                                value: String(format: "%.0f", summary.avgDaysHeld),
+                                label: String(localized: "Avg Days")
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Picker(String(localized: "Filter"), selection: Binding(
+                    get: { filter },
+                    set: { onFilter($0) }
+                )) {
+                    Text(String(localized: "Active")).tag(Filter.active)
+                    Text(String(localized: "Archived")).tag(Filter.archived)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("items.filter")
+
+                if visible.isEmpty {
+                    CardSurface {
+                        VStack(spacing: 8) {
+                            Image(systemName: "tray")
+                                .font(.title)
+                                .foregroundStyle(.secondary)
+                            Text(String(localized: "No items yet. Add the first one."))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Button(String(localized: "Load Sample Gear")) {
+                                onLoadSamples()
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .tint(theme.accent)
+                            .accessibilityIdentifier("items.samples")
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 20)
+                    }
+                    .accessibilityIdentifier("items.empty")
+                } else {
+                    LazyVStack(spacing: 10) {
+                        ForEach(Array(visible.enumerated()), id: \.element.id) { index, item in
+                            Button { onSelect(item) } label: {
+                                ItemRow(
+                                    item: item,
+                                    currencyCode: currencyCode,
+                                    photoData: photos[item.id]
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("item.row.\(item.id.uuidString)")
+                            // Active/Archived 切换时 0.03s 错落 + 8pt 微位移进场。
+                            .transition(.opacity.combined(with: .offset(y: 8)))
+                            .animation(
+                                reduceMotion || AmbientMotion.isUITesting
+                                    ? nil
+                                    : .easeOut(duration: 0.25).delay(Double(index) * 0.03),
+                                value: filter
+                            )
+                        }
+                    }
+                }
+            }
+            .padding()
+        }
+        .background(theme.background.ignoresSafeArea())
+        .navigationTitle("Longown")
+        .toolbar {
+            Button { onAdd() } label: {
+                Label(String(localized: "Add Item"), systemImage: "plus")
+            }
+            .padding(.top, 6)
+            .accessibilityIdentifier("items.add")
+        }
+        #if os(iOS)
+        .toolbarBackground(theme.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        #endif
+    }
+}
+
+private struct ItemRow: View {
+    @Environment(\.theme) private var theme
+
+    let item: OwnedItem
+    let currencyCode: String
+    let photoData: Data?
+
+    private var days: Int {
+        OwnershipEngine.daysHeld(of: item)
+    }
+
+    private var daily: Double {
+        OwnershipEngine.effectiveCost(of: item)
+    }
+
+    /// 向下一里程碑的推进比例（与详情页同一算法）。
+    private var milestoneFraction: Double {
+        let milestone = MilestoneEngine.progress(for: item)
+        guard let next = milestone.nextThreshold, next > 0 else { return 1 }
+        return min(1, max(0, next / max(daily, next)))
+    }
+
+    var body: some View {
+        CardSurface {
+            HStack(spacing: 12) {
+                ItemThumb(data: photoData, name: item.name, accent: theme.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(String(format: NSLocalizedString("%lld days · %@", comment: ""), days, CurrencyFormat.string(item.price, code: currencyCode)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 4)
+                HStack(spacing: 6) {
+                    MilestoneMiniRing(
+                        progress: milestoneFraction,
+                        underOneDollar: daily < 1,
+                        accent: theme.accent
+                    )
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(CurrencyFormat.string(daily, code: currencyCode))
+                            .font(.title3.weight(.semibold))
+                            .monospacedDigit()
+                            .contentTransition(.numericText(countsDown: true))
+                        Text("/ \(String(localized: "day"))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}

@@ -1,0 +1,287 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  # 手动触发用于 screenshots job（App Store 截图走查，见下方 job 注释）
+  workflow_dispatch:
+    inputs:
+      screenshot_language:
+        description: '截图走查语言：留空=英文 18 屏；填 de / ja / ko 只跑本地化裁切走查'
+        required: false
+        default: ''
+
+jobs:
+  test-and-build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Check localization tables match the catalog
+        # Localizations/*.lproj/Localizable.strings 由 Resources/Localizable.xcstrings 生成。
+        # 改了源目录忘记重新生成，包里就会缺译文，而这种漏翻在编译期是绿的。
+        run: python3 scripts/sync_localizations.py --check
+
+      - name: Run pure-Swift unit tests (Core + Data)
+        run: |
+          swift run --package-path Packages/LongownCore CoreTests
+          swift run --package-path Packages/LongownData DataTests
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build iOS app (simulator, no signing)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -200
+
+  screenshots:
+    # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
+    # （依赖 App Store 上架流程需要截图时手动触发）
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iOS simulator
+        run: scripts/prepare-ci-simulator.sh latest ci-iphone "iPhone 17 Pro Max" boot
+
+      - name: Run UI screenshot walkthrough
+        env:
+          # 留空 = 英文 18 屏；填语言码 = 只跑多语言裁切走查（Card 2）
+          SHOT_LANG: ${{ inputs.screenshot_language }}
+        run: |
+          set -o pipefail
+          # TEST_RUNNER_ 前缀变量必须作为环境变量放在命令前，
+          # 写在 xcodebuild 参数尾部会被当作构建设置（已踩坑）
+          #
+          # 不要只 tail 输出：断言失败的那一行在日志中段，tail 掉了就只剩
+          # 一句 "TEST FAILED"，查不出是哪条断言。全量写文件 + 控制台留尾部。
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
+          TEST_RUNNER_SCREENSHOT_LANGUAGE="$SHOT_LANG" \
+          xcodebuild test \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath TestResults.xcresult \
+            -only-testing:LongownUITests/LongownScreenshotUITests \
+            -only-testing:LongownUITests/LargeTextLayoutUITests \
+            2>&1 | tee /tmp/xcodebuild-shots.log | tail -60
+
+      # 失败时更需要图：走查挂了，第一件想做的事就是看最后一张截图长什么样。
+      # 之前这两步没写 if: always()，失败时一张都不上传。
+      - name: Collect screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          # 兜底：若前缀转发失效，测试会回写到默认目录 /tmp/longown-shots
+          [ -d /tmp/longown-shots ] && cp -R /tmp/longown-shots/. screenshots/ || true
+          ls -la screenshots/
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-screenshots
+          path: screenshots
+          if-no-files-found: warn
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-failure-evidence
+          path: |
+            /tmp/xcodebuild-shots.log
+            TestResults.xcresult
+          if-no-files-found: warn
+
+  storekit-test:
+    # 付费链路实跑：购买 / 恢复购买 / 试用到期。
+    # StoreKitTest 的本地 Configuration.storekit 让模拟器不需要 ASC 沙盒账号，
+    # 就能走通 StoreManager 里 StoreKit 2 的真实代码路径（product.purchase()、
+    # Transaction.currentEntitlements）。断言的是状态机，不是界面。
+    # 本机只有 Command Line Tools，所以这条只能在这里跑。
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iOS simulator
+        run: scripts/prepare-ci-simulator.sh latest ci-storekit "iPhone 17 Pro Max" boot
+
+      - name: Run StoreKit entitlement tests
+        # 25 而不是 15：1.2 之后这里多了三尺寸组件的 ImageRenderer 渲染，
+        # 编译 + 出图比纯逻辑用例慢；15 分钟只剩两分钟余量，容易误杀。
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          # 断言的是 StoreManager 的判定逻辑（交易→解锁 / 无交易+过期→锁定 / 重装恢复），
+          # 不驱动 product.purchase() 与 AppStore.sync() 的系统弹框——那两个在
+          # 无账号模拟器上会挂住（run 46588348498 实测），留给真机沙盒验。
+          xcodebuild test \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:LongownTests \
+            -skip-testing:LongownTests/StoreKitLiveTests \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath TestResults.xcresult \
+            2>&1 | tee storekit-test.log | tail -80
+
+      - name: Run paywall tap UI test
+        # 点付费墙的购买按钮，断言「点得到 → 点完有可观测反馈 → App 没崩」。
+        # 不去点 StoreKit 确认框里的确认，也不断言「买到了」——那一步没有沙盒账号
+        # 会挂住（run 46588348498 实测），归真机沙盒验。判定口径见
+        # Sources/LongownUITests/PaywallTapUITests.swift 的头注。
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:LongownUITests/PaywallTapUITests \
+            -only-testing:LongownUITests/SimulatorCoverageUITests \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath PaywallTap.xcresult \
+            2>&1 | tee paywall-tap.log
+
+      - name: Export widget renders
+        # 组件三尺寸的 PNG 是 XCTAttachment，躺在 xcresult 里。导出来才能真看。
+        # always()：测试红了更需要看图判断是布局问题还是断言问题。
+        if: always()
+        run: scripts/export-widget-pngs.sh TestResults.xcresult widget-pngs
+
+      - name: Upload widget renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: widget-renders
+          path: widget-pngs
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storekit-test-results
+          path: |
+            TestResults.xcresult
+            PaywallTap.xcresult
+            storekit-test.log
+            paywall-tap.log
+          if-no-files-found: ignore
+
+  widget-compile:
+    # widget 扩展 target 在 1.1 被整块注释掉的（App ID 未注册 → archive 拿不到 profile），
+    # 所以 Sources/LongownWidget 这批源码在 CI 里从未被编译过。
+    # 1.2 的灵动岛与三尺寸桌面组件全在那里——这里单独编译扩展 target 兜住。
+    # 模拟器 + CODE_SIGNING_ALLOWED=NO，不需要任何 profile。
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Compile widget extension (simulator, no signing)
+        run: scripts/verify-widget-compile.sh
+
+  storekit-live:
+    # 「StoreKit 真给不给」这一层，用**真实** StoreKit 测试会话验，不需要真机/沙盒账号。
+    # 为什么必须是 iOS 18.6 模拟器：iOS 26.5 起 xcodebuild CLI 不再把 scheme 里的
+    # StoreKit 配置推进 storekitd，SKTestSession 会落到生产 App Store 或直接报
+    # notEntitled / SKInternalErrorDomain Code=3（Apple 论坛 thread 836842 /
+    # FB23566876，社区实测 iOS 18.6 正常）。macos-26 runner 默认只装 iOS 26.x，
+    # 所以这一步按需下载 18.6 runtime。
+    # 只在手动触发时跑：下载 runtime 与真买用例都慢，不适合每次 push。
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Ensure iOS 18.6 simulator runtime
+        timeout-minutes: 40
+        run: |
+          set -o pipefail
+          if xcrun simctl list runtimes | grep -q "iOS 18.6"; then
+            echo "iOS 18.6 runtime already present"
+            exit 0
+          fi
+          xcodebuild -downloadPlatform iOS -buildVersion 18.6
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Prepare iOS 18.6 simulator (no-boot)
+        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" no-boot
+
+      - name: Build live StoreKit tests
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            2>&1 | tee build-live-storekit.log | tail -60
+
+      - name: Boot iOS 18.6 simulator
+        timeout-minutes: 25
+        run: scripts/prepare-ci-simulator.sh 18.6 ci-storekit-18 "iPhone 16" boot
+
+      - name: Run live StoreKit tests
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:LongownTests/StoreKitLiveTests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 240 \
+            -maximum-test-execution-time-allowance 300 \
+            -resultBundlePath StoreKitLive.xcresult \
+            2>&1 | tee live-storekit.log
+
+      - name: Upload live StoreKit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storekit-live-results
+          path: |
+            StoreKitLive.xcresult
+            live-storekit.log
+          if-no-files-found: warn
+          retention-days: 14

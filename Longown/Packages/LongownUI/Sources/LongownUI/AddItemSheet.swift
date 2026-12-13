@@ -1,0 +1,288 @@
+import SwiftUI
+import PhotosUI
+import LongownCore
+import LongownData
+
+public struct OwnedItemDraft: Sendable {
+    public let name: String
+    public let price: Double
+    public let currencyCode: String
+    public let purchasedAt: Date
+    public let category: ItemCategory
+    public let warrantyExpiresAt: Date?
+    public let photoData: Data?
+    public let note: String?
+
+    public init(
+        name: String,
+        price: Double,
+        currencyCode: String,
+        purchasedAt: Date,
+        category: ItemCategory,
+        warrantyExpiresAt: Date? = nil,
+        photoData: Data? = nil,
+        note: String? = nil
+    ) {
+        self.name = name
+        self.price = price
+        self.currencyCode = currencyCode
+        self.purchasedAt = purchasedAt
+        self.category = category
+        self.warrantyExpiresAt = warrantyExpiresAt
+        self.photoData = photoData
+        self.note = note
+    }
+}
+
+/// 10-second entry. Photo → name → price → date → category, with live rate preview.
+/// Card-based layout also keeps the file type-checkable on macOS (no Form/Section ambiguity).
+public struct AddItemSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+
+    @State private var name = ""
+    @State private var priceText = ""
+    @State private var currencyCode: String
+    @State private var purchasedAt = Date()
+    @State private var category: ItemCategory = .tech
+    @State private var hasWarranty = false
+    @State private var warrantyDate = Date()
+    @State private var note = ""
+    @State private var photoData: Data?
+    @State private var pickerItem: PhotosPickerItem?
+
+    private static let currencies = [
+        "USD", "EUR", "GBP", "JPY", "KRW", "CNY", "HKD", "TWD", "SGD",
+        "AUD", "CAD", "VND", "THB", "MYR", "IDR", "BRL", "MXN", "AED",
+        "SAR", "CHF", "SEK", "NOK", "DKK", "PLN", "TRY", "ZAR",
+    ]
+
+    private let canSave: Bool
+    private let onSave: (OwnedItemDraft) -> Void
+    private let onLimitReached: () -> Void
+    /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 可能不生效，由宿主清绑定。
+    private let onClose: (() -> Void)?
+
+    public init(
+        defaultCurrency: String = "USD",
+        canSave: Bool,
+        onSave: @escaping (OwnedItemDraft) -> Void,
+        onLimitReached: @escaping () -> Void,
+        onClose: (() -> Void)? = nil
+    ) {
+        _currencyCode = State(initialValue: defaultCurrency)
+        self.canSave = canSave
+        self.onSave = onSave
+        self.onLimitReached = onLimitReached
+        self.onClose = onClose
+    }
+
+    /// Prefills every field from an existing item for the edit path.
+    public init(
+        editing item: OwnedItem,
+        canSave: Bool,
+        onSave: @escaping (OwnedItemDraft) -> Void,
+        onLimitReached: @escaping () -> Void,
+        onClose: (() -> Void)? = nil
+    ) {
+        _name = State(initialValue: item.name)
+        _priceText = State(initialValue: String(item.price))
+        _currencyCode = State(initialValue: item.currencyCode)
+        _purchasedAt = State(initialValue: item.purchasedAt)
+        _category = State(initialValue: item.category)
+        _hasWarranty = State(initialValue: item.warrantyExpiresAt != nil)
+        _warrantyDate = State(initialValue: item.warrantyExpiresAt ?? Date())
+        _note = State(initialValue: item.note ?? "")
+        self.canSave = canSave
+        self.onSave = onSave
+        self.onLimitReached = onLimitReached
+        self.onClose = onClose
+    }
+
+    private var price: Double {
+        Double(priceText.replacingOccurrences(of: ",", with: ".")) ?? 0
+    }
+
+    private var canSubmit: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && price > 0
+    }
+
+    public var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    photoSection
+                    basicsSection
+                    categorySection
+                    warrantySection
+                    noteSection
+                    previewSection
+                }
+                .padding()
+            }
+            .background(theme.background.ignoresSafeArea())
+            #if os(iOS)
+            .scrollDismissesKeyboard(.interactively)
+            #endif
+            .navigationTitle(String(localized: "New Item"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String(localized: "Cancel")) {
+                        if let onClose { onClose() } else { dismiss() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Save")) { save() }
+                        .disabled(!canSubmit)
+                        .accessibilityIdentifier("add.save")
+                }
+                #if os(iOS)
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(String(localized: "Done")) {
+                        UIApplication.shared.sendAction(
+                            #selector(UIResponder.resignFirstResponder),
+                            to: nil, from: nil, for: nil
+                        )
+                    }
+                }
+                #endif
+            }
+        }
+        .accessibilityIdentifier("add.item.sheet")
+    }
+
+    private var photoSection: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(String(localized: "Photo"))
+                HStack {
+                    ItemThumb(data: photoData, name: name.isEmpty ? "?" : name, accent: theme.accent)
+                    #if os(iOS)
+                    PhotosPicker(selection: $pickerItem, matching: .images) {
+                        Text(String(localized: "Add Photo"))
+                    }
+                    .onChange(of: pickerItem) { _, item in
+                        Task {
+                            guard let item,
+                                  let raw = try? await item.loadTransferable(type: Data.self)
+                            else { return }
+                            photoData = PhotoCompressor.compress(raw)
+                        }
+                    }
+                    #endif
+                    Spacer()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var basicsSection: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(String(localized: "Basics"))
+                TextField(String(localized: "Name"), text: $name)
+                    .accessibilityIdentifier("add.name")
+                    #if os(iOS)
+                    .textFieldStyle(.roundedBorder)
+                    #endif
+                TextField(String(localized: "Price"), text: $priceText)
+                    .accessibilityIdentifier("add.price")
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    .textFieldStyle(.roundedBorder)
+                    #endif
+                Picker(String(localized: "Currency"), selection: $currencyCode) {
+                    ForEach(Self.currencies, id: \.self) { Text($0).tag($0) }
+                }
+                DatePicker(
+                    String(localized: "Purchase Date"),
+                    selection: $purchasedAt,
+                    displayedComponents: .date
+                )
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var categorySection: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(String(localized: "Category"))
+                Picker(String(localized: "Category"), selection: $category) {
+                    ForEach(ItemCategory.allCases, id: \.self) { type in
+                        Text(type.rawValue.capitalized).tag(type)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var warrantySection: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(String(localized: "Warranty"))
+                Toggle(String(localized: "Has Warranty"), isOn: $hasWarranty)
+                if hasWarranty {
+                    DatePicker(
+                        String(localized: "Warranty Expires"),
+                        selection: $warrantyDate,
+                        displayedComponents: .date
+                    )
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var noteSection: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(String(localized: "Note"))
+                TextEditor(text: $note)
+                    .frame(minHeight: 60)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var previewSection: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTitle(String(localized: "Starting Rate"))
+                CostRateText(rate: price, currencyCode: currencyCode)
+                if !canSave {
+                    Text(String(localized: "Free plan holds 10 active items. Archive one to add more."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func save() {
+        guard canSubmit else { return }
+        guard canSave else {
+            onLimitReached()
+            return
+        }
+        onSave(OwnedItemDraft(
+            name: name.trimmingCharacters(in: .whitespaces),
+            price: price,
+            currencyCode: currencyCode,
+            purchasedAt: purchasedAt,
+            category: category,
+            warrantyExpiresAt: hasWarranty ? warrantyDate : nil,
+            photoData: photoData,
+            note: note.isEmpty ? nil : note
+        ))
+        dismiss()
+    }
+}

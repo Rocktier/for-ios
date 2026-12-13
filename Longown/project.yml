@@ -1,0 +1,190 @@
+name: Longown
+options:
+  bundleIdPrefix: com.rocktier
+  deploymentTarget:
+    iOS: "17.0"
+  groupSortPosition: top
+  # 基准语言 = 英文。所有英文文案原样保留，zh-Hans / zh-Hant 走 Resources/Localizable.xcstrings
+  developmentLanguage: en
+
+packages:
+  LongownCore:
+    path: Packages/LongownCore
+  LongownData:
+    path: Packages/LongownData
+  LongownUI:
+    path: Packages/LongownUI
+
+schemes:
+  LongownApp:
+    build:
+      targets:
+        LongownApp: all
+        LongownWidget: all
+        LongownUITests: [test]
+        LongownTests: [test]
+    run:
+      config: Debug
+      # StoreKit 本地测试配置：模拟器即可验证购买/试用/恢复（无需 ASC 沙盒）
+      storeKitConfiguration: Configuration.storekit
+    test:
+      config: Debug
+      targets:
+        - LongownUITests
+        - LongownTests
+
+targets:
+  LongownApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/LongownApp
+      - path: Sources/LongownShared
+      # 本地化构建输入：Localizations/<lang>.lproj/Localizable.strings（脚本生成）。
+      # 为什么不是 .xcstrings 直接进 target：xcodegen 只对普通目录下的 .lproj 生成
+      # PBXVariantGroup 并把语言写进 knownRegions；直接把 .xcstrings 塞进 resources
+      # 得到的是「原样拷贝」，App bundle 里没有 zh-Hans.lproj，运行时回落英文
+      # （CI run 47597488027 实测）。源目录仍是 Resources/Localizable.xcstrings，
+      # 由 scripts/sync_localizations.py 摊平，CI 用 --check 防漂移。
+      - path: Localizations
+    dependencies:
+      - package: LongownCore
+      - package: LongownData
+      - package: LongownUI
+      - target: LongownWidget
+        embed: true
+    info:
+      path: Sources/LongownApp/Info.plist
+      properties:
+        CFBundleDisplayName: Longown
+        CFBundleIdentifier: com.rocktier.longown
+        # 基准语言英文（文案本身就是英文，翻译只加在 zh-Hans / zh-Hant）
+        CFBundleDevelopmentRegion: en
+        # 声明「这个 App 支持哪些语言」。只放 .lproj 目录不够：iOS 判定可用语言看的是
+        # 这一项，缺了就会出现「文件进了包、系统就是不切中文」（CI run 47599089310 实测）。
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr, ar]
+        UILaunchScreen: {}
+        # 竖屏专属（产品即 iPhone 竖屏计时器）；UIRequiresFullScreen 使 iPad
+        # 多任务校验不要求全四方向（ASC 上传校验 ITMS-90474）
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        # 只用 Apple 系统标准加密（HTTPS/CloudKit/StoreKit），豁免出口合规：
+        # 上传自动标记合规，绕开 ASC 加密问卷（法国分发文书要求也一并绕开）
+        ITSAppUsesNonExemptEncryption: false
+        # Share Studio save-to-Photos (write access only)
+        NSPhotoLibraryAddUsageDescription: Save your sharing card to Photos.
+        # Widget deep link: longown://add
+        CFBundleURLTypes:
+          - CFBundleURLName: com.rocktier.longown
+            CFBundleURLSchemes: [longown]
+        # Version bumps at release time; build number comes from release.yml's
+        # build_number input (ASC global increment).
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+    entitlements:
+      path: Sources/LongownApp/LongownApp.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.rocktier.longown]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.security.application-groups: [group.com.rocktier.longown]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEVELOPMENT_LANGUAGE: en
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+          PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.longown
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+          PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.longown
+  LongownWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/LongownWidget
+      - path: Sources/LongownShared
+      # 扩展必须有自己那份 .lproj：Widget 运行时读的是扩展 bundle 里的
+      # Localizable.strings，App 里的那份不在它的查找路径上（漏了就是英文原文）。
+      - path: Localizations
+    dependencies:
+      - package: LongownCore
+      - package: LongownData
+      - package: LongownUI
+    info:
+      path: Sources/LongownWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Longown Widget
+        # 扩展自己的中文查找同样依赖这一项（它读的是扩展 bundle，不是 App 的）
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr, ar]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Sources/LongownWidget/LongownWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.rocktier.longown]
+        # 扩展要与 App 开**同一个** SwiftData 容器：store 在 App Group 里，
+        # 而 ModelConfiguration 的 CloudKit 设置必须两边一致，否则同一个库会被
+        # 以两种配置打开。交互式 Widget / ControlWidget 的 intent 就在扩展里执行。
+        # 对应 App ID com.rocktier.longown.widget 的 iCloud/CloudKit capability。
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.rocktier.longown]
+        com.apple.developer.icloud-services: [CloudKit]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        TARGETED_DEVICE_FAMILY: 1
+        CURRENT_PROJECT_VERSION: 1
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.longown.widget
+        DEVELOPMENT_LANGUAGE: en
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+
+  LongownUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Sources/LongownUITests
+    dependencies:
+      - target: LongownApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.longown.uitests
+        TEST_TARGET_NAME: LongownApp
+        GENERATE_INFOPLIST_FILE: YES
+
+  # 付费链路单元测试（StoreKitTest）。与 UI 走查互补：这里断言状态机，
+  # UI 那边断言看得见的界面。.storekit 必须随 bundle 打包，
+  # 否则 SKTestSession(configurationFileNamed:) 找不到配置。
+  LongownTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Sources/LongownTests
+      - path: Configuration.storekit
+        buildPhase: resources
+    dependencies:
+      - target: LongownApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.longown.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LongownApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LongownApp"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+# LongownWidget (app-extension) needs portal registration before archive:
+# bundle id com.rocktier.longown.widget with iCloud/CloudKit capability,
+# plus App Group group.com.rocktier.longown. Not registered yet at Phase 0.
+# 扩展的 CURRENT_PROJECT_VERSION 由 release.yml archive 时统一覆盖，
+# 保证 build 号与 App 同步。

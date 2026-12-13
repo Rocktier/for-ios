@@ -1,0 +1,294 @@
+import SwiftUI
+import ImageIO
+import LongownCore
+
+public struct ItemDetailView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
+
+    private let item: OwnedItem
+    private let currencyCode: String
+    private let photoData: Data?
+    private let onRetire: () -> Void
+    private let onSold: () -> Void
+    private let onEdit: () -> Void
+    private let onShare: (ShareTemplate) -> Void
+    private let onAddUse: () -> Void
+    private let onClose: (() -> Void)?
+
+    @State private var feedbackTick = 0
+
+    public init(
+        item: OwnedItem,
+        currencyCode: String,
+        photoData: Data? = nil,
+        onRetire: @escaping () -> Void,
+        onSold: @escaping () -> Void,
+        onEdit: @escaping () -> Void,
+        onShare: @escaping (ShareTemplate) -> Void,
+        onAddUse: @escaping () -> Void,
+        onClose: (() -> Void)? = nil
+    ) {
+        self.item = item
+        self.currencyCode = currencyCode
+        self.photoData = photoData
+        self.onRetire = onRetire
+        self.onSold = onSold
+        self.onEdit = onEdit
+        self.onShare = onShare
+        self.onAddUse = onAddUse
+        self.onClose = onClose
+    }
+
+    private var days: Int { OwnershipEngine.daysHeld(of: item) }
+    private var rate: Double { OwnershipEngine.effectiveCost(of: item) }
+    private var milestone: MilestoneProgress { MilestoneEngine.progress(for: item) }
+    private var warranty: WarrantyInfo { WarrantyEngine.info(for: item) }
+
+    private var milestoneFraction: Double {
+        guard let next = milestone.nextThreshold, next > 0 else { return 1 }
+        return min(1, max(0, next / max(rate, next)))
+    }
+
+    private var unitLabel: String {
+        item.trackingMode == .perUse ? String(localized: "use") : String(localized: "day")
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                hero
+
+                CardSurface {
+                    VStack(alignment: .leading, spacing: 10) {
+                        CostRateText(rate: rate, currencyCode: currencyCode, unit: unitLabel, size: 34)
+                        HStack(spacing: 20) {
+                            StatBlock(
+                                value: "\(days)",
+                                label: String(localized: "Days Held")
+                            )
+                            StatBlock(
+                                value: CurrencyFormat.string(OwnershipEngine.netCost(of: item), code: currencyCode),
+                                label: String(localized: "Net Cost")
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if item.trackingMode == .perDay {
+                    CardSurface {
+                        VStack(alignment: .leading, spacing: 10) {
+                            SectionTitle(String(localized: "Cost Decay"))
+                            CostDecayChart(item: item, currencyCode: currencyCode)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
+                CardSurface {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionTitle(String(localized: "Milestone"))
+                        ProgressBar(
+                            progress: milestoneFraction,
+                            label: milestoneLabel
+                        )
+                        if let reached = milestone.reachedThresholds.first {
+                            Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), CurrencyFormat.string(reached, code: currencyCode)))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if warranty.status != .none {
+                    CardSurface {
+                        VStack(alignment: .leading, spacing: 6) {
+                            SectionTitle(String(localized: "Warranty"))
+                            Text(warrantyLabel)
+                                .font(.subheadline)
+                                .foregroundStyle(warranty.status == .expired ? .secondary : theme.accent)
+                                .monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
+                if item.trackingMode == .perUse {
+                    Button {
+                        feedbackTick += 1
+                        onAddUse()
+                    } label: {
+                        Label(String(localized: "+1 Use"), systemImage: "plus.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                    .foregroundStyle(theme.buttonText)
+                    .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+                }
+
+                if item.status == .active {
+                    HStack(spacing: 12) {
+                        Button { onRetire() } label: {
+                            Label(String(localized: "Mark Retired"), systemImage: "archivebox")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                        .accessibilityIdentifier("detail.retire")
+                        Button { onSold() } label: {
+                            Label(String(localized: "Mark Sold"), systemImage: "dollarsign.circle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                        .accessibilityIdentifier("detail.sold")
+                    }
+                }
+
+                Button { onShare(.singleItem) } label: {
+                    Label(String(localized: "Preview Share Card"), systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                .foregroundStyle(theme.buttonText)
+                .accessibilityIdentifier("detail.share")
+            }
+            .padding()
+        }
+        .background(theme.background.ignoresSafeArea())
+        // 退役/卖出的落章仪式：状态一变，印章轻落 + 一次成功触感（无彩带）。
+        .sensoryFeedback(.success, trigger: item.status)
+        .animation(
+            reduceMotion || AmbientMotion.isUITesting
+                ? nil
+                : .spring(response: 0.4, dampingFraction: 0.75),
+            value: item.status
+        )
+        .navigationTitle(item.name)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(String(localized: "Close")) {
+                    if let onClose { onClose() } else { dismiss() }
+                }
+                .accessibilityIdentifier("detail.close")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button(String(localized: "Edit")) { onEdit() }
+                    .accessibilityIdentifier("detail.edit")
+            }
+        }
+    }
+
+    // MARK: 实拍氛围 Hero（无图退回主题微渐变 + SF Symbol 轮廓）
+
+    private var hero: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let data = photoData, let cgImage = Self.decode(data) {
+                Image(decorative: cgImage, scale: 1)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .blur(radius: 22)
+                    .overlay(theme.background.opacity(0.35))
+                Image(decorative: cgImage, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 190)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                LinearGradient(
+                    colors: [theme.accent.opacity(0.28), theme.accent.opacity(0.04)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                Image(systemName: "shippingbox")
+                    .font(.system(size: 54, weight: .light))
+                    .foregroundStyle(theme.accent.opacity(0.5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            LinearGradient(
+                colors: [.clear, (photoData == nil ? theme.background : .black).opacity(0.65)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.name)
+                    .font(.title2.weight(.semibold))
+                Text(item.category.rawValue.capitalized)
+                    .font(.caption)
+                    .opacity(0.75)
+                CostRateText(
+                    rate: rate,
+                    currencyCode: currencyCode,
+                    unit: unitLabel,
+                    style: .system(size: 34, weight: .bold),
+                    size: 34
+                )
+            }
+            .foregroundStyle(photoData == nil ? theme.foreground : .white)
+            .padding(18)
+        }
+        .frame(height: 250)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            if item.status != .active {
+                stamp
+                    .padding(14)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+    }
+
+    /// 极简线框印章：RETIRED / SOLD · DAY n，轻落定格在 hero 右上角。
+    private var stamp: some View {
+        Text("\(item.status.rawValue.uppercased()) · DAY \(days)")
+            .font(.caption.weight(.bold))
+            .tracking(2)
+            .foregroundStyle(theme.accent.opacity(0.9))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(theme.accent.opacity(0.6), lineWidth: 1.2)
+            )
+            .rotationEffect(.degrees(-6))
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(theme.background.opacity(0.55))
+            )
+            .accessibilityIdentifier("detail.stamp")
+    }
+
+    private static func decode(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    private var milestoneLabel: String {
+        guard let next = milestone.nextThreshold else {
+            return String(localized: "All milestones reached")
+        }
+        if let days = milestone.daysToNext {
+            return String(format: NSLocalizedString("%lld more days to %@ / day", comment: ""), days, CurrencyFormat.string(next, code: currencyCode))
+        }
+        return String(format: NSLocalizedString("Next: %@ / day", comment: ""), CurrencyFormat.string(next, code: currencyCode))
+    }
+
+    private var warrantyLabel: String {
+        guard let remaining = warranty.remainingDays else { return String(localized: "No warranty date") }
+        switch warranty.status {
+        case .expired: return String(localized: "Warranty expired")
+        case .expiringSoon: return String(format: NSLocalizedString("%lld days left — expiring soon", comment: ""), remaining)
+        case .active: return String(format: NSLocalizedString("%lld days left", comment: ""), remaining)
+        case .none: return String(localized: "No warranty date")
+        }
+    }
+}

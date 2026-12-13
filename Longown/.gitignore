@@ -1,0 +1,24 @@
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.xcodeproj/project.xcworkspace/
+*.xcodeproj/xcuserdata/
+# XcodeGen generated project (regenerate from project.yml)
+*.xcodeproj
+.DS_Store
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# Signing & CI secrets
+*.mobileprovision
+*.p12
+*.cer
+
+# CI / script temp artifacts
+.widget-build/
+__pycache__/

@@ -1,0 +1,225 @@
+import Foundation
+import LongownCore
+
+print("Running LongownCore tests...")
+
+func utc(_ text: String) -> Date {
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withFullDate]
+    return formatter.date(from: text)!
+}
+
+func daysLater(_ base: Date, _ count: Int) -> Date {
+    base.addingTimeInterval(Double(count) * 86_400)
+}
+
+var utcCalendar = Calendar(identifier: .gregorian)
+utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+
+var shanghaiCalendar = Calendar(identifier: .gregorian)
+shanghaiCalendar.timeZone = TimeZone(secondsFromGMT: 8 * 3600)!
+
+let jan1 = utc("2024-01-01")
+
+// MARK: - Models
+
+do {
+    print("[Models]")
+    let item = OwnedItem(name: "Laptop", price: 1200, purchasedAt: jan1)
+    TestRunner.check(item.status == .active, "default status active")
+    TestRunner.check(item.category == .other, "default category other")
+    TestRunner.check(item.trackingMode == .perDay, "default tracking mode perDay")
+    TestRunner.check(item.usageCount == 0, "default usageCount 0")
+
+    let full = OwnedItem(
+        name: "Coat", category: .clothing, price: 300, currencyCode: "EUR",
+        purchasedAt: jan1, status: .sold, endedAt: daysLater(jan1, 90),
+        soldPrice: 120, warrantyExpiresAt: daysLater(jan1, 365),
+        photoFilename: "coat.jpg", note: "winter", trackingMode: .perUse,
+        usageCount: 40, receiptPhotoFilename: "receipt.jpg", serialNumber: "SN-1"
+    )
+    do {
+        let decoded = try JSONDecoder().decode(OwnedItem.self, from: JSONEncoder().encode(full))
+        TestRunner.check(decoded == full, "OwnedItem Codable round-trip")
+        TestRunner.check(decoded.category == .clothing, "category resolved from raw")
+        TestRunner.check(decoded.status == .sold, "status resolved from raw")
+        TestRunner.check(decoded.trackingMode == .perUse, "trackingMode resolved from raw")
+    } catch {
+        TestRunner.check(false, "OwnedItem Codable threw: \(error)")
+    }
+
+    var unknown = item
+    unknown.categoryRaw = "futureCategory"
+    unknown.statusRaw = "futureStatus"
+    unknown.trackingModeRaw = "futureMode"
+    TestRunner.check(unknown.category == .other, "unknown category falls back to other")
+    TestRunner.check(unknown.status == .active, "unknown status falls back to active")
+    TestRunner.check(unknown.trackingMode == .perDay, "unknown mode falls back to perDay")
+}
+
+// MARK: - OwnershipEngine.daysHeld
+
+do {
+    print("[daysHeld]")
+    func item(_ status: ItemStatus = .active, purchased: Date = jan1, ended: Date? = nil) -> OwnedItem {
+        OwnedItem(name: "X", price: 100, purchasedAt: purchased, status: status, endedAt: ended)
+    }
+
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(), at: jan1, calendar: utcCalendar) == 1,
+        "purchase day counts as 1"
+    )
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(), at: daysLater(jan1, 1), calendar: utcCalendar) == 2,
+        "next day counts as 2"
+    )
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(purchased: daysLater(jan1, 2)), at: jan1, calendar: utcCalendar) == 1,
+        "future purchase clamped to 1"
+    )
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(.retired, ended: daysLater(jan1, 4)), at: daysLater(jan1, 30), calendar: utcCalendar) == 5,
+        "retired locks days at endedAt"
+    )
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(.sold, ended: daysLater(jan1, 9)), at: daysLater(jan1, 40), calendar: utcCalendar) == 10,
+        "sold locks days at endedAt"
+    )
+
+    let boundaryPurchase = utcCalendar.date(from: DateComponents(year: 2024, month: 1, day: 1, hour: 23, minute: 30))!
+    let boundaryNow = utcCalendar.date(from: DateComponents(year: 2024, month: 1, day: 2, hour: 0, minute: 30))!
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(purchased: boundaryPurchase), at: boundaryNow, calendar: utcCalendar) == 2,
+        "UTC calendar crosses midnight -> 2 days"
+    )
+    TestRunner.check(
+        OwnershipEngine.daysHeld(of: item(purchased: boundaryPurchase), at: boundaryNow, calendar: shanghaiCalendar) == 1,
+        "UTC+8 calendar stays same local day -> 1 day"
+    )
+}
+
+// MARK: - Cost engines
+
+do {
+    print("[Cost]")
+    func item(_ price: Double, status: ItemStatus = .active, sold: Double? = nil, uses: Int = 0, mode: TrackingMode = .perDay) -> OwnedItem {
+        OwnedItem(name: "X", price: price, purchasedAt: jan1, status: status, soldPrice: sold, trackingMode: mode, usageCount: uses)
+    }
+
+    let now10 = daysLater(jan1, 9)
+    TestRunner.check(OwnershipEngine.netCost(of: item(100)) == 100, "active net cost = price")
+    TestRunner.check(OwnershipEngine.netCost(of: item(0)) == 0, "zero-price item")
+    TestRunner.check(OwnershipEngine.netCost(of: item(100, status: .sold, sold: 60)) == 40, "sold nets resale")
+    TestRunner.check(OwnershipEngine.netCost(of: item(100, status: .sold, sold: 120)) == 0, "sold at gain -> zero")
+    TestRunner.check(OwnershipEngine.netCost(of: item(100, status: .sold)) == 100, "sold without price -> full cost")
+    TestRunner.check(
+        TestRunner.almostEqual(OwnershipEngine.dailyCost(of: item(100), at: now10, calendar: utcCalendar), 10),
+        "daily cost = 100 / 10 days"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(OwnershipEngine.perUseCost(of: item(100, uses: 4)), 25),
+        "per-use cost = 100 / 4"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(OwnershipEngine.perUseCost(of: item(100, uses: 0)), 100),
+        "per-use floors at 1 use"
+    )
+    TestRunner.check(
+        TestRunner.almostEqual(
+            OwnershipEngine.effectiveCost(of: item(100, uses: 4, mode: .perUse), at: now10, calendar: utcCalendar),
+            25
+        ),
+        "effective cost honours tracking mode"
+    )
+
+    let items = [
+        item(100),
+        item(200),
+        OwnedItem(name: "sold", price: 500, purchasedAt: jan1, status: .sold, soldPrice: 500),
+    ]
+    let summary = OwnershipEngine.summary(of: items, at: now10, calendar: utcCalendar)
+    TestRunner.check(summary.activeCount == 2, "summary ignores non-active items")
+    TestRunner.check(summary.totalHeld == 300, "summary totalHeld")
+    TestRunner.check(TestRunner.almostEqual(summary.dailyBurn, 30), "summary dailyBurn")
+    TestRunner.check(summary.avgDaysHeld == 10, "summary avgDaysHeld")
+    let empty = OwnershipEngine.summary(of: [], calendar: utcCalendar)
+    TestRunner.check(empty.activeCount == 0 && empty.dailyBurn == 0, "empty summary is zeroed")
+}
+
+// MARK: - Milestones
+
+do {
+    print("[Milestones]")
+    let now500 = daysLater(jan1, 499) // day 500 inclusive
+    let price350 = OwnedItem(name: "Camera", price: 350, purchasedAt: jan1)
+    let progress = MilestoneEngine.progress(for: price350, at: now500, calendar: utcCalendar)
+    TestRunner.check(TestRunner.almostEqual(progress.currentRate, 0.7, accuracy: 0.001), "rate = 350 / 500")
+    TestRunner.check(progress.nextThreshold == 0.5, "next threshold below 0.7 is 0.5")
+    TestRunner.check(progress.daysToNext == 200, "ceil(350/0.5) - 500 = 200 days")
+    TestRunner.check(progress.reachedThresholds == [100, 50, 20, 10, 5, 2, 1], "reached ladder at 0.7")
+
+    let free = OwnedItem(name: "Gift", price: 0, purchasedAt: jan1)
+    let freeProgress = MilestoneEngine.progress(for: free, at: now500, calendar: utcCalendar)
+    TestRunner.check(freeProgress.reachedThresholds.count == MilestoneEngine.thresholds.count, "zero cost breaks all milestones")
+    TestRunner.check(freeProgress.nextThreshold == nil && freeProgress.daysToNext == nil, "zero cost has no next goal")
+
+    let exact = OwnedItem(name: "Exact", price: 100, purchasedAt: jan1)
+    let exactProgress = MilestoneEngine.progress(for: exact, at: daysLater(jan1, 99), calendar: utcCalendar)
+    TestRunner.check(exactProgress.nextThreshold == 0.5, "exact 1.0/day advances to 0.5")
+
+    let perUse = OwnedItem(name: "Boots", price: 200, purchasedAt: jan1, trackingMode: .perUse, usageCount: 200)
+    let useProgress = MilestoneEngine.progress(for: perUse, at: now500, calendar: utcCalendar)
+    TestRunner.check(useProgress.currentRate == 1 && useProgress.daysToNext == nil, "per-use has no day countdown")
+}
+
+// MARK: - Warranty
+
+do {
+    print("[Warranty]")
+    func item(_ expiry: Date?) -> OwnedItem {
+        OwnedItem(name: "X", price: 10, purchasedAt: jan1, warrantyExpiresAt: expiry)
+    }
+    let now = jan1
+    TestRunner.check(WarrantyEngine.info(for: item(nil), at: now, calendar: utcCalendar).status == .none, "no warranty")
+    TestRunner.check(
+        WarrantyEngine.info(for: item(daysLater(now, 31)), at: now, calendar: utcCalendar).status == .active,
+        "31 days -> active"
+    )
+    let soon = WarrantyEngine.info(for: item(daysLater(now, 30)), at: now, calendar: utcCalendar)
+    TestRunner.check(soon.status == .expiringSoon && soon.remainingDays == 30, "30 days -> expiringSoon")
+    let expired = WarrantyEngine.info(for: item(daysLater(now, -1)), at: now, calendar: utcCalendar)
+    TestRunner.check(expired.status == .expired && expired.remainingDays == -1, "-1 day -> expired")
+}
+
+// MARK: - CurrencyFormat
+
+do {
+    print("[CurrencyFormat]")
+    let yen = CurrencyFormat.string(50_000, code: "JPY")
+    TestRunner.check(!yen.contains("."), "JPY has no decimal fraction: \(yen)")
+    TestRunner.check(CurrencyFormat.usesZeroDecimals("KRW"), "KRW flagged zero-decimal")
+    let usd = CurrencyFormat.string(1_234.5, code: "USD")
+    TestRunner.check(usd.contains("1,234") && usd.contains("50"), "USD grouped with 2 fractions: \(usd)")
+}
+
+// MARK: - Daily cost drop
+
+do {
+    print("[DailyCostDrop]")
+    let laptop = OwnedItem(name: "Laptop", price: 1000, purchasedAt: jan1)
+    let now = daysLater(jan1, 99)
+    let today = OwnershipEngine.summary(of: [laptop], at: now, calendar: utcCalendar).dailyBurn
+    let yesterday = OwnershipEngine.summary(of: [laptop], at: daysLater(now, -1), calendar: utcCalendar).dailyBurn
+    let drop = OwnershipEngine.dailyCostDrop(of: [laptop], at: now, calendar: utcCalendar)
+    TestRunner.check(abs(drop - (yesterday - today)) < 1e-9, "drop equals yesterday minus today")
+    TestRunner.check(drop > 0, "holding one more day lowers daily cost")
+    TestRunner.check(OwnershipEngine.dailyCostDrop(of: [], at: now, calendar: utcCalendar) == 0, "empty set no drop")
+
+    let fresh = OwnedItem(name: "Fresh", price: 500, purchasedAt: now)
+    TestRunner.check(
+        OwnershipEngine.dailyCostDrop(of: [fresh], at: now, calendar: utcCalendar) == 0,
+        "day-one item clamps to no negative drop"
+    )
+}
+
+TestRunner.finish()

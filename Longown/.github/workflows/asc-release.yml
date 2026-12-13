@@ -1,0 +1,43 @@
+name: ASC Release
+
+# 走 ASC API 完成「建版本页 → 填本地化 → 传 6.9" 宣传图 → 提审」，
+# 不需要任何人在网页端登录（ASC 网页登录态一两天就掉，2FA 还得用户守着）。
+# 密钥与 asc-status.yml 相同：ASC_KEY_ID / ASC_ISSUER_ID / ASC_PRIVATE_KEY。
+#
+# 用法：
+#   gh workflow run asc-release.yml --repo Rocktier/deeplog -f mode=inspect
+#   gh workflow run asc-release.yml --repo Rocktier/deeplog -f mode=all
+#   gh run view <id> --log | grep -v '^##'
+#
+# mode：inspect（只读）/ prepare / screenshots / submit / all
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect / prepare / screenshots / submit / all'
+        required: true
+        default: 'inspect'
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write ASC API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: Run ASC release step
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_MODE: ${{ inputs.mode }}
+        run: python3 scripts/asc_release.py "$ASC_MODE"
