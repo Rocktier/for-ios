@@ -82,7 +82,7 @@ targets:
             CFBundleURLSchemes: [deeplog]
         # 版本号在发版时统一改。archive 时的 build 号由
         # release.yml 的 build_number 输入覆盖（ASC 全局递增，1.2 用到 5，1.3 用 6，1.4 用 7，1.5 用 8，1.6 用 9）。
-        CFBundleShortVersionString: "1.6"
+        CFBundleShortVersionString: "1.7"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/DeeplogApp/DeeplogApp.entitlements

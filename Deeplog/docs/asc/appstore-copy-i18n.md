@@ -905,6 +905,85 @@ Les graphiques d'Insights s'épanouissent calmement à l'ouverture.
 
 ---
 
+## What's New — 1.7
+
+> 1.7 是「可探索的数据」：把已有的记录变成可以摸、可以看、可以分享的东西。
+> 9 语齐备；`pl` 槽位缺译文时由脚本回落英文。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+Scrub the heatmap and trend charts to inspect any day or month.
+See your year as a focus ring, and share it as a poster.
+Preview Pro with your own real heatmap before you buy.
+```
+
+### zh-Hans
+
+```
+拖动热力图与趋势图，随时查看任意一天或一个月的投入。
+把全年专注变成一枚年轮，并作为海报分享。
+购买前，用自己的真实热力图预览 Pro 效果。
+```
+
+### zh-Hant
+
+```
+拖動熱力圖與趨勢圖，隨時查看任意一天或一個月的投入。
+把全年專注變成一年輪，並作為海報分享。
+購買前，用自己的真實熱力圖預覽 Pro 效果。
+```
+
+### ja
+
+```
+ヒートマップとトレンドチャートをなぞって、任意の日や月の記録を確認できます。
+1年の集中をリングとして眺め、ポスターとして共有できます。
+購入前に、自分のヒートマップで Pro をプレビューできます。
+```
+
+### ko
+
+```
+히트맵과 추세 차트를 드래그해 원하는 날짜나 월을 확인하세요.
+한 해의 집중을 링으로 보고 포스터로 공유할 수 있습니다.
+구매 전에 내 실제 히트맵으로 Pro를 미리 볼 수 있습니다.
+```
+
+### de
+
+```
+Wischen Sie über Heatmap und Trenddiagramme, um jeden Tag oder Monat zu prüfen.
+Sehen Sie Ihr Jahr als Fokusring und teilen Sie es als Poster.
+Testen Sie Pro vor dem Kauf mit Ihrer eigenen Heatmap.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+Desliza el mapa de calor y las gráficas de tendencia para consultar cualquier día o mes.
+Mira tu año como un anillo de enfoque y compártelo como póster.
+Prueba Pro con tu propio mapa de calor antes de comprar.
+```
+
+### pt-BR
+
+```
+Arraste o mapa de calor e os gráficos de tendência para ver qualquer dia ou mês.
+Veja seu ano como um anel de foco e compartilhe como pôster.
+Experimente o Pro com seu próprio mapa de calor antes de comprar.
+```
+
+### fr-FR
+
+```
+Faites glisser la carte de chaleur et les graphiques de tendance pour consulter n'importe quel jour ou mois.
+Voyez votre année comme un anneau de concentration et partagez-la en affiche.
+Essayez Pro avec votre propre carte de chaleur avant l'achat.
+```
+
+---
+
 ## 提交顺序与坑
 
 1. **代码先进包，商店文案后填。** 语言支持没进构建就填了日语元数据，审核和用户都会撞见
