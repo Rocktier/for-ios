@@ -193,19 +193,72 @@ struct HomeView: View {
             }
             .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         } else {
-            Button {
+            HoldToStartButton(
+                title: "Start",
+                tint: theme.accent,
+                textColor: theme.buttonText
+            ) {
                 feedbackTick += 1
                 Task {
                     await app.startTimer(for: project)
                     presentTimer()
                 }
-            } label: {
-                    Text("Start")
-                        .font(.headline)
-                        .foregroundStyle(theme.buttonText)
-                        .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         }
+    }
+}
+
+
+/// 蓄力启动：按住 0.45s 环逐渐填满后启动；快速点按仍然立即启动
+/// （UI 测试与老用户习惯都依赖 tap）。
+private struct HoldToStartButton: View {
+    let title: LocalizedStringKey
+    let tint: Color
+    let textColor: Color
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var holdStart: Date?
+    @State private var progress: CGFloat = 0
+    @State private var fired = false
+
+    private let duration: TimeInterval = 0.45
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(tint)
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(textColor)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .trim(from: 0, to: progress)
+                .stroke(.white.opacity(0.55), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .animation(reduceMotion ? nil : .linear(duration: 0.08), value: progress)
+        }
+        .frame(maxWidth: .infinity, minHeight: 50)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if holdStart == nil { holdStart = Date() }
+                    guard let start = holdStart, !fired else { return }
+                    let p = min(1, Date().timeIntervalSince(start) / duration)
+                    progress = CGFloat(p)
+                    if p >= 1 {
+                        fired = true
+                        action()
+                    }
+                }
+                .onEnded { _ in
+                    if !fired { action() }
+                    holdStart = nil
+                    fired = false
+                    progress = 0
+                }
+        )
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(title))
+        .accessibilityIdentifier("home-start-button")
     }
 }
