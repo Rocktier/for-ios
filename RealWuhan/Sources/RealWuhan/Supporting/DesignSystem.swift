@@ -325,3 +325,36 @@ public typealias UIColorCompat = UIColor
 #elseif canImport(AppKit)
 public typealias UIColorCompat = NSColor
 #endif
+
+// MARK: - Shared interaction tokens (1.1)
+
+/// 0.97 press scale used across cards and primary actions.
+public struct PressScaleButtonStyle: ButtonStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// Semantic haptics; no-ops on platforms without UIKit.
+public enum Haptic {
+    public static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
+        #if canImport(UIKit)
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
+        #endif
+    }
+
+    public static func selection() {
+        #if canImport(UIKit)
+        UISelectionFeedbackGenerator().selectionChanged()
+        #endif
+    }
+}
+
+extension Font {
+    /// Editorial serif display face used for headlines and large numerals.
+    public static var editorialSerif: Font { .system(.title, design: .serif) }
+}
