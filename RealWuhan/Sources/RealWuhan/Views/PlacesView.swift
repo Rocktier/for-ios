@@ -57,6 +57,7 @@ struct PlacesView: View {
     @StateObject private var viewModel = PlacesViewModel()
     @State private var selectedPlace: Place?
     @State private var previewPlace: Place?
+    @State private var mapFocus: Place?
     @State private var showMap = PlacesView.initialMapState
     @State private var sortByNearest = false
     @State private var recenterRequest: UUID?
@@ -152,9 +153,11 @@ struct PlacesView: View {
         ZStack(alignment: .bottomTrailing) {
             WuhanOfflineMapView(
                 places: viewModel.filteredPlaces,
+                focus: mapFocus,
                 userLocation: locationService.userLocation,
                 recenterRequest: recenterRequest
             ) { place in
+                withAnimation(.easeInOut(duration: 0.35)) { mapFocus = place }
                 previewPlace = place
             }
 
@@ -294,25 +297,11 @@ struct PlacesView: View {
                     .buttonStyle(.plain)
                 }
 
-                if place.englishFriendly == true {
-                    Label("English OK", systemImage: "checkmark.seal.fill")
-                        .font(DesignSystem.Typeface.caption2.weight(.semibold))
-                        .foregroundStyle(DesignSystem.river)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(DesignSystem.riverSoft))
-                        .padding(.top, -DesignSystem.Space.xs)
-                }
-
                 HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
-                    Image(systemName: "mappin.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(DesignSystem.textTertiary)
-                    Text(place.address)
-                        .font(DesignSystem.Typeface.body)
+                    Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
+                        .font(DesignSystem.Typeface.caption.weight(.medium))
                         .foregroundStyle(DesignSystem.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(1)
                     Spacer(minLength: 0)
                     if let dist = distanceString(for: place) {
                         Text(dist)
@@ -324,23 +313,15 @@ struct PlacesView: View {
                     }
                 }
 
-                HStack(spacing: DesignSystem.Space.md) {
-                    if let hours = place.hours, !hours.isEmpty {
-                        Label(hours, systemImage: "clock")
-                            .font(DesignSystem.Typeface.caption)
-                            .foregroundStyle(DesignSystem.textTertiary)
-                            .lineLimit(1)
-                    }
-                }
-
-                if !place.paymentMethods.isEmpty {
-                    paymentBadges(place.paymentMethods)
-                }
                 if let tip = place.localTips, !tip.isEmpty {
                     Text(tip)
                         .font(DesignSystem.Typeface.caption)
                         .foregroundStyle(DesignSystem.textTertiary)
-                        .lineLimit(2)
+                        .lineLimit(1)
+                } else if place.englishFriendly == true {
+                    Label("English OK", systemImage: "checkmark.seal.fill")
+                        .font(DesignSystem.Typeface.caption2.weight(.semibold))
+                        .foregroundStyle(DesignSystem.river)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
