@@ -58,6 +58,7 @@ struct PlacesView: View {
     @State private var selectedPlace: Place?
     @State private var previewPlace: Place?
     @State private var mapFocus: Place?
+    @State private var carouselSelection: String?
     @State private var showMap = PlacesView.initialMapState
     @State private var sortByNearest = false
     @State private var recenterRequest: UUID?
@@ -158,7 +159,77 @@ struct PlacesView: View {
                 recenterRequest: recenterRequest
             ) { place in
                 withAnimation(.easeInOut(duration: 0.35)) { mapFocus = place }
-                previewPlace = place
+                carouselSelection = place.id
+            }
+
+            if let focus = mapFocus {
+                VStack(spacing: 8) {
+                    HStack {
+                        Text(focus.name)
+                            .font(DesignSystem.Typeface.caption.weight(.semibold))
+                            .foregroundStyle(DesignSystem.textPrimary)
+                        Spacer()
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                mapFocus = nil
+                                carouselSelection = nil
+                            }
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(DesignSystem.textTertiary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Close map cards")
+                    }
+                    .padding(.horizontal, 12)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 10) {
+                            ForEach(viewModel.filteredPlaces) { place in
+                                Button {
+                                    selectedPlace = place
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(place.name)
+                                            .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                                            .foregroundStyle(DesignSystem.textPrimary)
+                                            .lineLimit(1)
+                                        Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
+                                            .font(DesignSystem.Typeface.caption2)
+                                            .foregroundStyle(DesignSystem.textSecondary)
+                                            .lineLimit(1)
+                                    }
+                                    .frame(width: 220, alignment: .leading)
+                                    .padding(12)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                                            .fill(DesignSystem.surface)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                                            .stroke(place.id == focus.id ? DesignSystem.accent : DesignSystem.hairline,
+                                                    lineWidth: place.id == focus.id ? 1.5 : 1)
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .id(place.id)
+                            }
+                        }
+                        .scrollTargetLayout()
+                    }
+                    .scrollTargetBehavior(.viewAligned)
+                    .scrollPosition(id: $carouselSelection)
+                    .frame(height: 88)
+                    .onChange(of: carouselSelection) { _, newValue in
+                        guard let newValue,
+                              let place = viewModel.filteredPlaces.first(where: { $0.id == newValue }),
+                              place.id != mapFocus?.id
+                        else { return }
+                        Haptic.selection()
+                        withAnimation(.easeInOut(duration: 0.35)) { mapFocus = place }
+                    }
+                }
+                .padding(.bottom, 8)
             }
 
             Button {
@@ -178,14 +249,10 @@ struct PlacesView: View {
             }
             .buttonStyle(.plain)
             .padding(.trailing, DesignSystem.Space.md)
-            .padding(.bottom, DesignSystem.Space.md)
+            .padding(.bottom, mapFocus == nil ? DesignSystem.Space.md : 116)
             .accessibilityLabel("Recenter on my location")
         }
-        .sheet(item: $previewPlace) { place in
-            PlacePreviewSheet(place: place)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
+
     }
 
     private var placesList: some View {

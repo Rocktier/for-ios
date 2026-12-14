@@ -25,6 +25,8 @@ struct WuhanOfflineMapView: UIViewRepresentable {
     /// annotation instead of `showsUserLocation` so the app never starts the
     /// continuous location stream promised against in the review notes.
     var userLocation: CLLocation? = nil
+    /// Optional offline trip line drawn above the basemap.
+    var route: [CLLocationCoordinate2D] = []
     /// Bumped by the "recenter" button. Only changes when the user taps.
     var recenterRequest: UUID? = nil
     let onTapPlace: (Place) -> Void
@@ -51,6 +53,7 @@ struct WuhanOfflineMapView: UIViewRepresentable {
         // look hidden or review-specific (Guideline 5.6 feedback).
         mapView.logoView.isHidden = false
         mapView.delegate = context.coordinator
+        context.coordinator.route = route
         context.coordinator.colorScheme = colorScheme
         return mapView
     }
@@ -61,6 +64,8 @@ struct WuhanOfflineMapView: UIViewRepresentable {
         let userChanged = context.coordinator.userLocation?.coordinate.latitude != userLocation?.coordinate.latitude ||
             context.coordinator.userLocation?.coordinate.longitude != userLocation?.coordinate.longitude
         context.coordinator.userLocation = userLocation
+        context.coordinator.route = route
+        context.coordinator.syncRoute(mapView)
         context.coordinator.syncAnnotations(mapView, force: userChanged)
         if let focus, focus.id != context.coordinator.focusedPlaceId, let coord = focus.coordinate {
             context.coordinator.focusedPlaceId = focus.id
@@ -145,6 +150,33 @@ struct WuhanOfflineMapView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, MLNMapViewDelegate {
+        var route: [CLLocationCoordinate2D] = []
+
+        func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
+            syncRoute(mapView)
+        }
+
+        func syncRoute(_ mapView: MLNMapView) {
+            guard let style = mapView.style else { return }
+            if let existing = style.layer(withIdentifier: "trip-route-line") {
+                style.removeLayer(existing)
+            }
+            if let existing = style.source(withIdentifier: "trip-route") {
+                style.removeSource(existing)
+            }
+            guard route.count > 1 else { return }
+            let feature = route.withUnsafeBufferPointer { buffer in
+                MLNPolylineFeature(coordinates: buffer.baseAddress!, count: UInt(buffer.count))
+            }
+            let source = MLNShapeSource(identifier: "trip-route", shape: feature, options: nil)
+            style.addSource(source)
+            let layer = MLNPolylineStyleLayer(identifier: "trip-route-line", source: source)
+            layer.lineColor = NSExpression(forConstantValue: UIColor(DesignSystem.accent))
+            layer.lineWidth = NSExpression(forConstantValue: 3)
+            layer.lineCap = NSExpression(forConstantValue: "round")
+            style.addLayer(layer)
+        }
+
         var places: [Place]
         var onTapPlace: (Place) -> Void
         var colorScheme: ColorScheme = .light
@@ -247,6 +279,8 @@ struct WuhanOfflineMapView: UIViewRepresentable {
     let places: [Place]
     var focus: Place? = nil
     var userLocation: CLLocation? = nil
+    /// Optional offline trip line drawn above the basemap.
+    var route: [CLLocationCoordinate2D] = []
     var recenterRequest: UUID? = nil
     let onTapPlace: (Place) -> Void
 

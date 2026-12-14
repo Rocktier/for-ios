@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 struct TripDetailView: View {
     @ObservedObject var viewModel: TripViewModel
@@ -84,6 +85,8 @@ struct TripDetailView: View {
                 .padding(.horizontal, DesignSystem.Space.lg)
                 .padding(.top, DesignSystem.Space.sm)
 
+                tripRouteMap(for: trip)
+
                 ForEach(trip.days) { day in
                     daySection(day)
                 }
@@ -91,6 +94,27 @@ struct TripDetailView: View {
             .padding(.bottom, DesignSystem.Space.xxl)
         }
         .modernListBackground()
+    }
+
+    @ViewBuilder
+    private func tripRouteMap(for trip: Trip) -> some View {
+        let places = trip.days
+            .flatMap { $0.items.sorted(by: { $0.order < $1.order }) }
+            .compactMap { item in placesVM.places.first { $0.id == item.placeId } }
+        let coords = places.compactMap(\.coordinate).map {
+            CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
+        }
+        if coords.count > 1 {
+            WuhanOfflineMapView(places: places, route: coords) { _ in }
+                .frame(height: 220)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(DesignSystem.hairline, lineWidth: 0.5)
+                )
+                .padding(.horizontal, DesignSystem.Space.lg)
+                .accessibilityIdentifier("trip.routeMap")
+        }
     }
 
     @ViewBuilder
