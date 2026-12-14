@@ -47,8 +47,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COPY_DOC = os.path.join(ROOT, "docs/asc/appstore-copy-i18n.md")
 BASELINE_DOC = os.path.join(ROOT, "docs/asc/appstore-copy.md")
 
-VERSION = os.environ.get("ASC_VERSION", "1.6")
-BUILD = os.environ.get("ASC_BUILD", "9")
+VERSION = os.environ.get("ASC_VERSION", "1.7")
+BUILD = os.environ.get("ASC_BUILD", "10")
 PRIMARY = os.environ.get("ASC_PRIMARY_LOCALE", "en-US")
 SHOT_DIR = os.environ.get("ASC_SHOT_DIR", "docs/asc/screenshots/aso-v3-2026-12")
 # 1320×2868 是 6.9 寸尺寸；ASC API 的枚举里 6.9 与 6.7 合并在 APP_IPHONE_67，
