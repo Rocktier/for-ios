@@ -14,6 +14,8 @@ public struct ProgressRing: View {
     var numberSize: CGFloat
     /// 小环（详情页）隐藏副标：双层文字塞进迷你环会失衡，目标由弧长表达
     var showsSubtitle: Bool
+    /// 运行中的秒级微光游标；由调用方用 UI 测试/ReduceMotion 守卫。
+    var shimmers: Bool
 
     public init(
         hours: Double,
@@ -22,7 +24,8 @@ public struct ProgressRing: View {
         lineWidth: CGFloat = 14,
         numberFont: Font = .system(size: 34, weight: .semibold),
         numberSize: CGFloat = 34,
-        showsSubtitle: Bool = true
+        showsSubtitle: Bool = true,
+        shimmers: Bool = false
     ) {
         self.hours = hours
         self.targetHours = targetHours
@@ -31,6 +34,7 @@ public struct ProgressRing: View {
         self.numberFont = numberFont
         self.numberSize = numberSize
         self.showsSubtitle = showsSubtitle
+        self.shimmers = shimmers
     }
 
     private var hasTarget: Bool {
@@ -104,6 +108,23 @@ public struct ProgressRing: View {
         .overlay {
             RingTicksShape(accent: accent, lineWidth: lineWidth)
                 .allowsHitTesting(false)
+        }
+        .overlay {
+            if shimmers && !reduceMotion && hasTarget && progress > 0 {
+                GeometryReader { geo in
+                    TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                        let phase = context.date.timeIntervalSinceReferenceDate
+                            .truncatingRemainder(dividingBy: 4) / 4
+                        let angle = phase * 2 * .pi - .pi / 2
+                        let radius = min(geo.size.width, geo.size.height) / 2 - lineWidth / 2
+                        Circle()
+                            .fill(accent)
+                            .frame(width: 4, height: 4)
+                            .offset(x: cos(angle) * radius, y: sin(angle) * radius)
+                    }
+                }
+                .allowsHitTesting(false)
+            }
         }
         // 进度末端微光：10% 强调色的径向衰减，只在有目标且真在推进时出现。
         .overlay {

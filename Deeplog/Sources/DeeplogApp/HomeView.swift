@@ -116,7 +116,8 @@ struct HomeView: View {
                     ProgressRing(
                         hours: app.totalHours(of: project),
                         targetHours: project.targetHours,
-                        accent: theme.accent
+                        accent: theme.accent,
+                        shimmers: app.runningSession != nil && !AmbientMotion.isUITesting && !reduceMotion
                     )
                     .frame(width: 240, height: 240)
                     // 转场的「源」：整块环（含环内数字）从这儿长到计时页的尺寸。
