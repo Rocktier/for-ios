@@ -20,6 +20,7 @@ schemes:
         BoneAndInkApp: all
     run:
       config: Debug
+      storeKitConfiguration: Configuration.storekit
 
 targets:
   BoneAndInkApp:

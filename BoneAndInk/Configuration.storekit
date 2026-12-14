@@ -1,0 +1,33 @@
+{
+  "identifier": "C7C2005F-D069-484F-B38C-77AB3B40EEEA",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "7.99",
+      "familyShareable": false,
+      "internalID": "0",
+      "localizations": [
+        {
+          "description": "All 80 characters, every era, watermark-free cards.",
+          "displayName": "Bone & Ink Pro",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.rocktier.boneandink.pro",
+      "referenceName": "Bone & Ink Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0,
+    "patch": 0
+  }
+}
