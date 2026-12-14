@@ -79,7 +79,7 @@ targets:
             CFBundleURLSchemes: [longown]
         # Version bumps at release time; build number comes from release.yml's
         # build_number input (ASC global increment).
-        CFBundleShortVersionString: "1.0"
+        CFBundleShortVersionString: "1.1"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/LongownApp/LongownApp.entitlements

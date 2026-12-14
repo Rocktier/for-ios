@@ -237,3 +237,94 @@ Première version. Ajoutez n'importe quel objet en dix secondes, regardez son co
 ```
 الإصدار الأول. سجّل أي عنصر في عشر ثوانٍ، راقب انخفاض تكلفته اليومية، وأغلق الحساب بصدق، وشارك بطاقات دون إظهار سعر الشراء.
 ```
+## What's New — 1.1
+
+### en-US
+
+```
+The free plan now holds 3 active items; Pro unlocks unlimited.
+Add a use straight from the Home Screen widget.
+Scrub the cost curve to inspect any day.
+Pro now includes every theme, every share template, and CSV / JSON / PDF export.
+```
+
+### zh-Hans
+
+```
+免费版现在最多 3 件在役物品；Pro 解锁无限数量。
+可在主屏幕小组件上直接 +1 使用次数。
+拖动成本曲线，查看任意一天的日均成本。
+Pro 现在包含全部主题、全部分享模板，以及 CSV / JSON / PDF 导出。
+```
+
+### zh-Hant
+
+```
+免費版現在最多 3 件在役物品；Pro 解鎖無限數量。
+可在主畫面小工具上直接 +1 使用次數。
+拖動成本曲線，查看任意一天的日均成本。
+Pro 現在包含全部主題、全部分享模板，以及 CSV / JSON / PDF 匯出。
+```
+
+### ja
+
+```
+無料プランは有効なアイテムが3件まで。Pro なら無制限になります。
+ホーム画面のウィジェットからそのまま「+1 使用」できます。
+コスト曲線をなぞって、任意の日の1日あたりコストを確認できます。
+Pro には全テーマ・全シェアテンプレート・CSV / JSON / PDF 書き出しが含まれます。
+```
+
+### ko
+
+```
+무료 플랜은 활성 항목 3개까지이며, Pro는 무제한입니다.
+홈 화면 위젯에서 바로 사용 횟수를 +1 할 수 있습니다.
+비용 곡선을 드래그해 원하는 날의 하루 비용을 확인하세요.
+Pro에는 모든 테마, 모든 공유 템플릿, CSV / JSON / PDF 내보내기가 포함됩니다.
+```
+
+### de
+
+```
+Der kostenlose Plan erlaubt 3 aktive Gegenstände; Pro schaltet unbegrenzt frei.
+Erhöhen Sie die Nutzung direkt im Home-Bildschirm-Widget.
+Wischen Sie über die Kostenkurve, um jeden Tag zu prüfen.
+Pro enthält jetzt alle Designs, alle Teilen-Vorlagen sowie CSV-/JSON-/PDF-Export.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+El plan gratuito admite 3 artículos activos; Pro desbloquea ilimitados.
+Añade un uso directamente desde el widget de inicio.
+Desliza la curva de coste para consultar cualquier día.
+Pro incluye todos los temas, todas las plantillas y exportación CSV / JSON / PDF.
+```
+
+### pt-BR
+
+```
+O plano gratuito permite 3 itens ativos; o Pro libera ilimitados.
+Adicione um uso direto do widget da tela de início.
+Arraste a curva de custo para ver qualquer dia.
+O Pro inclui todos os temas, todos os modelos de compartilhamento e exportação CSV / JSON / PDF.
+```
+
+### fr-FR
+
+```
+Le forfait gratuit permet 3 objets actifs ; Pro débloque l'illimité.
+Ajoutez une utilisation directement depuis le widget d'écran d'accueil.
+Faites glisser la courbe de coût pour consulter n'importe quel jour.
+Pro inclut tous les thèmes, tous les modèles de partage et l'export CSV / JSON / PDF.
+```
+
+### ar-SA
+
+```
+الخطة المجانية تسمح بـ 3 عناصر نشطة؛ وPro يفتح عددًا غير محدود.
+أضف استخدامًا مباشرة من أداة الشاشة الرئيسية.
+اسحب منحنى التكلفة لمراجعة أي يوم.
+يتضمن Pro جميع السمات وجميع قوالب المشاركة وتصدير CSV / JSON / PDF.
+```
