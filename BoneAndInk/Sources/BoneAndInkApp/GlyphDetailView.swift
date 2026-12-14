@@ -8,6 +8,7 @@ struct GlyphDetailView: View {
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position: Double = 0
+    @State private var tilt: CGSize = .zero
     private let haptics = GlyphHaptics()
     private let speech = AVSpeechSynthesizer()
 
@@ -52,6 +53,23 @@ struct GlyphDetailView: View {
             .padding(16)
             .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
+            .rotation3DEffect(.degrees(reduceMotion ? 0 : -tilt.height / 18), axis: (x: 1, y: 0, z: 0), perspective: 0.45)
+            .rotation3DEffect(.degrees(reduceMotion ? 0 : tilt.width / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        guard !reduceMotion else { return }
+                        tilt = CGSize(
+                            width: max(-90, min(90, value.translation.width)),
+                            height: max(-90, min(90, value.translation.height))
+                        )
+                    }
+                    .onEnded { _ in
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
+                            tilt = .zero
+                        }
+                    }
+            )
     }
 
     private var timeline: some View {
