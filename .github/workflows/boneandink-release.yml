@@ -1,7 +1,7 @@
 name: BoneAndInk Release
 
 # 手动触发（workflow_dispatch）。前置条件（见 README「上架待办」）：
-# 1. App Store Connect 已建 App 记录（bundle id com.rocktier.longown）与 IAP
+# 1. App Store Connect 已建 App 记录（bundle id com.rocktier.boneandink）与 IAP
 # 2. GitHub Secrets 已配置：
 #    ASC_KEY_ID / ASC_ISSUER_ID / ASC_PRIVATE_KEY（.p8 内容）/ ASC_TEAM_ID
 # 产物：Archive → Export（destination=upload，Xcode 校验后直传 ASC/TestFlight）。
