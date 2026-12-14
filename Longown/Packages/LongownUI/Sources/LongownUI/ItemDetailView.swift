@@ -177,6 +177,13 @@ public struct ItemDetailView: View {
                 .accessibilityIdentifier("detail.close")
             }
             ToolbarItem(placement: .primaryAction) {
+                Button { onShare(.singleItem) } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(Text("Share"))
+                .accessibilityIdentifier("detail.shareButton")
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button(String(localized: "Edit")) { onEdit() }
                     .accessibilityIdentifier("detail.edit")
             }

@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 import PhotosUI
 import LongownCore
 import LongownData
@@ -159,26 +162,69 @@ public struct AddItemSheet: View {
         CardSurface {
             VStack(alignment: .leading, spacing: 10) {
                 SectionTitle(String(localized: "Photo"))
-                HStack {
-                    ItemThumb(data: photoData, name: name.isEmpty ? "?" : name, accent: theme.accent)
-                    #if os(iOS)
-                    PhotosPicker(selection: $pickerItem, matching: .images) {
-                        Text(String(localized: "Add Photo"))
-                    }
-                    .onChange(of: pickerItem) { _, item in
-                        Task {
-                            guard let item,
-                                  let raw = try? await item.loadTransferable(type: Data.self)
-                            else { return }
-                            photoData = PhotoCompressor.compress(raw)
-                        }
-                    }
-                    #endif
-                    Spacer()
+                #if os(iOS)
+                PhotosPicker(selection: $pickerItem, matching: .images) {
+                    photoPickerLabel
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("add.photo")
+                .onChange(of: pickerItem) { _, item in
+                    Task {
+                        guard let item,
+                              let raw = try? await item.loadTransferable(type: Data.self)
+                        else { return }
+                        photoData = PhotoCompressor.compress(raw)
+                    }
+                }
+                #endif
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    @ViewBuilder
+    private var photoPickerLabel: some View {
+        #if canImport(UIKit)
+        if let photoData, let image = UIImage(data: photoData) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: 160)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(alignment: .bottom) {
+                    Text(String(localized: "Change photo"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.black.opacity(0.55), in: Capsule())
+                        .padding(.bottom, 10)
+                }
+        } else {
+            VStack(spacing: 8) {
+                Image(systemName: "photo.badge.plus")
+                    .font(.system(size: 30, weight: .light))
+                    .foregroundStyle(theme.accent)
+                Text(String(localized: "Add a photo"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(String(localized: "Tap to choose from your library"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 140)
+            .background(theme.background.opacity(0.4), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                    .foregroundStyle(theme.accent.opacity(0.45))
+            )
+        }
+        #else
+        ItemThumb(data: photoData, name: name.isEmpty ? "?" : name, accent: theme.accent)
+        #endif
     }
 
     private var basicsSection: some View {
