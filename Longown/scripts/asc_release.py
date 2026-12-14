@@ -19,8 +19,8 @@
     ASC_KEY_PATH                        可选，默认按 altool 约定位置找 AuthKey_<id>.p8
     ASC_APP_ID                          可选，默认按 bundleId 查
     ASC_BUNDLE_ID                       默认 com.rocktier.longown
-    ASC_VERSION                         默认 1.0
-    ASC_BUILD                           默认 1
+    ASC_VERSION                         默认 1.1
+    ASC_BUILD                           默认 6
     ASC_SHOT_DIR                        默认 docs/asc/screenshots/aso-v1
     ASC_PRIMARY_LOCALE                  默认 en-US
 
@@ -47,8 +47,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COPY_DOC = os.path.join(ROOT, "docs/asc/appstore-copy-i18n.md")
 BASELINE_DOC = os.path.join(ROOT, "docs/asc/appstore-copy.md")
 
-VERSION = os.environ.get("ASC_VERSION", "1.0")
-BUILD = os.environ.get("ASC_BUILD", "1")
+VERSION = os.environ.get("ASC_VERSION", "1.1")
+BUILD = os.environ.get("ASC_BUILD", "6")
 PRIMARY = os.environ.get("ASC_PRIMARY_LOCALE", "en-US")
 SHOT_DIR = os.environ.get("ASC_SHOT_DIR", "docs/asc/screenshots/aso-v1")
 # 1320×2868 是 6.9 寸尺寸；ASC API 的枚举里 6.9 与 6.7 合并在 APP_IPHONE_67，
