@@ -10,6 +10,7 @@ public struct CostDecayChart: View {
     private let item: OwnedItem
     private let currencyCode: String
     @State private var trim: CGFloat = 0
+    @State private var scrubFraction: CGFloat?
 
     public init(item: OwnedItem, currencyCode: String) {
         self.item = item
@@ -37,6 +38,13 @@ public struct CostDecayChart: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let scrubFraction {
+                let day = 1 + (Double(scrubFraction) * Double(scrubFraction)) * Double(max(1, totalDays - 1))
+                Text("\(String(localized: "Day")) \(Int(day.rounded())) · \(CurrencyFormat.string(rate(atDay: day), code: currencyCode))/\(String(localized: "day"))")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(theme.accent)
+                    .monospacedDigit()
+            }
             GeometryReader { proxy in
                 let size = proxy.size
                 ZStack(alignment: .topLeading) {
@@ -45,7 +53,23 @@ public struct CostDecayChart: View {
                     curvePath(size: size)
                         .trim(from: 0, to: trim)
                         .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    if let scrubFraction {
+                        Path { path in
+                            let x = scrubFraction * size.width
+                            path.move(to: CGPoint(x: x, y: 0))
+                            path.addLine(to: CGPoint(x: x, y: size.height))
+                        }
+                        .stroke(theme.foreground.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    }
                 }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            scrubFraction = min(1, max(0, value.location.x / max(1, size.width)))
+                        }
+                        .onEnded { _ in scrubFraction = nil }
+                )
                 .onAppear(perform: startTrim)
             }
             .frame(height: 110)
