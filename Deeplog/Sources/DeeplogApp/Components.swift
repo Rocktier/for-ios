@@ -357,6 +357,7 @@ import Charts
 struct WeekTrendChart: View {
     let daily: [(label: String, hours: Double)]
     let accent: Color
+    @State private var selectedLabel: String?
 
     var body: some View {
         Chart(daily.indices, id: \.self) { i in
@@ -374,6 +375,33 @@ struct WeekTrendChart: View {
             }
         }
         .frame(height: 120)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                let frame = geo[proxy.plotAreaFrame]
+                                let x = value.location.x - frame.origin.x
+                                guard x >= 0, x <= frame.width,
+                                      let label: String = proxy.value(atX: x, as: String.self)
+                                else { return }
+                                if selectedLabel != label { Haptics.selectionTick() }
+                                selectedLabel = label
+                            }
+                            .onEnded { _ in selectedLabel = nil }
+                    )
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if let label = selectedLabel,
+               let row = daily.first(where: { $0.label == label }) {
+                Text("\(row.label) · \(String(format: "%.1f h", row.hours))")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(accent)
+                    .monospacedDigit()
+            }
+        }
     }
 }
 
@@ -386,6 +414,7 @@ struct MonthlyTrendChart: View {
     var animated: Bool = false
 
     @State private var grown = false
+    @State private var selectedLabel: String?
 
     private var top: Double {
         max(1, (monthly.map(\.hours).max() ?? 0) * 1.1)
@@ -416,6 +445,33 @@ struct MonthlyTrendChart: View {
             }
         }
         .frame(height: 130)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                let frame = geo[proxy.plotAreaFrame]
+                                let x = value.location.x - frame.origin.x
+                                guard x >= 0, x <= frame.width,
+                                      let label: String = proxy.value(atX: x, as: String.self)
+                                else { return }
+                                if selectedLabel != label { Haptics.selectionTick() }
+                                selectedLabel = label
+                            }
+                            .onEnded { _ in selectedLabel = nil }
+                    )
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if let label = selectedLabel,
+               let row = monthly.first(where: { $0.label == label }) {
+                Text("\(row.label) · \(String(format: "%.1f h", row.hours))")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(accent)
+                    .monospacedDigit()
+            }
+        }
         .onAppear {
             guard !grown else { return }
             if animated {
