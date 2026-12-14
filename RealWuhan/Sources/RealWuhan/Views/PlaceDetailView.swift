@@ -15,6 +15,7 @@ struct PlaceDetailView: View {
     @State private var showingAddToTrip = false
     @State private var showingMap = false
     @State private var copiedAddress = false
+    @State private var shareImage: UIImage?
 
     private var chineseName: String {
         place.nameZh?.isEmpty == false ? place.nameZh! : place.name
@@ -119,6 +120,25 @@ struct PlaceDetailView: View {
         .modernListBackground()
         .navigationTitle(place.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    renderShareCard()
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(Text("Share place card"))
+                .accessibilityIdentifier("place.share")
+            }
+        }
+        .sheet(isPresented: Binding(
+            get: { shareImage != nil },
+            set: { if !$0 { shareImage = nil } }
+        )) {
+            if let shareImage {
+                ActivityShareSheet(items: [shareImage])
+            }
+        }
         .task { tripVM.loadTrips() }
         .task { await coverResolver.loadIfNeeded() }
         .fullScreenCover(isPresented: $showingTaxiCard) {
@@ -130,6 +150,16 @@ struct PlaceDetailView: View {
         .navigationDestination(isPresented: $showingMap) {
             PlaceOnOfflineMapView(place: place)
         }
+    }
+
+    @MainActor
+    private func renderShareCard() {
+        let renderer = ImageRenderer(
+            content: PlaceShareCard(place: place)
+                .environment(\.colorScheme, .light)
+        )
+        renderer.scale = 3
+        shareImage = renderer.uiImage
     }
 
     // MARK: - On-the-ground actions
