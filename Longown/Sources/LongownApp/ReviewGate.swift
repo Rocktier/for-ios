@@ -3,6 +3,7 @@ import StoreKit
 import UIKit
 
 /// 本地计数索评：不追踪、不上报，只在第一次善终时触发一次。
+@MainActor
 enum ReviewGate {
     private static let key = "longown.review.retired"
 
