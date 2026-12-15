@@ -67,6 +67,7 @@
 "Milestone" = "里程碑";
 "Milestone Journey" = "里程碑之旅";
 "Milestone Wall" = "里程碑牆";
+"Milestone ladder: %@ per day now" = "里程碑階梯：目前每天 %@";
 "My Long Owners" = "我的長期持有";
 "Name" = "名稱";
 "Net Cost" = "淨成本";
@@ -79,6 +80,7 @@
 "No warranty date" = "未設定保固期";
 "Note" = "備註";
 "Notice" = "提示";
+"Now costs less per day than %@" = "現在每天的成本已低於%@";
 "OK" = "好";
 "One-time purchase, no subscription" = "一次買斷，無訂閱";
 "Photo" = "照片";
@@ -100,6 +102,8 @@
 "Serial" = "序號";
 "Settings" = "設定";
 "Share Card" = "分享卡";
+"Share card" = "分享卡片";
+"Share collection" = "分享收藏";
 "Single Item" = "單品";
 "Sold Price" = "賣出價";
 "Starting Rate" = "起始日均";

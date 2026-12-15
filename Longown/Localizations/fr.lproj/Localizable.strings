@@ -67,6 +67,7 @@
 "Milestone" = "Jalon";
 "Milestone Journey" = "Parcours de jalons";
 "Milestone Wall" = "Mur des jalons";
+"Milestone ladder: %@ per day now" = "Paliers : désormais %@ par jour";
 "My Long Owners" = "Mes possessions durables";
 "Name" = "Nom";
 "Net Cost" = "Coût net";
@@ -79,6 +80,7 @@
 "No warranty date" = "Aucune date de garantie";
 "Note" = "Note";
 "Notice" = "Information";
+"Now costs less per day than %@" = "Coûte désormais moins par jour que %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "Achat unique, pas d'abonnement";
 "Photo" = "Photo";
@@ -100,6 +102,8 @@
 "Serial" = "Numéro de série";
 "Settings" = "Réglages";
 "Share Card" = "Carte à partager";
+"Share card" = "Partager la carte";
+"Share collection" = "Partager la collection";
 "Single Item" = "Article unique";
 "Sold Price" = "Prix de vente";
 "Starting Rate" = "Coût initial par jour";

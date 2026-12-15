@@ -67,6 +67,7 @@
 "Milestone" = "Marco";
 "Milestone Journey" = "Jornada de marcos";
 "Milestone Wall" = "Mural de marcos";
+"Milestone ladder: %@ per day now" = "Escada de marcos: agora %@ por dia";
 "My Long Owners" = "Minhas posses duradouras";
 "Name" = "Nome";
 "Net Cost" = "Custo líquido";
@@ -79,6 +80,7 @@
 "No warranty date" = "Sem data de garantia";
 "Note" = "Nota";
 "Notice" = "Aviso";
+"Now costs less per day than %@" = "Agora custa menos por dia que %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "Compra única, sem assinatura";
 "Photo" = "Foto";
@@ -100,6 +102,8 @@
 "Serial" = "Número de série";
 "Settings" = "Ajustes";
 "Share Card" = "Cartão de compartilhar";
+"Share card" = "Compartilhar cartão";
+"Share collection" = "Compartilhar coleção";
 "Single Item" = "Item único";
 "Sold Price" = "Preço de venda";
 "Starting Rate" = "Custo inicial por dia";

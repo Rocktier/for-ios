@@ -67,6 +67,7 @@
 "Milestone" = "Milestone";
 "Milestone Journey" = "Milestone Journey";
 "Milestone Wall" = "Milestone Wall";
+"Milestone ladder: %@ per day now" = "Milestone ladder: %@ per day now";
 "My Long Owners" = "My Long Owners";
 "Name" = "Name";
 "Net Cost" = "Net Cost";
@@ -79,6 +80,7 @@
 "No warranty date" = "No warranty date";
 "Note" = "Note";
 "Notice" = "Notice";
+"Now costs less per day than %@" = "Now costs less per day than %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "One-time purchase, no subscription";
 "Photo" = "Photo";
@@ -100,6 +102,8 @@
 "Serial" = "Serial";
 "Settings" = "Settings";
 "Share Card" = "Share Card";
+"Share card" = "Share card";
+"Share collection" = "Share collection";
 "Single Item" = "Single Item";
 "Sold Price" = "Sold Price";
 "Starting Rate" = "Starting Rate";

@@ -67,6 +67,7 @@
 "Milestone" = "マイルストーン";
 "Milestone Journey" = "マイルストーンの歩み";
 "Milestone Wall" = "マイルストーンウォール";
+"Milestone ladder: %@ per day now" = "マイルストーン：現在1日 %@";
 "My Long Owners" = "私の長期保有品";
 "Name" = "名前";
 "Net Cost" = "純コスト";
@@ -79,6 +80,7 @@
 "No warranty date" = "保証日が未設定";
 "Note" = "メモ";
 "Notice" = "お知らせ";
+"Now costs less per day than %@" = "1日あたりのコストが%@より低くなりました";
 "OK" = "OK";
 "One-time purchase, no subscription" = "一度きりの購入、サブスクなし";
 "Photo" = "写真";
@@ -100,6 +102,8 @@
 "Serial" = "シリアル番号";
 "Settings" = "設定";
 "Share Card" = "シェアカード";
+"Share card" = "カードを共有";
+"Share collection" = "コレクションを共有";
 "Single Item" = "単一アイテム";
 "Sold Price" = "売却価格";
 "Starting Rate" = "初期の1日あたり";

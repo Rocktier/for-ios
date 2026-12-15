@@ -67,6 +67,7 @@
 "Milestone" = "محطة إنجاز";
 "Milestone Journey" = "Milestone Journey";
 "Milestone Wall" = "Milestone Wall";
+"Milestone ladder: %@ per day now" = "سلّم الإنجازات: %@ يوميًا الآن";
 "My Long Owners" = "My Long Owners";
 "Name" = "الاسم";
 "Net Cost" = "صافي التكلفة";
@@ -79,6 +80,7 @@
 "No warranty date" = "No warranty date";
 "Note" = "Note";
 "Notice" = "تنبيه";
+"Now costs less per day than %@" = "الآن التكلفة اليومية أقل من %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "One-time purchase, no subscription";
 "Photo" = "الصورة";
@@ -100,6 +102,8 @@
 "Serial" = "رقم المسلسل";
 "Settings" = "الإعدادات";
 "Share Card" = "بطاقة المشاركة";
+"Share card" = "مشاركة البطاقة";
+"Share collection" = "مشاركة المجموعة";
 "Single Item" = "Single Item";
 "Sold Price" = "Sold Price";
 "Starting Rate" = "Starting Rate";

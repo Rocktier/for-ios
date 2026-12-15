@@ -67,6 +67,7 @@
 "Milestone" = "Meilenstein";
 "Milestone Journey" = "Meilenstein-Reise";
 "Milestone Wall" = "Meilenstein-Wand";
+"Milestone ladder: %@ per day now" = "Meilenstein-Leiter: aktuell %@ pro Tag";
 "My Long Owners" = "Meine Dauerbesitzer";
 "Name" = "Name";
 "Net Cost" = "Nettokosten";
@@ -79,6 +80,7 @@
 "No warranty date" = "Kein Garantiedatum";
 "Note" = "Notiz";
 "Notice" = "Hinweis";
+"Now costs less per day than %@" = "Kostet pro Tag jetzt weniger als %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "Einmaliger Kauf, kein Abo";
 "Photo" = "Foto";
@@ -100,6 +102,8 @@
 "Serial" = "Seriennummer";
 "Settings" = "Einstellungen";
 "Share Card" = "Share-Karte";
+"Share card" = "Karte teilen";
+"Share collection" = "Sammlung teilen";
 "Single Item" = "Einzelgegenstand";
 "Sold Price" = "Verkaufspreis";
 "Starting Rate" = "Startkosten pro Tag";

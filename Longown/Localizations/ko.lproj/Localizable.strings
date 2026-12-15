@@ -67,6 +67,7 @@
 "Milestone" = "이정표";
 "Milestone Journey" = "이정표 여정";
 "Milestone Wall" = "이정표 벽";
+"Milestone ladder: %@ per day now" = "마일스톤: 현재 하루 %@";
 "My Long Owners" = "내 장기 소유물";
 "Name" = "이름";
 "Net Cost" = "순비용";
@@ -79,6 +80,7 @@
 "No warranty date" = "보증일 미설정";
 "Note" = "메모";
 "Notice" = "알림";
+"Now costs less per day than %@" = "이제 하루 비용이 %@보다 낮습니다";
 "OK" = "확인";
 "One-time purchase, no subscription" = "한 번 구매, 구독 없음";
 "Photo" = "사진";
@@ -100,6 +102,8 @@
 "Serial" = "시리얼 번호";
 "Settings" = "설정";
 "Share Card" = "공유 카드";
+"Share card" = "카드 공유";
+"Share collection" = "컬렉션 공유";
 "Single Item" = "단일 항목";
 "Sold Price" = "판매가";
 "Starting Rate" = "시작 일일 비용";
