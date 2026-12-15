@@ -135,7 +135,6 @@ struct ShareCardView: View {
     private func eraShort(_ era: GlyphEra) -> String {
         switch era {
         case .oracle: return "ORACLE"
-        case .bronze: return "BRONZE"
         case .seal: return "SEAL"
         case .modern: return "MODERN"
         }

@@ -3,10 +3,10 @@ import Foundation
 // MARK: - Era（3000 年时间轴的四档，顺序即时间顺序）
 
 public enum GlyphEra: String, Codable, Sendable, CaseIterable, Comparable, Hashable {
-    case oracle, bronze, seal, modern
+    case oracle, seal, modern
 
     /// 拖动滑块时的物理顺序（oracle 最老）。
-    public static let timelineOrder: [GlyphEra] = [.oracle, .bronze, .seal, .modern]
+    public static let timelineOrder: [GlyphEra] = [.oracle, .seal, .modern]
 
     public var rank: Int { GlyphEra.timelineOrder.firstIndex(of: self) ?? 0 }
 
@@ -15,7 +15,6 @@ public enum GlyphEra: String, Codable, Sendable, CaseIterable, Comparable, Hasha
     public var displayLabel: String {
         switch self {
         case .oracle: return "Oracle Bone (~1200 BCE)"
-        case .bronze: return "Bronze (~800 BCE)"
         case .seal:   return "Seal (~220 BCE)"
         case .modern: return "Modern"
         }

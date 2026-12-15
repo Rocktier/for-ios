@@ -30,8 +30,8 @@ sample.append(glyph("ming", category: .philosophy))
 // ---- 1. Era 排序 ----
 
 print("GlyphEra")
-check("timeline order is oracle < bronze < seal < modern",
-      GlyphEra.timelineOrder == [.oracle, .bronze, .seal, .modern])
+check("timeline order is oracle < seal < modern",
+      GlyphEra.timelineOrder == [.oracle, .seal, .modern])
 check("Comparable: oracle < seal", GlyphEra.oracle < GlyphEra.seal)
 check("display labels non-empty", GlyphEra.allCases.allSatisfy { !$0.displayLabel.isEmpty })
 

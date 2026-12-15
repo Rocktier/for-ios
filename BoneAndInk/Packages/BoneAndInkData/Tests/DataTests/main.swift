@@ -29,7 +29,7 @@ if !catalog.isEmpty {
     check("all poemEcho filled", catalog.allSatisfy { !$0.poemEcho.chinese.isEmpty && !$0.poemEcho.english.isEmpty && !$0.poemEcho.author.isEmpty })
     check("all artwork prompts filled", catalog.allSatisfy { !$0.artwork.generationPrompt.isEmpty })
     check("all formula non-empty", catalog.allSatisfy { !$0.formula.isEmpty })
-    check("every glyph has 4 stages in timeline order",
+    check("every glyph has 3 stages in timeline order",
           catalog.allSatisfy { $0.stages.map(\.era) == GlyphEra.timelineOrder })
     check("all svgViewBox non-empty",
           catalog.allSatisfy { g in g.stages.allSatisfy { !$0.svgViewBox.isEmpty } })
@@ -47,11 +47,11 @@ if !catalog.isEmpty {
     checkEqual("free = 15", free.count, 15)
     check("free glyphs are all nature", free.allSatisfy { $0.category == .nature })
 
-    // 多音字合同：人工校音确认 6 字带 alt（长/朝/好/空/和/乐）；单音字为空数组。
+    // 多音字合同：人工校音确认 6 字带 alt（长/朝/好/行/和/乐）；单音字为空数组。
     let multi = catalog.filter { !$0.pinyinAlt.isEmpty }
     checkEqual("exactly 6 multi-reading glyphs", multi.count, 6)
     let multiIds = Set(multi.map(\.id))
-    for id in ["chang", "zhao", "hao", "kong", "he", "le"] {
+    for id in ["chang", "zhao", "hao", "xing-2", "he", "le"] {
         check("multi set contains \(id)", multiIds.contains(id))
     }
     check("no alt repeats the primary reading (和)", !catalog.first { $0.id == "he" }!.pinyinAlt.contains("hé"))
