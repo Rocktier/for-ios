@@ -62,9 +62,6 @@ final class DeeplogScreenshotUITests: XCTestCase {
         if tutorial.waitForExistence(timeout: 3), tutorial.isHittable {
             tutorial.tap()
         }
-        if app.keyboards.element.exists {
-            app.keyboards.element.swipeDown()
-        }
     }
 
     /// End sheet：Discard（真删）→ 确认对话框 → 等 Home 出现 Start（删除已落盘的信号）。
@@ -131,9 +128,6 @@ final class DeeplogScreenshotUITests: XCTestCase {
                 }
                 // 无 "\n" 兜底：键盘焦点可能已被浮层/自动纠正吞掉，typeText 抛异常会杀死
                 // 整个走查（run18 实锤）。文字已在框内，03 图可见；未提交无碍（随会话丢弃）
-                if app.keyboards.element.exists {
-                    app.keyboards.element.swipeDown()
-                }
             }
         }
         waitAnchor(app.buttons["deepmode-entry"], timeout: 8)
