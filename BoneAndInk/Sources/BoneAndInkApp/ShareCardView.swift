@@ -93,12 +93,22 @@ struct ShareCardView: View {
                 }
             }
             .pickerStyle(.menu)
-            Button("Share character card") {
+            Button {
                 guard let glyph else { return }
                 shareItems = [renderCard(glyph)]
+            } label: {
+                Label("Share character card", systemImage: "square.and.arrow.up")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
             }
             .buttonStyle(PressScaleButtonStyle())
-            .foregroundStyle(envTheme.celadon)
+            .foregroundStyle(.white)
+            .background(envTheme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+
+            Text("High-resolution PNG · 3:4 or 9:16")
+                .font(.caption2)
+                .foregroundStyle(envTheme.inkSecondary)
         }
     }
 }

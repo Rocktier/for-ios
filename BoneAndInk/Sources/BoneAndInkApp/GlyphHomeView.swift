@@ -9,6 +9,7 @@ struct GlyphHomeView: View {
     @Binding var selectedGlyph: Glyph?
     @Binding var showingPaywall: Bool
     @Environment(\.bnInkTheme) private var theme
+    @Environment(StoreManager.self) private var store
 
     private let categories: [GlyphCategory] = [.nature, .human, .craft, .philosophy, .seasons]
 
@@ -17,6 +18,7 @@ struct GlyphHomeView: View {
             VStack(alignment: .leading, spacing: 22) {
                 hero
                 bento
+                if !store.isUnlocked { unlockBanner }
                 statusLine
             }
             .padding(.horizontal, 20)
@@ -30,34 +32,80 @@ struct GlyphHomeView: View {
     private var hero: some View {
         Group {
             if let glyph = dailyGlyph {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("GLYPH OF THE DAY")
-                        .font(.caption.weight(.semibold))
-                        .tracking(1.4)
-                        .foregroundStyle(theme.cinnabar)
-                    HStack(spacing: 16) {
-                        GlyphPathCanvas(stage: glyph.stage(for: .oracle), fallback: glyph.hanzi)
-                            .frame(width: 92, height: 92)
-                            .background(theme.card, in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.hairline, lineWidth: 0.5))
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(glyph.hanzi)
-                                .font(.system(size: 40, weight: .light, design: .serif))
-                                .foregroundStyle(theme.ink)
-                            Text(glyph.meaning)
-                                .font(.subheadline)
-                                .foregroundStyle(theme.inkSecondary)
-                            Button("Explore evolution") { selectedGlyph = glyph }
-                                .buttonStyle(PressScaleButtonStyle())
-                                .foregroundStyle(theme.celadon)
+                ZStack(alignment: .bottomLeading) {
+                    RoundedRectangle(cornerRadius: 20).fill(theme.card)
+
+                    // 用字库自带的四档字形做淡墨底图，不依赖外部插画。
+                    HStack(spacing: 0) {
+                        ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
+                            GlyphPathCanvas(stage: stage, fallback: glyph.hanzi, lineWidth: 1.0, fontName: "JFZSKSealScript", preferFont: stage.era == .seal)
+                                .opacity(0.10)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 30)
                         }
                     }
+                    .padding(.horizontal, 10)
+
+                    LinearGradient(
+                        colors: [theme.card.opacity(0.05), theme.card.opacity(0.92), theme.card],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("GLYPH OF THE DAY")
+                            .font(.caption.weight(.semibold))
+                            .tracking(1.4)
+                            .foregroundStyle(theme.cinnabar)
+                        HStack(alignment: .bottom, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(glyph.hanzi)
+                                    .font(.system(size: 44, weight: .light, design: .serif))
+                                    .foregroundStyle(theme.ink)
+                                Text(glyph.meaning)
+                                    .font(.subheadline)
+                                    .foregroundStyle(theme.inkSecondary)
+                            }
+                            Spacer()
+                            Button {
+                                selectedGlyph = glyph
+                            } label: {
+                                Label("Evolution", systemImage: "arrow.right")
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(theme.celadon)
+                            }
+                            .buttonStyle(PressScaleButtonStyle())
+                        }
+                    }
+                    .padding(18)
                 }
-                .padding(16)
-                .background(theme.card, in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(theme.hairline, lineWidth: 0.5))
+                .frame(minHeight: 230)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
             }
         }
+    }
+
+    private var unlockBanner: some View {
+        Button { showingPaywall = true } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Unlock all 80 characters")
+                        .font(.headline)
+                    Text("One-time purchase · keep the 15 free ones")
+                        .font(.caption)
+                        .opacity(0.85)
+                }
+                Spacer()
+                Image(systemName: "lock.open.fill")
+                    .font(.title3)
+            }
+            .foregroundStyle(.white)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private var bento: some View {

@@ -8,6 +8,9 @@ struct GlyphPathCanvas: View {
     var pathOverride: String? = nil
     var fallback: String = ""
     var lineWidth: CGFloat = 1.6
+    /// 篆书阶段优先用打包的 JFZSKSealScript（OFL）渲染，缺字时回退系统楷体。
+    var fontName: String? = nil
+    var preferFont: Bool = false
 
     var body: some View {
         GeometryReader { geo in
@@ -16,7 +19,12 @@ struct GlyphPathCanvas: View {
             let sy = geo.size.height / box.height
             ZStack {
                 MiGridOverlay()
-                if let pathString = pathOverride ?? stage?.svgPath {
+                if preferFont, let fontName, !fallback.isEmpty {
+                    Text(fallback)
+                        .font(.custom(fontName, size: min(geo.size.width, geo.size.height) * 0.74))
+                        .minimumScaleFactor(0.6)
+                        .foregroundStyle(.primary)
+                } else if let pathString = pathOverride ?? stage?.svgPath {
                     GlyphPathRenderer.build(pathString)
                         .stroke(Color.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                         .scaleEffect(x: sx, y: sy, anchor: .topLeading)

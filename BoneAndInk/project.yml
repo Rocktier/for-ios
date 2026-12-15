@@ -28,6 +28,10 @@ targets:
     platform: iOS
     sources:
       - path: Sources/BoneAndInkApp
+      - path: Resources/JFZSKSealScript.ttf
+        buildPhase: resources
+      - path: Resources/OFL-JFZSKSealScript.txt
+        buildPhase: resources
     dependencies:
       - package: BoneAndInkCore
       - package: BoneAndInkData
@@ -44,6 +48,8 @@ targets:
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
         NSPhotoLibraryAddUsageDescription: Save your character card to Photos.
+        UIAppFonts:
+          - JFZSKSealScript.ttf
         CFBundleURLTypes:
           - CFBundleURLName: com.rocktier.boneandink
             CFBundleURLSchemes: [boneandink]

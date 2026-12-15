@@ -10,7 +10,7 @@ struct GlyphDetailView: View {
     @State private var position: Double = 0
     @State private var tilt: CGSize = .zero
     private let haptics = GlyphHaptics()
-    private let speech = AVSpeechSynthesizer()
+    @State private var speech = AVSpeechSynthesizer()
 
     private var stages: [GlyphStage] { glyph.stages }
 
@@ -47,7 +47,7 @@ struct GlyphDetailView: View {
     }
 
     private var stageCanvas: some View {
-        GlyphPathCanvas(stage: currentStage, pathOverride: morphPath, fallback: glyph.hanzi)
+        GlyphPathCanvas(stage: currentStage, pathOverride: morphPath, fallback: glyph.hanzi, fontName: "JFZSKSealScript", preferFont: currentStage?.era == .seal)
             .frame(maxWidth: 290)
             .aspectRatio(1, contentMode: .fit)
             .padding(16)
@@ -88,9 +88,9 @@ struct GlyphDetailView: View {
                 set: { newValue in
                     let next = Int(newValue.rounded())
                     if next != self.lowerIndex && !self.reduceMotion { self.haptics.ratchet() }
-                    self.position = newValue
+                    self.position = Double(next)
                 }
-            ), in: 0...Double(max(0, stages.count - 1)))
+            ), in: 0...Double(max(0, stages.count - 1)), step: 1)
             .tint(theme.cinnabar)
             if let stage = currentStage {
                 Text(stage.note)
@@ -133,11 +133,7 @@ struct GlyphDetailView: View {
             Text(glyph.poemEcho.author)
                 .font(.caption2)
                 .foregroundStyle(theme.cinnabar)
-            Button {
-                let utterance = AVSpeechUtterance(string: glyph.poemEcho.chinese)
-                utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
-                speech.speak(utterance)
-            } label: {
+            Button(action: speakPoem) {
                 Label("Listen", systemImage: "speaker.wave.2")
                     .font(.subheadline)
             }
@@ -145,6 +141,21 @@ struct GlyphDetailView: View {
             .foregroundStyle(theme.celadon)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func speakPoem() {
+        // .playback keeps the poem audible even with the silent switch on,
+        // and ducking keeps any background music respectful.
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? session.setActive(true)
+        speech.stopSpeaking(at: .immediate)
+        let utterance = AVSpeechUtterance(string: glyph.poemEcho.chinese)
+        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+            ?? AVSpeechSynthesisVoice(language: "zh")
+        utterance.rate = 0.45
+        utterance.pitchMultiplier = 0.95
+        speech.speak(utterance)
     }
 
     private var tattooNote: some View {

@@ -56,26 +56,98 @@ struct ContentView: View {
     }
 }
 
-/// 轻量设置页：主题切换 + Pro 入口（StoreKit 在 Dispatch 4 接入，本阶段不设本地解锁暗门）。
+/// 轻量设置页：主题预览 + 显眼 Pro 入口（StoreKit 在 Dispatch 4 接入，本阶段不设本地解锁暗门）。
 private struct SettingsView: View {
     @Binding var theme: BnInkTheme
     @Binding var showingPaywall: Bool
+    @Environment(StoreManager.self) private var store
 
     var body: some View {
         List {
-            Section("Appearance") {
-                Picker("Theme", selection: $theme) {
-                    ForEach(BnInkTheme.all) { option in
-                        Text(option.name).tag(option)
+            Section {
+                Button { showingPaywall = true } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: store.isUnlocked ? "checkmark.seal.fill" : "lock.open.fill")
+                            .font(.title2)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(store.isUnlocked ? "Pro unlocked" : "Unlock all 80 characters")
+                                .font(.headline)
+                            Text(unlockSubtitle)
+                                .font(.caption)
+                                .opacity(0.85)
+                        }
+                        Spacer()
+                        if !store.isUnlocked {
+                            Image(systemName: "arrow.right")
+                        }
                     }
+                    .foregroundStyle(.white)
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 14))
                 }
-                .pickerStyle(.menu)
+                .buttonStyle(PressScaleButtonStyle())
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
-            Section("Collection") {
-                Button("Unlock all 80 characters") { showingPaywall = true }
-                    .buttonStyle(PressScaleButtonStyle())
+
+            Section {
+                Text("Seal glyphs: JFZSKSealScript © Jingfeng Liu · SIL OFL 1.1")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Appearance") {
+                ForEach(BnInkTheme.all) { option in
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { theme = option }
+                    } label: {
+                        HStack(spacing: 12) {
+                            ThemeSwatch(theme: option)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.name)
+                                    .foregroundStyle(.primary)
+                                Text(option.appearance == .dark ? "Dark" : "Light")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if theme == option {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(option.cinnabar)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .navigationTitle("Settings")
+    }
+
+    private var unlockSubtitle: String {
+        if store.isUnlocked { return "Every era, every share card." }
+        if let price = store.product?.displayPrice {
+            return "One-time purchase · \(price)"
+        }
+        return "One-time purchase · no subscription"
+    }
+}
+
+private struct ThemeSwatch: View {
+    let theme: BnInkTheme
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8).fill(theme.background)
+            HStack(spacing: 4) {
+                Circle().fill(theme.ink).frame(width: 10, height: 10)
+                Circle().fill(theme.cinnabar).frame(width: 8, height: 8)
+                Circle().fill(theme.celadon).frame(width: 8, height: 8)
+            }
+        }
+        .frame(width: 44, height: 44)
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.hairline, lineWidth: 0.5))
     }
 }
