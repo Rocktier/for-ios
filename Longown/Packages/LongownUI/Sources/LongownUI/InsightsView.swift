@@ -106,7 +106,6 @@ public struct InsightsView: View {
             .padding()
         }
         .background(theme.background.ignoresSafeArea())
-        .navigationTitle(String(localized: "Insights"))
         .toolbar {
             Button { onShare() } label: {
                 Label(String(localized: "Share collection"), systemImage: "square.and.arrow.up")

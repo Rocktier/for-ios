@@ -124,7 +124,6 @@ public struct SettingsView: View {
                     SectionTitle(String(localized: "Longown Pro"))
                 }
             }
-            .navigationTitle(String(localized: "Settings"))
             .scrollContentBackground(.hidden)
             .background(theme.background.ignoresSafeArea())
     }

@@ -160,7 +160,6 @@ public struct ItemsView: View {
             .padding()
         }
         .background(theme.background.ignoresSafeArea())
-        .navigationTitle("Longown")
         .toolbar {
             Button { onAdd() } label: {
                 Label(String(localized: "Add Item"), systemImage: "plus")
