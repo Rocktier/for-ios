@@ -3,6 +3,7 @@ import StoreKit
 import UIKit
 
 /// 本地计数索评：首次打开打车救命卡后触发一次，不追踪。
+@MainActor
 enum ReviewGate {
     private static let key = "realwuhan.review.taxiCard"
 
