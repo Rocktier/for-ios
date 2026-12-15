@@ -110,7 +110,6 @@ struct SurvivalView: View {
                 }
             }
             }
-            .navigationTitle("Survival")
             .modernListBackground()
             #if os(iOS)
             .searchable(text: $viewModel.searchQuery, placement: .navigationBarDrawer, prompt: "Search tips")

@@ -178,7 +178,6 @@ struct HomeView: View {
                 .padding(.top, DesignSystem.Space.sm)
                 .padding(.bottom, DesignSystem.Space.xxl + 56)
             }
-            .navigationTitle("RealWuhan")
             .modernListBackground()
             .toolbar {
                 #if os(iOS)

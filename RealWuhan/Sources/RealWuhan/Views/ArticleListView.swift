@@ -71,7 +71,6 @@ struct ArticleListView: View {
                 .padding(.top, DesignSystem.Space.sm)
                 .padding(.bottom, DesignSystem.Space.xxl + 56)
             }
-            .navigationTitle("Stories")
             .modernListBackground()
             #if os(iOS)
             .searchable(text: $viewModel.searchQuery, placement: .navigationBarDrawer, prompt: "Search stories")

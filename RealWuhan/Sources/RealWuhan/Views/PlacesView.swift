@@ -96,7 +96,6 @@ struct PlacesView: View {
                     placesList
                 }
             }
-            .navigationTitle("Places")
             .modernListBackground()
             #if os(iOS)
             .searchable(text: $viewModel.searchQuery, placement: .navigationBarDrawer, prompt: "Search places")

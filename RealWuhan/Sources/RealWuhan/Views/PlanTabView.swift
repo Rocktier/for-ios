@@ -12,7 +12,6 @@ struct PlanTabView: View {
                     tripList
                 }
             }
-            .navigationTitle("Plan")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
