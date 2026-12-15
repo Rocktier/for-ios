@@ -549,6 +549,7 @@ final class AppModel {
         updateWidgetSnapshot()
         notifier.cancel()
         detectMilestone(for: session)
+        ReviewGate.recordDeepMode(session)
         Haptics.play(.complete)
         // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
         liveActivity.end(
@@ -891,6 +892,7 @@ final class AppModel {
         replace(finished)
         justCompletedDeepMode = finished
         detectMilestone(for: finished)
+        ReviewGate.recordDeepMode(finished)
         ticker?.cancel()
         ticker = nil
         updateWidgetSnapshot()
