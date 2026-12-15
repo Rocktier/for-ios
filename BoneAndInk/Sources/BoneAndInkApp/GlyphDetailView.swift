@@ -133,8 +133,8 @@ struct GlyphDetailView: View {
             Text(glyph.poemEcho.author)
                 .font(.caption2)
                 .foregroundStyle(theme.cinnabar)
-            Button(action: speakPoem) {
-                Label("Listen", systemImage: "speaker.wave.2")
+            Button(action: speakGlyph) {
+                Label("Listen · \(glyph.pinyin)", systemImage: "speaker.wave.2")
                     .font(.subheadline)
             }
             .buttonStyle(PressScaleButtonStyle())
@@ -143,17 +143,16 @@ struct GlyphDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func speakPoem() {
-        // .playback keeps the poem audible even with the silent switch on,
-        // and ducking keeps any background music respectful.
+    private func speakGlyph() {
+        // 只读当前页的汉字；诗词是另一条内容，不在字音按钮里混读。
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? session.setActive(true)
         speech.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: glyph.poemEcho.chinese)
+        let utterance = AVSpeechUtterance(string: glyph.hanzi)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
             ?? AVSpeechSynthesisVoice(language: "zh")
-        utterance.rate = 0.45
+        utterance.rate = 0.42
         utterance.pitchMultiplier = 0.95
         speech.speak(utterance)
     }

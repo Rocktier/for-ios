@@ -41,32 +41,95 @@ struct ShareCardView: View {
     }
 
     private func card(for glyph: Glyph) -> some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text("Bone & Ink")
-                    .font(.system(.caption, design: .serif))
-                    .foregroundStyle(envTheme.inkSecondary)
-                Spacer()
-                Text("印")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 24, height: 24)
-                    .background(envTheme.cinnabar, in: RoundedRectangle(cornerRadius: 4))
-            }
-            Spacer()
+        VStack(spacing: 10) {
+            brandLockup
+
+            Spacer(minLength: 4)
+
             GlyphPathCanvas(stage: glyph.stage(for: .modern), fallback: glyph.hanzi)
-                .frame(maxWidth: 180, maxHeight: 180)
+                .frame(maxWidth: 160, maxHeight: 160)
+
             Text(glyph.hanzi)
                 .font(.system(size: 34, weight: .light, design: .serif))
                 .foregroundStyle(envTheme.ink)
+
+            Text("\(glyph.pinyin) · \(glyph.meaning)")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(envTheme.inkSecondary)
+
             Text(glyph.formula.map(\.hanzi).joined(separator: " + ") + " → " + glyph.meaning)
                 .font(.footnote)
                 .foregroundStyle(envTheme.inkSecondary)
-            Spacer()
+                .lineLimit(1)
+
+            evolutionStrip(for: glyph)
+
+            Spacer(minLength: 4)
         }
         .padding(20)
         .background(envTheme.card, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(envTheme.hairline, lineWidth: 0.5))
+    }
+
+    private var brandLockup: some View {
+        HStack(spacing: 9) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(envTheme.cinnabar)
+                Text("骨")
+                    .font(.system(size: 15, weight: .semibold, design: .serif))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 28, height: 28)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("BONE & INK")
+                    .font(.caption2.weight(.bold))
+                    .tracking(1.6)
+                    .foregroundStyle(envTheme.ink)
+                Text("Living Chinese Characters")
+                    .font(.system(size: 7, weight: .medium))
+                    .tracking(0.5)
+                    .foregroundStyle(envTheme.inkSecondary)
+            }
+            Spacer()
+            Text("3,000 YEARS")
+                .font(.system(size: 7, weight: .semibold))
+                .tracking(1.1)
+                .foregroundStyle(envTheme.cinnabar)
+        }
+    }
+
+    private func evolutionStrip(for glyph: Glyph) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
+                VStack(spacing: 2) {
+                    GlyphPathCanvas(
+                        stage: stage,
+                        fallback: glyph.hanzi,
+                        lineWidth: 1.0,
+                        fontName: "JFZSKSealScript",
+                        preferFont: stage.era == .seal
+                    )
+                    .frame(width: 30, height: 30)
+                    Text(eraShort(stage.era))
+                        .font(.system(size: 7, weight: .medium))
+                        .tracking(0.4)
+                        .foregroundStyle(envTheme.inkSecondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private func eraShort(_ era: GlyphEra) -> String {
+        switch era {
+        case .oracle: return "ORACLE"
+        case .bronze: return "BRONZE"
+        case .seal: return "SEAL"
+        case .modern: return "MODERN"
+        }
     }
 
     @MainActor
