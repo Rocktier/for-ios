@@ -16,6 +16,10 @@ struct GlyphHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                Text(bnInkSlogan)
+                    .font(.caption.weight(.medium))
+                    .tracking(0.3)
+                    .foregroundStyle(theme.inkSecondary)
                 hero
                 bento
                 if !store.isUnlocked { unlockBanner }

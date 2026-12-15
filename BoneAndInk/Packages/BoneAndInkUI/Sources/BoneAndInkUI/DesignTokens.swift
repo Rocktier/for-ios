@@ -1,3 +1,6 @@
+/// 品牌主 slogan：读古人所写，见古人所见。
+public let bnInkSlogan = "Read the ancients. See what they saw."
+
 import SwiftUI
 import BoneAndInkCore
 

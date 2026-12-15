@@ -91,7 +91,9 @@ private struct SettingsView: View {
                 .listRowBackground(Color.clear)
             }
 
-            Section {
+            Section("About") {
+                Text(bnInkSlogan)
+                    .font(.footnote.weight(.medium))
                 Text("Glyph fonts: Oracular (SIL OFL 1.1) · Shuowen Seal (OFL / OGDL) — see Third-Party Notices")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
