@@ -110,6 +110,7 @@ final class AppModel {
         updated.statusRaw = ItemStatus.retired.rawValue
         updated.endedAt = Date()
         await update(updated)
+        ReviewGate.recordFirstRetire()
     }
 
     func markSold(_ item: OwnedItem) async {
