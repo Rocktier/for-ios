@@ -3,6 +3,7 @@ import StoreKit
 import UIKit
 
 /// 本地计数索评：第 3 次完成的 ≥25 分钟、未中断 Deep Mode 后触发一次。
+@MainActor
 enum ReviewGate {
     private static let countKey = "deeplog.review.deepModeCount"
 
