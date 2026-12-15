@@ -78,70 +78,75 @@ public struct ShareStudioView: View {
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Picker(String(localized: "Template"), selection: $template) {
-                    ForEach(ShareTemplate.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.menu)
-
-                // 隐私开关与画幅放在预览之前：4.7" 屏幕上无需滚动就能看到。
-                Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
-                    .font(.subheadline)
-                    .accessibilityIdentifier("share.hidePrice")
-
-                Picker(String(localized: "Format"), selection: $tall) {
-                    Text("3:4").tag(false)
-                    Text("9:16").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("share.format")
-
-                poster
-                    .aspectRatio(tall ? 9.0 / 16.0 : 3.0 / 4.0, contentMode: .fit)
-                    .frame(maxWidth: 340, maxHeight: tall ? 520 : 420)
-                    .clipped()
-                    .overlay {
-                        // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
-                        if !reduceMotion {
-                            LinearGradient(
-                                colors: [.white.opacity(0), .white.opacity(0.08), .white.opacity(0)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                            .offset(x: tilt.width * 1.4, y: tilt.height * 1.4)
-                            .allowsHitTesting(false)
-                        }
+        GeometryReader { proxy in
+            let posterSize = self.posterSize(in: proxy.size)
+            ScrollView {
+                VStack(spacing: 12) {
+                    Picker(String(localized: "Template"), selection: $template) {
+                        ForEach(ShareTemplate.allCases) { Text($0.title).tag($0) }
                     }
-                    .clipShape(posterClipShape)
-                    .shadow(radius: 8)
-                    .rotation3DEffect(
-                        .degrees(reduceMotion ? 0 : degrees(tilt.width)),
-                        axis: (x: 0, y: 1, z: 0),
-                        perspective: 0.5
-                    )
-                    .rotation3DEffect(
-                        .degrees(reduceMotion ? 0 : degrees(-tilt.height)),
-                        axis: (x: 1, y: 0, z: 0),
-                        perspective: 0.5
-                    )
-                    .gesture(
-                        DragGesture()
-                            .onChanged { value in
-                                guard !reduceMotion else { return }
-                                tilt = CGSize(
-                                    width: max(-120, min(120, value.translation.width)),
-                                    height: max(-120, min(120, value.translation.height))
+                    .pickerStyle(.menu)
+
+                    // 隐私开关与画幅放在预览之前：4.7" 屏幕上无需滚动就能看到。
+                    Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
+                        .font(.subheadline)
+                        .accessibilityIdentifier("share.hidePrice")
+
+                    Picker(String(localized: "Format"), selection: $tall) {
+                        Text("3:4").tag(false)
+                        Text("9:16").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("share.format")
+
+                    poster
+                        .frame(width: posterSize.width, height: posterSize.height)
+                        .clipped()
+                        .overlay {
+                            // 8% 斜向相纸高光：随拖动掠过，静止时几乎不可见。
+                            if !reduceMotion {
+                                LinearGradient(
+                                    colors: [.white.opacity(0), .white.opacity(0.08), .white.opacity(0)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
                                 )
+                                .offset(x: tilt.width * 1.4, y: tilt.height * 1.4)
+                                .allowsHitTesting(false)
                             }
-                            .onEnded { _ in
-                                withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
-                                    tilt = .zero
+                        }
+                        .clipShape(posterClipShape)
+                        .shadow(radius: 8)
+                        .rotation3DEffect(
+                            .degrees(reduceMotion ? 0 : degrees(tilt.width)),
+                            axis: (x: 0, y: 1, z: 0),
+                            perspective: 0.5
+                        )
+                        .rotation3DEffect(
+                            .degrees(reduceMotion ? 0 : degrees(-tilt.height)),
+                            axis: (x: 1, y: 0, z: 0),
+                            perspective: 0.5
+                        )
+                        .gesture(
+                            DragGesture()
+                                .onChanged { value in
+                                    guard !reduceMotion else { return }
+                                    tilt = CGSize(
+                                        width: max(-120, min(120, value.translation.width)),
+                                        height: max(-120, min(120, value.translation.height))
+                                    )
                                 }
-                            }
-                    )
+                                .onEnded { _ in
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
+                                        tilt = .zero
+                                    }
+                                }
+                        )
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
             }
-            .padding()
+            .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom) {
             Button { render() } label: {
@@ -173,6 +178,16 @@ public struct ShareStudioView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+    }
+
+    /// 首屏必须完整看到整张卡：按剩余高度反推宽度，必要时缩小而不是让用户滚动。
+    private func posterSize(in available: CGSize) -> CGSize {
+        let ratio = tall ? 9.0 / 16.0 : 3.0 / 4.0
+        let chrome: CGFloat = 142
+        let maxWidth = min(max(180, available.width - 32), 340)
+        let maxHeight = max(240, available.height - chrome)
+        let width = min(maxWidth, maxHeight * ratio)
+        return CGSize(width: width, height: width / ratio)
     }
 
     private var posterClipShape: AnyShape {
@@ -213,9 +228,18 @@ public struct ShareStudioView: View {
         ZStack(alignment: .bottomLeading) {
             Color.clear
                 .background {
-                    Image(decorative: cgImage, scale: 1)
-                        .resizable()
-                        .scaledToFill()
+                    ZStack {
+                        Image(decorative: cgImage, scale: 1)
+                            .resizable()
+                            .scaledToFill()
+                            .blur(radius: 24)
+                            .opacity(0.65)
+                        Color.black.opacity(0.16)
+                        // 商品照片完整入画，不裁切主体；留白由模糊底自然补足。
+                        Image(decorative: cgImage, scale: 1)
+                            .resizable()
+                            .scaledToFit()
+                    }
                 }
                 .clipped()
             LinearGradient(

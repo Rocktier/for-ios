@@ -48,11 +48,20 @@ public struct CostDecayChart: View {
             GeometryReader { proxy in
                 let size = proxy.size
                 ZStack(alignment: .topLeading) {
-                    linearGradientFill(size: size)
+                    areaFill(size: size)
+                    glowStroke(size: size)
                     thresholdLine(size: size)
                     curvePath(size: size)
                         .trim(from: 0, to: trim)
-                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .stroke(
+                            LinearGradient(
+                                colors: [theme.accent.opacity(0.55), theme.accent, theme.accent],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ),
+                            style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)
+                        )
+                    todayDot(size: size)
                     if let scrubFraction {
                         Path { path in
                             let x = scrubFraction * size.width
@@ -101,25 +110,71 @@ public struct CostDecayChart: View {
     }
 
     private func curvePath(size: CGSize) -> Path {
-        var path = Path()
-        let samples = 48
+        var points: [CGPoint] = []
+        let samples = 40
         let days = max(2, totalDays)
         for index in 0...samples {
             let t = Double(index) / Double(samples)
             // 平方根时间轴：把 Day 1–30 的剧烈下跌拉开，400+ 天不再压成 L 形。
             let day = 1 + (t * t) * Double(days - 1)
             let x = CGFloat(t) * size.width
-            let point = CGPoint(x: x, y: y(for: rate(atDay: day), height: size.height))
-            if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            points.append(CGPoint(x: x, y: y(for: rate(atDay: day), height: size.height)))
+        }
+        guard points.count > 1 else { return Path() }
+
+        // Catmull-Rom → 三次贝塞尔：让衰减曲线像墨迹一样顺，而不是折线。
+        var path = Path()
+        path.move(to: points[0])
+        for index in 0..<(points.count - 1) {
+            let p0 = points[max(0, index - 1)]
+            let p1 = points[index]
+            let p2 = points[index + 1]
+            let p3 = points[min(points.count - 1, index + 2)]
+            let cp1 = CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6)
+            let cp2 = CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6)
+            path.addCurve(to: p2, control1: cp1, control2: cp2)
         }
         return path
     }
 
-    private func linearGradientFill(size: CGSize) -> some View {
+    private func areaFill(size: CGSize) -> some View {
+        var area = curvePath(size: size)
+        area.addLine(to: CGPoint(x: size.width, y: size.height))
+        area.addLine(to: CGPoint(x: 0, y: size.height))
+        area.closeSubpath()
+        return area
+            .trim(from: 0, to: trim)
+            .fill(
+                LinearGradient(
+                    colors: [theme.accent.opacity(0.22), theme.accent.opacity(0.015)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+    }
+
+    private func glowStroke(size: CGSize) -> some View {
         curvePath(size: size)
             .trim(from: 0, to: trim)
-            .stroke(theme.accent.opacity(0.18), lineWidth: 10)
-            .blur(radius: 6)
+            .stroke(theme.accent.opacity(0.26), lineWidth: 9)
+            .blur(radius: 8)
+    }
+
+    @ViewBuilder
+    private func todayDot(size: CGSize) -> some View {
+        if trim > 0.98 {
+            let endY = y(for: max(todayRate, 0), height: size.height)
+            Circle()
+                .fill(theme.accent.opacity(0.22))
+                .frame(width: 18, height: 18)
+                .blur(radius: 5)
+                .position(x: size.width - 3, y: endY)
+            Circle()
+                .fill(theme.accent)
+                .frame(width: 6, height: 6)
+                .overlay(Circle().stroke(theme.background.opacity(0.9), lineWidth: 1.5))
+                .position(x: size.width - 3, y: endY)
+        }
     }
 
     @ViewBuilder
