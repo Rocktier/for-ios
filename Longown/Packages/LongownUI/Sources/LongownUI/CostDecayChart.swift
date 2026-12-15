@@ -48,6 +48,7 @@ public struct CostDecayChart: View {
             GeometryReader { proxy in
                 let size = proxy.size
                 ZStack(alignment: .topLeading) {
+                    baseline(size: size)
                     areaFill(size: size)
                     glowStroke(size: size)
                     thresholdLine(size: size)
@@ -135,6 +136,14 @@ public struct CostDecayChart: View {
             path.addCurve(to: p2, control1: cp1, control2: cp2)
         }
         return path
+    }
+
+    private func baseline(size: CGSize) -> some View {
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: size.height - 0.5))
+            path.addLine(to: CGPoint(x: size.width, y: size.height - 0.5))
+        }
+        .stroke(theme.foreground.opacity(0.10), lineWidth: 1)
     }
 
     private func areaFill(size: CGSize) -> some View {

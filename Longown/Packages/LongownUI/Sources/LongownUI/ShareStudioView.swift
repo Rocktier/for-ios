@@ -183,7 +183,7 @@ public struct ShareStudioView: View {
     /// 首屏必须完整看到整张卡：按剩余高度反推宽度，必要时缩小而不是让用户滚动。
     private func posterSize(in available: CGSize) -> CGSize {
         let ratio = tall ? 9.0 / 16.0 : 3.0 / 4.0
-        let chrome: CGFloat = 142
+        let chrome: CGFloat = 160
         let maxWidth = min(max(180, available.width - 32), 340)
         let maxHeight = max(240, available.height - chrome)
         let width = min(maxWidth, maxHeight * ratio)
