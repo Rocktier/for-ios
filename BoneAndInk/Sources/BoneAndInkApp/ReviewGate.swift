@@ -3,6 +3,7 @@ import StoreKit
 import UIKit
 
 /// 本地计数索评：看过 5 个不同汉字并分享过 1 次后触发一次；不追踪、不上报。
+@MainActor
 enum ReviewGate {
     private static let viewedKey = "boneandink.review.viewedGlyphs"
     private static let shareKey = "boneandink.review.shareCount"
