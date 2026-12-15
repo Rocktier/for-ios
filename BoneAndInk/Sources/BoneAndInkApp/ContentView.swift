@@ -125,7 +125,6 @@ private struct SettingsView: View {
                 }
             }
         }
-        .navigationTitle("Settings")
     }
 
     private var unlockSubtitle: String {

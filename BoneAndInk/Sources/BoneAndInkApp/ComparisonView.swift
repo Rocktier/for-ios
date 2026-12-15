@@ -97,6 +97,5 @@ struct ComparisonView: View {
             .padding(.bottom, 28)
         }
         .background(theme.background.ignoresSafeArea())
-        .navigationTitle("Radicals")
     }
 }

@@ -30,7 +30,6 @@ struct GlyphHomeView: View {
             .padding(.bottom, 28)
         }
         .background(theme.background.ignoresSafeArea())
-        .navigationTitle("Bone & Ink")
     }
 
     private var hero: some View {

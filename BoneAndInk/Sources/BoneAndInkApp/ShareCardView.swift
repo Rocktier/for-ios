@@ -30,7 +30,6 @@ struct ShareCardView: View {
             .padding(.bottom, 28)
         }
         .background(envTheme.background.ignoresSafeArea())
-        .navigationTitle("Share")
         .sheet(isPresented: Binding(
             get: { !self.shareItems.isEmpty },
             set: { presented in if !presented { self.shareItems = [] } }
