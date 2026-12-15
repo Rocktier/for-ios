@@ -166,6 +166,7 @@ struct ShareCardView: View {
             Button {
                 guard let glyph else { return }
                 shareItems = [renderCard(glyph)]
+                ReviewGate.recordShare()
             } label: {
                 Label("Share character card", systemImage: "square.and.arrow.up")
                     .font(.headline)

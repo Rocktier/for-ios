@@ -42,6 +42,7 @@ struct GlyphDetailView: View {
             .padding(.bottom, 32)
         }
         .background(theme.background.ignoresSafeArea())
+        .onAppear { ReviewGate.recordGlyphViewed(glyph.id) }
         .navigationTitle(glyph.hanzi)
         .navigationBarTitleDisplayMode(.inline)
     }
