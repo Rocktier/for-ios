@@ -29,6 +29,7 @@ final class AppModel {
     var editingItem: OwnedItem?
     var selectedItem: OwnedItem?
     var shareTemplate: ShareTemplate?
+    var shareItemId: UUID?
     var exportFile: ShareFile?
     var shareFile: ShareFile?
     var limitMessage: String?

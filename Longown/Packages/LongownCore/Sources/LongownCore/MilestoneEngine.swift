@@ -22,7 +22,7 @@ public struct MilestoneProgress: Sendable, Equatable {
 
 public enum MilestoneEngine {
     /// Positive reinforcement ladder in the active currency unit.
-    public static let thresholds: [Double] = [100, 50, 20, 10, 5, 2, 1, 0.5, 0.25, 0.1]
+    public static let thresholds: [Double] = [100, 50, 25, 10, 5, 2, 1, 0.5, 0.25, 0.1]
 
     public static func progress(
         for item: OwnedItem,

@@ -59,7 +59,7 @@ struct ContentView: View {
                                 currencyCode: model.currencyCode,
                                 photos: model.photos,
                                 initialTemplate: template,
-                                initialItemId: model.selectedItem?.id,
+                                initialItemId: model.shareItemId ?? model.selectedItem?.id,
                                 onExport: { model.saveShareImage($0) },
                                 onClose: { model.shareTemplate = nil }
                             )
@@ -136,6 +136,10 @@ struct ContentView: View {
                     }
                 },
                 onSelect: { model.selectedItem = $0 },
+                onShare: { item in
+                    model.shareItemId = item.id
+                    model.shareTemplate = .singleItem
+                },
                 onLoadSamples: { Task { await model.loadSampleItems() } }
             )
         }
@@ -148,7 +152,8 @@ struct ContentView: View {
             InsightsView(
                 items: model.items,
                 summary: model.summary,
-                currencyCode: model.currencyCode
+                currencyCode: model.currencyCode,
+                onShare: { model.shareTemplate = .collectionSnapshot }
             )
         }
         .tabItem {
@@ -244,6 +249,15 @@ struct ContentView: View {
         model.showingPaywall = true
     }
 
+    private func comparisonItem(for item: OwnedItem) -> OwnedItem? {
+        let active = model.items.filter { $0.status == .active }
+        guard active.count >= 3 else { return nil }
+        let current = OwnershipEngine.effectiveCost(of: item)
+        return active
+            .filter { $0.id != item.id && OwnershipEngine.effectiveCost(of: $0) > current }
+            .min { OwnershipEngine.effectiveCost(of: $0) < OwnershipEngine.effectiveCost(of: $1) }
+    }
+
     @ViewBuilder
     private func detailSheet(_ item: OwnedItem) -> some View {
         ItemDetailView(
@@ -255,7 +269,8 @@ struct ContentView: View {
             onEdit: { model.editingItem = item },
             onShare: { model.shareTemplate = $0 },
             onAddUse: { Task { await model.addUse(item) } },
-            onClose: { model.selectedItem = nil }
+            onClose: { model.selectedItem = nil },
+            comparisonItem: comparisonItem(for: item)
         )
     }
 

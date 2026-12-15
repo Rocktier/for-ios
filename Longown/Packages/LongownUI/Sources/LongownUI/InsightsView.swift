@@ -7,11 +7,13 @@ public struct InsightsView: View {
     private let items: [OwnedItem]
     private let summary: OwnershipSummary
     private let currencyCode: String
+    private let onShare: () -> Void
 
-    public init(items: [OwnedItem], summary: OwnershipSummary, currencyCode: String) {
+    public init(items: [OwnedItem], summary: OwnershipSummary, currencyCode: String, onShare: @escaping () -> Void = {}) {
         self.items = items
         self.summary = summary
         self.currencyCode = currencyCode
+        self.onShare = onShare
     }
 
     private var byCategory: [(ItemCategory, Int)] {
@@ -105,5 +107,11 @@ public struct InsightsView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Insights"))
+        .toolbar {
+            Button { onShare() } label: {
+                Label(String(localized: "Share collection"), systemImage: "square.and.arrow.up")
+            }
+            .accessibilityIdentifier("insights.share")
+        }
     }
 }

@@ -156,7 +156,7 @@ do {
     TestRunner.check(TestRunner.almostEqual(progress.currentRate, 0.7, accuracy: 0.001), "rate = 350 / 500")
     TestRunner.check(progress.nextThreshold == 0.5, "next threshold below 0.7 is 0.5")
     TestRunner.check(progress.daysToNext == 200, "ceil(350/0.5) - 500 = 200 days")
-    TestRunner.check(progress.reachedThresholds == [100, 50, 20, 10, 5, 2, 1], "reached ladder at 0.7")
+    TestRunner.check(progress.reachedThresholds == [100, 50, 25, 10, 5, 2, 1], "reached ladder at 0.7")
 
     let free = OwnedItem(name: "Gift", price: 0, purchasedAt: jan1)
     let freeProgress = MilestoneEngine.progress(for: free, at: now500, calendar: utcCalendar)

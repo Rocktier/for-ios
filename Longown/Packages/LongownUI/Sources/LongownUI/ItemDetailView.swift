@@ -16,6 +16,7 @@ public struct ItemDetailView: View {
     private let onShare: (ShareTemplate) -> Void
     private let onAddUse: () -> Void
     private let onClose: (() -> Void)?
+    private let comparisonItem: OwnedItem?
 
     @State private var feedbackTick = 0
     @State private var simulatedResale = 0.0
@@ -29,7 +30,8 @@ public struct ItemDetailView: View {
         onEdit: @escaping () -> Void,
         onShare: @escaping (ShareTemplate) -> Void,
         onAddUse: @escaping () -> Void,
-        onClose: (() -> Void)? = nil
+        onClose: (() -> Void)? = nil,
+        comparisonItem: OwnedItem? = nil
     ) {
         self.item = item
         self.currencyCode = currencyCode
@@ -40,6 +42,7 @@ public struct ItemDetailView: View {
         self.onShare = onShare
         self.onAddUse = onAddUse
         self.onClose = onClose
+        self.comparisonItem = comparisonItem
     }
 
     private var days: Int { OwnershipEngine.daysHeld(of: item) }
@@ -95,10 +98,10 @@ public struct ItemDetailView: View {
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(String(localized: "Milestone"))
-                        ProgressBar(
-                            progress: milestoneFraction,
-                            label: milestoneLabel
-                        )
+                        MilestoneLadder(progress: milestone, currencyCode: item.currencyCode)
+                        Text(milestoneLabel)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         if let reached = milestone.reachedThresholds.first {
                             Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), CurrencyFormat.string(reached, code: currencyCode)))
                                 .font(.caption)
@@ -106,6 +109,22 @@ public struct ItemDetailView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if let comparisonItem {
+                    CardSurface {
+                        HStack(alignment: .center, spacing: 10) {
+                            Image(systemName: "chart.line.downtrend.xyaxis")
+                                .foregroundStyle(theme.accent)
+                            Text(String(
+                                format: NSLocalizedString("Now costs less per day than %@", comment: ""),
+                                comparisonItem.name
+                            ))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(theme.foreground)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
 
                 if warranty.status != .none {
@@ -176,15 +195,16 @@ public struct ItemDetailView: View {
                 }
                 .accessibilityIdentifier("detail.close")
             }
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 Button { onShare(.singleItem) } label: {
                     Image(systemName: "square.and.arrow.up")
+                        .frame(width: 24, height: 24)
                 }
                 .accessibilityLabel(Text("Share"))
                 .accessibilityIdentifier("detail.shareButton")
-            }
-            ToolbarItem(placement: .primaryAction) {
+
                 Button(String(localized: "Edit")) { onEdit() }
+                    .frame(minHeight: 24)
                     .accessibilityIdentifier("detail.edit")
             }
         }

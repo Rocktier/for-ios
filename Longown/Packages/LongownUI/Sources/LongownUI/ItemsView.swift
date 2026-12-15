@@ -18,6 +18,7 @@ public struct ItemsView: View {
     private let onFilter: (Filter) -> Void
     private let onAdd: () -> Void
     private let onSelect: (OwnedItem) -> Void
+    private let onShare: (OwnedItem) -> Void
     private let onLoadSamples: () -> Void
 
     public init(
@@ -29,6 +30,7 @@ public struct ItemsView: View {
         onFilter: @escaping (Filter) -> Void,
         onAdd: @escaping () -> Void,
         onSelect: @escaping (OwnedItem) -> Void,
+        onShare: @escaping (OwnedItem) -> Void = { _ in },
         onLoadSamples: @escaping () -> Void = {}
     ) {
         self.items = items
@@ -39,6 +41,7 @@ public struct ItemsView: View {
         self.onFilter = onFilter
         self.onAdd = onAdd
         self.onSelect = onSelect
+        self.onShare = onShare
         self.onLoadSamples = onLoadSamples
     }
 
@@ -134,6 +137,13 @@ public struct ItemsView: View {
                                 )
                             }
                             .buttonStyle(.plain)
+                            .contextMenu {
+                                Button {
+                                    onShare(item)
+                                } label: {
+                                    Label(String(localized: "Share card"), systemImage: "square.and.arrow.up")
+                                }
+                            }
                             .accessibilityIdentifier("item.row.\(item.id.uuidString)")
                             // Active/Archived 切换时 0.03s 错落 + 8pt 微位移进场。
                             .transition(.opacity.combined(with: .offset(y: 8)))
