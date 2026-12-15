@@ -36,7 +36,6 @@ struct InsightsView: View {
             }
         }
         .background(theme.background)
-        .navigationTitle("Insights")
         .sheet(isPresented: $showMonthlyPoster) {
             monthlyPoster
                 .applyTheme(theme)

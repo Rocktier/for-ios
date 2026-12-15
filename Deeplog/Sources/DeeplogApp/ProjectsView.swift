@@ -23,7 +23,6 @@ struct ProjectsView: View {
             }
         }
         .background(theme.background)
-        .navigationTitle("Projects")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if editMode.isEditing {
