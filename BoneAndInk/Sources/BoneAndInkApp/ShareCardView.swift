@@ -9,8 +9,16 @@ struct ShareCardView: View {
     let glyphs: [Glyph]
     @Binding var theme: BnInkTheme
     @Environment(\.bnInkTheme) private var envTheme
+    private enum ShareStyle: String, CaseIterable, Identifiable {
+        case card
+        case pureInk
+        var id: String { rawValue }
+        var title: String { self == .card ? "Card" : "Pure Ink" }
+    }
+
     @State private var glyphId = "ming"
     @State private var tall = false
+    @State private var style: ShareStyle = .card
     @State private var shareItems: [Any] = []
 
     private var glyph: Glyph? { glyphs.first { $0.id == glyphId } ?? glyphs.first }
@@ -39,7 +47,16 @@ struct ShareCardView: View {
         }
     }
 
+    @ViewBuilder
     private func card(for glyph: Glyph) -> some View {
+        if style == .pureInk {
+            pureInkWallpaper(for: glyph)
+        } else {
+            glyphCard(for: glyph)
+        }
+    }
+
+    private func glyphCard(for glyph: Glyph) -> some View {
         VStack(spacing: 10) {
             brandLockup
 
@@ -68,6 +85,51 @@ struct ShareCardView: View {
         .padding(20)
         .background(envTheme.card, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(envTheme.hairline, lineWidth: 0.5))
+    }
+
+    private func pureInkWallpaper(for glyph: Glyph) -> some View {
+        ZStack {
+            envTheme.background
+            RadialGradient(
+                colors: [envTheme.ink.opacity(0.09), envTheme.cinnabar.opacity(0.05), .clear],
+                center: .topTrailing,
+                startRadius: 10,
+                endRadius: 420
+            )
+            VStack(spacing: 12) {
+                Spacer()
+                Text(glyph.hanzi)
+                    .font(.system(size: 210, weight: .light, design: .serif))
+                    .foregroundStyle(envTheme.ink)
+                    .minimumScaleFactor(0.5)
+                Text(glyph.pinyin)
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(envTheme.cinnabar)
+                Text(glyph.meaning)
+                    .font(.subheadline)
+                    .foregroundStyle(envTheme.inkSecondary)
+                Spacer()
+                HStack(spacing: 6) {
+                    Image("BrandMark")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 16, height: 16)
+                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                    Text("BONE & INK")
+                        .font(.system(size: 8, weight: .bold))
+                        .tracking(1.4)
+                        .foregroundStyle(envTheme.inkSecondary)
+                    Spacer()
+                    Text(bnInkSlogan)
+                        .font(.system(size: 7, weight: .medium))
+                        .foregroundStyle(envTheme.inkSecondary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 22)
+                .padding(.bottom, 20)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var brandLockup: some View {
@@ -152,11 +214,21 @@ struct ShareCardView: View {
 
     private var controls: some View {
         VStack(spacing: 12) {
-            Picker("Aspect", selection: $tall) {
-                Text("3:4").tag(false)
-                Text("9:16").tag(true)
+            Picker("Style", selection: $style) {
+                ForEach(ShareStyle.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.menu)
+            if style == .pureInk {
+                Text("9:16 Pure Ink Wallpaper")
+                    .font(.caption)
+                    .foregroundStyle(envTheme.inkSecondary)
+            } else {
+                Picker("Aspect", selection: $tall) {
+                    Text("3:4").tag(false)
+                    Text("9:16").tag(true)
+                }
+                .pickerStyle(.menu)
+            }
             Picker("Theme", selection: $theme) {
                 ForEach(BnInkTheme.all) { option in
                     Text(option.name).tag(option)

@@ -53,6 +53,13 @@ struct ContentView: View {
             PaywallView(glyphs: glyphs)
                 .applyTheme(theme)
         }
+        .onOpenURL { url in
+            guard url.scheme == "boneandink", url.host == "glyph" else { return }
+            let id = url.lastPathComponent
+            guard let glyph = glyphs.first(where: { $0.id == id }) else { return }
+            tab = 0
+            selectedGlyph = glyph
+        }
     }
 }
 
