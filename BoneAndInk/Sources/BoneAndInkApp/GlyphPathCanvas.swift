@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import CoreText
 import BoneAndInkCore
 import BoneAndInkUI
 
@@ -8,8 +10,9 @@ struct GlyphPathCanvas: View {
     var pathOverride: String? = nil
     var fallback: String = ""
     var lineWidth: CGFloat = 1.6
-    /// 篆书阶段优先用打包的 JFZSKSealScript（OFL）渲染，缺字时回退系统楷体。
+    /// 甲骨/篆书阶段优先用打包的 Oracular / Shuowen Seal 字体，缺字时回退系统楷体或矢量 path。
     var fontName: String? = nil
+    var fontText: String? = nil
     var preferFont: Bool = false
 
     var body: some View {
@@ -19,8 +22,8 @@ struct GlyphPathCanvas: View {
             let sy = geo.size.height / box.height
             ZStack {
                 MiGridOverlay()
-                if preferFont, let fontName, !fallback.isEmpty {
-                    Text(fallback)
+                if preferFont, let fontName, let glyphText = fontText ?? Optional(fallback), !glyphText.isEmpty, Self.fontSupports(fontName, glyphText) {
+                    Text(glyphText)
                         .font(.custom(fontName, size: min(geo.size.width, geo.size.height) * 0.74))
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(.primary)
@@ -35,6 +38,16 @@ struct GlyphPathCanvas: View {
                 }
             }
         }
+    }
+
+    private static func fontSupports(_ name: String, _ text: String) -> Bool {
+        guard let font = UIFont(name: name, size: 16) ?? UIFont(name: name + "-Regular", size: 16) else { return false }
+        return text.utf16.withContiguousStorageIfAvailable { buffer in
+            guard let base = buffer.baseAddress else { return false }
+            var glyphs = [CGGlyph](repeating: 0, count: buffer.count)
+            let ok = CTFontGetGlyphsForCharacters(font as CTFont, base, &glyphs, buffer.count)
+            return ok && !glyphs.contains(0)
+        } ?? false
     }
 
     private static func viewBox(from raw: String?) -> (width: CGFloat, height: CGFloat) {

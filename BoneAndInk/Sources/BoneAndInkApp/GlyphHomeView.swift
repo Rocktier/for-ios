@@ -38,7 +38,14 @@ struct GlyphHomeView: View {
                     // 用字库自带的四档字形做淡墨底图，不依赖外部插画。
                     HStack(spacing: 0) {
                         ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
-                            GlyphPathCanvas(stage: stage, fallback: glyph.hanzi, lineWidth: 1.0, fontName: "JFZSKSealScript", preferFont: stage.era == .seal)
+                            GlyphPathCanvas(
+                                stage: stage,
+                                fallback: glyph.hanzi,
+                                lineWidth: 1.0,
+                                fontName: fontName(for: stage.era),
+                                fontText: stage.era == .oracle ? glyph.traditional : glyph.hanzi,
+                                preferFont: stage.era == .oracle || stage.era == .seal
+                            )
                                 .opacity(0.10)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 30)
@@ -83,6 +90,14 @@ struct GlyphHomeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
             }
+        }
+    }
+
+    private func fontName(for era: GlyphEra) -> String? {
+        switch era {
+        case .oracle: return "Oracular"
+        case .seal: return "ShuowenSeal-Regular"
+        default: return nil
         }
     }
 

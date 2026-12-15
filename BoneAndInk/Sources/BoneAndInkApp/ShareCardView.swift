@@ -106,8 +106,9 @@ struct ShareCardView: View {
                         stage: stage,
                         fallback: glyph.hanzi,
                         lineWidth: 1.0,
-                        fontName: "JFZSKSealScript",
-                        preferFont: stage.era == .seal
+                        fontName: fontName(for: stage.era),
+                        fontText: stage.era == .oracle ? glyph.traditional : glyph.hanzi,
+                        preferFont: stage.era == .oracle || stage.era == .seal
                     )
                     .frame(width: 30, height: 30)
                     Text(eraShort(stage.era))
@@ -119,6 +120,14 @@ struct ShareCardView: View {
             }
         }
         .padding(.top, 2)
+    }
+
+    private func fontName(for era: GlyphEra) -> String? {
+        switch era {
+        case .oracle: return "Oracular"
+        case .seal: return "ShuowenSeal-Regular"
+        default: return nil
+        }
     }
 
     private func eraShort(_ era: GlyphEra) -> String {

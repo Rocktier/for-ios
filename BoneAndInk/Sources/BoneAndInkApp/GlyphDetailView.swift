@@ -47,7 +47,14 @@ struct GlyphDetailView: View {
     }
 
     private var stageCanvas: some View {
-        GlyphPathCanvas(stage: currentStage, pathOverride: morphPath, fallback: glyph.hanzi, fontName: "JFZSKSealScript", preferFont: currentStage?.era == .seal)
+        GlyphPathCanvas(
+            stage: currentStage,
+            pathOverride: morphPath,
+            fallback: glyph.hanzi,
+            fontName: fontName(for: currentStage?.era),
+            fontText: currentStage?.era == .oracle ? glyph.traditional : glyph.hanzi,
+            preferFont: currentStage?.era == .oracle || currentStage?.era == .seal
+        )
             .frame(maxWidth: 290)
             .aspectRatio(1, contentMode: .fit)
             .padding(16)
@@ -120,6 +127,14 @@ struct GlyphDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func fontName(for era: GlyphEra?) -> String? {
+        switch era {
+        case .oracle: return "Oracular"
+        case .seal: return "ShuowenSeal-Regular"
+        default: return nil
+        }
     }
 
     private var poem: some View {

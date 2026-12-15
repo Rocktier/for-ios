@@ -28,9 +28,13 @@ targets:
     platform: iOS
     sources:
       - path: Sources/BoneAndInkApp
-      - path: Resources/JFZSKSealScript.ttf
+      - path: Resources/Oracular.ttf
         buildPhase: resources
-      - path: Resources/OFL-JFZSKSealScript.txt
+      - path: Resources/ShuowenSeal.ttf
+        buildPhase: resources
+      - path: Resources/OFL-1.1.txt
+        buildPhase: resources
+      - path: Resources/THIRD_PARTY_NOTICES.md
         buildPhase: resources
     dependencies:
       - package: BoneAndInkCore
@@ -49,7 +53,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSPhotoLibraryAddUsageDescription: Save your character card to Photos.
         UIAppFonts:
-          - JFZSKSealScript.ttf
+          - Oracular.ttf
+          - ShuowenSeal.ttf
         CFBundleURLTypes:
           - CFBundleURLName: com.rocktier.boneandink
             CFBundleURLSchemes: [boneandink]

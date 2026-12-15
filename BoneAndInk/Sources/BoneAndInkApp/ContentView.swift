@@ -92,7 +92,7 @@ private struct SettingsView: View {
             }
 
             Section {
-                Text("Seal glyphs: JFZSKSealScript © Jingfeng Liu · SIL OFL 1.1")
+                Text("Glyph fonts: Oracular (SIL OFL 1.1) · Shuowen Seal (OFL / OGDL) — see Third-Party Notices")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
