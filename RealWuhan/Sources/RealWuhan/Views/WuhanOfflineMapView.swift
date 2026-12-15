@@ -170,7 +170,7 @@ struct WuhanOfflineMapView: UIViewRepresentable {
             }
             let source = MLNShapeSource(identifier: "trip-route", shape: feature, options: nil)
             style.addSource(source)
-            let layer = MLNPolylineStyleLayer(identifier: "trip-route-line", source: source)
+            let layer = MLNLineStyleLayer(identifier: "trip-route-line", source: source)
             layer.lineColor = NSExpression(forConstantValue: UIColor(DesignSystem.accent))
             layer.lineWidth = NSExpression(forConstantValue: 3)
             layer.lineCap = NSExpression(forConstantValue: "round")
