@@ -73,14 +73,12 @@ struct ShareCardView: View {
 
     private var brandLockup: some View {
         HStack(spacing: 9) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(envTheme.cinnabar)
-                Text("骨")
-                    .font(.system(size: 15, weight: .semibold, design: .serif))
-                    .foregroundStyle(.white)
-            }
-            .frame(width: 28, height: 28)
+            Image("BrandMark")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 28, height: 28)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("BONE & INK")
