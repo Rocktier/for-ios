@@ -134,6 +134,7 @@ struct TaxiCardView: View {
             .padding(.vertical, DesignSystem.Space.md)
         }
         .onAppear {
+            ReviewGate.recordTaxiCardUsed()
             #if canImport(UIKit)
             previousBrightness = UIScreen.main.brightness
             UIScreen.main.brightness = 1.0
