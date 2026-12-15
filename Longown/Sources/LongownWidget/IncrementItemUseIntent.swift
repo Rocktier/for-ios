@@ -8,8 +8,8 @@ import LongownData
 /// Widget quick action: add one use to an item in the App Group store,
 /// then refresh the snapshot so the daily/per-use rate updates immediately.
 struct IncrementItemUseIntent: AppIntent {
-    static var title: LocalizedStringResource = "Add one use"
-    static var description = IntentDescription("Increase this item's use count by one.")
+    static var title: LocalizedStringResource { "Add one use" }
+    static var description: IntentDescription { IntentDescription("Increase this item's use count by one.") }
 
     @Parameter(title: "Item")
     var itemID: String
