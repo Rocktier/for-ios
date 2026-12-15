@@ -81,7 +81,7 @@ Longown turns what you own into a calm, long-term story. Log an item in ten seco
 
 Retire or sell an item and the final cost stays honest. Milestones show how far each piece has come, from day one to pennies a day. Share clean cards that never expose what you paid.
 
-No account. No subscription. Your data stays on your device and in your private iCloud container. One-time purchase unlocks unlimited items. iCloud sync and CSV / JSON export are available to everyone.
+No account. No subscription. Your data stays on your device and in your private iCloud container. One-time purchase unlocks unlimited items, every theme and share template, and CSV / JSON / PDF export. iCloud sync is available to everyone.
 ```
 
 ### zh-Hans
@@ -91,7 +91,7 @@ Longown 把持有变成安静的长期故事。10 秒建档：拍照、价格、
 
 退役或转卖时，最终成本依然真实。里程碑记录每件物品从第一天到几毛钱一天的全过程。分享卡片默认隐藏原价，只讲故事。
 
-无账号、无订阅。数据只留在设备和你的私有 iCloud。一次买断解锁无限物品；iCloud 同步与 CSV / JSON 导出对所有用户开放。
+无账号、无订阅。数据只留在设备和你的私有 iCloud。一次买断解锁无限物品、全部主题与分享模板，以及 CSV / JSON / PDF 导出；iCloud 同步对所有用户开放。
 ```
 
 ### zh-Hant
@@ -101,7 +101,7 @@ Longown 把持有變成安靜的長期故事。10 秒建檔：拍照、價格、
 
 退役或轉賣時，最終成本依然真實。里程碑記錄每件物品從第一天到幾毛錢一天的過程。分享卡片預設隱藏原價，只講故事。
 
-無帳號、無訂閱。資料只留在裝置與你的私密 iCloud。一次買斷解鎖無限物品；iCloud 同步與 CSV / JSON 匯出對所有使用者開放。
+無帳號、無訂閱。資料只留在裝置與你的私密 iCloud。一次買斷解鎖無限物品、全部主題與分享模板，以及 CSV / JSON / PDF 匯出；iCloud 同步對所有使用者開放。
 ```
 
 ### ja
@@ -111,7 +111,7 @@ Longown は、持ち物を静かな長期の物語に変えます。写真・価
 
 使い終えたり売ったりしても、最終コストは正直なまま。マイルストーンは初日から数円へ至る道のりを記録します。シェアカードは購入価格を隠せます。
 
-アカウント不要、サブスクなし。データは端末とプライベート iCloud だけに保存。一度の購入で登録数が無制限になります。iCloud 同期と CSV / JSON 書き出しはすべてのユーザーが利用できます。
+アカウント不要、サブスクなし。データは端末とプライベート iCloud だけに保存。一度の購入で登録数が無制限になり、全テーマ・全シェアテンプレート・CSV / JSON / PDF 書き出しが使えます。iCloud 同期はすべてのユーザーが利用できます。
 ```
 
 ### ko
@@ -121,7 +121,7 @@ Longown은 소유물을 조용한 장기 이야기로 바꿉니다. 사진, 가�
 
 퇴역이나 판매 후에도 최종 비용은 정직하게 남습니다. 마일스트는 첫날부터 몇 원 단위까지의 여정을 기록합니다. 공유 카드는 구매가를 숨길 수 있습니다.
 
-계정 없음, 구독 없음. 데이터는 기기와 개인 iCloud에만 저장됩니다. 한 번 구매로 항목 수 제한이 사라집니다. iCloud 동기화와 CSV / JSON 내보내기는 모든 사용자가 이용할 수 있습니다.
+계정 없음, 구독 없음. 데이터는 기기와 개인 iCloud에만 저장됩니다. 한 번 구매로 항목 수 제한이 사라지고 모든 테마, 공유 템플릿, CSV / JSON / PDF 내보내기를 사용할 수 있습니다. iCloud 동기화는 모든 사용자가 이용할 수 있습니다.
 ```
 
 ### de
@@ -131,7 +131,7 @@ Longown macht aus Ihren Dingen eine ruhige, langfristige Geschichte. In zehn Sek
 
 Ausgedient oder verkauft? Die Endkosten bleiben ehrlich. Meilensteine zeigen den Weg vom ersten Tag bis zu wenigen Cent. Share-Karten können den Kaufpreis verbergen.
 
-Kein Konto. Kein Abo. Ihre Daten bleiben auf dem Gerät und in Ihrer privaten iCloud. Eine einmalige Zahlung hebt das Limit aktiver Gegenstände auf. iCloud-Sync und CSV-/JSON-Export stehen allen Nutzern zur Verfügung.
+Kein Konto. Kein Abo. Ihre Daten bleiben auf dem Gerät und in Ihrer privaten iCloud. Eine einmalige Zahlung hebt das Limit aktiver Gegenstände auf und schaltet alle Designs, Teilen-Vorlagen sowie CSV-/JSON-/PDF-Export frei. iCloud-Sync steht allen Nutzern zur Verfügung.
 ```
 
 ### es-ES / es-MX（同一份）
@@ -141,7 +141,7 @@ Longown convierte lo que tienes en una historia tranquila y duradera. Registra e
 
 Al retirar o vender un artículo, el coste final sigue siendo honesto. Los hitos muestran el camino desde el primer día hasta unos céntimos. Las tarjetas pueden ocultar el precio de compra.
 
-Sin cuenta. Sin suscripción. Tus datos quedan en el dispositivo y en tu iCloud privado. Un pago único elimina el límite de artículos activos. La sincronización iCloud y la exportación CSV / JSON están disponibles para todos.
+Sin cuenta. Sin suscripción. Tus datos quedan en el dispositivo y en tu iCloud privado. Un pago único elimina el límite de artículos activos e incluye todos los temas, plantillas y exportación CSV / JSON / PDF. La sincronización iCloud está disponible para todos.
 ```
 
 ### pt-BR
@@ -151,7 +151,7 @@ Longown transforma o que você tem em uma história calma e duradoura. Registre 
 
 Ao aposentar ou vender um item, o custo final continua honesto. Os marcos mostram o caminho do primeiro dia até alguns centavos. Os cartões podem ocultar o preço de compra.
 
-Sem conta. Sem assinatura. Seus dados ficam no dispositivo e no seu iCloud privado. Uma compra única remove o limite de itens ativos. A sincronização iCloud e a exportação CSV / JSON estão disponíveis para todos.
+Sem conta. Sem assinatura. Seus dados ficam no dispositivo e no seu iCloud privado. Uma compra única remove o limite de itens ativos e inclui todos os temas, modelos de compartilhamento e exportação CSV / JSON / PDF. A sincronização iCloud está disponível para todos.
 ```
 
 ### fr-FR
@@ -161,7 +161,7 @@ Longown transforme vos objets en une histoire calme et durable. Ajoutez en dix s
 
 Retiré ou vendu ? Le coût final reste honnête. Les jalons retracent le chemin du premier jour à quelques centimes. Les cartes peuvent masquer le prix d'achat.
 
-Pas de compte. Pas d'abonnement. Vos données restent sur l'appareil et dans votre iCloud privé. Un achat unique supprime la limite d'objets actifs. La synchronisation iCloud et l'export CSV / JSON sont disponibles pour tous.
+Pas de compte. Pas d'abonnement. Vos données restent sur l'appareil et dans votre iCloud privé. Un achat unique supprime la limite d'objets actifs et inclut tous les thèmes, modèles de partage et l'export CSV / JSON / PDF. La synchronisation iCloud est disponible pour tous.
 ```
 
 ### ar-SA
@@ -171,7 +171,7 @@ Pas de compte. Pas d'abonnement. Vos données restent sur l'appareil et dans vot
 
 عند التقاعد أو البيع تظل التكلفة النهائية صادقة. تُظهر المحطات الطريق من اليوم الأول إلى بضعة قروش. يمكن إخفاء سعر الشراء في بطاقات المشاركة.
 
-بلا حساب. بلا اشتراك. بياناتك تبقى على الجهاز وفي iCloud الخاص بك. يفتح الشراء لمرة واحدة عددًا غير محدود من العناصر النشطة. مزامنة iCloud وتصدير CSV / JSON متاحان لجميع المستخدمين.
+بلا حساب. بلا اشتراك. بياناتك تبقى على الجهاز وفي iCloud الخاص بك. يفتح الشراء لمرة واحدة عددًا غير محدود من العناصر النشطة، ويتضمن جميع السمات وقوالب المشاركة وتصدير CSV / JSON / PDF. مزامنة iCloud متاحة لجميع المستخدمين.
 ```
 
 ---
