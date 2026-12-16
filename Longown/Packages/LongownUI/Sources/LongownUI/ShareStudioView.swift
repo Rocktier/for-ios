@@ -8,6 +8,8 @@ public enum ShareTemplate: String, CaseIterable, Sendable, Identifiable {
     case singleItem
     case milestoneJourney
     case collectionSnapshot
+    case comparison
+    case resale
 
     public var id: String { rawValue }
 
@@ -16,11 +18,13 @@ public enum ShareTemplate: String, CaseIterable, Sendable, Identifiable {
         case .singleItem: return String(localized: "Single Item")
         case .milestoneJourney: return String(localized: "Milestone Journey")
         case .collectionSnapshot: return String(localized: "Collection Snapshot")
+        case .comparison: return String(localized: "Worth It vs. Dust Collector")
+        case .resale: return String(localized: "Net After Resale")
         }
     }
 }
 
-/// MVP 1.0 acquisition engine. Three templates, price privacy, 3:4 / 9:16,
+/// Acquisition engine. Five templates, price privacy, 3:4 / 9:16,
 /// restrained brand mark. No price shaming, no countdown.
 public struct ShareStudioView: View {
     @Environment(\.theme) private var theme
@@ -33,6 +37,8 @@ public struct ShareStudioView: View {
     private let photos: [UUID: Data]
     private let onExport: (Data) -> Void
     private let initialItemId: UUID?
+    /// Optional current resale-simulator value for the `.resale` poster.
+    private let resaleEstimate: Double?
     /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 在 toolbar 点击下可能不生效，由宿主直接清绑定。
     private let onClose: (() -> Void)?
 
@@ -54,6 +60,7 @@ public struct ShareStudioView: View {
         photos: [UUID: Data] = [:],
         initialTemplate: ShareTemplate = .singleItem,
         initialItemId: UUID? = nil,
+        resaleEstimate: Double? = nil,
         onExport: @escaping (Data) -> Void,
         onClose: (() -> Void)? = nil
     ) {
@@ -65,6 +72,7 @@ public struct ShareStudioView: View {
         self.photos = photos
         self._template = State(initialValue: initialTemplate)
         self.initialItemId = initialItemId
+        self.resaleEstimate = resaleEstimate
         self.onExport = onExport
         self.onClose = onClose
     }
@@ -162,10 +170,10 @@ public struct ShareStudioView: View {
             .accessibilityIdentifier("share.save")
         }
         .onChange(of: template) { _, newValue in
-            if !isPro, newValue != .singleItem {
-                template = .singleItem
-                onProTemplateLocked?()
-            }
+            enforceProGate(for: newValue)
+        }
+        .onAppear {
+            enforceProGate(for: template)
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))
@@ -200,6 +208,16 @@ public struct ShareStudioView: View {
         Double(max(-6, min(6, translation / 20)))
     }
 
+    /// Pro-only templates (everything except single item) fall back to singleItem
+    /// and notify the host to present the paywall.
+    private func enforceProGate(for candidate: ShareTemplate) {
+        guard !isPro, candidate != .singleItem else { return }
+        if template != .singleItem {
+            template = .singleItem
+        }
+        onProTemplateLocked?()
+    }
+
     @ViewBuilder
     private var poster: some View {
         Group {
@@ -207,6 +225,8 @@ public struct ShareStudioView: View {
             case .singleItem: singlePoster
             case .milestoneJourney: journeyPoster
             case .collectionSnapshot: collectionPoster
+            case .comparison: comparisonPoster
+            case .resale: resalePoster
             }
         }
         .environment(\.theme, theme)
@@ -397,6 +417,131 @@ public struct ShareStudioView: View {
                 .font(.subheadline)
             }
             Spacer()
+            brandMark
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(theme.background)
+        .foregroundStyle(theme.foreground)
+    }
+
+    /// Side-by-side best (lowest effective cost/day) vs. worst (highest) active item.
+    private var comparisonPoster: some View {
+        let active = items
+            .filter { $0.status == .active }
+            .sorted { OwnershipEngine.effectiveCost(of: $0) < OwnershipEngine.effectiveCost(of: $1) }
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(String(localized: "Worth It vs. Dust Collector"))
+            Spacer(minLength: 0)
+            if active.count >= 2, let best = active.first, let worst = active.last {
+                HStack(alignment: .top, spacing: 10) {
+                    comparisonColumn(
+                        item: best,
+                        badge: String(localized: "Worth It"),
+                        emphasized: true
+                    )
+                    comparisonColumn(
+                        item: worst,
+                        badge: String(localized: "Dust Collector"),
+                        emphasized: false
+                    )
+                }
+            } else {
+                Text(String(localized: "Add two active items to compare"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            brandMark
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(theme.background)
+        .foregroundStyle(theme.foreground)
+    }
+
+    private func comparisonColumn(item: OwnedItem, badge: String, emphasized: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(badge)
+                .font(.caption2.weight(.bold))
+                .textCase(.uppercase)
+                .kerning(0.8)
+                .foregroundStyle(emphasized ? theme.accent : .secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent)
+                .frame(width: 44, height: 44)
+            Text(item.name)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            CostRateText(
+                rate: OwnershipEngine.effectiveCost(of: item),
+                currencyCode: item.currencyCode,
+                style: .system(size: 20, weight: .bold),
+                size: 20
+            )
+            Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(theme.accent.opacity(emphasized ? 0.16 : 0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(
+                    emphasized ? theme.accent.opacity(0.55) : theme.foreground.opacity(0.08),
+                    lineWidth: 1
+                )
+        )
+    }
+
+    /// Net cost after the resale simulator's current estimate for the featured item.
+    private var resalePoster: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(String(localized: "Net After Resale"))
+            Spacer(minLength: 0)
+            if let item = featured {
+                let estimate = min(max(0, resaleEstimate ?? 0), max(0, item.price))
+                let net = max(0, item.price - estimate)
+                Text(item.name)
+                    .font(.title3.weight(.semibold))
+                    .lineLimit(2)
+                Text(CurrencyFormat.string(net, code: item.currencyCode))
+                    .font(.system(size: 38, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(theme.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if estimate > 0 {
+                    HStack(spacing: 6) {
+                        Text(String(localized: "Resale"))
+                        Spacer(minLength: 4)
+                        Text(CurrencyFormat.string(estimate, code: item.currencyCode))
+                            .monospacedDigit()
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                if !hidePrice {
+                    Text(CurrencyFormat.string(item.price, code: item.currencyCode))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(String(localized: "No active item yet"))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
             brandMark
         }
         .frame(maxWidth: .infinity, alignment: .leading)

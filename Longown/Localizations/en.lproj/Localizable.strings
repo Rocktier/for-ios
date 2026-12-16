@@ -15,6 +15,7 @@
 "Active" = "Active";
 "Add Item" = "Add Item";
 "Add Photo" = "Add Photo";
+"Add two active items to compare" = "Add two active items to compare";
 "All milestones reached" = "All milestones reached";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "Appearance";
@@ -27,6 +28,7 @@
 "Cancel" = "Cancel";
 "Category" = "Category";
 "Close" = "Close";
+"Coffee Equivalent" = "Coffee Equivalent";
 "Collection Snapshot" = "Collection Snapshot";
 "Confirm" = "Confirm";
 "Cost Decay" = "Cost Decay";
@@ -41,9 +43,13 @@
 "Day 1 → Today" = "Day 1 → Today";
 "Days Held" = "Days Held";
 "Days held" = "Days held";
+"Days to %@ / day" = "Days to %@ / day";
 "Default Currency" = "Default Currency";
+"Dust Collector" = "Dust Collector";
 "Edit" = "Edit";
 "English" = "English";
+"Estimate · $4.00 per cup" = "Estimate · $4.00 per cup";
+"Estimated Cost Per Day" = "Estimated Cost Per Day";
 "Export CSV" = "Export CSV";
 "Export JSON Backup" = "Export JSON Backup";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -70,6 +76,7 @@
 "Milestone ladder: %@ per day now" = "Milestone ladder: %@ per day now";
 "My Long Owners" = "My Long Owners";
 "Name" = "Name";
+"Net After Resale" = "Net After Resale";
 "Net Cost" = "Net Cost";
 "New Item" = "New Item";
 "Next: %@ / day" = "Next: %@ / day";
@@ -102,6 +109,7 @@
 "Serial" = "Serial";
 "Settings" = "Settings";
 "Share Card" = "Share Card";
+"Share Net Cost" = "Share Net Cost";
 "Share card" = "Share card";
 "Share collection" = "Share collection";
 "Single Item" = "Single Item";
@@ -113,13 +121,17 @@
 "Unable to save" = "Unable to save";
 "Under %@ / day" = "Under %@ / day";
 "Unlimited active items" = "Unlimited active items";
+"Unlock Pro to save this item" = "Unlock Pro to save this item";
 "Unlock Pro — one-time" = "Unlock Pro — one-time";
 "Warranty" = "Warranty";
 "Warranty Expires" = "Warranty Expires";
 "Warranty expired" = "Warranty expired";
+"Worth It" = "Worth It";
+"Worth It vs. Dust Collector" = "Worth It vs. Dust Collector";
 "active items" = "active items";
 "day" = "day";
 "days" = "days";
 "item.row." = "item.row.";
 "per day across %lld items" = "per day across %lld items";
 "use" = "use";
+"≈ %@ cups of coffee / day" = "≈ %@ cups of coffee / day";

@@ -111,6 +111,25 @@ public struct MilestoneMiniRing: View {
     }
 }
 
+/// Read-only coffee equivalent estimate. Fixed reference price: $4.00 per cup.
+public enum CoffeeEquivalent {
+    public static let referencePrice: Double = 4.0
+
+    public static func cups(dailyCost: Double) -> Double {
+        max(0, dailyCost) / referencePrice
+    }
+
+    public static func text(dailyCost: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 1
+        formatter.maximumFractionDigits = 1
+        let amount = formatter.string(from: NSNumber(value: cups(dailyCost: dailyCost)))
+            ?? String(format: "%.1f", cups(dailyCost: dailyCost))
+        return String(format: String(localized: "≈ %@ cups of coffee / day"), amount)
+    }
+}
+
 /// 锯齿小票轮廓：底部三角齿，顶部平口（吊牌打孔由调用方叠）。
 public struct ReceiptShape: Shape {
     var teeth: Int = 10

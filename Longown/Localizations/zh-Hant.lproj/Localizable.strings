@@ -15,6 +15,7 @@
 "Active" = "服役中";
 "Add Item" = "添加物品";
 "Add Photo" = "添加照片";
+"Add two active items to compare" = "新增兩件在役物品即可對比";
 "All milestones reached" = "已達成全部里程碑";
 "Already below %@ / day" = "已低於 %@ / 天";
 "Appearance" = "外觀";
@@ -27,6 +28,7 @@
 "Cancel" = "取消";
 "Category" = "分類";
 "Close" = "關閉";
+"Coffee Equivalent" = "咖啡換算";
 "Collection Snapshot" = "收藏總覽";
 "Confirm" = "確認";
 "Cost Decay" = "成本衰減";
@@ -41,9 +43,13 @@
 "Day 1 → Today" = "第 1 天 → 今天";
 "Days Held" = "持有天數";
 "Days held" = "持有天數";
+"Days to %@ / day" = "距 %@ / 天還有幾天";
 "Default Currency" = "預設貨幣";
+"Dust Collector" = "吃灰神器";
 "Edit" = "編輯";
 "English" = "英語";
+"Estimate · $4.00 per cup" = "估算 · 每杯 $4.00";
+"Estimated Cost Per Day" = "預估日均成本";
 "Export CSV" = "匯出 CSV";
 "Export JSON Backup" = "匯出 JSON 備份";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -70,6 +76,7 @@
 "Milestone ladder: %@ per day now" = "里程碑階梯：目前每天 %@";
 "My Long Owners" = "我的長期持有";
 "Name" = "名稱";
+"Net After Resale" = "轉售後的淨成本";
 "Net Cost" = "淨成本";
 "New Item" = "新物品";
 "Next: %@ / day" = "下一個：%@ / 天";
@@ -102,6 +109,7 @@
 "Serial" = "序號";
 "Settings" = "設定";
 "Share Card" = "分享卡";
+"Share Net Cost" = "分享淨成本";
 "Share card" = "分享卡片";
 "Share collection" = "分享收藏";
 "Single Item" = "單品";
@@ -113,13 +121,17 @@
 "Unable to save" = "無法儲存";
 "Under %@ / day" = "低於 %@ / 天";
 "Unlimited active items" = "無限在役物品";
+"Unlock Pro to save this item" = "解鎖 Pro 即可儲存這件物品";
 "Unlock Pro — one-time" = "解鎖 Pro — 一次買斷";
 "Warranty" = "保固";
 "Warranty Expires" = "保固到期日";
 "Warranty expired" = "保固已過期";
+"Worth It" = "值回票價";
+"Worth It vs. Dust Collector" = "值回票價 vs. 吃灰神器";
 "active items" = "在役物品";
 "day" = "天";
 "days" = "天";
 "item.row." = "item.row.";
 "per day across %lld items" = "%lld 件物品的日均";
 "use" = "次";
+"≈ %@ cups of coffee / day" = "≈ 每天 %@ 杯咖啡";

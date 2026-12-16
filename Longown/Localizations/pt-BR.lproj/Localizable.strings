@@ -15,6 +15,7 @@
 "Active" = "Ativo";
 "Add Item" = "Adicionar item";
 "Add Photo" = "Adicionar foto";
+"Add two active items to compare" = "Adicione dois itens ativos para comparar";
 "All milestones reached" = "Todos os marcos atingidos";
 "Already below %@ / day" = "Já abaixo de %@ / dia";
 "Appearance" = "Aparência";
@@ -27,6 +28,7 @@
 "Cancel" = "Cancelar";
 "Category" = "Categoria";
 "Close" = "Fechar";
+"Coffee Equivalent" = "Equivalente em café";
 "Collection Snapshot" = "Resumo da coleção";
 "Confirm" = "Confirmar";
 "Cost Decay" = "Queda do custo";
@@ -41,9 +43,13 @@
 "Day 1 → Today" = "Dia 1 → Hoje";
 "Days Held" = "Dias de posse";
 "Days held" = "Dias de posse";
+"Days to %@ / day" = "Dias até %@ / dia";
 "Default Currency" = "Moeda padrão";
+"Dust Collector" = "Acumulador de poeira";
 "Edit" = "Editar";
 "English" = "Inglês";
+"Estimate · $4.00 per cup" = "Estimativa · $4.00 por xícara";
+"Estimated Cost Per Day" = "Custo diário estimado";
 "Export CSV" = "Exportar CSV";
 "Export JSON Backup" = "Exportar backup JSON";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -70,6 +76,7 @@
 "Milestone ladder: %@ per day now" = "Escada de marcos: agora %@ por dia";
 "My Long Owners" = "Minhas posses duradouras";
 "Name" = "Nome";
+"Net After Resale" = "Líquido após revenda";
 "Net Cost" = "Custo líquido";
 "New Item" = "Novo item";
 "Next: %@ / day" = "Próximo: %@ / dia";
@@ -102,6 +109,7 @@
 "Serial" = "Número de série";
 "Settings" = "Ajustes";
 "Share Card" = "Cartão de compartilhar";
+"Share Net Cost" = "Compartilhar custo líquido";
 "Share card" = "Compartilhar cartão";
 "Share collection" = "Compartilhar coleção";
 "Single Item" = "Item único";
@@ -113,13 +121,17 @@
 "Unable to save" = "Não é possível salvar";
 "Under %@ / day" = "Abaixo de %@ / dia";
 "Unlimited active items" = "Itens ativos ilimitados";
+"Unlock Pro to save this item" = "Desbloqueie o Pro para salvar este item";
 "Unlock Pro — one-time" = "Desbloquear Pro — compra única";
 "Warranty" = "Garantia";
 "Warranty Expires" = "Vencimento da garantia";
 "Warranty expired" = "Garantia expirada";
+"Worth It" = "Vale a pena";
+"Worth It vs. Dust Collector" = "Vale a pena vs. Acumulador de poeira";
 "active items" = "itens ativos";
 "day" = "dia";
 "days" = "dias";
 "item.row." = "item.row.";
 "per day across %lld items" = "%lld itens por dia";
 "use" = "uso";
+"≈ %@ cups of coffee / day" = "≈ %@ xícaras de café / dia";

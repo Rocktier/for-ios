@@ -15,6 +15,7 @@
 "Active" = "نشط";
 "Add Item" = "إضافة عنصر";
 "Add Photo" = "Add Photo";
+"Add two active items to compare" = "أضف عنصرين نشطين للمقارنة";
 "All milestones reached" = "All milestones reached";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "Appearance";
@@ -27,6 +28,7 @@
 "Cancel" = "إلغاء";
 "Category" = "الفئة";
 "Close" = "Close";
+"Coffee Equivalent" = "ما يعادل فنجان قهوة";
 "Collection Snapshot" = "Collection Snapshot";
 "Confirm" = "Confirm";
 "Cost Decay" = "انخفاض التكلفة";
@@ -41,9 +43,13 @@
 "Day 1 → Today" = "Day 1 → Today";
 "Days Held" = "أيام الاحتفاظ";
 "Days held" = "Days held";
+"Days to %@ / day" = "الأيام حتى %@ / يوم";
 "Default Currency" = "Default Currency";
+"Dust Collector" = "جامع الغبار";
 "Edit" = "تعديل";
 "English" = "الإنجليزية";
+"Estimate · $4.00 per cup" = "تقدير · 4.00$ لكل فنجان";
+"Estimated Cost Per Day" = "التكلفة اليومية المقدرة";
 "Export CSV" = "تصدير CSV";
 "Export JSON Backup" = "تصدير نسخة JSON";
 "Export PDF Inventory" = "تصدير قائمة الأصول PDF";
@@ -70,6 +76,7 @@
 "Milestone ladder: %@ per day now" = "سلّم الإنجازات: %@ يوميًا الآن";
 "My Long Owners" = "My Long Owners";
 "Name" = "الاسم";
+"Net After Resale" = "الصافي بعد إعادة البيع";
 "Net Cost" = "صافي التكلفة";
 "New Item" = "عنصر جديد";
 "Next: %@ / day" = "Next: %@ / day";
@@ -102,6 +109,7 @@
 "Serial" = "رقم المسلسل";
 "Settings" = "الإعدادات";
 "Share Card" = "بطاقة المشاركة";
+"Share Net Cost" = "مشاركة التكلفة الصافية";
 "Share card" = "مشاركة البطاقة";
 "Share collection" = "مشاركة المجموعة";
 "Single Item" = "Single Item";
@@ -113,13 +121,17 @@
 "Unable to save" = "Unable to save";
 "Under %@ / day" = "أقل من %@ / يوم";
 "Unlimited active items" = "Unlimited active items";
+"Unlock Pro to save this item" = "افتح Pro لحفظ هذا العنصر";
 "Unlock Pro — one-time" = "Unlock Pro — one-time";
 "Warranty" = "الضمان";
 "Warranty Expires" = "Warranty Expires";
 "Warranty expired" = "Warranty expired";
+"Worth It" = "يستحق الاقتناء";
+"Worth It vs. Dust Collector" = "يستحق الاقتناء مقابل جامع الغبار";
 "active items" = "active items";
 "day" = "يوم";
 "days" = "أيام";
 "item.row." = "item.row.";
 "per day across %lld items" = "per day across %lld items";
 "use" = "use";
+"≈ %@ cups of coffee / day" = "≈ %@ فنجان قهوة / يوم";

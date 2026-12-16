@@ -11,6 +11,15 @@ struct ShareFile: Identifiable {
     let url: URL
 }
 
+/// Preview state for a blocked fourth-item save: shows the entered item's name
+/// plus a blurred Cost/day estimate above the paywall. Never persisted.
+struct LimitPreview: Identifiable, Equatable {
+    let id = UUID()
+    let name: String
+    let estimatedDailyCost: Double
+    let currencyCode: String
+}
+
 @MainActor
 @Observable
 final class AppModel {
@@ -30,6 +39,8 @@ final class AppModel {
     var selectedItem: OwnedItem?
     var shareTemplate: ShareTemplate?
     var shareItemId: UUID?
+    var shareResaleEstimate: Double?
+    var limitPreview: LimitPreview?
     var exportFile: ShareFile?
     var shareFile: ShareFile?
     var limitMessage: String?

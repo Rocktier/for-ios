@@ -15,6 +15,7 @@
 "Active" = "使用中";
 "Add Item" = "アイテムを追加";
 "Add Photo" = "写真を追加";
+"Add two active items to compare" = "比較するには使用中のアイテムを2件追加してください";
 "All milestones reached" = "すべてのマイルストーン達成";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "外観";
@@ -27,6 +28,7 @@
 "Cancel" = "キャンセル";
 "Category" = "カテゴリ";
 "Close" = "閉じる";
+"Coffee Equivalent" = "コーヒー換算";
 "Collection Snapshot" = "コレクション一覧";
 "Confirm" = "確認";
 "Cost Decay" = "コスト減衰";
@@ -41,9 +43,13 @@
 "Day 1 → Today" = "1 日目 → 今日";
 "Days Held" = "保有日数";
 "Days held" = "保有日数";
+"Days to %@ / day" = "%@ / 日までの日数";
 "Default Currency" = "デフォルト通貨";
+"Dust Collector" = "埃をかぶる";
 "Edit" = "編集";
 "English" = "英語";
+"Estimate · $4.00 per cup" = "概算 · 1杯 $4.00";
+"Estimated Cost Per Day" = "推定1日あたりコスト";
 "Export CSV" = "CSV エクスポート";
 "Export JSON Backup" = "JSON バックアップをエクスポート";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -70,6 +76,7 @@
 "Milestone ladder: %@ per day now" = "マイルストーン：現在1日 %@";
 "My Long Owners" = "私の長期保有品";
 "Name" = "名前";
+"Net After Resale" = "リセール後の実質コスト";
 "Net Cost" = "純コスト";
 "New Item" = "新しいアイテム";
 "Next: %@ / day" = "次は %@ / 日";
@@ -102,6 +109,7 @@
 "Serial" = "シリアル番号";
 "Settings" = "設定";
 "Share Card" = "シェアカード";
+"Share Net Cost" = "実質コストを共有";
 "Share card" = "カードを共有";
 "Share collection" = "コレクションを共有";
 "Single Item" = "単一アイテム";
@@ -113,13 +121,17 @@
 "Unable to save" = "保存できません";
 "Under %@ / day" = "%@ / 日未満";
 "Unlimited active items" = "利用中アイテム無制限";
+"Unlock Pro to save this item" = "Pro を解除してこのアイテムを保存";
 "Unlock Pro — one-time" = "Pro を解除 — 一度きり";
 "Warranty" = "保証";
 "Warranty Expires" = "保証期限";
 "Warranty expired" = "保証期限切れ";
+"Worth It" = "元が取れる";
+"Worth It vs. Dust Collector" = "元が取れる vs. 埃をかぶる";
 "active items" = "利用中のアイテム";
 "day" = "日";
 "days" = "日";
 "item.row." = "item.row.";
 "per day across %lld items" = "%lld 件の1日あたり";
 "use" = "回";
+"≈ %@ cups of coffee / day" = "≈ 1日 %@ 杯のコーヒー";

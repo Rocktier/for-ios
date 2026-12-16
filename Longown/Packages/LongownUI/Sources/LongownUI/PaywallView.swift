@@ -1,5 +1,20 @@
 import SwiftUI
 import StoreKit
+import LongownCore
+
+/// Blurred "what you just entered" card shown above the paywall when a free
+/// user hits the active-item limit while saving a new item.
+public struct PaywallPreview: Sendable, Equatable {
+    public let name: String
+    public let estimatedDailyCost: Double
+    public let currencyCode: String
+
+    public init(name: String, estimatedDailyCost: Double, currencyCode: String) {
+        self.name = name
+        self.estimatedDailyCost = estimatedDailyCost
+        self.currencyCode = currencyCode
+    }
+}
 
 /// Restrained one-time purchase. No subscription, no timer, no anxiety copy.
 public struct PaywallView: View {
@@ -8,6 +23,7 @@ public struct PaywallView: View {
 
     private let product: Product?
     private let isUnlocked: Bool
+    private let preview: PaywallPreview?
     private let onPurchase: () -> Void
     private let onRestore: () -> Void
     /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 可能不生效，由宿主清绑定。
@@ -16,6 +32,7 @@ public struct PaywallView: View {
     public init(
         product: Product?,
         isUnlocked: Bool,
+        preview: PaywallPreview? = nil,
         onPurchase: @escaping () -> Void,
         onRestore: @escaping () -> Void,
         onError: @escaping (String) -> Void,
@@ -23,6 +40,7 @@ public struct PaywallView: View {
     ) {
         self.product = product
         self.isUnlocked = isUnlocked
+        self.preview = preview
         self.onPurchase = onPurchase
         self.onRestore = onRestore
         self.onClose = onClose
@@ -55,6 +73,10 @@ public struct PaywallView: View {
             Text(String(localized: "Keep the things you love. Watch them cost less every day."))
                 .font(.title2.weight(.semibold))
 
+            if !isUnlocked, let preview {
+                limitPreviewCard(preview)
+            }
+
             featureList
             actionArea
 
@@ -64,6 +86,48 @@ public struct PaywallView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+    }
+
+    /// Entered item name + blurred Cost/day estimate; never saves the item.
+    private func limitPreviewCard(_ preview: PaywallPreview) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(preview.name)
+                .font(.headline)
+                .lineLimit(1)
+            ZStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    SectionTitle(String(localized: "Estimated Cost Per Day"))
+                    CostRateText(
+                        rate: preview.estimatedDailyCost,
+                        currencyCode: preview.currencyCode,
+                        style: .system(size: 30, weight: .bold),
+                        size: 30
+                    )
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .blur(radius: 7)
+                .accessibilityHidden(true)
+                Image(systemName: "lock.fill")
+                    .font(.title3)
+                    .foregroundStyle(theme.accent)
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(theme.accent.opacity(0.10))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(theme.accent.opacity(0.28), lineWidth: 1)
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(String(localized: "Estimated Cost Per Day") + ": " + CurrencyFormat.string(preview.estimatedDailyCost, code: preview.currencyCode)))
+            Text(String(localized: "Unlock Pro to save this item"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("paywall.limitPreview")
     }
 
     private var featureList: some View {

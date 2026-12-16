@@ -60,8 +60,12 @@ struct ContentView: View {
                                 photos: model.photos,
                                 initialTemplate: template,
                                 initialItemId: model.shareItemId ?? model.selectedItem?.id,
+                                resaleEstimate: model.shareResaleEstimate,
                                 onExport: { model.saveShareImage($0) },
-                                onClose: { model.shareTemplate = nil }
+                                onClose: {
+                                    model.shareTemplate = nil
+                                    model.shareResaleEstimate = nil
+                                }
                             )
                         }
                         .applyTheme(theme)
@@ -127,17 +131,14 @@ struct ContentView: View {
                 currencyCode: model.currencyCode,
                 photos: model.photos,
                 onFilter: { model.filter = $0 },
+                // Free users can always open AddItemSheet; the save path handles the limit.
                 onAdd: {
-                    if model.canAdd {
-                        model.showingAdd = true
-                    } else {
-                        reachedLimit()
-                        showingPaywall.wrappedValue = true
-                    }
+                    model.showingAdd = true
                 },
                 onSelect: { model.selectedItem = $0 },
                 onShare: { item in
                     model.shareItemId = item.id
+                    model.shareResaleEstimate = nil
                     model.shareTemplate = .singleItem
                 },
                 onLoadSamples: { Task { await model.loadSampleItems() } }
@@ -153,7 +154,10 @@ struct ContentView: View {
                 items: model.items,
                 summary: model.summary,
                 currencyCode: model.currencyCode,
-                onShare: { model.shareTemplate = .collectionSnapshot }
+                onShare: {
+                    model.shareResaleEstimate = nil
+                    model.shareTemplate = .collectionSnapshot
+                }
             )
         }
         .tabItem {
@@ -208,7 +212,7 @@ struct ContentView: View {
             } else {
                 AddItemSheet(
                     defaultCurrency: model.currencyCode,
-                    canSave: model.canAdd,
+                    canSave: true,
                     onSave: { saveDraft($0, editing: nil) },
                     onLimitReached: reachedLimit,
                     onClose: { model.showingAdd = false }
@@ -237,6 +241,24 @@ struct ContentView: View {
                     try? await model.setPhoto(data, for: updated.id)
                 }
             } else {
+                if !store.isUnlocked && model.activeCount >= 3 {
+                    // Fourth-item preview: don't save; show the entered item + blurred
+                    // Cost/day estimate above the paywall, then let the user decide.
+                    let draftItem = OwnedItem(
+                        name: draft.name,
+                        category: draft.category,
+                        price: draft.price,
+                        currencyCode: draft.currencyCode,
+                        purchasedAt: draft.purchasedAt
+                    )
+                    model.limitPreview = LimitPreview(
+                        name: draft.name,
+                        estimatedDailyCost: OwnershipEngine.dailyCost(of: draftItem),
+                        currencyCode: draft.currencyCode
+                    )
+                    model.showingPaywall = true
+                    return
+                }
                 await model.add(draft: draft)
             }
             model.editingItem = nil
@@ -267,10 +289,19 @@ struct ContentView: View {
             onRetire: { Task { await model.markRetired(item) } },
             onSold: { sellItem = item },
             onEdit: { model.editingItem = item },
-            onShare: { model.shareTemplate = $0 },
+            onShare: {
+                model.shareItemId = item.id
+                model.shareResaleEstimate = nil
+                model.shareTemplate = $0
+            },
             onAddUse: { Task { await model.addUse(item) } },
             onClose: { model.selectedItem = nil },
-            comparisonItem: comparisonItem(for: item)
+            comparisonItem: comparisonItem(for: item),
+            onShareResale: { estimate in
+                model.shareItemId = item.id
+                model.shareResaleEstimate = estimate
+                model.shareTemplate = .resale
+            }
         )
     }
 
@@ -278,6 +309,13 @@ struct ContentView: View {
         PaywallView(
             product: store.product,
             isUnlocked: store.isUnlocked,
+            preview: model.limitPreview.map {
+                PaywallPreview(
+                    name: $0.name,
+                    estimatedDailyCost: $0.estimatedDailyCost,
+                    currencyCode: $0.currencyCode
+                )
+            },
             onPurchase: {
                 Task {
                     do { try await store.purchase() }
@@ -297,7 +335,10 @@ struct ContentView: View {
 
     @ViewBuilder
     private func paywallSheet(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
-        paywall(onClose: { showingPaywall.wrappedValue = false })
+        paywall(onClose: {
+            showingPaywall.wrappedValue = false
+            model.limitPreview = nil
+        })
             .alert(
                 String(localized: "Notice"),
                 isPresented: Binding(

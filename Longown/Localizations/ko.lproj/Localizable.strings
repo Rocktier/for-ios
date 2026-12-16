@@ -15,6 +15,7 @@
 "Active" = "사용 중";
 "Add Item" = "항목 추가";
 "Add Photo" = "사진 추가";
+"Add two active items to compare" = "비교하려면 사용 중인 항목을 두 개 추가하세요";
 "All milestones reached" = "모든 이정표 달성";
 "Already below %@ / day" = "이미 %@ / 일 이하";
 "Appearance" = "외관";
@@ -27,6 +28,7 @@
 "Cancel" = "취소";
 "Category" = "카테고리";
 "Close" = "닫기";
+"Coffee Equivalent" = "커피 환산";
 "Collection Snapshot" = "컬렉션 스냅샷";
 "Confirm" = "확인";
 "Cost Decay" = "비용 감소";
@@ -41,9 +43,13 @@
 "Day 1 → Today" = "1일차 → 오늘";
 "Days Held" = "보유 일수";
 "Days held" = "보유 일수";
+"Days to %@ / day" = "%@ / 일까지 남은 일수";
 "Default Currency" = "기본 통화";
+"Dust Collector" = "먼지 쌓는 것";
 "Edit" = "편집";
 "English" = "영어";
+"Estimate · $4.00 per cup" = "추정 · 한 잔 $4.00";
+"Estimated Cost Per Day" = "예상 일일 비용";
 "Export CSV" = "CSV 내보내기";
 "Export JSON Backup" = "JSON 백업 내보내기";
 "Export PDF Inventory" = "Export PDF Inventory";
@@ -70,6 +76,7 @@
 "Milestone ladder: %@ per day now" = "마일스톤: 현재 하루 %@";
 "My Long Owners" = "내 장기 소유물";
 "Name" = "이름";
+"Net After Resale" = "재판매 후 순비용";
 "Net Cost" = "순비용";
 "New Item" = "새 항목";
 "Next: %@ / day" = "다음: %@ / 일";
@@ -102,6 +109,7 @@
 "Serial" = "시리얼 번호";
 "Settings" = "설정";
 "Share Card" = "공유 카드";
+"Share Net Cost" = "순비용 공유";
 "Share card" = "카드 공유";
 "Share collection" = "컬렉션 공유";
 "Single Item" = "단일 항목";
@@ -113,13 +121,17 @@
 "Unable to save" = "저장할 수 없음";
 "Under %@ / day" = "%@ / 일 미만";
 "Unlimited active items" = "사용 중 항목 무제한";
+"Unlock Pro to save this item" = "이 항목을 저장하려면 Pro 잠금 해제";
 "Unlock Pro — one-time" = "Pro 잠금 해제 — 한 번 구매";
 "Warranty" = "보증";
 "Warranty Expires" = "보증 만료일";
 "Warranty expired" = "보증 만료됨";
+"Worth It" = "본전 뽑음";
+"Worth It vs. Dust Collector" = "본전 뽑는 것 vs. 먼지 쌓는 것";
 "active items" = "사용 중 항목";
 "day" = "일";
 "days" = "일";
 "item.row." = "item.row.";
 "per day across %lld items" = "%lld개 항목의 일일 비용";
 "use" = "회";
+"≈ %@ cups of coffee / day" = "≈ 하루 %@잔의 커피";

@@ -17,6 +17,8 @@ public struct ItemDetailView: View {
     private let onAddUse: () -> Void
     private let onClose: (() -> Void)?
     private let comparisonItem: OwnedItem?
+    /// Shares the net-after-resale poster using the current simulator value.
+    private let onShareResale: ((Double) -> Void)?
 
     @State private var feedbackTick = 0
     @State private var simulatedResale = 0.0
@@ -31,7 +33,8 @@ public struct ItemDetailView: View {
         onShare: @escaping (ShareTemplate) -> Void,
         onAddUse: @escaping () -> Void,
         onClose: (() -> Void)? = nil,
-        comparisonItem: OwnedItem? = nil
+        comparisonItem: OwnedItem? = nil,
+        onShareResale: ((Double) -> Void)? = nil
     ) {
         self.item = item
         self.currencyCode = currencyCode
@@ -43,6 +46,7 @@ public struct ItemDetailView: View {
         self.onAddUse = onAddUse
         self.onClose = onClose
         self.comparisonItem = comparisonItem
+        self.onShareResale = onShareResale
     }
 
     private var days: Int { OwnershipEngine.daysHeld(of: item) }
@@ -82,6 +86,10 @@ public struct ItemDetailView: View {
                 }
 
                 if item.trackingMode == .perDay {
+                    coffeeEquivalentCard
+                }
+
+                if item.trackingMode == .perDay {
                     CardSurface {
                         VStack(alignment: .leading, spacing: 10) {
                             SectionTitle(String(localized: "Cost Decay"))
@@ -109,6 +117,10 @@ public struct ItemDetailView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if item.trackingMode == .perDay {
+                    returnCountdownCard
                 }
 
                 if let comparisonItem {
@@ -318,6 +330,75 @@ public struct ItemDetailView: View {
         }
     }
 
+    /// Read-only estimate: daily cost expressed in $4.00 coffee cups.
+    private var coffeeEquivalentCard: some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTitle(String(localized: "Coffee Equivalent"))
+                Text(CoffeeEquivalent.text(dailyCost: rate))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.foreground)
+                    .monospacedDigit()
+                Text(String(localized: "Estimate · $4.00 per cup"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("detail.coffeeEquivalent")
+    }
+
+    /// Days until net cost ÷ days held falls to 1.00 / day (inclusive natural days).
+    private var daysUntilOnePerDay: Int {
+        let net = OwnershipEngine.netCost(of: item)
+        guard net > 1 else { return 0 }
+        let targetDays = Int(ceil(net))
+        return max(0, targetDays - days)
+    }
+
+    private var isUnderOnePerDay: Bool {
+        rate <= 1 || OwnershipEngine.netCost(of: item) <= 1
+    }
+
+    private var returnCountdownCard: some View {
+        let one = CurrencyFormat.string(1, code: item.currencyCode)
+        let net = OwnershipEngine.netCost(of: item)
+        let targetDays = max(1, Int(ceil(net)))
+        let reached = isUnderOnePerDay
+        let remaining = daysUntilOnePerDay
+        let fraction = reached ? 1 : min(1, max(0, Double(days) / Double(targetDays)))
+        return CardSurface {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    SectionTitle(String(format: NSLocalizedString("Days to %@ / day", comment: ""), one))
+                    Spacer(minLength: 4)
+                    MilestoneMiniRing(
+                        progress: fraction,
+                        underOneDollar: reached,
+                        accent: theme.accent
+                    )
+                }
+                if reached {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checkmark.circle.fill")
+                        Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), one))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .shadow(color: theme.accent.opacity(0.35), radius: 5)
+                } else {
+                    Text(String(format: NSLocalizedString("%lld more days to %@ / day", comment: ""), remaining, one))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.foreground)
+                        .monospacedDigit()
+                    ProgressBar(progress: fraction, height: 5)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("detail.returnCountdown")
+    }
+
     private var retireButton: some View {
         Button { onRetire() } label: {
             Label(String(localized: "Mark Retired"), systemImage: "archivebox")
@@ -359,6 +440,17 @@ public struct ItemDetailView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                }
+                if let onShareResale {
+                    Button {
+                        onShareResale(simulatedResale)
+                    } label: {
+                        Label(String(localized: "Share Net Cost"), systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(theme.accent)
+                    .accessibilityIdentifier("detail.shareResale")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
