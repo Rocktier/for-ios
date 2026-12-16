@@ -94,5 +94,101 @@
         "footer": "every Rocktier app"
       }
     ]
+  },
+  "longown": {
+    "name": "Longown",
+    "brand": "LONGOWN",
+    "slogan": "Cost per day, kept for life.",
+    "accent": "#2E7D8A",
+    "background": "#F3F7F8",
+    "ink": "#122126",
+    "secondary": "#52646A",
+    "shots": [
+      {
+        "file": "01-items.png",
+        "kind": "shot",
+        "source": "longown/raw/01-items.png",
+        "title": "Every thing you own.<br><mark>One honest number</mark>.",
+        "caption": "Log an item in seconds and watch its cost per day fall as you keep it.",
+        "badge": "Cost per day",
+        "badgePos": {
+          "right": "4%",
+          "top": "4%"
+        },
+        "ring": {
+          "left": "3%",
+          "top": "6%",
+          "width": "94%",
+          "height": "22%"
+        }
+      },
+      {
+        "file": "02-detail.png",
+        "kind": "shot",
+        "source": "longown/raw/03-item-detail.png",
+        "title": "Watch the cost<br><mark>fall every day</mark>.",
+        "caption": "A smooth decay curve, real milestones and a net-cost resale simulator.",
+        "badge": "Decay curve",
+        "badgePos": {
+          "left": "4%",
+          "bottom": "8%"
+        },
+        "ring": {
+          "left": "3%",
+          "top": "18%",
+          "width": "94%",
+          "height": "35%"
+        }
+      },
+      {
+        "file": "03-share.png",
+        "kind": "shot",
+        "source": "longown/raw/06-share-tall.png",
+        "title": "Share the story,<br><mark>hide the price</mark>.",
+        "caption": "Export a 3:4 or 9:16 poster; purchase price stays hidden by default.",
+        "badge": "Hide purchase price",
+        "badgePos": {
+          "right": "4%",
+          "top": "5%"
+        },
+        "ring": {
+          "left": "8%",
+          "top": "8%",
+          "width": "84%",
+          "height": "48%"
+        }
+      },
+      {
+        "file": "04-insights.png",
+        "kind": "shot",
+        "source": "longown/raw/08-insights.png",
+        "title": "See the whole<br><mark>collection at a glance</mark>.",
+        "caption": "Daily burn, categories and the milestone wall in one quiet view.",
+        "badge": "Insights",
+        "badgePos": {
+          "left": "4%",
+          "bottom": "8%"
+        },
+        "ring": {
+          "left": "3%",
+          "top": "5%",
+          "width": "94%",
+          "height": "30%"
+        }
+      },
+      {
+        "file": "05-family.png",
+        "kind": "family",
+        "title": "One family.<br>One promise.",
+        "caption": "Quiet, offline tools you buy once.",
+        "promises": [
+          "100% offline",
+          "One-time purchase",
+          "No account, no cloud",
+          "No ads, no tracking"
+        ],
+        "footer": "every Rocktier app"
+      }
+    ]
   }
 }
