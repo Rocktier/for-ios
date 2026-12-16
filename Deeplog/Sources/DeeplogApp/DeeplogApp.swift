@@ -120,6 +120,7 @@ struct DeeplogApp: App {
                     // 是在扩展进程里写的，内存里的会话不会自己变（Card 3）
                     Task { await appModel?.handleForeground() }
                 case .background:
+                    AmbientSoundEngine.shared.stop()
                     appModel?.handleBackground()
                 default:
                     break
@@ -133,13 +134,22 @@ struct DeeplogApp: App {
 
     /// deeplog://start —— 桌面小组件的中尺寸「Start」按钮。
     /// 把「解锁→找 App→进项目→点开始」四步压成一步。
+    /// deeplog://annual —— 锁屏年轮组件：直接落到 Insights 的年轮区块。
     private func handleDeepLink(_ url: URL) {
-        guard url.scheme == "deeplog", url.host == "start", let model = appModel else { return }
-        Task {
-            if model.runningSession == nil, let project = model.currentProject {
-                await model.startTimer(for: project)
+        guard url.scheme == "deeplog", let model = appModel else { return }
+        switch url.host {
+        case "start":
+            Task {
+                if model.runningSession == nil, let project = model.currentProject {
+                    await model.startTimer(for: project)
+                }
+                model.wantsTimerPresented = true
             }
-            model.wantsTimerPresented = true
+        case "annual":
+            model.isTimerPresented = false
+            model.selectedTab = .insights
+        default:
+            break
         }
     }
 }

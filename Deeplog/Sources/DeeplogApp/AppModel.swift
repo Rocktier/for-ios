@@ -37,6 +37,14 @@ final class AppModel {
     /// HomeView 消费一次后置回 false，避免重复弹出。
     var wantsTimerPresented = false
 
+    /// 根 TabView 的当前页（深链 `deeplog://annual` 可直达 Insights 的年轮）。
+    enum AppTab: Hashable {
+        case home
+        case projects
+        case insights
+    }
+    var selectedTab: AppTab = .home
+
     /// 根层计时覆盖是否**正在展开**（Card 4：不再用 `fullScreenCover`）。
     ///
     /// 为什么这个状态在模型里而不是 Home 的 `@State`：覆盖层必须画在 TabView **之上**
@@ -110,6 +118,8 @@ final class AppModel {
     }
 
     func handleBackground() {
+        // 环境音不进后台：离开 App（锁屏/切走）立刻停，回来由用户自己决定要不要再开。
+        AmbientSoundEngine.shared.stop()
         // Deep Mode 运行中离开 App：记下事实（中断判定的依据）。计时本身继续走。
         markLeftAppIfNeeded()
         // 后台无 UI 可刷新，停掉 ticker；计时靠绝对时间戳，回前台自动还原。
@@ -269,6 +279,12 @@ final class AppModel {
             calendar: .current,
             now: now
         )
+    }
+
+    /// 诚实证据卡（Master Receipt）数据：总时长 / Deep Mode 次数 / 未中断占比 /
+    /// 最长单次 / 距 100h 与 1,000h 的差值。全部由会话实时聚合。
+    func evidenceCard() -> EvidenceCard {
+        Aggregation.evidenceCard(sessions: sessions, at: now)
     }
 
     /// 温和连续天数（R1Q4 / R2Q7）：有投入（≥1 分钟）的自然日连续数，
@@ -1022,6 +1038,7 @@ final class AppModel {
     private func updateWidgetSnapshot() {
         guard let defaults = UserDefaults(suiteName: "group.com.rocktier.deeplog"),
               let project = currentProject else { return }
+        let annual = annualRingSnapshot()
         let snapshot = WidgetSnapshot(
             projectTitle: project.title,
             projectHours: totalHours(of: project),
@@ -1030,12 +1047,26 @@ final class AppModel {
             isRunning: runningSession != nil,
             weekHours: weekHoursSeries(),
             recent: recentForWidget(),
-            totalHours: projects.reduce(0) { $0 + totalHours(of: $1) }
+            totalHours: projects.reduce(0) { $0 + totalHours(of: $1) },
+            annualYear: annual.year,
+            annualHours: annual.hours,
+            annualActiveDays: annual.activeDays,
+            annualDayHours: annual.dayHours
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: "widgetSnapshot")
             WidgetCenter.shared.reloadAllTimelines()
         }
+    }
+
+    /// 当年专注年轮快照（给锁屏年轮小组件用）：逐日小时数 + 年度总时长 / 活跃天数。
+    /// 与 Insights 的年轮同一份 `Aggregation.annualRings` 口径，只统计已结束会话。
+    private func annualRingSnapshot() -> (year: Int, hours: Double, activeDays: Int, dayHours: [Double]) {
+        let year = Calendar.current.component(.year, from: now)
+        let days = Aggregation.annualRings(year: year, sessions: sessions, calendar: .current, now: now)
+        let hours = days.reduce(0) { $0 + $1.hours }
+        let active = days.filter { $0.hours > 0 }.count
+        return (year, hours, active, days.map(\.hours))
     }
 
     /// 近 7 天每日小时数（旧 → 新）。复用热力图聚合，避免两处口径不一致。

@@ -1,3 +1,4 @@
+import ActivityKit
 import AppIntents
 import WidgetKit
 import DeeplogCore
@@ -188,3 +189,87 @@ struct PauseSessionIntent: AppIntent {
 /// Siri / 快捷指令短语注册在 App target：见 `Sources/DeeplogApp/DeeplogShortcuts.swift`。
 /// 那件事属于 App，不属于扩展。
 
+/// Live Activity 锁屏按钮专用 intent（iOS 17+）：`LiveActivityIntent` 让按钮在
+/// App 进程内执行而不把 App 拉到前台；逻辑直接委托给桌面组件 / 快捷指令同款的
+/// `PauseSessionIntent` / `FinishSessionIntent`，避免两套写库实现漂移。
+/// （不直接把原 intent 改成 LiveActivityIntent：它们还被桌面组件与控制中心复用。）
+struct PauseLiveActivityIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Pause practice"
+    static let description = IntentDescription(
+        "Pause the running practice session from the Lock Screen."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        _ = try await PauseSessionIntent().perform()
+        // 锁屏卡片要立刻停在暂停态，而不是等 App 回到前台再对齐。
+        let now = Date()
+        let sessions = (try? await IntentStore.repository.allSessions()) ?? []
+        if let open = sessions.first(where: { $0.endedAt == nil }) {
+            await LiveActivitySync.pause(
+                accumulatedSeconds: TimerEngine.totalSeconds(of: open, at: now),
+                interrupted: TimerEngine.isInterrupted(open)
+            )
+        }
+        return .result()
+    }
+}
+
+/// 锁屏 / 灵动岛 Live Activity 的「结束并保存」按钮。复用 `FinishSessionIntent`。
+struct FinishLiveActivityIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Finish session"
+    static let description = IntentDescription(
+        "End the running practice session from the Lock Screen and save it."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        _ = try await FinishSessionIntent().perform()
+        let now = Date()
+        let sessions = (try? await IntentStore.repository.allSessions()) ?? []
+        if let ended = sessions
+            .filter({ $0.endedAt != nil })
+            .max(by: { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }) {
+            await LiveActivitySync.finish(
+                accumulatedSeconds: TimerEngine.totalSeconds(of: ended, at: now),
+                interrupted: TimerEngine.isInterrupted(ended)
+            )
+        }
+        return .result()
+    }
+}
+
+/// 把 intent 写入后的会话状态同步到现有 Live Activity。
+/// `LiveActivityIntent` 由系统在 App 进程内执行（不展示界面），只有 App 进程可以更新/结束 Activity。
+@MainActor
+private enum LiveActivitySync {
+    private struct BoxedActivity: @unchecked Sendable {
+        let value: Activity<DeeplogSessionAttributes>
+    }
+
+    static func pause(accumulatedSeconds: TimeInterval, interrupted: Bool) async {
+        for activity in Activity<DeeplogSessionAttributes>.activities {
+            let state = DeeplogSessionAttributes.ContentState(
+                accumulatedSeconds: accumulatedSeconds,
+                lastResumedAt: nil,
+                interrupted: interrupted,
+                finished: false
+            )
+            let boxed = BoxedActivity(value: activity)
+            await boxed.value.update(.init(state: state, staleDate: nil))
+        }
+    }
+
+    static func finish(accumulatedSeconds: TimeInterval, interrupted: Bool) async {
+        for activity in Activity<DeeplogSessionAttributes>.activities {
+            let state = DeeplogSessionAttributes.ContentState(
+                accumulatedSeconds: accumulatedSeconds,
+                lastResumedAt: nil,
+                interrupted: interrupted,
+                finished: true
+            )
+            let boxed = BoxedActivity(value: activity)
+            await boxed.value.end(.init(state: state, staleDate: nil), dismissalPolicy: .default)
+        }
+    }
+}

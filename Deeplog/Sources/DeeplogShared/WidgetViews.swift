@@ -61,8 +61,15 @@ struct WidgetEntryView: View {
 
     private var theme: Theme { WidgetTheme.resolved(for: scheme) }
 
+    private var isAccessoryFamily: Bool {
+        family == .accessoryCircular || family == .accessoryRectangular
+    }
+
     var body: some View {
-        if showsContainerBackground {
+        if isAccessoryFamily {
+            // 锁屏 accessory 组件没有容器背景，由系统负责材质；点击深链到 Insights 年轮。
+            content.widgetURL(Self.annualDeepLink)
+        } else if showsContainerBackground {
             content.containerBackground(for: .widget) {
                 theme.background
             }
@@ -73,9 +80,16 @@ struct WidgetEntryView: View {
         }
     }
 
+    /// 现有 `deeplog://` scheme 的 annual 深链（App 侧在 DeeplogApp.handleDeepLink 消费）。
+    static let annualDeepLink = URL(string: "deeplog://annual")
+
     private var content: some View {
         Group {
-            if !showsContainerBackground {
+            if family == .accessoryCircular {
+                AccessoryCircularAnnualView(snapshot: entry.snapshot, theme: theme)
+            } else if family == .accessoryRectangular {
+                AccessoryRectangularAnnualView(snapshot: entry.snapshot, theme: theme)
+            } else if !showsContainerBackground {
                 StandByView(
                     snapshot: entry.snapshot,
                     accent: theme.accent,
@@ -152,6 +166,177 @@ struct StandByView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+}
+
+// MARK: - 锁屏 accessory：年度年轮迷你进度
+
+/// 迷你年轮：外圈 = 年度小时进度（100h 里程碑），内圈放射线 = 当年逐日投入。
+/// 只用 Canvas 画，不带资源文件；锁屏上系统会走 vibrancy，`.widgetAccentable()` 让
+/// 进度环与放射线跟随系统强调色，而不是一组被压灰的彩色像素。
+struct AnnualRingGlyph: View {
+    let dayHours: [Double]
+    let progress: Double
+    let accent: Color
+    var lineWidth: CGFloat = 3
+
+    private var peak: Double {
+        max(dayHours.max() ?? 0, 0.5)
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let outer = min(size.width, size.height) / 2 - lineWidth / 2
+            let inner = outer * 0.46
+
+            if !dayHours.isEmpty {
+                let step = 2 * Double.pi / Double(dayHours.count)
+                let span = max(0, outer - inner - max(2, lineWidth))
+                let rayWidth = max(0.7, lineWidth * 0.3)
+                for (index, hours) in dayHours.enumerated() where hours > 0 {
+                    let angle = -Double.pi / 2 + step * Double(index)
+                    let ratio = min(1, max(0, hours / peak))
+                    let startR = inner + 1.5
+                    let endR = startR + max(1.5, span * ratio)
+                    var path = Path()
+                    path.move(to: CGPoint(x: center.x + cos(angle) * startR, y: center.y + sin(angle) * startR))
+                    path.addLine(to: CGPoint(x: center.x + cos(angle) * endR, y: center.y + sin(angle) * endR))
+                    context.stroke(
+                        path,
+                        with: .color(accent.opacity(0.9)),
+                        style: StrokeStyle(lineWidth: rayWidth, lineCap: .round)
+                    )
+                }
+            }
+
+            let ringRadius = max(1, outer - lineWidth / 2)
+            let rect = CGRect(
+                x: center.x - ringRadius, y: center.y - ringRadius,
+                width: ringRadius * 2, height: ringRadius * 2
+            )
+            context.stroke(Path(ellipseIn: rect), with: .color(accent.opacity(0.28)), lineWidth: lineWidth)
+
+            let clamped = min(1, max(0, progress))
+            guard clamped > 0 else { return }
+            // 用逐点折线拟合圆弧，和 AnnualRingCanvas 同一套极坐标约定（12 点方向起顺时针）。
+            let steps = max(2, Int(48 * clamped))
+            var arc = Path()
+            for i in 0...steps {
+                let angle = -Double.pi / 2 + 2 * Double.pi * clamped * Double(i) / Double(steps)
+                let point = CGPoint(x: center.x + cos(angle) * ringRadius, y: center.y + sin(angle) * ringRadius)
+                if i == 0 { arc.move(to: point) } else { arc.addLine(to: point) }
+            }
+            context.stroke(arc, with: .color(accent), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// `.accessoryCircular`：迷你年轮 + 年度小时数。没有快照时退回占位图标。
+struct AccessoryCircularAnnualView: View {
+    let snapshot: WidgetSnapshot?
+    let theme: Theme
+
+    private var hours: Double {
+        snapshot?.annualHours ?? snapshot?.totalHours ?? 0
+    }
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if snapshot != nil {
+                AnnualRingGlyph(
+                    dayHours: snapshot?.annualDayHours ?? [],
+                    progress: min(1, max(0, hours / 100)),
+                    accent: theme.accent
+                )
+                .padding(3)
+                VStack(spacing: 0) {
+                    Text(verbatim: WidgetFormat.hourValue(hours))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                    Text("h")
+                        .font(.system(size: 7, weight: .medium))
+                }
+                .padding(.horizontal, 5)
+            } else {
+                Image(systemName: "circle.dashed")
+                    .font(.title3)
+            }
+        }
+        .widgetAccentable()
+    }
+}
+
+/// `.accessoryRectangular`：迷你年轮 + 年度摘要 + 距 100h 的差值。
+struct AccessoryRectangularAnnualView: View {
+    let snapshot: WidgetSnapshot?
+    let theme: Theme
+
+    var body: some View {
+        if let snapshot {
+            let hours = snapshot.annualHours ?? snapshot.totalHours ?? 0
+            let activeDays = snapshot.annualActiveDays ?? 0
+            let remaining = max(0, 100 - hours)
+            HStack(alignment: .center, spacing: 9) {
+                AnnualRingGlyph(
+                    dayHours: snapshot.annualDayHours ?? [],
+                    progress: min(1, max(0, hours / 100)),
+                    accent: theme.accent
+                )
+                .frame(width: 36, height: 36)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Annual focus rings")
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(verbatim: WidgetFormat.hourValue(hours))
+                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                        Text("hours")
+                            .font(.caption2)
+                        Text(verbatim: "· \(activeDays)")
+                            .font(.system(size: 17, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                        Text("active days")
+                            .font(.caption2)
+                            .lineLimit(1)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text("To 100 h")
+                            .font(.system(size: 9))
+                        if hours >= 100 {
+                            Text("Reached")
+                                .font(.system(size: 9, weight: .semibold))
+                        } else {
+                            Text(verbatim: "\(WidgetFormat.hourValue(remaining)) h")
+                                .font(.system(size: 9, weight: .semibold))
+                                .monospacedDigit()
+                        }
+                    }
+                    .lineLimit(1)
+                    .opacity(0.75)
+                }
+                Spacer(minLength: 0)
+            }
+            .widgetAccentable()
+        } else {
+            HStack(spacing: 8) {
+                Image(systemName: "circle.dashed")
+                    .font(.title3)
+                    .foregroundStyle(theme.accent)
+                Text("Open Deeplog to start")
+                    .font(.caption2)
+                    .lineLimit(2)
+            }
+        }
     }
 }
 
@@ -522,18 +707,29 @@ private enum WidgetFormat {
 // MARK: - 预览数据
 
 extension WidgetSnapshot {
-    static let preview = WidgetSnapshot(
-        projectTitle: "Piano",
-        projectHours: 52.4,
-        targetHours: 100,
-        todayHours: 1.5,
-        isRunning: true,
-        weekHours: [0.5, 0, 1.2, 0.8, 0, 1.4, 1.5],
-        recent: [
-            WidgetRecentSession(projectTitle: "Piano", seconds: 2700, endedAt: Date()),
-            WidgetRecentSession(projectTitle: "Language", seconds: 1800, endedAt: Date().addingTimeInterval(-86400)),
-            WidgetRecentSession(projectTitle: "Piano", seconds: 3600, endedAt: Date().addingTimeInterval(-172800))
-        ],
-        totalHours: 74.2
-    )
+    static let preview: WidgetSnapshot = {
+        // 造一份像样的年度节律：约一半日子有练习，时长 0.3–1.8h。
+        let dayHours: [Double] = (0..<365).map { index in
+            if index % 7 == 2 || index % 11 == 0 { return 0 }
+            return 0.3 + Double((index * 7) % 16) / 10.0
+        }
+        return WidgetSnapshot(
+            projectTitle: "Piano",
+            projectHours: 52.4,
+            targetHours: 100,
+            todayHours: 1.5,
+            isRunning: true,
+            weekHours: [0.5, 0, 1.2, 0.8, 0, 1.4, 1.5],
+            recent: [
+                WidgetRecentSession(projectTitle: "Piano", seconds: 2700, endedAt: Date()),
+                WidgetRecentSession(projectTitle: "Language", seconds: 1800, endedAt: Date().addingTimeInterval(-86400)),
+                WidgetRecentSession(projectTitle: "Piano", seconds: 3600, endedAt: Date().addingTimeInterval(-172800))
+            ],
+            totalHours: 74.2,
+            annualYear: Calendar.current.component(.year, from: Date()),
+            annualHours: dayHours.reduce(0, +),
+            annualActiveDays: dayHours.filter { $0 > 0 }.count,
+            annualDayHours: dayHours
+        )
+    }()
 }

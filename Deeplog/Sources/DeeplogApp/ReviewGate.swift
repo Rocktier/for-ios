@@ -1,4 +1,5 @@
 import Foundation
+import DeeplogCore
 import StoreKit
 import UIKit
 

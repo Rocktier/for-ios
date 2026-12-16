@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import DeeplogUI
 
@@ -58,6 +59,8 @@ struct SessionGlanceView: View {
     let timeText: Text
     let theme: Theme
     var layout: GlanceLayout = .lockScreen
+    /// 锁屏 Live Activity 才显示「暂停 / 结束」原地按钮（桌面测试渲染默认关）。
+    var showsActions = false
 
     var body: some View {
         switch layout {
@@ -69,31 +72,59 @@ struct SessionGlanceView: View {
     }
 
     private var lockScreenBody: some View {
-        HStack(spacing: 14) {
-            Image(systemName: glance.iconName)
-                .font(.title)
-                .foregroundStyle(theme.accent)
+        VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                Image(systemName: glance.iconName)
+                    .font(.title)
+                    .foregroundStyle(theme.accent)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(glance.projectTitle)
-                    .font(.headline)
-                    .lineLimit(1)
-                if let focus = glance.focus, !focus.isEmpty, !glance.isFinished {
-                    Text(focus)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(glance.projectTitle)
+                        .font(.headline)
                         .lineLimit(1)
+                    if let focus = glance.focus, !focus.isEmpty, !glance.isFinished {
+                        Text(focus)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Text(glance.subtitle)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
-                Text(glance.subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+
+                Spacer(minLength: 0)
+
+                timeText
+                    .font(layout.timerFont)
+                    .multilineTextAlignment(.trailing)
             }
 
-            Spacer(minLength: 0)
-
-            timeText
-                .font(layout.timerFont)
-                .multilineTextAlignment(.trailing)
+            // 锁屏原地控制：暂停 / 结束并保存。结束态保留回顾卡，不再显示动作。
+            if showsActions, !glance.isFinished {
+                HStack(spacing: 8) {
+                    if !glance.isPaused {
+                        Button(intent: PauseLiveActivityIntent()) {
+                            Label("Pause", systemImage: "pause.fill")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity, minHeight: 32)
+                        }
+                        .buttonStyle(.plain)
+                        .background(Capsule().fill(Color.white.opacity(0.16)))
+                        .foregroundStyle(.white)
+                    }
+                    Button(intent: FinishLiveActivityIntent()) {
+                        Label("End session", systemImage: "stop.fill")
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                    }
+                    .buttonStyle(.plain)
+                    .background(Capsule().fill(theme.accent.opacity(0.28)))
+                    .foregroundStyle(.white)
+                }
+            }
         }
         .padding(16)
     }

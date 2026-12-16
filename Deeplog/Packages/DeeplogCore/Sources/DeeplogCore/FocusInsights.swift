@@ -210,3 +210,78 @@ extension Aggregation {
         return result
     }
 }
+
+// MARK: - 诚实证据卡（Master Receipt / Evidence Card）
+
+/// 分享用「总账」：所有数字都从会话实时聚合，不估算、不取整、不美化。
+/// - totalHours：全部会话累计小时（含正在运行的那一段，与 App 其它总时长同口径）。
+/// - deepModeSessions：已结束的 Deep Mode 会话数；正在跑的那次承诺还没有结果，不计入。
+/// - unbrokenDeepSessions：其中未中断（`TimerEngine.isInterrupted == false`）的次数。
+/// - longestSessionSeconds：最长单次会话（含运行中的当前段）。
+public struct EvidenceCard: Sendable, Equatable {
+    public let totalHours: Double
+    public let sessionCount: Int
+    public let deepModeSessions: Int
+    public let unbrokenDeepSessions: Int
+    public let longestSessionSeconds: TimeInterval
+    public let hoursTo100: Double
+    public let hoursTo1000: Double
+
+    public init(
+        totalHours: Double,
+        sessionCount: Int,
+        deepModeSessions: Int,
+        unbrokenDeepSessions: Int,
+        longestSessionSeconds: TimeInterval,
+        hoursTo100: Double,
+        hoursTo1000: Double
+    ) {
+        self.totalHours = totalHours
+        self.sessionCount = sessionCount
+        self.deepModeSessions = deepModeSessions
+        self.unbrokenDeepSessions = unbrokenDeepSessions
+        self.longestSessionSeconds = longestSessionSeconds
+        self.hoursTo100 = hoursTo100
+        self.hoursTo1000 = hoursTo1000
+    }
+
+    /// 未中断的 Deep Mode 占比；没有 Deep Mode 会话时为 nil（不写 0%，避免假指控）。
+    public var unbrokenFocusRatio: Double? {
+        deepModeSessions > 0 ? Double(unbrokenDeepSessions) / Double(deepModeSessions) : nil
+    }
+
+    public var reached100: Bool { totalHours >= 100 }
+    public var reached1000: Bool { totalHours >= 1000 }
+}
+
+extension Aggregation {
+    public static func evidenceCard(
+        sessions: [PracticeSession],
+        at now: Date
+    ) -> EvidenceCard {
+        var totalSeconds: TimeInterval = 0
+        var longest: TimeInterval = 0
+        var deepCount = 0
+        var unbroken = 0
+
+        for session in sessions {
+            let seconds = max(0, TimerEngine.totalSeconds(of: session, at: now))
+            totalSeconds += seconds
+            if seconds > longest { longest = seconds }
+            guard session.deepMode, session.endedAt != nil else { continue }
+            deepCount += 1
+            if !TimerEngine.isInterrupted(session) { unbroken += 1 }
+        }
+
+        let hours = totalSeconds / 3600
+        return EvidenceCard(
+            totalHours: hours,
+            sessionCount: sessions.count,
+            deepModeSessions: deepCount,
+            unbrokenDeepSessions: unbroken,
+            longestSessionSeconds: longest,
+            hoursTo100: max(0, 100 - hours),
+            hoursTo1000: max(0, 1000 - hours)
+        )
+    }
+}

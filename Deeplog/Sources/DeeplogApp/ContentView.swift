@@ -27,13 +27,16 @@ struct ContentView: View {
         @Bindable var app = app
         let theme = themeController.resolve(for: scheme)
         ZStack {
-            TabView {
+            TabView(selection: $app.selectedTab) {
                 NavigationStack { HomeView(ringNamespace: ringNamespace) }
                     .tabItem { Label("Home", systemImage: "circle.dashed") }
+                    .tag(AppModel.AppTab.home)
                 NavigationStack { ProjectsView() }
                     .tabItem { Label("Projects", systemImage: "square.stack.3d.up") }
+                    .tag(AppModel.AppTab.projects)
                 NavigationStack { InsightsView() }
                     .tabItem { Label("Insights", systemImage: "chart.xyaxis.line") }
+                    .tag(AppModel.AppTab.insights)
             }
             // 覆盖层展开时，把底下这层从无障碍树里摘掉。
             // `fullScreenCover` 原本白送这个语义；换成 ZStack 后必须自己声明——

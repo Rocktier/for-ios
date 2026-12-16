@@ -36,6 +36,8 @@
 "Added %lld projects and %lld sessions." = "新增 %lld 個專案、%lld 條紀錄。";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "新增 %lld 個專案、%lld 條紀錄，略過 %lld 個已存在的。";
 "Afternoon" = "下午";
+"Ambient sound" = "環境音";
+"Ambient volume" = "環境音音量";
 "Annual focus rings" = "年度專注年輪";
 "Appearance" = "外觀";
 "Archive" = "封存";
@@ -66,6 +68,7 @@
 "Deep Mode & Guided Access" = "深度模式與引導使用模式";
 "Deep Mode complete" = "深度模式已到點";
 "Deep Mode in the last %lld days: %lld completed · %lld ended early." = "最近 %lld 天的深度模式：%lld 次完成 · %lld 次提前結束。";
+"Deep Mode sessions" = "Deep Mode 場次";
 "Deep Mode · %lld min" = "深度模式 · %lld 分鐘";
 "Deep Mode · %lld min commitment" = "深度模式 · 承諾 %lld 分鐘";
 "Deep Mode ›" = "深度模式 ›";
@@ -112,6 +115,7 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "引導使用模式 + 深度模式，把你的 iPhone 變成只做一件事的練習裝置。";
 "HEATMAP" = "熱力圖";
 "Home" = "首頁";
+"Honest evidence card" = "誠實證據卡";
 "How much practice you have logged today." = "你今天已經記錄了多少練習。";
 "I want to play Chopin's Nocturnes" = "我想彈蕭邦的夜曲";
 "I'll do it later" = "以後再說";
@@ -129,7 +133,10 @@
 "Late night" = "深夜";
 "Leaving the app marks this session interrupted" = "離開 App 會把這次紀錄標記為中斷";
 "Light & dark switch with your iPhone" = "淺色與深色隨 iPhone 切換";
+"Longest session" = "最長單次";
 "Make it yours" = "調成你的樣子";
+"Master receipt" = "總帳小票";
+"Milestones" = "里程碑";
 "Minutes" = "分鐘";
 "Morning" = "早上";
 "Name" = "名稱";
@@ -175,6 +182,7 @@
 "RECENT" = "最近";
 "REFLECTION (OPTIONAL)" = "反思（可選）";
 "RHYTHM" = "節律";
+"Reached" = "已達成";
 "Ready when you are." = "隨時可以開始。";
 "Reorder" = "排序";
 "Reorder projects" = "調整專案順序";
@@ -195,6 +203,7 @@
 "See your practice compound." = "看見你的練習在複利。";
 "Session focus" = "本次專注";
 "Session poster" = "單次海報";
+"Sessions" = "訓練場次";
 "Sessions can be at most %lld hours" = "單條工作階段最長 %lld 小時";
 "Set a passcode so only you can end the session." = "設定密碼，只有你能結束這次工作階段。";
 "Settings" = "設定";
@@ -204,6 +213,7 @@
 "Share this session" = "分享這次紀錄";
 "Showing the last %lld days — unlock for full history." = "僅顯示最近 %lld 天 —— 解鎖後可看全部歷史。";
 "Skip" = "跳過";
+"Soft pulse" = "柔和脈衝";
 "Something went wrong" = "發生錯誤";
 "Something went wrong while %@: %@" = "%@時出錯：%@";
 "Sound" = "音效";
@@ -233,11 +243,14 @@
 "This time won't be saved" = "這段時間不會被儲存";
 "This week" = "本週";
 "Timer" = "計時";
+"To 1,000 h" = "距 1,000 小時";
+"To 100 h" = "距 100 小時";
 "Today" = "今天";
 "Today %@ · Total %@" = "今天 %@ · 累計 %@";
 "Today, this week, and the hours behind what you're becoming." = "今天、本週，以及你正在成為的那個人背後的時間。";
 "Total" = "累計";
 "Total %@ in this project" = "這個專案累計 %@";
+"Total hours logged" = "累計記錄時長";
 "Total invested" = "累計投入";
 "Track a few sessions to see your distribution." = "紀錄幾次之後就能看到分布。";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "記錄你正在成為的那個人背後的時間 ——\n讓刻意練習看得見。";
@@ -246,6 +259,7 @@
 "True lock-in on iOS" = "iOS 上的真正鎖定";
 "Unable to reach the App Store. Please check your connection and try again." = "無法連接 App Store，請檢查網路後再試一次。";
 "Unavailable" = "無法使用";
+"Unbroken focus" = "未中斷專注";
 "Unlimited projects" = "無限專案";
 "Unlock Deeplog Pro" = "解鎖 Deeplog Pro";
 "Unlock for %@" = "以 %@ 解鎖";

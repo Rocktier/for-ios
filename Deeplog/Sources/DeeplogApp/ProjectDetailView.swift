@@ -94,7 +94,8 @@ struct ProjectDetailView: View {
                 hours: app.totalHours(of: project),
                 targetHours: project.targetHours,
                 focusLine: posterFocusLine,
-                dateText: Format.posterStamp(Date())
+                dateText: Format.posterStamp(Date()),
+                evidence: app.evidenceCard()
             )
             .applyTheme(theme)
         }

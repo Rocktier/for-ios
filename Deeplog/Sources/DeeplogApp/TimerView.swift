@@ -69,6 +69,12 @@ struct TimerView: View {
         .background(theme.background)
         // 进入/离开 Deep Mode 的 0.22s 交叉淡入：关门专注，不是硬切。
         .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: app.runningSession?.deepMode)
+        // 环境音只属于计时页：离开页面即停；Reduce Motion 下关闭 60 BPM 脉冲。
+        .onAppear { AmbientSoundEngine.shared.setReduceMotion(reduceMotion) }
+        .onChange(of: reduceMotion) { _, newValue in
+            AmbientSoundEngine.shared.setReduceMotion(newValue)
+        }
+        .onDisappear { AmbientSoundEngine.shared.stop() }
         .sheet(isPresented: $showEndSheet) {
             EndSheetView { data in
                 posterData = data
@@ -86,7 +92,8 @@ struct TimerView: View {
                 targetHours: nil,
                 focusLine: data.focusLine,
                 dateText: Format.posterStamp(Date()),
-                milestoneLine: data.milestoneLine
+                milestoneLine: data.milestoneLine,
+                evidence: app.evidenceCard()
             )
             .applyTheme(theme)
         }
@@ -232,6 +239,11 @@ struct TimerView: View {
                 }
                 .accessibilityLabel(Text("Session focus"))
 
+            // 环境音景：现场合成的软雨底噪 + 可选 60 BPM 脉冲（默认关）。
+            AmbientSoundControl(ambient: AmbientSoundEngine.shared, theme: theme)
+                .padding(.horizontal, 36)
+                .padding(.top, 16)
+
             // Deep Mode 入口（R1Q6：只从计时页进）
             Button {
                 showDeepModeSheet = true
@@ -253,6 +265,79 @@ struct TimerView: View {
                 Task { await app.updateFocus(focusText) }
             }
         }
+    }
+}
+
+/// 计时页里的环境音控件：开关 + 音量 + 可选 60 BPM 脉冲。
+/// 只读 `AmbientSoundEngine` 的 @Observable 状态；停止逻辑由引擎与页面生命周期负责。
+struct AmbientSoundControl: View {
+    let ambient: AmbientSoundEngine
+    let theme: Theme
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Button {
+                    ambient.toggle()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: ambient.isPlaying ? "speaker.wave.2.fill" : "speaker.slash")
+                        Text("Ambient sound")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(ambient.isPlaying ? theme.accent : .secondary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule().fill(ambient.isPlaying ? theme.accent.opacity(0.14) : theme.foreground.opacity(0.05))
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Ambient sound"))
+
+                Spacer(minLength: 0)
+
+                Button {
+                    ambient.togglePulse()
+                } label: {
+                    Text("Soft pulse")
+                        .font(.caption2.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(ambient.pulseEnabled ? theme.accent : .secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(
+                            Capsule().fill(ambient.pulseEnabled ? theme.accent.opacity(0.14) : theme.foreground.opacity(0.05))
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Soft pulse"))
+            }
+
+            HStack(spacing: 8) {
+                Image(systemName: "speaker.wave.1")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Slider(
+                    value: Binding(
+                        get: { ambient.volume },
+                        set: { ambient.setVolume($0) }
+                    ),
+                    in: 0...1
+                )
+                .tint(theme.accent)
+                .accessibilityLabel(Text("Ambient volume"))
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(theme.foreground.opacity(0.05))
+        )
     }
 }
 

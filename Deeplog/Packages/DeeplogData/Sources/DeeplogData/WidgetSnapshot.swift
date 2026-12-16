@@ -18,6 +18,12 @@ public struct WidgetSnapshot: Codable, Sendable {
     public var recent: [WidgetRecentSession]?
     /// 全部项目累计小时（大尺寸页脚用）。
     public var totalHours: Double?
+    /// 当年专注年轮（锁屏 accessory 小组件用）。全部 optional：旧快照缺字段时降级渲染。
+    public var annualYear: Int?
+    public var annualHours: Double?
+    public var annualActiveDays: Int?
+    /// 当年逐日小时数（1 月 1 日起，长度 = 当年天数），用于画迷你年轮。
+    public var annualDayHours: [Double]?
 
     public init(
         projectTitle: String,
@@ -27,7 +33,11 @@ public struct WidgetSnapshot: Codable, Sendable {
         isRunning: Bool,
         weekHours: [Double]? = nil,
         recent: [WidgetRecentSession]? = nil,
-        totalHours: Double? = nil
+        totalHours: Double? = nil,
+        annualYear: Int? = nil,
+        annualHours: Double? = nil,
+        annualActiveDays: Int? = nil,
+        annualDayHours: [Double]? = nil
     ) {
         self.projectTitle = projectTitle
         self.projectHours = projectHours
@@ -37,6 +47,10 @@ public struct WidgetSnapshot: Codable, Sendable {
         self.weekHours = weekHours
         self.recent = recent
         self.totalHours = totalHours
+        self.annualYear = annualYear
+        self.annualHours = annualHours
+        self.annualActiveDays = annualActiveDays
+        self.annualDayHours = annualDayHours
     }
 }
 

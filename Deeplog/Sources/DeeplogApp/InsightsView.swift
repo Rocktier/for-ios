@@ -11,6 +11,7 @@ struct InsightsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showMonthlyPoster = false
     @State private var showAnnualPoster = false
+    @State private var showEvidenceCard = false
 
     /// 图表进场动效：ReduceMotion 与 UI 走查下直接落位。
     private var chartAnimated: Bool {
@@ -24,6 +25,7 @@ struct InsightsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 28) {
                     totalSection
+                    evidenceCardEntry
                     annualRingSection
                     heatmapSection
                     trendSection
@@ -44,6 +46,59 @@ struct InsightsView: View {
             annualPosterSheet
                 .applyTheme(theme)
         }
+        .sheet(isPresented: $showEvidenceCard) {
+            evidencePoster
+                .applyTheme(theme)
+        }
+    }
+
+    /// 诚实证据卡入口：总账式小票，所有数字来自真实会话（不估算、不四舍五入）。
+    private var evidenceCardEntry: some View {
+        Button {
+            showEvidenceCard = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "doc.plaintext")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(theme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Honest evidence card")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("Master receipt")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(theme.foreground.opacity(0.05))
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("insights-evidence-card")
+    }
+
+    /// 证据卡海报 sheet：默认落在证据卡模板，可切回会话海报，走既有导出路径。
+    @ViewBuilder
+    private var evidencePoster: some View {
+        let card = app.evidenceCard()
+        SharePosterSheet(
+            theme: theme,
+            title: String(localized: "Master receipt"),
+            hours: card.totalHours,
+            targetHours: nil,
+            focusLine: nil,
+            dateText: Format.posterStamp(app.now),
+            annual: nil,
+            evidence: card,
+            initialTemplate: .evidence
+        )
     }
 
     @ViewBuilder
@@ -112,7 +167,8 @@ struct InsightsView: View {
                 days: days,
                 totalHours: total,
                 activeDays: active
-            )
+            ),
+            evidence: app.evidenceCard()
         )
     }
 

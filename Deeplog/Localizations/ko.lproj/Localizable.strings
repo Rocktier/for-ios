@@ -36,6 +36,8 @@
 "Added %lld projects and %lld sessions." = "프로젝트 %lld개, 기록 %lld개를 추가했어요.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "프로젝트 %lld개, 기록 %lld개를 추가했어요. 이미 있던 %lld개는 건너뛰었어요.";
 "Afternoon" = "오후";
+"Ambient sound" = "환경음";
+"Ambient volume" = "환경음 볼륨";
 "Annual focus rings" = "연간 집중 링";
 "Appearance" = "화면 설정";
 "Archive" = "보관";
@@ -66,6 +68,7 @@
 "Deep Mode & Guided Access" = "딥 모드 & 안내 모드";
 "Deep Mode complete" = "딥 모드 완료";
 "Deep Mode in the last %lld days: %lld completed · %lld ended early." = "최근 %lld일간 딥 모드: %lld회 완료 · %lld회 조기 종료.";
+"Deep Mode sessions" = "Deep Mode 세션";
 "Deep Mode · %lld min" = "딥 모드 · %lld분";
 "Deep Mode · %lld min commitment" = "딥 모드 · %lld분 약속";
 "Deep Mode ›" = "딥 모드 ›";
@@ -112,6 +115,7 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "안내 모드와 딥 모드를 함께 쓰면 iPhone이 한 가지 일만 하는 연습 기기가 돼요.";
 "HEATMAP" = "히트맵";
 "Home" = "홈";
+"Honest evidence card" = "정직한 증거 카드";
 "How much practice you have logged today." = "오늘 기록한 연습 시간.";
 "I want to play Chopin's Nocturnes" = "쇼팽의 녹턴을 치고 싶어요";
 "I'll do it later" = "나중에 할게요";
@@ -129,7 +133,10 @@
 "Late night" = "늦은 밤";
 "Leaving the app marks this session interrupted" = "앱을 떠나면 이 기록은 중단으로 표시돼요";
 "Light & dark switch with your iPhone" = "밝게/어둡게는 iPhone을 따라 전환돼요";
+"Longest session" = "가장 긴 세션";
 "Make it yours" = "내 것으로 만들기";
+"Master receipt" = "마스터 영수증";
+"Milestones" = "마일스톤";
 "Minutes" = "분";
 "Morning" = "아침";
 "Name" = "이름";
@@ -175,6 +182,7 @@
 "RECENT" = "최근";
 "REFLECTION (OPTIONAL)" = "돌아보기 (선택)";
 "RHYTHM" = "리듬";
+"Reached" = "달성";
 "Ready when you are." = "준비되면 시작하세요.";
 "Reorder" = "정렬";
 "Reorder projects" = "프로젝트 순서 바꾸기";
@@ -195,6 +203,7 @@
 "See your practice compound." = "쌓여가는 연습을 보세요.";
 "Session focus" = "세션 집중";
 "Session poster" = "세션 포스터";
+"Sessions" = "세션";
 "Sessions can be at most %lld hours" = "한 번의 기록은 최대 %lld시간입니다";
 "Set a passcode so only you can end the session." = "암호를 설정하면 본인만 세션을 끝낼 수 있어요.";
 "Settings" = "설정";
@@ -204,6 +213,7 @@
 "Share this session" = "이 기록 공유";
 "Showing the last %lld days — unlock for full history." = "최근 %lld일만 표시 중 — 잠금 해제하면 전체 기록을 볼 수 있어요.";
 "Skip" = "건너뛰기";
+"Soft pulse" = "부드러운 펄스";
 "Something went wrong" = "문제가 발생했어요";
 "Something went wrong while %@: %@" = "%@ 중 문제가 발생했어요: %@";
 "Sound" = "소리";
@@ -233,11 +243,14 @@
 "This time won't be saved" = "이 시간은 저장되지 않아요";
 "This week" = "이번 주";
 "Timer" = "타이머";
+"To 1,000 h" = "1,000 h까지";
+"To 100 h" = "100 h까지";
 "Today" = "오늘";
 "Today %@ · Total %@" = "오늘 %@ · 누적 %@";
 "Today, this week, and the hours behind what you're becoming." = "오늘, 이번 주, 그리고 당신이 되어가는 것 뒤의 시간.";
 "Total" = "누적";
 "Total %@ in this project" = "이 프로젝트 누적 %@";
+"Total hours logged" = "기록한 총 시간";
 "Total invested" = "총 투자";
 "Track a few sessions to see your distribution." = "몇 번 기록하면 분포가 보여요.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "당신이 되어가는 것 뒤의 시간을 기록하세요 —\n의도된 연습을 눈에 보이게.";
@@ -246,6 +259,7 @@
 "True lock-in on iOS" = "iOS에서 진짜 고정";
 "Unable to reach the App Store. Please check your connection and try again." = "App Store에 연결할 수 없어요. 네트워크를 확인하고 다시 시도해 주세요.";
 "Unavailable" = "사용 불가";
+"Unbroken focus" = "끊기지 않은 집중";
 "Unlimited projects" = "프로젝트 무제한";
 "Unlock Deeplog Pro" = "Deeplog Pro 잠금 해제";
 "Unlock for %@" = "%@에 잠금 해제";

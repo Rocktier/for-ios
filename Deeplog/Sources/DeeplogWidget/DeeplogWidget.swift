@@ -19,7 +19,10 @@ struct DeeplogWidget: Widget {
         }
         .configurationDisplayName("Deeplog")
         .description("Today, this week, and the hours behind what you're becoming.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([
+            .systemSmall, .systemMedium, .systemLarge,
+            .accessoryCircular, .accessoryRectangular,
+        ])
     }
 }
 

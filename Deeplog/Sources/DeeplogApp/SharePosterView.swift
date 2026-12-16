@@ -7,6 +7,8 @@ import DeeplogUI
 enum PosterTemplate: Hashable {
     case session
     case annual
+    /// Master Receipt / Honest Evidence Card：总账式证据卡，所有数字来自真实会话。
+    case evidence
 }
 
 /// 年轮海报所需的数据，由 InsightsView 从真实会话聚合后传入。
@@ -112,6 +114,150 @@ struct PosterView: View {
     }
 }
 
+/// Master Receipt / Honest Evidence Card：Receiptify 风格的总账小票。
+/// 只列事实：总时长、Deep Mode 次数、未中断占比、最长单次、距 100h / 1,000h 的差值。
+/// 尺寸与会话海报一致（600×800，scale 3 → 1800×2400），走同一套 ImageRenderer 导出。
+struct EvidenceCardPoster: View {
+    let card: EvidenceCard
+    let theme: Theme
+    let dateText: String
+
+    private var unbrokenValue: String {
+        guard let ratio = card.unbrokenFocusRatio else { return "—" }
+        return "\(Int((ratio * 100).rounded()))%"
+    }
+
+    var body: some View {
+        ZStack {
+            theme.background
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: "DEEPLOG")
+                        .font(.system(size: 20, weight: .semibold))
+                        .kerning(4)
+                        .foregroundStyle(theme.foreground.opacity(0.85))
+                    Spacer()
+                    Text(dateText.uppercased())
+                        .font(.system(size: 17, weight: .medium, design: .monospaced))
+                        .foregroundStyle(theme.foreground.opacity(0.55))
+                }
+
+                Text("Master receipt")
+                    .font(.system(size: 52, weight: .bold))
+                    .foregroundStyle(theme.foreground)
+                    .padding(.top, 16)
+                Text("Honest evidence card")
+                    .font(.system(size: 18, weight: .semibold))
+                    .kerning(2.5)
+                    .textCase(.uppercase)
+                    .foregroundStyle(theme.accent)
+                    .padding(.top, 4)
+
+                dashedDivider
+                    .padding(.vertical, 18)
+
+                VStack(spacing: 13) {
+                    row(label: "Total hours logged", value: "\(Format.hours(card.totalHours)) h", emphasized: true)
+                    row(label: "Sessions", value: "\(card.sessionCount)")
+                    row(label: "Deep Mode sessions", value: "\(card.deepModeSessions)")
+                    row(label: "Unbroken focus", value: unbrokenValue)
+                    row(label: "Longest session", value: Format.naturalDuration(hours: card.longestSessionSeconds / 3600))
+                }
+
+                dashedDivider
+                    .padding(.vertical, 18)
+
+                Text("Milestones")
+                    .font(.system(size: 15, weight: .semibold))
+                    .kerning(2.5)
+                    .textCase(.uppercase)
+                    .foregroundStyle(theme.foreground.opacity(0.5))
+
+                VStack(spacing: 14) {
+                    milestoneRow(goal: 100, remaining: card.hoursTo100, reached: card.reached100)
+                    milestoneRow(goal: 1000, remaining: card.hoursTo1000, reached: card.reached1000)
+                }
+                .padding(.top, 12)
+
+                Spacer(minLength: 12)
+
+                dashedDivider
+                    .padding(.bottom, 14)
+
+                HStack(alignment: .firstTextBaseline) {
+                    Text("record for yourself")
+                        .font(.system(size: 20, weight: .medium).italic())
+                        .foregroundStyle(theme.foreground.opacity(0.55))
+                    Spacer()
+                    Text(verbatim: "DEEPLOG")
+                        .font(.system(size: 18, weight: .semibold))
+                        .kerning(5)
+                        .foregroundStyle(theme.foreground.opacity(0.85))
+                }
+            }
+            .padding(46)
+        }
+        .frame(width: 600, height: 800)
+    }
+
+    private var dashedDivider: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: .zero)
+                path.addLine(to: CGPoint(x: geo.size.width, y: 0))
+            }
+            .stroke(theme.foreground.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
+        }
+        .frame(height: 1.5)
+    }
+
+    private func row(label: LocalizedStringKey, value: String, emphasized: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(theme.foreground.opacity(0.62))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 8)
+            Text(verbatim: value)
+                .font(.system(size: emphasized ? 32 : 22, weight: .semibold, design: .monospaced))
+                .monospacedDigit()
+                .foregroundStyle(emphasized ? theme.accent : theme.foreground)
+                .lineLimit(1)
+        }
+    }
+
+    private func milestoneRow(goal: Int, remaining: Double, reached: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(goal == 100 ? LocalizedStringKey("To 100 h") : LocalizedStringKey("To 1,000 h"))
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(theme.foreground.opacity(0.75))
+                Spacer(minLength: 8)
+                if reached {
+                    Text("Reached")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                } else {
+                    Text(verbatim: "\(Format.hours(remaining)) h")
+                        .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(theme.foreground)
+                }
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(theme.foreground.opacity(0.12))
+                    Capsule()
+                        .fill(theme.accent)
+                        .frame(width: max(4, geo.size.width * min(1, card.totalHours / Double(goal))))
+                }
+            }
+            .frame(height: 8)
+        }
+    }
+}
+
 /// 海报分享 sheet：预览 + ShareLink + 存入相册。
 @MainActor
 struct SharePosterSheet: View {
@@ -128,6 +274,8 @@ struct SharePosterSheet: View {
     var milestoneLine: String? = nil
     /// 年轮海报数据。nil 时只显示原有的会话/月度海报模板。
     let annual: AnnualPosterData?
+    /// 诚实证据卡数据（Master Receipt）。nil 时不提供该模板。
+    let evidence: EvidenceCard?
 
     @State private var posterImage: UIImage?
     @State private var template: PosterTemplate
@@ -149,7 +297,9 @@ struct SharePosterSheet: View {
         focusLine: String?,
         dateText: String,
         milestoneLine: String? = nil,
-        annual: AnnualPosterData? = nil
+        annual: AnnualPosterData? = nil,
+        evidence: EvidenceCard? = nil,
+        initialTemplate: PosterTemplate? = nil
     ) {
         self.theme = theme
         self.title = title
@@ -159,7 +309,9 @@ struct SharePosterSheet: View {
         self.dateText = dateText
         self.milestoneLine = milestoneLine
         self.annual = annual
-        _template = State(initialValue: annual == nil ? .session : .annual)
+        self.evidence = evidence
+        let defaultTemplate: PosterTemplate = annual == nil ? .session : .annual
+        _template = State(initialValue: initialTemplate ?? defaultTemplate)
     }
 
     /// 拖动 → 角度：120pt 对应 6°，超出即夹住，海报不会被拧成纸片。
@@ -217,13 +369,20 @@ struct SharePosterSheet: View {
                             .accessibilityLabel(Text(
                                 template == .annual
                                     ? LocalizedStringKey("Annual focus rings")
-                                    : LocalizedStringKey("Practice poster preview")
+                                    : template == .evidence
+                                        ? LocalizedStringKey("Honest evidence card")
+                                        : LocalizedStringKey("Practice poster preview")
                             ))
 
-                        if annual != nil {
+                        if annual != nil || evidence != nil {
                             Picker("Share poster", selection: $template) {
                                 Text("Session poster").tag(PosterTemplate.session)
-                                Text("Annual focus rings").tag(PosterTemplate.annual)
+                                if annual != nil {
+                                    Text("Annual focus rings").tag(PosterTemplate.annual)
+                                }
+                                if evidence != nil {
+                                    Text("Honest evidence card").tag(PosterTemplate.evidence)
+                                }
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
@@ -297,6 +456,16 @@ struct SharePosterSheet: View {
                     activeDays: annual.activeDays,
                     accent: theme.accent,
                     background: theme.background
+                )
+            )
+            renderer.scale = 3
+            image = renderer.uiImage
+        } else if template == .evidence, let evidence {
+            let renderer = ImageRenderer(
+                content: EvidenceCardPoster(
+                    card: evidence,
+                    theme: theme,
+                    dateText: dateText
                 )
             )
             renderer.scale = 3

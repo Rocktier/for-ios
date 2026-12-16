@@ -166,7 +166,8 @@ private struct SessionLockCard: View {
                     glance: makeGlance(attributes: attributes, state: state),
                     timeText: timerText(attributes: attributes, state: state),
                     theme: theme,
-                    layout: .lockScreen
+                    layout: .lockScreen,
+                    showsActions: true
                 )
             }
         }
@@ -186,7 +187,8 @@ private struct StandByAwareGlanceCard: View {
             glance: makeGlance(attributes: attributes, state: state),
             timeText: timerText(attributes: attributes, state: state),
             theme: theme,
-            layout: activityFamily == .medium ? .standby : .lockScreen
+            layout: activityFamily == .medium ? .standby : .lockScreen,
+            showsActions: true
         )
     }
 }

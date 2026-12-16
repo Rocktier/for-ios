@@ -36,6 +36,8 @@
 "Added %lld projects and %lld sessions." = "%lld Projekte und %lld Sessions hinzugefügt.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "%lld Projekte und %lld Sessions hinzugefügt. %lld bereits vorhandene übersprungen.";
 "Afternoon" = "nachmittags";
+"Ambient sound" = "Umgebungsklang";
+"Ambient volume" = "Lautstärke des Umgebungsklangs";
 "Annual focus rings" = "Jährliche Fokusringe";
 "Appearance" = "Darstellung";
 "Archive" = "Archivieren";
@@ -66,6 +68,7 @@
 "Deep Mode & Guided Access" = "Tiefenmodus & Geführter Zugriff";
 "Deep Mode complete" = "Tiefenmodus abgeschlossen";
 "Deep Mode in the last %lld days: %lld completed · %lld ended early." = "Tiefenmodus der letzten %lld Tage: %lld abgeschlossen · %lld vorzeitig beendet.";
+"Deep Mode sessions" = "Deep-Mode-Einheiten";
 "Deep Mode · %lld min" = "Tiefenmodus · %lld Min.";
 "Deep Mode · %lld min commitment" = "Tiefenmodus · %lld Min. Zusage";
 "Deep Mode ›" = "Tiefenmodus ›";
@@ -112,6 +115,7 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "Geführter Zugriff + Tiefenmodus machen Ihr iPhone zu einem Gerät für genau eine Sache.";
 "HEATMAP" = "JAHRESHEATMAP";
 "Home" = "Start";
+"Honest evidence card" = "Ehrliche Nachweiskarte";
 "How much practice you have logged today." = "Wie viel Praxis Sie heute erfasst haben.";
 "I want to play Chopin's Nocturnes" = "Ich will Chopins Nocturnes spielen";
 "I'll do it later" = "Später";
@@ -129,7 +133,10 @@
 "Late night" = "nachts";
 "Leaving the app marks this session interrupted" = "Die App zu verlassen markiert diese Session als unterbrochen";
 "Light & dark switch with your iPhone" = "Hell & Dunkel wechseln mit Ihrem iPhone";
+"Longest session" = "Längste Einheit";
 "Make it yours" = "Machen Sie es zu Ihrem";
+"Master receipt" = "Gesamtbeleg";
+"Milestones" = "Meilensteine";
 "Minutes" = "Minuten";
 "Morning" = "morgens";
 "Name" = "Bezeichnung";
@@ -175,6 +182,7 @@
 "RECENT" = "ZULETZT";
 "REFLECTION (OPTIONAL)" = "RÜCKBLICK (OPTIONAL)";
 "RHYTHM" = "RHYTHMUS";
+"Reached" = "Erreicht";
 "Ready when you are." = "Bereit, wenn Sie es sind.";
 "Reorder" = "Sortieren";
 "Reorder projects" = "Projekte sortieren";
@@ -195,6 +203,7 @@
 "See your practice compound." = "Sehen Sie, wie Ihre Praxis wächst.";
 "Session focus" = "Session-Fokus";
 "Session poster" = "Sitzungsposter";
+"Sessions" = "Einheiten";
 "Sessions can be at most %lld hours" = "Ein Eintrag kann höchstens %lld Stunden lang sein";
 "Set a passcode so only you can end the session." = "Legen Sie einen Code fest, damit nur Sie die Session beenden können.";
 "Settings" = "Einstellungen";
@@ -204,6 +213,7 @@
 "Share this session" = "Diese Session teilen";
 "Showing the last %lld days — unlock for full history." = "Zeigt die letzten %lld Tage – freischalten für den vollen Verlauf.";
 "Skip" = "Überspringen";
+"Soft pulse" = "Sanfter Puls";
 "Something went wrong" = "Etwas ist schiefgelaufen";
 "Something went wrong while %@: %@" = "Beim %@ ist ein Fehler aufgetreten: %@";
 "Sound" = "Ton";
@@ -233,11 +243,14 @@
 "This time won't be saved" = "Diese Zeit wird nicht gespeichert";
 "This week" = "Diese Woche";
 "Timer" = "Stoppuhr";
+"To 1,000 h" = "Bis 1.000 Std.";
+"To 100 h" = "Bis 100 Std.";
 "Today" = "Heute";
 "Today %@ · Total %@" = "Heute %@ · Gesamt %@";
 "Today, this week, and the hours behind what you're becoming." = "Heute, diese Woche und die Stunden hinter dem, was aus Ihnen wird.";
 "Total" = "Gesamt";
 "Total %@ in this project" = "Gesamt %@ in diesem Projekt";
+"Total hours logged" = "Erfasste Gesamtstunden";
 "Total invested" = "Insgesamt investiert";
 "Track a few sessions to see your distribution." = "Erfassen Sie ein paar Sessions, um Ihre Verteilung zu sehen.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "Erfassen Sie die Stunden hinter dem, was aus Ihnen wird –\nbewusste Praxis, sichtbar gemacht.";
@@ -246,6 +259,7 @@
 "True lock-in on iOS" = "Echte Fixierung auf iOS";
 "Unable to reach the App Store. Please check your connection and try again." = "Der App Store ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.";
 "Unavailable" = "Nicht verfügbar";
+"Unbroken focus" = "Ununterbrochener Fokus";
 "Unlimited projects" = "Unbegrenzte Projekte";
 "Unlock Deeplog Pro" = "Deeplog Pro freischalten";
 "Unlock for %@" = "Für %@ freischalten";
