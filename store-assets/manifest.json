@@ -1,0 +1,98 @@
+{
+  "boneandink": {
+    "name": "Bone & Ink",
+    "brand": "BONE & INK",
+    "slogan": "Read the ancients. See what they saw.",
+    "accent": "#B23A2A",
+    "background": "#F7F3EA",
+    "ink": "#1C1B18",
+    "secondary": "#5B574F",
+    "shots": [
+      {
+        "file": "01-explore.png",
+        "kind": "shot",
+        "source": "boneandink/raw/01-explore.png",
+        "title": "One glyph a day.<br><mark>3,000 years</mark> in view.",
+        "caption": "Open to a daily glyph, then step through oracle bone, small seal and modern form.",
+        "badge": "80 characters · 3 eras",
+        "badgePos": {
+          "right": "4%",
+          "top": "4%"
+        },
+        "ring": {
+          "left": "3%",
+          "top": "9%",
+          "width": "94%",
+          "height": "31%"
+        }
+      },
+      {
+        "file": "02-glyph.png",
+        "kind": "shot",
+        "source": "boneandink/raw/02-glyph-detail.png",
+        "title": "Watch a glyph<br><mark>change eras</mark>.",
+        "caption": "Step the timeline, read the seal, and switch to artwork for the same character.",
+        "badge": "Oracle → Seal → Modern",
+        "badgePos": {
+          "left": "4%",
+          "bottom": "8%"
+        },
+        "ring": {
+          "left": "8%",
+          "top": "10%",
+          "width": "84%",
+          "height": "34%"
+        }
+      },
+      {
+        "file": "03-radicals.png",
+        "kind": "shot",
+        "source": "boneandink/raw/03-radicals.png",
+        "title": "Learn the pieces.<br><mark>Know the whole</mark>.",
+        "caption": "Decompose a glyph and discover the radical family that connects related characters.",
+        "badge": "Radical families",
+        "badgePos": {
+          "left": "4%",
+          "bottom": "8%"
+        },
+        "ring": {
+          "left": "4%",
+          "top": "28%",
+          "width": "92%",
+          "height": "40%"
+        }
+      },
+      {
+        "file": "04-share.png",
+        "kind": "shot",
+        "source": "boneandink/raw/04-share.png",
+        "title": "Share the story,<br><mark>not just the word</mark>.",
+        "caption": "Make a clean 3:4 card or a borderless 9:16 Pure Ink wallpaper, then share it natively.",
+        "badge": "3:4 card · 9:16 Pure Ink",
+        "badgePos": {
+          "right": "4%",
+          "top": "6%"
+        },
+        "ring": {
+          "left": "6%",
+          "top": "8%",
+          "width": "88%",
+          "height": "48%"
+        }
+      },
+      {
+        "file": "05-family.png",
+        "kind": "family",
+        "title": "One family.<br>One promise.",
+        "caption": "Quiet, offline tools you buy once.",
+        "promises": [
+          "100% offline",
+          "One-time purchase",
+          "No account, no cloud",
+          "No ads, no tracking"
+        ],
+        "footer": "every Rocktier app"
+      }
+    ]
+  }
+}
