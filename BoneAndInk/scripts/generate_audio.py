@@ -52,6 +52,7 @@ def main() -> int:
     ap.add_argument("--out", default=str(ROOT / "Resources/Audio"))
     ap.add_argument("--poem", action="store_true", help="also render poem_<id>.m4a")
     ap.add_argument("--ids", default="", help="comma-separated glyph ids (default all)")
+    ap.add_argument("--engine", choices=["kokoro", "system"], default="kokoro")
     args = ap.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -59,7 +60,7 @@ def main() -> int:
     wanted = {s.strip() for s in args.ids.split(",") if s.strip()}
     if wanted:
         glyphs = [g for g in glyphs if g["id"] in wanted]
-    render = render_pipeline()
+    render = None if args.engine == "system" else render_pipeline()
     for glyph in glyphs:
         jobs = [("glyph", glyph["hanzi"])]
         if args.poem:
@@ -70,7 +71,10 @@ def main() -> int:
                 continue
             with tempfile.TemporaryDirectory() as tmp:
                 wav = Path(tmp) / "clip.wav"
-                render(text, args.voice, wav)
+                if render is not None:
+                    render(text, args.voice, wav)
+                else:
+                    subprocess.run(["say", "-v", args.voice if args.engine == "system" and args.voice.startswith("Tingting") else "Tingting", "-r", "150", "-o", str(wav), "--data-format=LEI16@24000", text], check=True)
                 to_m4a(wav, target)
                 print("wrote", target.name)
     return 0
