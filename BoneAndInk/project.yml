@@ -21,6 +21,10 @@ schemes:
     run:
       config: Debug
       storeKitConfiguration: Configuration.storekit
+    test:
+      config: Debug
+      targets:
+        - BoneAndInkUITests
 
 targets:
   BoneAndInkApp:
@@ -35,6 +39,8 @@ targets:
       - path: Resources/OFL-1.1.txt
         buildPhase: resources
       - path: Resources/THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+      - path: Resources/Audio
         buildPhase: resources
     dependencies:
       - package: BoneAndInkCore
@@ -106,3 +112,17 @@ targets:
         Release:
           CODE_SIGN_STYLE: Automatic
           DEVELOPMENT_TEAM: 7384875SK5
+
+  BoneAndInkUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Sources/BoneAndInkUITests
+    dependencies:
+      - target: BoneAndInkApp
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.boneandink.uitests
+        TEST_TARGET_NAME: BoneAndInkApp
+        GENERATE_INFOPLIST_FILE: YES

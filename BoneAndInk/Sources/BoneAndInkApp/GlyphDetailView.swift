@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import UIKit
 import BoneAndInkCore
 import BoneAndInkUI
 
@@ -11,6 +12,8 @@ struct GlyphDetailView: View {
     @State private var tilt: CGSize = .zero
     private let haptics = GlyphHaptics()
     @State private var speech = AVSpeechSynthesizer()
+    @State private var audioPlayer: AVAudioPlayer?
+    @State private var showArtwork = false
 
     private var stages: [GlyphStage] { glyph.stages }
 
@@ -47,37 +50,68 @@ struct GlyphDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private var artworkImage: UIImage? {
+        guard let name = glyph.artwork.imageName else { return nil }
+        return UIImage(named: name)
+    }
+
     private var stageCanvas: some View {
-        GlyphPathCanvas(
-            stage: currentStage,
-            pathOverride: morphPath,
-            fallback: glyph.hanzi,
-            fontName: fontName(for: currentStage?.era),
-            fontText: currentStage?.era == .oracle ? glyph.traditional : glyph.hanzi,
-            preferFont: currentStage?.era == .oracle || currentStage?.era == .seal
-        )
+        ZStack(alignment: .topTrailing) {
+            Group {
+                if showArtwork, let artworkImage {
+                    Image(uiImage: artworkImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .clipped()
+                } else {
+                    GlyphPathCanvas(
+                        stage: currentStage,
+                        pathOverride: morphPath,
+                        fallback: glyph.hanzi,
+                        fontName: fontName(for: currentStage?.era),
+                        fontText: currentStage?.era == .oracle ? glyph.traditional : glyph.hanzi,
+                        preferFont: currentStage?.era == .oracle || currentStage?.era == .seal
+                    )
+                }
+            }
             .frame(maxWidth: 290)
             .aspectRatio(1, contentMode: .fit)
-            .padding(16)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
-            .rotation3DEffect(.degrees(reduceMotion ? 0 : -tilt.height / 18), axis: (x: 1, y: 0, z: 0), perspective: 0.45)
-            .rotation3DEffect(.degrees(reduceMotion ? 0 : tilt.width / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        guard !reduceMotion else { return }
-                        tilt = CGSize(
-                            width: max(-90, min(90, value.translation.width)),
-                            height: max(-90, min(90, value.translation.height))
-                        )
+
+            if artworkImage != nil {
+                Button { showArtwork.toggle() } label: {
+                    Text(showArtwork ? "Glyph" : "Artwork")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(theme.ink)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(theme.card.opacity(0.92), in: Capsule())
+                        .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .padding(10)
+            }
+        }
+        .padding(16)
+        .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
+        .rotation3DEffect(.degrees(reduceMotion ? 0 : -tilt.height / 18), axis: (x: 1, y: 0, z: 0), perspective: 0.45)
+        .rotation3DEffect(.degrees(reduceMotion ? 0 : tilt.width / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+        .gesture(
+            DragGesture()
+                .onChanged { value in
+                    guard !reduceMotion else { return }
+                    tilt = CGSize(
+                        width: max(-90, min(90, value.translation.width)),
+                        height: max(-90, min(90, value.translation.height))
+                    )
+                }
+                .onEnded { _ in
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
+                        tilt = .zero
                     }
-                    .onEnded { _ in
-                        withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
-                            tilt = .zero
-                        }
-                    }
-            )
+                }
+        )
     }
 
     private var timeline: some View {
@@ -164,6 +198,16 @@ struct GlyphDetailView: View {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? session.setActive(true)
+        if let url = Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a")
+            ?? Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a", subdirectory: "Audio"),
+           let player = try? AVAudioPlayer(contentsOf: url) {
+            speech.stopSpeaking(at: .immediate)
+            audioPlayer?.stop()
+            audioPlayer = player
+            player.prepareToPlay()
+            player.play()
+            return
+        }
         speech.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: glyph.hanzi)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")

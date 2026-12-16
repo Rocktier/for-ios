@@ -68,3 +68,51 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             | tail -200
+
+  screenshots:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: BoneAndInk
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: BoneAndInk
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iOS simulator
+        working-directory: BoneAndInk
+        run: scripts/prepare-ci-simulator.sh latest ci-bone "iPhone 17 Pro Max" boot
+
+      - name: Run UI screenshot walkthrough
+        working-directory: BoneAndInk
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
+          xcodebuild test \
+            -project BoneAndInk.xcodeproj \
+            -scheme BoneAndInkApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath TestResults.xcresult \
+            -only-testing:BoneAndInkUITests/BoneAndInkScreenshotUITests \
+            2>&1 | tee /tmp/bone-shots.log | tail -60
+
+      - name: Collect screenshots
+        if: always()
+        working-directory: BoneAndInk
+        run: |
+          mkdir -p screenshots
+          [ -d /tmp/boneandink-shots ] && cp -R /tmp/boneandink-shots/. screenshots/ || true
+          ls -la screenshots/
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boneandink-screenshots
+          path: BoneAndInk/screenshots
+          if-no-files-found: warn
