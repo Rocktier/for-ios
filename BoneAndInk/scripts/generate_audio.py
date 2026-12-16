@@ -51,10 +51,14 @@ def main() -> int:
     ap.add_argument("--voice", default="zf_xiaoxiao")
     ap.add_argument("--out", default=str(ROOT / "Resources/Audio"))
     ap.add_argument("--poem", action="store_true", help="also render poem_<id>.m4a")
+    ap.add_argument("--ids", default="", help="comma-separated glyph ids (default all)")
     args = ap.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     glyphs = json.loads(GLYPHS.read_text(encoding="utf-8"))
+    wanted = {s.strip() for s in args.ids.split(",") if s.strip()}
+    if wanted:
+        glyphs = [g for g in glyphs if g["id"] in wanted]
     render = render_pipeline()
     for glyph in glyphs:
         jobs = [("glyph", glyph["hanzi"])]

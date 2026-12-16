@@ -60,9 +60,11 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
             sleep(1)
             snap("05-settings")
 
-            if wait(app.buttons["Unlock all 80 characters"], timeout: 5) {
-                app.buttons["Unlock all 80 characters"].tap()
-                if wait(app.staticTexts["Bone & Ink Pro"], timeout: 8) {
+            let unlock = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Unlock all 80 characters'")).firstMatch
+            if wait(unlock, timeout: 6) {
+                unlock.tap()
+                let paywallTitle = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Bone & Ink Pro'")).firstMatch
+                if wait(paywallTitle, timeout: 8) {
                     sleep(1)
                     snap("06-paywall")
                 }
