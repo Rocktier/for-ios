@@ -1,0 +1,265 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// One phrase on the Survival SOS救命卡. Everything is hard-coded so the
+/// screen opens instantly and works in airplane mode.
+struct SOSPhrase: Identifiable, Equatable {
+    let id: String
+    let chinese: String
+    let english: String
+    let spokenChinese: String
+    let spokenEnglish: String
+    let icon: String
+
+    static let all: [SOSPhrase] = [
+        SOSPhrase(
+            id: "no-spicy",
+            chinese: "不要辣",
+            english: "No spicy, please",
+            spokenChinese: "请不要放辣",
+            spokenEnglish: "No spicy, please.",
+            icon: "flame.fill"
+        ),
+        SOSPhrase(
+            id: "no-cilantro",
+            chinese: "不要香菜",
+            english: "No cilantro, please",
+            spokenChinese: "请不要放香菜",
+            spokenEnglish: "No cilantro, please.",
+            icon: "leaf.fill"
+        ),
+        SOSPhrase(
+            id: "meter",
+            chinese: "请打表",
+            english: "Please use the meter",
+            spokenChinese: "师傅，请打表",
+            spokenEnglish: "Please use the meter.",
+            icon: "gauge.with.dots.needle.67percent"
+        ),
+        SOSPhrase(
+            id: "pay",
+            chinese: "支付宝 / 微信扫码",
+            english: "Alipay or WeChat QR",
+            spokenChinese: "我用支付宝或者微信扫码付款",
+            spokenEnglish: "I will pay by Alipay or WeChat QR code.",
+            icon: "qrcode"
+        ),
+    ]
+}
+
+/// Full-screen救命卡: four very large bilingual cards for the table, the
+/// kitchen or the taxi. Brightness goes to maximum on open (same pattern as
+/// `TaxiCardView`) and is restored on close. No network, no tracking.
+struct SurvivalSOSView: View {
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var speaker = SpeechSpeaker()
+    @State private var previousBrightness: CGFloat?
+    @State private var activeSpeechKey: String?
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                header
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 12) {
+                        ForEach(SOSPhrase.all) { phrase in
+                            SOSPhraseCard(phrase: phrase, activeSpeechKey: activeSpeechKey) { chinese in
+                                speak(phrase, chinese: chinese)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.top, 10)
+                    .padding(.bottom, 16)
+                }
+
+                doneBar
+            }
+        }
+        .onAppear {
+            #if canImport(UIKit)
+            previousBrightness = UIScreen.main.brightness
+            UIScreen.main.brightness = 1.0
+            #endif
+        }
+        .onDisappear {
+            speaker.stop()
+            #if canImport(UIKit)
+            if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+            #endif
+        }
+    }
+
+    // MARK: - Header / footer
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle().fill(DesignSystem.emergencyRed)
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 38, height: 38)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("SOS · 救命卡")
+                    .font(.system(size: 20, weight: .heavy))
+                    .foregroundStyle(.white)
+                Text("Show this screen — tap 中文 or English to speak")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.65))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+
+            Spacer(minLength: 0)
+
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(.white.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close SOS card")
+            .accessibilityIdentifier("sos.close")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+    }
+
+    private var doneBar: some View {
+        Button {
+            dismiss()
+        } label: {
+            Text("Done · 关闭")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("sos.done")
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
+    }
+
+    // MARK: - Speech
+
+    private func speak(_ phrase: SOSPhrase, chinese: Bool) {
+        let key = "\(phrase.id)-\(chinese ? "zh" : "en")"
+        activeSpeechKey = key
+        Haptic.selection()
+        speaker.speak(
+            chinese ? phrase.spokenChinese : phrase.spokenEnglish,
+            language: chinese ? "zh-CN" : "en-US"
+        )
+        Task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if activeSpeechKey == key { activeSpeechKey = nil }
+        }
+    }
+}
+
+// MARK: - Card
+
+/// Deliberately fixed black-on-white card regardless of the system scheme:
+/// the screen is held up to a stranger under bright light, so contrast must
+/// not depend on dark mode.
+private struct SOSPhraseCard: View {
+    let phrase: SOSPhrase
+    let activeSpeechKey: String?
+    let onSpeak: (Bool) -> Void
+
+    private let ink = Color(hex: "12161A")
+    private let inkSecondary = Color(hex: "525A63")
+    private let inactiveFill = Color(hex: "EFEAE1")
+
+    private var zhKey: String { "\(phrase.id)-zh" }
+    private var enKey: String { "\(phrase.id)-en" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: phrase.icon)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(DesignSystem.emergencyRed)
+                Text(phrase.english.uppercased())
+                    .font(.system(size: 12, weight: .heavy))
+                    .tracking(1.1)
+                    .foregroundStyle(inkSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+            }
+
+            Text(phrase.chinese)
+                .font(.system(size: phrase.chinese.count > 6 ? 36 : 48, weight: .heavy))
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("sos.card.\(phrase.id).zhText")
+
+            Text(phrase.english)
+                .font(.system(size: 23, weight: .semibold))
+                .foregroundStyle(inkSecondary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 10) {
+                speakButton(title: "中文", key: zhKey, identifier: "sos.card.\(phrase.id).zh") {
+                    onSpeak(true)
+                }
+                speakButton(title: "English", key: enKey, identifier: "sos.card.\(phrase.id).en") {
+                    onSpeak(false)
+                }
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color.white)
+        )
+    }
+
+    private func speakButton(
+        title: String,
+        key: String,
+        identifier: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        let isActive = activeSpeechKey == key
+        return Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: isActive ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
+                    .font(.system(size: 14, weight: .bold))
+                Text(title)
+                    .font(.system(size: 16, weight: .bold))
+            }
+            .foregroundStyle(isActive ? Color.white : ink)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(isActive ? DesignSystem.emergencyRed : inactiveFill)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(title == "中文" ? "Speak Chinese" : "Speak English")
+    }
+}

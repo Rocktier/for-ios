@@ -148,19 +148,27 @@ struct TaxiCardView: View {
     }
 }
 
-/// Small wrapper so the synthesizer's lifetime follows the card.
+/// Small wrapper so the synthesizer's lifetime follows the card. Shared by the
+/// taxi card and the Survival SOS救命卡; both voices ship with iOS, so speech
+/// works in airplane mode.
 @MainActor
 final class SpeechSpeaker: ObservableObject {
     private let synthesizer = AVSpeechSynthesizer()
 
-    func speak(_ text: String) {
+    func speak(_ text: String, language: String = "zh-CN") {
         guard !text.isEmpty else { return }
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
-        utterance.rate = 0.42
+        utterance.voice = AVSpeechSynthesisVoice(language: language)
+        utterance.rate = language.lowercased().hasPrefix("zh") ? 0.42 : 0.48
         synthesizer.speak(utterance)
+    }
+
+    func stop() {
+        if synthesizer.isSpeaking {
+            synthesizer.stopSpeaking(at: .immediate)
+        }
     }
 }

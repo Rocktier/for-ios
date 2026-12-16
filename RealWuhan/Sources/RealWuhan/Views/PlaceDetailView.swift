@@ -11,9 +11,11 @@ struct PlaceDetailView: View {
     @State private var network = NetworkStatus.shared
     @StateObject private var tripVM = TripViewModel()
     @StateObject private var coverResolver = PlaceCoverResolver.shared
+    @StateObject private var passport = PassportStore.shared
     @State private var showingTaxiCard = false
     @State private var showingAddToTrip = false
     @State private var showingMap = false
+    @State private var showingStampSeal = false
     @State private var copiedAddress = false
     @State private var shareImage: UIImage?
 
@@ -118,12 +120,34 @@ struct PlaceDetailView: View {
             .padding(.bottom, DesignSystem.Space.xxl)
         }
         .modernListBackground()
+        .overlay {
+            if showingStampSeal {
+                StampSealView(text: chineseName, region: place.wuhanRegion, diameter: 168)
+                    .transition(.scale(scale: 1.9).combined(with: .opacity))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .navigationTitle(place.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    renderShareCard()
+                Menu {
+                    Button {
+                        render(PlacePostcardCard(
+                            place: place,
+                            coverPath: coverResolver.coverPath(for: place),
+                            isVisited: passport.isVisited(place.id),
+                            stampDate: passport.stampDate(for: place.id)
+                        ))
+                    } label: {
+                        Label("Postcard — cover, coordinates, Wuhan fact", systemImage: "photo.on.rectangle.angled")
+                    }
+                    Button {
+                        render(PlaceShareCard(place: place))
+                    } label: {
+                        Label("Editorial card", systemImage: "rectangle.portrait")
+                    }
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -153,9 +177,9 @@ struct PlaceDetailView: View {
     }
 
     @MainActor
-    private func renderShareCard() {
+    private func render<T: View>(_ content: T) {
         let renderer = ImageRenderer(
-            content: PlaceShareCard(place: place)
+            content: content
                 .environment(\.colorScheme, .light)
         )
         renderer.scale = 3
@@ -199,9 +223,61 @@ struct PlaceDetailView: View {
                     showingMap = true
                 }
             }
+
+            stampButton
         }
         .padding(DesignSystem.Space.md)
         .nothingCard()
+    }
+
+    /// "Visited / Stamp": records the visit locally for the Wuhan Passport.
+    private var stampButton: some View {
+        let visited = passport.isVisited(place.id)
+        return Button {
+            toggleVisited()
+        } label: {
+            HStack(spacing: DesignSystem.Space.xs) {
+                Image(systemName: visited ? "checkmark.seal.fill" : "seal")
+                    .font(.body.weight(.semibold))
+                Text(visited ? "Visited · Stamped" : "Visited / Stamp")
+                    .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                Spacer(minLength: 0)
+                if visited, let date = passport.stampDate(for: place.id) {
+                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                        .font(DesignSystem.Typeface.caption)
+                        .opacity(0.85)
+                }
+            }
+            .padding(.horizontal, DesignSystem.Space.md)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                    .fill(visited ? DesignSystem.accent : DesignSystem.accentLight)
+            )
+            .foregroundStyle(visited ? DesignSystem.textOnAccent : DesignSystem.accent)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier("place.stamp")
+        .accessibilityLabel(visited ? "Visited, stamped. Tap to remove stamp" : "Mark visited and stamp your Wuhan Passport")
+    }
+
+    private func toggleVisited() {
+        if passport.isVisited(place.id) {
+            passport.removeVisited(place.id)
+            Haptic.selection()
+            withAnimation(.easeOut(duration: 0.2)) { showingStampSeal = false }
+            return
+        }
+        passport.markVisited(place.id)
+        Haptic.success()
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.62)) {
+            showingStampSeal = true
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: 1_300_000_000)
+            withAnimation(.easeOut(duration: 0.3)) { showingStampSeal = false }
+        }
     }
 
     private func actionButton(title: String, icon: String, action: @escaping () -> Void) -> some View {

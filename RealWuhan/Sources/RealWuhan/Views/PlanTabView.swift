@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlanTabView: View {
     @StateObject private var viewModel = TripViewModel()
+    @StateObject private var passport = PassportStore.shared
 
     var body: some View {
         NavigationStack {
@@ -34,6 +35,8 @@ struct PlanTabView: View {
     private var tripList: some View {
         ScrollView {
             VStack(spacing: DesignSystem.Space.md) {
+                passportLink
+
                 templatesSection
 
                 ForEach(viewModel.trips) { trip in
@@ -108,11 +111,50 @@ struct PlanTabView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, DesignSystem.Space.sm)
+                passportLink
+                    .padding(.horizontal, DesignSystem.Space.lg)
+                    .padding(.top, DesignSystem.Space.sm)
             }
             .padding(.vertical, DesignSystem.Space.xl)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    // MARK: - Passport
+
+    private var passportLink: some View {
+        NavigationLink {
+            WuhanPassportView()
+        } label: {
+            HStack(spacing: DesignSystem.Space.sm) {
+                Image(systemName: "seal")
+                    .font(.headline)
+                    .foregroundStyle(DesignSystem.accent)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(DesignSystem.accentLight))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Wuhan Passport")
+                        .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignSystem.textPrimary)
+                    Text(passport.count == 0
+                         ? "Collect a stamp at every place you visit"
+                         : "\(passport.count) stamp\(passport.count == 1 ? "" : "s") collected")
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(DesignSystem.textTertiary)
+            }
+            .padding(DesignSystem.Space.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .nothingCard(cornerRadius: DesignSystem.Radius.md)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("plan.passport")
+        .accessibilityHint("Opens your Wuhan Passport stamps")
     }
 
     // MARK: - Templates

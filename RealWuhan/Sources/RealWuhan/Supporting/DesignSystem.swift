@@ -47,6 +47,10 @@ public struct DesignSystem {
         static let success      = Tone(light: "1B7F4B", dark: "4CD08A")
         static let danger       = Tone(light: "B3261E", dark: "FF7A6E")
         static let warning      = Tone(light: "9A6100", dark: "FFB84D")
+        // Solid red fill for the Survival SOS entry and救命卡 header. Kept dark
+        // in both appearances so white text clears 4.5:1 on either scheme.
+        static let emergency    = Tone(light: "C62828", dark: "D32F2F")
+        static let onEmergency  = Tone(light: "FFFFFF", dark: "FFFFFF")
 
         // Surfaces
         static let canvas       = Tone(light: "F7F4EE", dark: "0F1216")
@@ -78,6 +82,9 @@ public struct DesignSystem {
     public static let warmGreen = color(Palette.success)
     public static let warmRed = color(Palette.danger)
     public static let warmAmber = color(Palette.warning)
+    /// Solid SOS red reserved for the救命卡 entry points.
+    public static let emergencyRed = color(Palette.emergency)
+    public static let textOnEmergency = color(Palette.onEmergency)
 
     // MARK: - Surfaces
     // Warm paper canvas + crisp white cards in light mode; layered charcoal in
@@ -350,6 +357,13 @@ public enum Haptic {
     public static func selection() {
         #if canImport(UIKit)
         UISelectionFeedbackGenerator().selectionChanged()
+        #endif
+    }
+
+    /// Success notification, used when a passport stamp lands.
+    public static func success() {
+        #if canImport(UIKit)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         #endif
     }
 }

@@ -40,9 +40,11 @@ struct HomeView: View {
     @StateObject private var searchVM = SearchViewModel()
     @StateObject private var favStore = FavoritesStore.shared
     @StateObject private var favVM = FavoritesViewModel()
+    @StateObject private var passport = PassportStore.shared
     @Binding var tabSelection: ContentView.Tab
     @State private var results = SearchViewModel.SearchResults(articles: [], places: [], tips: [])
     @State private var selectedTip: Tip?
+    @State private var showingSOS = false
 
     var body: some View {
         NavigationStack {
@@ -68,6 +70,9 @@ struct HomeView: View {
             NavigationStack {
                 TipDetailView(tip: tip)
             }
+        }
+        .fullScreenCover(isPresented: $showingSOS) {
+            SurvivalSOSView()
         }
     }
 
@@ -162,6 +167,8 @@ struct HomeView: View {
     private var homeContent: some View {
             ScrollView {
                 VStack(spacing: DesignSystem.Space.xl) {
+                    sosButton
+
                     brandLine
 
                     if let article = viewModel.featuredArticle {
@@ -195,6 +202,51 @@ struct HomeView: View {
                 #endif
             }
             .task { await viewModel.load() }
+    }
+
+    // MARK: - Survival SOS
+
+    /// Prominent red救命卡 entry. This is the one thing a traveller reaches for
+    /// in the first minute of a problem, so it sits above everything else.
+    private var sosButton: some View {
+        Button {
+            showingSOS = true
+        } label: {
+            HStack(spacing: DesignSystem.Space.sm) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 18, weight: .heavy))
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(.white.opacity(0.18)))
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("SOS · 救命卡")
+                        .font(DesignSystem.Typeface.headline.weight(.bold))
+                    Text("No spicy · No cilantro · Meter · Pay QR — offline")
+                        .font(DesignSystem.Typeface.caption2)
+                        .opacity(0.9)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .opacity(0.85)
+            }
+            .foregroundStyle(DesignSystem.textOnEmergency)
+            .padding(.horizontal, DesignSystem.Space.md)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
+                    .fill(DesignSystem.emergencyRed)
+            )
+            .shadow(color: DesignSystem.emergencyRed.opacity(0.28), radius: 8, x: 0, y: 3)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier("sosButton")
+        .accessibilityLabel("Open Survival SOS card")
+        .accessibilityHint("Full-screen bilingual card that works offline")
     }
 
     // MARK: - Featured
@@ -299,8 +351,19 @@ struct HomeView: View {
                 quickTile(icon: "book", title: "Stories", subtitle: "City guides", tab: .stories)
                 quickTile(icon: "mappin.and.ellipse", title: "Places", subtitle: "Landmarks", tab: .places)
                 quickTile(icon: "cross.case", title: "Survival", subtitle: "Arrival tips", tab: .survival)
+                NavigationLink {
+                    WuhanPassportView()
+                } label: {
+                    quickTileLabel(icon: "seal", title: "Passport", subtitle: passportSubtitle)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.passport")
             }
         }
+    }
+
+    private var passportSubtitle: String {
+        passport.count == 0 ? "Collect stamps" : "\(passport.count) stamp\(passport.count == 1 ? "" : "s")"
     }
 
     @ViewBuilder
@@ -308,26 +371,34 @@ struct HomeView: View {
         Button {
             tabSelection = tab
         } label: {
-            VStack(spacing: DesignSystem.Space.sm) {
-                Image(systemName: icon)
-                    .font(.headline)
-                    .foregroundStyle(DesignSystem.accent)
-                    .frame(width: 42, height: 42)
-                    .background(Circle().fill(DesignSystem.accentLight))
-                Text(title)
-                    .font(DesignSystem.Typeface.subheadline.weight(.semibold))
-                    .foregroundStyle(DesignSystem.textPrimary)
-                Text(subtitle)
-                    .font(DesignSystem.Typeface.caption2)
-                    .foregroundStyle(DesignSystem.textTertiary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DesignSystem.Space.md)
-            .nothingCard(cornerRadius: DesignSystem.Radius.md)
+            quickTileLabel(icon: icon, title: title, subtitle: subtitle)
         }
         .buttonStyle(.plain)
+    }
+
+    private func quickTileLabel(icon: String, title: String, subtitle: String) -> some View {
+        VStack(spacing: DesignSystem.Space.sm) {
+            Image(systemName: icon)
+                .font(.headline)
+                .foregroundStyle(DesignSystem.accent)
+                .frame(width: 42, height: 42)
+                .background(Circle().fill(DesignSystem.accentLight))
+            Text(title)
+                .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                .foregroundStyle(DesignSystem.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Text(subtitle)
+                .font(DesignSystem.Typeface.caption2)
+                .foregroundStyle(DesignSystem.textTertiary)
+                .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DesignSystem.Space.md)
+        .padding(.horizontal, 4)
+        .nothingCard(cornerRadius: DesignSystem.Radius.md)
     }
 
     // MARK: - Footer
