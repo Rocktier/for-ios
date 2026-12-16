@@ -3,11 +3,21 @@ import BoneAndInkCore
 import BoneAndInkUI
 
 /// 屏 3：拆字积木与部首家族。本阶段用目录内已标注的 formula/related 构建家族网。
+/// 组合手势：拖动（或先点选再点目标）把部首积木叠到目标字上，触发朱砂墨晕扩散与棘轮反馈。
 struct ComparisonView: View {
     let glyphs: [Glyph]
     @Binding var selectedGlyph: Glyph?
     @Environment(\.bnInkTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rootId = "mu"
+
+    // 组合手势状态（用索引而非汉字标识，避免 林/森 这类同形部件冲突）
+    @State private var selectedPartIndex: Int?
+    @State private var dragIndex: Int?
+    @State private var dragOffset: CGSize = .zero
+    @State private var combinedPart: FormulaPart?
+    @State private var inkProgress: CGFloat = 0
+    private let haptics = GlyphHaptics()
 
     private var root: Glyph? { glyphs.first { $0.id == rootId } ?? glyphs.first }
 
@@ -25,77 +35,262 @@ struct ComparisonView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let root {
-                    VStack(spacing: 10) {
-                        Text("RADICAL SANDBOX")
-                            .font(.caption.weight(.semibold))
-                            .tracking(1.4)
-                            .foregroundStyle(theme.inkSecondary)
-                        HStack(spacing: 10) {
-                            ForEach(root.formula, id: \.hanzi) { part in
-                                Text(part.hanzi)
-                                    .font(.system(size: 32, weight: .light, design: .serif))
-                                    .frame(width: 56, height: 56)
-                                    .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
-                            }
-                            Image(systemName: "arrow.left.and.right")
-                                .foregroundStyle(theme.cinnabar)
-                            Button { selectedGlyph = root } label: {
-                                Text(root.hanzi)
-                                    .font(.system(size: 32, weight: .light, design: .serif))
-                                    .frame(width: 56, height: 56)
-                                    .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.cinnabar, lineWidth: 1))
-                            }
-                            .buttonStyle(PressScaleButtonStyle())
-                        }
-                        Text("\(root.hanzi) · \(root.meaning)")
-                            .font(.subheadline)
-                            .foregroundStyle(theme.inkSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(16)
+                    sandbox(for: root)
                 }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("SAME FAMILY")
-                        .font(.caption.weight(.semibold))
-                        .tracking(1.4)
-                        .foregroundStyle(theme.inkSecondary)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 10) {
-                        ForEach(glyphs, id: \.id) { glyph in
-                            Button { rootId = glyph.id } label: {
-                                VStack(spacing: 4) {
-                                    Text(glyph.hanzi)
-                                        .font(.system(size: 28, weight: .light, design: .serif))
-                                    Text(glyph.meaning)
-                                        .font(.caption2)
-                                        .lineLimit(1)
-                                }
-                                .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
-                            }
-                            .buttonStyle(PressScaleButtonStyle())
-                        }
-                    }
-                    if family.isEmpty {
-                        Text("No derived characters indexed yet.")
-                            .font(.footnote)
-                            .foregroundStyle(theme.inkSecondary)
-                    } else {
-                        Text(family.map(\.hanzi).joined(separator: " · "))
-                            .font(.subheadline)
-                            .foregroundStyle(theme.celadon)
-                    }
-                }
+                familySection
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
         .background(theme.background.ignoresSafeArea())
+    }
+
+    // MARK: - 部首沙盒
+
+    private func sandbox(for root: Glyph) -> some View {
+        VStack(spacing: 10) {
+            Text("RADICAL SANDBOX")
+                .font(.caption.weight(.semibold))
+                .tracking(1.4)
+                .foregroundStyle(theme.inkSecondary)
+
+            HStack(spacing: 10) {
+                ForEach(Array(root.formula.enumerated()), id: \.offset) { index, part in
+                    partChip(part, index: index, root: root)
+                }
+                Image(systemName: "arrow.left.and.right")
+                    .foregroundStyle(theme.cinnabar)
+                targetChip(root)
+            }
+            .coordinateSpace(name: "sandbox")
+
+            Text("\(root.hanzi) · \(root.meaning)")
+                .font(.subheadline)
+                .foregroundStyle(theme.inkSecondary)
+
+            if let combinedPart {
+                combinedBanner(combinedPart, root: root)
+            } else {
+                Text(selectedPartIndex == nil
+                     ? "Drag a chip onto the target — or tap a chip, then the target."
+                     : "Tap the target to combine.")
+                    .font(.caption)
+                    .foregroundStyle(theme.inkSecondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(16)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: combinedPart)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: selectedPartIndex)
+    }
+
+    private var isDraggingTowardTarget: Bool {
+        dragIndex != nil && dragOffset.width > 48 && abs(dragOffset.height) < 84
+    }
+
+    private func partChip(_ part: FormulaPart, index: Int, root: Glyph) -> some View {
+        let isDragging = dragIndex == index
+        let isSelected = selectedPartIndex == index
+        return Text(part.hanzi)
+            .font(.system(size: 32, weight: .light, design: .serif))
+            .foregroundStyle(isSelected || isDragging ? theme.cinnabar : theme.ink)
+            .frame(width: 56, height: 56)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? theme.cinnabar : theme.hairline, lineWidth: isSelected ? 1 : 0.5)
+            )
+            .scaleEffect(isDragging ? 1.08 : 1)
+            .offset(isDragging ? dragOffset : .zero)
+            .zIndex(isDragging ? 2 : 0)
+            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .onTapGesture {
+                select(index)
+            }
+            .gesture(
+                DragGesture(minimumDistance: 6, coordinateSpace: .named("sandbox"))
+                    .onChanged { value in
+                        dragIndex = index
+                        dragOffset = value.translation
+                    }
+                    .onEnded { value in
+                        let landed = (value.translation.width > 48 && abs(value.translation.height) < 84)
+                            || value.translation.width > 90
+                        dragIndex = nil
+                        dragOffset = .zero
+                        if landed {
+                            combine(part, index: index)
+                        } else {
+                            select(index)
+                        }
+                    }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(part.hanzi), \(part.meaning)")
+            .accessibilityHint("Drag onto the target, or tap to select")
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction {
+                select(index)
+            }
+    }
+
+    private func targetChip(_ root: Glyph) -> some View {
+        let isCombined = combinedPart != nil
+        let isHighlighted = isCombined || isDraggingTowardTarget || selectedPartIndex != nil
+        return Button {
+            let index = selectedPartIndex ?? (root.formula.isEmpty ? nil : 0)
+            guard let index, root.formula.indices.contains(index) else { return }
+            combine(root.formula[index], index: index)
+        } label: {
+            ZStack {
+                inkSpread
+                Text(root.hanzi)
+                    .font(.system(size: 32, weight: .light, design: .serif))
+                    .foregroundStyle(isCombined ? theme.cinnabar : theme.ink)
+            }
+            .frame(width: 56, height: 56)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(theme.cinnabar.opacity(isHighlighted ? 1 : 0.55), lineWidth: isCombined ? 1.6 : 1)
+            )
+            .scaleEffect(isCombined || isDraggingTowardTarget ? 1.06 : 1)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel("\(root.hanzi), \(root.meaning) — target")
+        .accessibilityHint("Combine the selected radical chip")
+    }
+
+    /// 墨晕扩散：朱砂 + 淡墨两团由小放大并淡出。
+    @ViewBuilder
+    private var inkSpread: some View {
+        if inkProgress > 0 && inkProgress < 1.001 {
+            ZStack {
+                Circle()
+                    .fill(theme.cinnabar.opacity(0.42 * (1 - inkProgress)))
+                    .frame(width: 44, height: 44)
+                    .scaleEffect(0.5 + inkProgress * 1.9)
+                    .blur(radius: 2 + inkProgress * 6)
+                Circle()
+                    .fill(theme.ink.opacity(0.22 * (1 - inkProgress)))
+                    .frame(width: 30, height: 30)
+                    .scaleEffect(0.6 + inkProgress * 1.4)
+                    .blur(radius: 1 + inkProgress * 4)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func combinedBanner(_ part: FormulaPart, root: Glyph) -> some View {
+        HStack(spacing: 10) {
+            Label("Combined · \(part.hanzi) → \(root.hanzi)", systemImage: "checkmark.seal.fill")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(theme.cinnabar)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            Button {
+                resetCombine()
+            } label: {
+                Text("Reset")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.celadon)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 4)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityLabel("Reset combination")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(theme.cinnabar.opacity(0.08), in: Capsule())
+        .overlay(Capsule().stroke(theme.cinnabar.opacity(0.3), lineWidth: 0.5))
+    }
+
+    private func select(_ index: Int) {
+        selectedPartIndex = selectedPartIndex == index ? nil : index
+    }
+
+    private func combine(_ part: FormulaPart, index: Int) {
+        selectedPartIndex = index
+        if reduceMotion {
+            combinedPart = part
+            inkProgress = 0
+            return
+        }
+        haptics.ratchet()
+        combinedPart = part
+        inkProgress = 0
+        withAnimation(.easeOut(duration: 0.75)) {
+            inkProgress = 1
+        }
+    }
+
+    private func resetCombine() {
+        if reduceMotion {
+            selectedPartIndex = nil
+            combinedPart = nil
+            inkProgress = 0
+            dragIndex = nil
+            dragOffset = .zero
+        } else {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                selectedPartIndex = nil
+                combinedPart = nil
+                inkProgress = 0
+                dragIndex = nil
+                dragOffset = .zero
+            }
+        }
+    }
+
+    // MARK: - 同族字
+
+    private var familySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("SAME FAMILY")
+                .font(.caption.weight(.semibold))
+                .tracking(1.4)
+                .foregroundStyle(theme.inkSecondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 10) {
+                ForEach(glyphs, id: \.id) { glyph in
+                    Button {
+                        selectRoot(glyph.id)
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(glyph.hanzi)
+                                .font(.system(size: 28, weight: .light, design: .serif))
+                            Text(glyph.meaning)
+                                .font(.caption2)
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                }
+            }
+            if family.isEmpty {
+                Text("No derived characters indexed yet.")
+                    .font(.footnote)
+                    .foregroundStyle(theme.inkSecondary)
+            } else {
+                Text(family.map(\.hanzi).joined(separator: " · "))
+                    .font(.subheadline)
+                    .foregroundStyle(theme.celadon)
+            }
+        }
+    }
+
+    private func selectRoot(_ id: String) {
+        guard id != rootId else { return }
+        rootId = id
+        resetCombine()
     }
 }

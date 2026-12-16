@@ -10,6 +10,7 @@ struct GlyphHomeView: View {
     @Binding var showingPaywall: Bool
     @Environment(\.bnInkTheme) private var theme
     @Environment(StoreManager.self) private var store
+    @State private var showingFinder = false
 
     private let categories: [GlyphCategory] = [.nature, .human, .craft, .philosophy, .seasons]
 
@@ -21,6 +22,7 @@ struct GlyphHomeView: View {
                     .tracking(0.3)
                     .foregroundStyle(theme.inkSecondary)
                 hero
+                findCharacterEntry
                 bento
                 if !store.isUnlocked { unlockBanner }
                 statusLine
@@ -30,6 +32,36 @@ struct GlyphHomeView: View {
             .padding(.bottom, 28)
         }
         .background(theme.background.ignoresSafeArea())
+        .sheet(isPresented: $showingFinder) {
+            FindYourGlyphView(glyphs: glyphs) { glyph in
+                selectedGlyph = glyph
+            }
+            .applyTheme(theme)
+        }
+    }
+
+    private var findCharacterEntry: some View {
+        Button { showingFinder = true } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Find your character")
+                        .font(.headline)
+                        .foregroundStyle(theme.ink)
+                    Text("Three questions · one of 80 characters")
+                        .font(.caption)
+                        .foregroundStyle(theme.inkSecondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "sparkles")
+                    .font(.title3)
+                    .foregroundStyle(theme.cinnabar)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.cinnabar.opacity(0.35), lineWidth: 0.5))
+        }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private var hero: some View {

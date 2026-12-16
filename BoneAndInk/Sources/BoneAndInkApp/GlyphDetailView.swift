@@ -14,6 +14,11 @@ struct GlyphDetailView: View {
     @State private var speech = AVSpeechSynthesizer()
     @State private var audioPlayer: AVAudioPlayer?
     @State private var showArtwork = false
+    // 换幕仪式：墨洗过场（淡入淡出 + 模糊 + 缩放），状态全在本地。
+    @State private var stageOpacity: Double = 1
+    @State private var stageScale: CGFloat = 1
+    @State private var stageBlur: CGFloat = 0
+    @State private var washProgress: CGFloat = 1
 
     private var stages: [GlyphStage] { glyph.stages }
 
@@ -46,8 +51,52 @@ struct GlyphDetailView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .onAppear { ReviewGate.recordGlyphViewed(glyph.id) }
+        .onChange(of: lowerIndex) { _, _ in
+            runStageRitual()
+        }
         .navigationTitle(glyph.hanzi)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 墨洗换幕：旧形随淡出+轻模糊收拢，新形自淡墨中舒展显现，并伴一声轻棘轮。
+    private func runStageRitual() {
+        guard !reduceMotion else { return }
+        haptics.ratchet()
+        withAnimation(.easeIn(duration: 0.14)) {
+            stageOpacity = 0
+            stageScale = 0.94
+            stageBlur = 6
+            washProgress = 0
+        } completion: {
+            withAnimation(.easeOut(duration: 0.45)) {
+                stageOpacity = 1
+                stageScale = 1
+                stageBlur = 0
+                washProgress = 1
+            }
+        }
+    }
+
+    /// 墨晕：朱砂圆心 + 墨色径向晕染，随 washProgress 0→1 扩散并淡出。
+    private var stageWash: some View {
+        ZStack {
+            RadialGradient(
+                colors: [theme.ink.opacity(0.30), theme.cinnabar.opacity(0.16), .clear],
+                center: .center,
+                startRadius: 2,
+                endRadius: 140
+            )
+            .scaleEffect(0.55 + washProgress * 0.9)
+            .opacity(1 - washProgress)
+            Circle()
+                .fill(theme.cinnabar.opacity(0.22))
+                .frame(width: 60, height: 60)
+                .scaleEffect(0.4 + washProgress * 2.2)
+                .blur(radius: 6 + washProgress * 14)
+                .opacity(1 - washProgress)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .allowsHitTesting(false)
     }
 
     private var artworkImage: UIImage? {
@@ -77,6 +126,13 @@ struct GlyphDetailView: View {
             }
             .frame(maxWidth: 290)
             .aspectRatio(1, contentMode: .fit)
+            .opacity(stageOpacity)
+            .scaleEffect(stageScale)
+            .blur(radius: stageBlur)
+
+            stageWash
+                .frame(maxWidth: 290)
+                .aspectRatio(1, contentMode: .fit)
 
             if artworkImage != nil {
                 Button { showArtwork.toggle() } label: {
@@ -128,8 +184,8 @@ struct GlyphDetailView: View {
             Slider(value: Binding(
                 get: { self.position },
                 set: { newValue in
+                    // 棘轮反馈与墨洗换幕统一由 onChange(of: lowerIndex) 触发，避免重复震动。
                     let next = Int(newValue.rounded())
-                    if next != self.lowerIndex && !self.reduceMotion { self.haptics.ratchet() }
                     self.position = Double(next)
                 }
             ), in: 0...Double(max(0, stages.count - 1)), step: 1)
