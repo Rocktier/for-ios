@@ -1,0 +1,17 @@
+[
+  {"id":"ri","hanzi":"日","tier":"free","concept":"a single rising cinnabar-gold sun disc with a tiny ink dot at its center, hovering over layered ink-wash mountain silhouettes and soft pale mist"},
+  {"id":"shui","hanzi":"水","tier":"free","concept":"one dark ink current winding through vast empty paper, pale celadon wash suggesting water, a few white ripples and a tiny cinnabar accent"},
+  {"id":"mu","hanzi":"木","tier":"free","concept":"a single bare ink tree with exposed roots and sparse branches, one tiny cinnabar seal accent, centered with generous empty space"},
+  {"id":"shan","hanzi":"山","tier":"free","concept":"three stacked mountain silhouettes in diluted sumi ink, a soft mist band, a small cinnabar sun rising behind the far ridge"},
+  {"id":"huo","hanzi":"火","tier":"free","concept":"one ink flame rising from dark embers, a warm muted cinnabar glow, sparse ink sparks drifting upward"},
+  {"id":"yue","hanzi":"月","tier":"paid","concept":"a slender pale crescent moon over quiet ink water, soft silver-grey wash, one faint cinnabar reflection"},
+  {"id":"xing","hanzi":"星","tier":"paid","concept":"a few tiny scattered stars in deep ink-black paper, one larger cinnabar-gold star with a soft halo"},
+  {"id":"ren","hanzi":"人","tier":"paid","concept":"a minimal ink silhouette of one walking figure on an empty ridge, vast negative space, faint cinnabar horizon"},
+  {"id":"xin","hanzi":"心","tier":"paid","concept":"a single curling ink line suggesting a heart or still water, three tiny ink dots, warm paper with a cinnabar accent"},
+  {"id":"chun","hanzi":"春","tier":"paid","concept":"a delicate ink plum branch in early bloom, soft celadon mist, a tiny cinnabar seal accent"},
+  {"id":"yu","hanzi":"雨","tier":"paid","concept":"fine diagonal ink rain lines over a pale misty river, one small cinnabar umbrella silhouette"},
+  {"id":"yun","hanzi":"云","tier":"paid","concept":"layered soft ink cloud bands drifting across empty paper, a faint cinnabar sun behind them"},
+  {"id":"xi","hanzi":"喜","tier":"paid","concept":"a small ink drum and a few scattered petals in warm light, quiet celebratory mood, tiny cinnabar accent"},
+  {"id":"zhi","hanzi":"智","tier":"paid","concept":"a still ink pool reflecting a clear sun disc, sparse reeds, calm contemplative paper, one cinnabar dot"},
+  {"id":"xue","hanzi":"雪","tier":"paid","concept":"a single window frame looking onto distant snow-covered ink ridges, pale grey wash, vast quiet paper"}
+]
