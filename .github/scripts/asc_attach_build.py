@@ -68,10 +68,15 @@ def make_token(key_id: str, issuer_id: str, key_path: str) -> str:
 
 
 class ASC:
-    def __init__(self, token: str):
-        self.token = token
+    def __init__(self, key_id: str, issuer_id: str, key_path: str):
+        self.key_id = key_id
+        self.issuer_id = issuer_id
+        self.key_path = key_path
+        self.token = make_token(key_id, issuer_id, key_path)
 
     def request(self, method: str, path: str, payload=None):
+        # Refresh the JWT each call; ASC processing can outlast the 15-minute token.
+        self.token = make_token(self.key_id, self.issuer_id, self.key_path)
         data = json.dumps(payload).encode() if payload is not None else None
         req = urllib.request.Request(
             API + path, data=data, method=method,
@@ -94,7 +99,7 @@ def main() -> int:
     group_id = os.environ.get("ASC_GROUP_ID", "").strip()
     key_path = os.environ.get("ASC_KEY_PATH") or os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
     timeout = int(os.environ.get("ASC_POLL_TIMEOUT", "1800"))
-    api = ASC(make_token(key_id, issuer_id, key_path))
+    api = ASC(key_id, issuer_id, key_path)
 
     deadline = time.time() + timeout
     build_id = None
