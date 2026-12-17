@@ -11,6 +11,10 @@ struct BoneAndInkApp: App {
     @State private var store = StoreManager()
     @Environment(\.colorScheme) private var systemScheme
 
+    init() {
+        BoneFontRegistrar.register()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView(glyphs: glyphs, theme: $theme)

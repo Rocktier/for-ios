@@ -41,11 +41,11 @@ struct GlyphPathCanvas: View {
     }
 
     private static func fontSupports(_ name: String, _ text: String) -> Bool {
-        guard let font = UIFont(name: name, size: 16) ?? UIFont(name: name + "-Regular", size: 16) else { return false }
+        guard let font = BoneFontRegistrar.makeFont(name, size: 16) else { return false }
         return text.utf16.withContiguousStorageIfAvailable { buffer in
             guard let base = buffer.baseAddress else { return false }
             var glyphs = [CGGlyph](repeating: 0, count: buffer.count)
-            let ok = CTFontGetGlyphsForCharacters(font as CTFont, base, &glyphs, buffer.count)
+            let ok = CTFontGetGlyphsForCharacters(font, base, &glyphs, buffer.count)
             return ok && !glyphs.contains(0)
         } ?? false
     }
