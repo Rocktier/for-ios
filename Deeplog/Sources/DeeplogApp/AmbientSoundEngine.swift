@@ -27,7 +27,7 @@ final class AmbientSoundEngine {
     /// 60 BPM：一拍 1 秒，buffer 里放两拍，循环即 60 次/分钟。
     nonisolated static let pulseBPM = 60.0
     /// 底噪总增益（主人声压在 0.8 以下，保证是「背景」而不是「主角」）。
-    private static let masterGain = 0.8
+    private static let masterGain: Float = 0.8
 
     private let engine = AVAudioEngine()
     private let noisePlayer = AVAudioPlayerNode()
