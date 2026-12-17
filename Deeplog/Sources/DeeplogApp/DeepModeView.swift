@@ -39,53 +39,55 @@ struct DeepModeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-            Text("DEEP MODE")
-                .font(.caption.weight(.medium))
-                .tracking(3)
-                .foregroundStyle(theme.accent)
-                .padding(.top, 24)
-
-            Spacer(minLength: 30)
-
-            countdownView
-
-            Spacer()
-
-            VStack(spacing: 0) {
-                Button {
-                    feedbackTick += 1
-                    showEndSheet = true
-                } label: {
-                    Text("End early")
-                        .font(.subheadline.weight(.medium))
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Text("DEEP MODE")
+                        .font(.caption.weight(.medium))
+                        .tracking(3)
                         .foregroundStyle(theme.accent)
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .padding(.bottom, 12)
+                        .padding(.top, 24)
 
-                Text("Leaving the app marks this session interrupted")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary.opacity(0.7))
-                    .padding(.bottom, 28)
+                    Spacer(minLength: 30)
+
+                    countdownView
+
+                    Spacer(minLength: 30)
+
+                    VStack(spacing: 0) {
+                        Button {
+                            feedbackTick += 1
+                            showEndSheet = true
+                        } label: {
+                            Text("End early")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(theme.accent)
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .padding(.bottom, 12)
+
+                        Text("Leaving the app marks this session interrupted")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary.opacity(0.7))
+                            .padding(.bottom, 28)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.background)
-        .opacity(appeared ? 1 : 0)
-        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
-        .onAppear {
-            if reduceMotion || AmbientMotion.isUITesting {
-                appeared = true
-            } else {
-                withAnimation(.easeOut(duration: 0.22)) { appeared = true }
+            .background(theme.background)
+            .opacity(appeared ? 1 : 0)
+            .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+            .onAppear {
+                if reduceMotion || AmbientMotion.isUITesting {
+                    appeared = true
+                } else {
+                    withAnimation(.easeOut(duration: 0.22)) { appeared = true }
+                }
             }
-        }
-        .sheet(isPresented: $showEndSheet) {
-            EndSheetView()
-                .applyTheme(theme)
-        }
+            .sheet(isPresented: $showEndSheet) {
+                EndSheetView()
+                    .applyTheme(theme)
+            }
         }
     }
 

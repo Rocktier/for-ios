@@ -111,36 +111,70 @@ struct TimerView: View {
         let project = app.projects.first { $0.id == session.projectId }
         let elapsed = TimerEngine.totalSeconds(of: session, at: app.now)
 
-        VStack(spacing: 0) {
-            // 顶部：返回 + 项目名
-            HStack {
-                Button {
-                    onClose()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+        GeometryReader { proxy in
+            if proxy.size.height >= 760 {
+                // Tall phones: pin the timer ring to the true screen center and
+                // anchor controls to the bottom, instead of letting controls lift the ring.
+                ZStack {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        ringSection(session: session, elapsed: elapsed, isPaused: isPaused)
+                        Spacer(minLength: 0)
+                    }
+                    VStack(spacing: 0) {
+                        topBar(project: project)
+                        Spacer(minLength: 0)
+                        controlsSection(session: session, project: project, isPaused: isPaused)
+                    }
                 }
-                .accessibilityLabel(Text("Back"))
-                Spacer()
-                Text(project?.title ?? "")
-                    .font(.headline.weight(.semibold))
-                Spacer()
-                Color.clear.frame(width: 44, height: 44)
+            } else {
+                VStack(spacing: 0) {
+                    topBar(project: project)
+                    Spacer(minLength: 24)
+                    ringSection(session: session, elapsed: elapsed, isPaused: isPaused)
+                    Spacer(minLength: 16)
+                    controlsSection(session: session, project: project, isPaused: isPaused)
+                }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+        .onAppear {
+            focusText = session.focus ?? ""
+        }
+        .onDisappear {
+            if !focusText.isEmpty {
+                Task { await app.updateFocus(focusText) }
+            }
+        }
+    }
 
-            Spacer(minLength: 24)
+    private func topBar(project: Project?) -> some View {
+        HStack {
+            Button {
+                onClose()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("Back"))
+            Spacer()
+            Text(project?.title ?? "")
+                .font(.headline.weight(.semibold))
+            Spacer()
+            Color.clear.frame(width: 44, height: 44)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+    }
 
-            // 沉浸环：运行段无固定比例，只画轨道；Deep Mode 走 DeepModeView 的倒计时环
+    private func ringSection(session: PracticeSession, elapsed: TimeInterval, isPaused: Bool) -> some View {
+        VStack(spacing: 0) {
             ImmersiveRing(
                 accent: theme.accent,
                 trackOpacity: isPaused ? 0.12 : 0.18,
-                // 自由计时没有比例可看，「时间在走」就只剩数字在跳。给轨道一点低频呼吸，
-                // 是这一页唯一不靠数字表达「还活着」的方式。暂停即停。
                 breathes: !isPaused
             ) {
                 VStack(spacing: 6) {
@@ -148,37 +182,31 @@ struct TimerView: View {
                         .font(.system(size: min(clockSize, 64), weight: .semibold))
                         .monospacedDigit()
                         .contentTransition(.numericText(countsDown: false))
-                        // UI 走查下每秒都有的补间会让「等空闲」一直等到超时。
                         .animation(reduceMotion || AmbientMotion.isUITesting ? nil : .easeOut(duration: 0.2), value: elapsed)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityIdentifier("timer-clock")
-                    // 三元里的两个字面量必须显式标成 LocalizedStringKey：
-                    // 混合了插值的那一支会被推成 String，Text(String) 是原文直出。
                     Text(isPaused
                          ? LocalizedStringKey("paused")
                          : LocalizedStringKey("running · since \(session.startedAt.formatted(date: .omitted, time: .shortened))"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        // 大字号下这行会被环的内径挤成 "since 6:5…"：时间被截掉，
-                        // 而这行的全部信息就是那个时间。宁可折两行也不截断。
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(28)
             }
-            // 转场的「目标」：Home 那颗 240pt 环长成这一颗 280pt 环。
-            // 只标环，不标整页——速度曲线由发起方那一侧的 withAnimation 决定。
             .modifier(SessionRingMatch(namespace: ringNamespace, isSource: false))
 
-            Text("Today \(Format.naturalDuration(hours: app.todayHours())) · Total \(Format.naturalDuration(hours: project.map { app.totalHours(of: $0) } ?? 0))")
+            Text("Today \(Format.naturalDuration(hours: app.todayHours())) · Total \(Format.naturalDuration(hours: app.projects.first { $0.id == session.projectId }.map { app.totalHours(of: $0) } ?? 0))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.top, 36)
+                .padding(.top, 28)
+        }
+    }
 
-            Spacer()
-
-            // Pause / End（暂停 = 中性底 + 强调色文字；结束 = 强调色底）
+    private func controlsSection(session: PracticeSession, project: Project?, isPaused: Bool) -> some View {
+        VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Button {
                     feedbackTick += 1
@@ -205,7 +233,6 @@ struct TimerView: View {
                     Text("End session")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(theme.buttonText)
-                        // 两个按钮并排，一个折成两行就会把这一对拉成一高一低
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -214,18 +241,17 @@ struct TimerView: View {
             }
             .padding(.horizontal, 36)
 
-            // focus 行（开始后自动聚焦一次；提交即落盘）
             TextField("What's today's focus?", text: $focusText)
                 .font(.subheadline)
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 18)
+                .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 14)
                         .fill(theme.foreground.opacity(0.05))
                 )
                 .padding(.horizontal, 36)
-                .padding(.top, 20)
+                .padding(.top, 16)
                 .focused($focusFieldFocused)
                 .submitLabel(.done)
                 .onSubmit {
@@ -239,12 +265,10 @@ struct TimerView: View {
                 }
                 .accessibilityLabel(Text("Session focus"))
 
-            // 环境音景：现场合成的软雨底噪 + 可选 60 BPM 脉冲（默认关）。
             AmbientSoundControl(ambient: AmbientSoundEngine.shared, theme: theme)
                 .padding(.horizontal, 36)
-                .padding(.top, 16)
+                .padding(.top, 12)
 
-            // Deep Mode 入口（R1Q6：只从计时页进）
             Button {
                 showDeepModeSheet = true
             } label: {
@@ -253,17 +277,8 @@ struct TimerView: View {
                     .foregroundStyle(theme.accent)
             }
             .accessibilityIdentifier("deepmode-entry")
-            .padding(.top, 24)
-            .padding(.bottom, 24)
-        }
-        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
-        .onAppear {
-            focusText = session.focus ?? ""
-        }
-        .onDisappear {
-            if !focusText.isEmpty {
-                Task { await app.updateFocus(focusText) }
-            }
+            .padding(.top, 16)
+            .padding(.bottom, 18)
         }
     }
 }
