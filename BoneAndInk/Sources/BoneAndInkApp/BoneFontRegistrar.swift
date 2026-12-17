@@ -4,7 +4,7 @@ import CoreText
 /// Registers bundled ancient-script fonts at runtime so rendering does not depend
 /// on UIAppFonts registration timing.
 enum BoneFontRegistrar {
-    private static var didRegister = false
+    private nonisolated(unsafe) static var didRegister = false
 
     static func register() {
         guard !didRegister else { return }
