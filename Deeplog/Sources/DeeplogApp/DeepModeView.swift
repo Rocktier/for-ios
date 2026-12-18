@@ -74,7 +74,7 @@ struct DeepModeView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-            .background(theme.background)
+            .background(deepModeBackdrop)
             .opacity(appeared ? 1 : 0)
             .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
             .onAppear {
@@ -94,7 +94,7 @@ struct DeepModeView: View {
     /// 倒计时态：进度环（elapsed/planned）+ 剩余时间 + focus 行。
     private var countdownView: some View {
         VStack(spacing: 0) {
-            ImmersiveRing(accent: theme.accent, progress: progress) {
+            ImmersiveRing(accent: theme.accent, progress: progress, thermalProgress: progress) {
                 VStack(spacing: 8) {
                     Text(Format.countdown(remaining))
                         .font(.system(size: min(countdownSize, 72), weight: .semibold))
@@ -136,6 +136,18 @@ struct DeepModeView: View {
 
     private var projectTitle: String {
         app.projects.first { $0.id == session.projectId }?.title ?? ""
+    }
+
+    /// 时长色温背板：随专注进度从 Golden Hour 暖金平滑过渡到 Blue Hour 深蓝。
+    /// 只用既有主题 token（无紫/霓虹）；Reduce Motion 下不挂过渡动画，静态跟随进度。
+    private var deepModeBackdrop: some View {
+        let progress = min(1, max(0, progress))
+        return ZStack {
+            Theme.midnight.background
+            Theme.desertTitanium.background.opacity(1 - progress)
+        }
+        .ignoresSafeArea()
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: progress)
     }
 }
 

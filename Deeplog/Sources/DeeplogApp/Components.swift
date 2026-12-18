@@ -5,15 +5,20 @@ import DeeplogUI
 
 // MARK: - 沉浸环（倒计时 / 自由计时共用）
 
-/// 60 段机械刻度路径。独立函数：整段塞进 Canvas 闭包会拖垮类型检查。
-private func ticksPath(in size: CGSize, lineWidth: CGFloat) -> Path {
+/// 放射刻度路径：count 枚刻度从 `inner` 半径画到 `outer` 半径。
+/// 独立函数：整段塞进 Canvas 闭包会拖垮类型检查。
+private func radialTicksPath(
+    in size: CGSize,
+    count: Int,
+    inner: CGFloat,
+    outer: CGFloat,
+    phase: Double = 0
+) -> Path {
     let center = CGPoint(x: size.width / 2, y: size.height / 2)
-    let outer = min(size.width, size.height) / 2 - lineWidth / 2 - 3
-    let inner = outer - 4
     var path = Path()
-    guard inner > 0 else { return path }
-    for i in 0..<60 {
-        let angle = Double(i) / 60 * 2 * .pi - .pi / 2
+    guard count > 0, inner > 0, outer > inner else { return path }
+    for i in 0..<count {
+        let angle = Double(i) / Double(count) * 2 * .pi - .pi / 2 + phase
         let dx = cos(angle)
         let dy = sin(angle)
         path.move(to: CGPoint(x: center.x + dx * inner, y: center.y + dy * inner))
@@ -27,6 +32,11 @@ private func ticksPath(in size: CGSize, lineWidth: CGFloat) -> Path {
 /// 直径跟 Dynamic Type 缩放，但**封顶**：字号放大到 AX 档时，环继续等比放大
 /// 只会把下面的按钮顶出屏幕——那不是无障碍，那是另一个问题。
 /// 环里的数字交给调用方，各自用 `@ScaledMetric` 控制并配 `minimumScaleFactor`。
+///
+/// 2026-12-18 动效规范：双层放射状精密刻度盘（外圈 60 枚 0.5pt 主刻度 +
+/// 内圈 120 枚细刻度）+ 发光进度端头亮点；Deep Mode 传 `thermalProgress` 时，
+/// 背板径向光晕随专注进度由暖金（Golden Hour）平滑过到静谧深蓝（Blue Hour）。
+/// 连续动效全部受 Reduce Motion 守卫；`content`（时钟数字）永不挂动画。
 struct ImmersiveRing<Content: View>: View {
     let accent: Color
     let trackOpacity: Double
@@ -34,6 +44,8 @@ struct ImmersiveRing<Content: View>: View {
     let progress: Double?
     /// 自由计时轨道的低频呼吸（Card 4）：只有「无目标 + 正在跑」时才开。
     let breathes: Bool
+    /// Deep Mode 时长色温：0 = Golden Hour 暖金，1 = Blue Hour 深蓝；nil = 无色温背板。
+    let thermalProgress: Double?
     let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -45,73 +57,144 @@ struct ImmersiveRing<Content: View>: View {
         trackOpacity: Double = 0.18,
         progress: Double? = nil,
         breathes: Bool = false,
+        thermalProgress: Double? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.accent = accent
         self.trackOpacity = trackOpacity
         self.progress = progress
         self.breathes = breathes
+        self.thermalProgress = thermalProgress
         self.content = content()
     }
 
     private var diameter: CGFloat { min(scaledSize, 340) }
     private var lineWidth: CGFloat { 12 }
+    /// 环描边向内收 12pt，给外圈 60 枚主刻度让出独立轨道。
+    private var ringInset: CGFloat { 12 }
+    private var ringDiameter: CGFloat { diameter - ringInset * 2 }
 
     var body: some View {
         ZStack {
-            Circle()
-                .stroke(accent.opacity(trackOpacity), lineWidth: lineWidth)
-                // 呼吸只动轨道：半径 ±1.4%、不透明度 0.82…1。数字和文案一动不动——
-                // 该让人觉得「时间在走」，不是「界面在抖」。
-                .scaleEffect(breathing ? 1 : 0.986)
-                .opacity(breathing ? 1 : 0.82)
-                .onAppear { syncBreathing() }
-                .onChange(of: breathes) { syncBreathing() }
-                .onChange(of: reduceMotion) { syncBreathing() }
-            if let progress {
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut, value: progress)
+            if let thermalProgress {
+                thermalBackdrop(progress: thermalProgress)
             }
+            ZStack {
+                Circle()
+                    .stroke(accent.opacity(trackOpacity), lineWidth: lineWidth)
+                    // 呼吸只动轨道：半径 ±1.4%、不透明度 0.82…1。数字和文案一动不动——
+                    // 该让人觉得「时间在走」，不是「界面在抖」。
+                    .scaleEffect(breathing ? 1 : 0.986)
+                    .opacity(breathing ? 1 : 0.82)
+                    .onAppear { syncBreathing() }
+                    .onChange(of: breathes) { syncBreathing() }
+                    .onChange(of: reduceMotion) { syncBreathing() }
+                if let progress {
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: progress)
+                }
+            }
+            .frame(width: ringDiameter, height: ringDiameter)
             content
         }
         .frame(width: diameter, height: diameter)
-        // 60 枚机械刻度：极淡、静态，给大环一点「表盘」的走时质感。
         .overlay {
-            Canvas { context, size in
-                context.stroke(
-                    ticksPath(in: size, lineWidth: lineWidth),
-                    with: .color(accent.opacity(0.10)),
-                    lineWidth: 1
+            dialTicks
+        }
+        // 发光进度端头：3pt 实心核 + 10pt 0.25 光晕 + 柔和径向扩散。
+        .overlay {
+            progressEndpoint
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// 双层放射刻度盘：外圈 60 枚 0.5pt 主刻度，内圈 120 枚 0.5pt 细刻度（与主刻度错半格）。
+    private var dialTicks: some View {
+        Canvas { context, size in
+            let radius = min(size.width, size.height) / 2
+            let major = radialTicksPath(
+                in: size,
+                count: 60,
+                inner: radius - 5.5,
+                outer: radius - 0.5
+            )
+            context.stroke(major, with: .color(accent.opacity(0.30)), lineWidth: 0.5)
+            let minor = radialTicksPath(
+                in: size,
+                count: 120,
+                inner: radius - 24,
+                outer: radius - 20,
+                phase: .pi / 120
+            )
+            context.stroke(minor, with: .color(accent.opacity(0.12)), lineWidth: 0.5)
+        }
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private var progressEndpoint: some View {
+        if let progress, progress > 0 {
+            GeometryReader { geo in
+                let radius = min(geo.size.width, geo.size.height) / 2 - ringInset
+                let angle = progress * 2 * .pi - .pi / 2
+                let point = CGPoint(
+                    x: geo.size.width / 2 + cos(angle) * radius,
+                    y: geo.size.height / 2 + sin(angle) * radius
                 )
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(
+                            colors: [accent.opacity(0.24), accent.opacity(0)],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 14
+                        ))
+                        .frame(width: 28, height: 28)
+                    Circle()
+                        .fill(accent.opacity(0.25))
+                        .frame(width: 10, height: 10)
+                    Circle()
+                        .fill(accent)
+                        .frame(width: 3, height: 3)
+                }
+                .position(point)
             }
             .allowsHitTesting(false)
         }
-        // 进度末端微光：10% 强调色径向衰减，随弧长移动。
-        .overlay {
-            if let progress, progress > 0 {
-                GeometryReader { geo in
-                    let radius = min(geo.size.width, geo.size.height) / 2 - lineWidth / 2
-                    let angle = progress * 2 * .pi - .pi / 2
-                    Circle()
-                        .fill(RadialGradient(
-                            colors: [accent.opacity(0.10), accent.opacity(0)],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: lineWidth * 2
-                        ))
-                        .frame(width: lineWidth * 4, height: lineWidth * 4)
-                        .position(
-                            x: geo.size.width / 2 + cos(angle) * radius,
-                            y: geo.size.height / 2 + sin(angle) * radius
-                        )
-                }
-                .allowsHitTesting(false)
-            }
+    }
+
+    /// Deep Mode 时长色温背板：只用既有主题 token（Golden Hour / Blue Hour），
+    /// 以两层径向光晕交叉淡入完成温度过渡，不引入紫/霓虹。
+    @ViewBuilder
+    private func thermalBackdrop(progress: Double) -> some View {
+        let clamped = min(1, max(0, progress))
+        let warm = Theme.desertTitanium
+        let cool = Theme.midnight
+        ZStack {
+            Circle()
+                .fill(RadialGradient(
+                    colors: [warm.accent.opacity(0.18), .clear],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: diameter * 0.56
+                ))
+                .opacity(1 - clamped)
+            Circle()
+                .fill(RadialGradient(
+                    colors: [cool.accent.opacity(0.20), .clear],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: diameter * 0.56
+                ))
+                .opacity(clamped)
         }
-        .accessibilityElement(children: .contain)
+        .frame(width: diameter, height: diameter)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: clamped)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// 呼吸的启停。
@@ -345,139 +428,6 @@ struct DistributionBar: View {
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 34, alignment: .trailing)
                 }
-            }
-        }
-    }
-}
-
-// MARK: - 周趋势柱（Swift Charts）
-
-import Charts
-
-struct WeekTrendChart: View {
-    let daily: [(label: String, hours: Double)]
-    let accent: Color
-    @State private var selectedLabel: String?
-
-    var body: some View {
-        Chart(daily.indices, id: \.self) { i in
-            BarMark(
-                x: .value("Day", daily[i].label),
-                y: .value("Hours", daily[i].hours)
-            )
-            .foregroundStyle(accent.opacity(0.85))
-            .cornerRadius(4)
-        }
-        .chartXAxis {
-            AxisMarks { _ in
-                AxisValueLabel()
-                    .font(.caption2)
-            }
-        }
-        .frame(height: 120)
-        .chartOverlay { proxy in
-            GeometryReader { geo in
-                Rectangle().fill(.clear).contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                let frame = geo[proxy.plotAreaFrame]
-                                let x = value.location.x - frame.origin.x
-                                guard x >= 0, x <= frame.width,
-                                      let label: String = proxy.value(atX: x, as: String.self)
-                                else { return }
-                                if selectedLabel != label { Haptics.selectionTick() }
-                                selectedLabel = label
-                            }
-                            .onEnded { _ in selectedLabel = nil }
-                    )
-            }
-        }
-        .overlay(alignment: .topLeading) {
-            if let label = selectedLabel,
-               let row = daily.first(where: { $0.label == label }) {
-                Text("\(row.label) · \(String(format: "%.1f h", row.hours))")
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(accent)
-                    .monospacedDigit()
-            }
-        }
-    }
-}
-
-// MARK: - 月度投入柱（近 12 个月，Phase 2 洞察深化）
-
-struct MonthlyTrendChart: View {
-    let monthly: [(label: String, hours: Double)]
-    let accent: Color
-    /// 进场生长（0.45s spring）。UI 测试/ReduceMotion 时直接落位，不做动画。
-    var animated: Bool = false
-
-    @State private var grown = false
-    @State private var selectedLabel: String?
-
-    private var top: Double {
-        max(1, (monthly.map(\.hours).max() ?? 0) * 1.1)
-    }
-
-    var body: some View {
-        Chart(monthly.indices, id: \.self) { i in
-            BarMark(
-                x: .value("Month", monthly[i].label),
-                y: .value("Hours", grown ? monthly[i].hours : 0)
-            )
-            .foregroundStyle(accent.opacity(0.85))
-            .cornerRadius(3)
-        }
-        // 固定 Y 轴：让柱子从 0 长上去，而不是整张图先按 0 重排再跳一次刻度。
-        .chartYScale(domain: 0...top)
-        .chartXAxis {
-            AxisMarks { _ in
-                AxisValueLabel()
-                    .font(.caption2)
-            }
-        }
-        .chartYAxis {
-            AxisMarks { _ in
-                AxisGridLine()
-                AxisValueLabel()
-                    .font(.caption2)
-            }
-        }
-        .frame(height: 130)
-        .chartOverlay { proxy in
-            GeometryReader { geo in
-                Rectangle().fill(.clear).contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                let frame = geo[proxy.plotAreaFrame]
-                                let x = value.location.x - frame.origin.x
-                                guard x >= 0, x <= frame.width,
-                                      let label: String = proxy.value(atX: x, as: String.self)
-                                else { return }
-                                if selectedLabel != label { Haptics.selectionTick() }
-                                selectedLabel = label
-                            }
-                            .onEnded { _ in selectedLabel = nil }
-                    )
-            }
-        }
-        .overlay(alignment: .topLeading) {
-            if let label = selectedLabel,
-               let row = monthly.first(where: { $0.label == label }) {
-                Text("\(row.label) · \(String(format: "%.1f h", row.hours))")
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(accent)
-                    .monospacedDigit()
-            }
-        }
-        .onAppear {
-            guard !grown else { return }
-            if animated {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { grown = true }
-            } else {
-                grown = true
             }
         }
     }

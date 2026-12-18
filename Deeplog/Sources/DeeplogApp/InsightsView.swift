@@ -2,7 +2,6 @@ import DeeplogCore
 import DeeplogData
 import SwiftUI
 import DeeplogUI
-import Charts
 
 /// Insights（R1Q10）：总时长+活跃天数 → 热力图 → 本周趋势 → 项目分布。
 struct InsightsView: View {
@@ -442,5 +441,307 @@ struct InsightsView: View {
             Spacer()
             trailing()
         }
+    }
+}
+
+// MARK: - 丝线包络趋势图（Canvas）
+
+/// 丝线包络趋势图：1 条主曲线（opacity 0.85）+ 10 条 0.5pt 半透明平行丝线包络
+/// （上下各 5 条，不透明度 0.28 → 0.06 递减，6s 低频正弦轻呼吸）+ 发光锚点
+/// （3pt 实心核 + 10pt 0.25 光晕）+ Scrubbing 时的发光准星与垂直细线。
+/// 主读数保持 monospacedDigit；Reduce Motion 冻结呼吸动画，但保留 Scrubbing。
+struct SilkTrendChart: View {
+    let points: [(label: String, hours: Double)]
+    let accent: Color
+    /// 0.45s 生长入场（easeOut，无 spring 过冲）。Reduce Motion / UI 走查直接落位。
+    var animated: Bool = false
+    var height: CGFloat = 130
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appearedAt: Date?
+    @State private var selectedIndex: Int?
+
+    private static let envelopeLevels = 5
+    private static let envelopeStep: CGFloat = 5.5
+    private static let breathPeriod: Double = 6.0
+    private static let growDuration: Double = 0.55
+    private static let plotLeft: CGFloat = 28
+    private static let plotRight: CGFloat = 8
+    private static let plotTop: CGFloat = 8
+    private static let plotBottom: CGFloat = 22
+
+    /// 连续呼吸守卫：Reduce Motion / UI 走查时冻结为静态帧。
+    private var breathes: Bool {
+        !reduceMotion && !AmbientMotion.isUITesting && points.count > 1
+    }
+
+    private var topValue: Double {
+        let maxHours = points.map(\.hours).max() ?? 0
+        return max(1, maxHours * 1.12)
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !breathes)) { timeline in
+                Canvas { context, size in
+                    draw(in: &context, size: size, date: timeline.date)
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        select(at: value.location, in: geo.size)
+                    }
+                    .onEnded { _ in
+                        selectedIndex = nil
+                    }
+            )
+        }
+        .frame(height: height)
+        .overlay(alignment: .topLeading) {
+            if let index = selectedIndex, points.indices.contains(index) {
+                let row = points[index]
+                Text("\(row.label) · \(String(format: "%.1f h", row.hours))")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(accent)
+                    .monospacedDigit()
+            }
+        }
+        .onAppear {
+            guard animated, breathes, appearedAt == nil else { return }
+            appearedAt = Date()
+        }
+        .accessibilityElement(children: .ignore)
+    }
+
+    // MARK: 交互
+
+    private func select(at location: CGPoint, in size: CGSize) {
+        guard !points.isEmpty else { return }
+        let rect = plotRect(in: size)
+        guard rect.width > 0,
+              location.x >= rect.minX - 4,
+              location.x <= rect.maxX + 4
+        else { return }
+        let relative = min(1, max(0, (location.x - rect.minX) / rect.width))
+        let index = min(points.count - 1, Int(relative * CGFloat(points.count)))
+        if selectedIndex != index {
+            Haptics.selectionTick()
+            selectedIndex = index
+        }
+    }
+
+    // MARK: 绘制
+
+    private func draw(in context: inout GraphicsContext, size: CGSize, date: Date) {
+        let rect = plotRect(in: size)
+        drawGuides(in: &context, rect: rect)
+        drawXAxis(in: &context, rect: rect)
+        guard !points.isEmpty else { return }
+
+        let curvePoints = points.enumerated().map { index, point in
+            pointPosition(index: index, value: point.hours, in: rect)
+        }
+        let grow = growFraction(at: date)
+        let time = breathes ? date.timeIntervalSinceReferenceDate : 0
+        let breath = breathes
+            ? 1 + 0.16 * sin(time * 2 * Double.pi / Self.breathPeriod)
+            : 1
+        let spread = CGFloat(breath)
+
+        // 10 条 0.5pt 平行丝线包络：上下各 5 条，不透明度 0.28 → 0.06 递减。
+        for level in 1...Self.envelopeLevels {
+            let baseOpacity = 0.28 - Double(level - 1) * 0.055
+            let offset = Self.envelopeStep * CGFloat(level) * spread
+            for sign in [-CGFloat(1), CGFloat(1)] {
+                let shifted = curvePoints.map { point in
+                    clamp(CGPoint(x: point.x, y: point.y + sign * offset), to: rect)
+                }
+                let path = smoothPath(through: shifted, in: rect).trimmedPath(from: 0, to: grow)
+                context.stroke(
+                    path,
+                    with: .color(accent.opacity(baseOpacity)),
+                    style: StrokeStyle(lineWidth: 0.5, lineCap: .round, lineJoin: .round)
+                )
+            }
+        }
+
+        // 主曲线：柔光底 + opacity 0.85 主线。
+        if curvePoints.count > 1 {
+            let mainPath = smoothPath(through: curvePoints, in: rect).trimmedPath(from: 0, to: grow)
+            context.stroke(
+                mainPath,
+                with: .color(accent.opacity(0.14)),
+                style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
+            )
+            context.stroke(
+                mainPath,
+                with: .color(accent.opacity(0.85)),
+                style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            )
+        }
+
+        // 单个发光锚点：静止时落在曲线末端，Scrubbing 时跟随发光准星。
+        let focusIndex = selectedIndex ?? (curvePoints.count - 1)
+        if curvePoints.indices.contains(focusIndex), grow >= 1 || selectedIndex != nil {
+            let focusPoint = curvePoints[focusIndex]
+            if selectedIndex != nil {
+                drawCrosshair(in: &context, at: focusPoint, rect: rect)
+            }
+            drawAnchor(in: &context, at: focusPoint)
+        }
+    }
+
+    private func drawGuides(in context: inout GraphicsContext, rect: CGRect) {
+        let top = topValue
+        for fraction in [0.0, 0.5, 1.0] where fraction > 0 {
+            let y = rect.maxY - rect.height * CGFloat(fraction)
+            var line = Path()
+            line.move(to: CGPoint(x: rect.minX, y: y))
+            line.addLine(to: CGPoint(x: rect.maxX, y: y))
+            context.stroke(line, with: .color(accent.opacity(0.08)), style: StrokeStyle(lineWidth: 0.5))
+            drawAxisText(
+                String(format: "%.0f", top * fraction),
+                in: &context,
+                at: CGPoint(x: rect.minX - 6, y: y),
+                anchor: .trailing
+            )
+        }
+        drawAxisText("0", in: &context, at: CGPoint(x: rect.minX - 6, y: rect.maxY), anchor: .trailing)
+    }
+
+    /// 精密刻度尺：0.5pt 基线 + 全部槽位边界的 0.5pt 短竖线。
+    private func drawXAxis(in context: inout GraphicsContext, rect: CGRect) {
+        let count = points.count
+        guard count > 0 else { return }
+        let step = rect.width / CGFloat(count)
+        var ruler = Path()
+        ruler.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        ruler.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        for i in 0...count {
+            let x = rect.minX + step * CGFloat(i)
+            ruler.move(to: CGPoint(x: x, y: rect.maxY))
+            ruler.addLine(to: CGPoint(x: x, y: rect.maxY + 3))
+        }
+        context.stroke(ruler, with: .color(accent.opacity(0.20)), style: StrokeStyle(lineWidth: 0.5))
+        for (index, point) in points.enumerated() {
+            let x = rect.minX + step * (CGFloat(index) + 0.5)
+            drawAxisText(point.label, in: &context, at: CGPoint(x: x, y: rect.maxY + 5), anchor: .top)
+        }
+    }
+
+    private func drawAxisText(
+        _ string: String,
+        in context: inout GraphicsContext,
+        at point: CGPoint,
+        anchor: UnitPoint
+    ) {
+        var label = context.resolve(
+            Text(verbatim: string).font(.system(size: 9).monospacedDigit())
+        )
+        label.shading = .color(.secondary)
+        context.draw(label, at: point, anchor: anchor)
+    }
+
+    private func drawCrosshair(in context: inout GraphicsContext, at point: CGPoint, rect: CGRect) {
+        var vertical = Path()
+        vertical.move(to: CGPoint(x: point.x, y: rect.minY))
+        vertical.addLine(to: CGPoint(x: point.x, y: rect.maxY))
+        context.stroke(vertical, with: .color(accent.opacity(0.55)), style: StrokeStyle(lineWidth: 0.5))
+        var horizontal = Path()
+        horizontal.move(to: CGPoint(x: rect.minX, y: point.y))
+        horizontal.addLine(to: CGPoint(x: rect.maxX, y: point.y))
+        context.stroke(horizontal, with: .color(accent.opacity(0.25)), style: StrokeStyle(lineWidth: 0.5))
+    }
+
+    /// 发光锚点：3pt 实心核 + 10pt 0.25 光晕 + 柔和径向扩散。
+    private func drawAnchor(in context: inout GraphicsContext, at point: CGPoint) {
+        let glowRect = CGRect(x: point.x - 12, y: point.y - 12, width: 24, height: 24)
+        context.fill(
+            Path(ellipseIn: glowRect),
+            with: .radialGradient(
+                Gradient(colors: [accent.opacity(0.30), accent.opacity(0)]),
+                center: point,
+                startRadius: 0,
+                endRadius: 12
+            )
+        )
+        let haloRect = CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
+        context.fill(Path(ellipseIn: haloRect), with: .color(accent.opacity(0.25)))
+        let coreRect = CGRect(x: point.x - 1.5, y: point.y - 1.5, width: 3, height: 3)
+        context.fill(Path(ellipseIn: coreRect), with: .color(accent))
+    }
+
+    // MARK: 几何
+
+    private func plotRect(in size: CGSize) -> CGRect {
+        let width = max(1, size.width - Self.plotLeft - Self.plotRight)
+        let height = max(1, size.height - Self.plotTop - Self.plotBottom)
+        return CGRect(x: Self.plotLeft, y: Self.plotTop, width: width, height: height)
+    }
+
+    private func pointPosition(index: Int, value: Double, in rect: CGRect) -> CGPoint {
+        let count = max(1, points.count)
+        let step = rect.width / CGFloat(count)
+        let x = rect.minX + step * (CGFloat(index) + 0.5)
+        let ratio = CGFloat(min(1, max(0, value / topValue)))
+        return CGPoint(x: x, y: rect.maxY - rect.height * ratio)
+    }
+
+    private func smoothPath(through points: [CGPoint], in rect: CGRect) -> Path {
+        var path = Path()
+        guard let first = points.first else { return path }
+        path.move(to: first)
+        guard points.count > 1 else { return path }
+        for i in 0..<(points.count - 1) {
+            let p0 = points[max(i - 1, 0)]
+            let p1 = points[i]
+            let p2 = points[i + 1]
+            let p3 = points[min(i + 2, points.count - 1)]
+            let c1 = clamp(CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6), to: rect)
+            let c2 = clamp(CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6), to: rect)
+            path.addCurve(to: p2, control1: c1, control2: c2)
+        }
+        return path
+    }
+
+    private func clamp(_ point: CGPoint, to rect: CGRect) -> CGPoint {
+        CGPoint(
+            x: min(max(point.x, rect.minX), rect.maxX),
+            y: min(max(point.y, rect.minY), rect.maxY)
+        )
+    }
+
+    private func growFraction(at date: Date) -> CGFloat {
+        guard animated, breathes else { return 1 }
+        guard let start = appearedAt else { return 0 }
+        let elapsed = max(0, date.timeIntervalSince(start))
+        let raw = CGFloat(min(1, elapsed / Self.growDuration))
+        return 1 - (1 - raw) * (1 - raw) * (1 - raw)
+    }
+}
+
+/// 本周趋势：Canvas 丝线包络曲线 + 发光准星 Scrubbing。
+struct WeekTrendChart: View {
+    let daily: [(label: String, hours: Double)]
+    let accent: Color
+
+    var body: some View {
+        SilkTrendChart(points: daily, accent: accent, height: 120)
+            .accessibilityLabel(Text("THIS WEEK"))
+    }
+}
+
+/// 近 12 个月趋势：Canvas 丝线包络曲线 + 发光准星 Scrubbing。
+struct MonthlyTrendChart: View {
+    let monthly: [(label: String, hours: Double)]
+    let accent: Color
+    /// 进场生长（0.45s easeOut）。UI 测试 / ReduceMotion 时直接落位，不做动画。
+    var animated: Bool = false
+
+    var body: some View {
+        SilkTrendChart(points: monthly, accent: accent, animated: animated, height: 130)
+            .accessibilityLabel(Text("LAST 12 MONTHS"))
     }
 }
