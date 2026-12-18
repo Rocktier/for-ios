@@ -16,6 +16,16 @@ struct GlyphHomeView: View {
     @State private var frozenHour: Double = 12
 
     private let categories: [GlyphCategory] = [.nature, .human, .craft, .philosophy, .seasons]
+    private let limits = BnInkPlanLimits()
+
+    /// 详情页是付费字的唯一入口：免费档碰到 65 个付费字先弹墙，不留本地暗门。
+    private func openDetail(_ glyph: Glyph) {
+        if limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
+            selectedGlyph = glyph
+        } else {
+            showingPaywall = true
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -38,7 +48,7 @@ struct GlyphHomeView: View {
         .onAppear { frozenHour = Self.hourOfDay(from: Date()) }
         .sheet(isPresented: $showingFinder) {
             FindYourGlyphView(glyphs: glyphs) { glyph in
-                selectedGlyph = glyph
+                openDetail(glyph)
             }
             .applyTheme(theme)
         }

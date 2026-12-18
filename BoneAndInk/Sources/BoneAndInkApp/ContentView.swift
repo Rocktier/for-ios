@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var selectedGlyph: Glyph?
     @State private var showingPaywall = false
     @State private var showingSettings = false
+    @Environment(StoreManager.self) private var store
+    private let limits = BnInkPlanLimits()
 
     private var freeGlyphs: [Glyph] { glyphs.filter(\.free) }
 
@@ -69,7 +71,11 @@ struct ContentView: View {
             let id = url.lastPathComponent
             guard let glyph = glyphs.first(where: { $0.id == id }) else { return }
             tab = .explore
-            selectedGlyph = glyph
+            if limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
+                selectedGlyph = glyph
+            } else {
+                showingPaywall = true
+            }
         }
     }
 }
