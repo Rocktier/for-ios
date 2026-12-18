@@ -171,6 +171,8 @@ struct HomeView: View {
 
                     brandLine
 
+                    YangtzeSunsetCard()
+
                     if let article = viewModel.featuredArticle {
                         featuredCard(article)
                     }
