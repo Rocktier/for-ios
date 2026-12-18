@@ -128,15 +128,26 @@ def main() -> int:
         raise SystemExit(f"timed out waiting for build {build_number} to become VALID")
 
     if group_id:
-        try:
-            api.request("POST", f"/betaGroups/{group_id}/relationships/builds",
-                        {"data": [{"type": "builds", "id": build_id}]})
-            print(f"attached build {build_number} to group {group_id}")
-        except RuntimeError as err:
-            if "already" in str(err).lower() or "409" in str(err) or "422" in str(err):
-                print(f"group attach skipped/already present: {err}")
-            else:
-                raise
+        last_err = None
+        for attempt in range(6):
+            try:
+                api.request("POST", f"/betaGroups/{group_id}/relationships/builds",
+                            {"data": [{"type": "builds", "id": build_id}]})
+                print(f"attached build {build_number} to group {group_id}")
+                last_err = None
+                break
+            except RuntimeError as err:
+                last_err = err
+                msg = str(err).lower()
+                if "already" in msg or "409" in msg or "422" in msg:
+                    print(f"group attach skipped/already present: {err}")
+                    last_err = None
+                    break
+                # ASC can briefly return 404 for a freshly VALID build; retry.
+                print(f"attach retry {attempt + 1}/6: {str(err)[:120]}", flush=True)
+                time.sleep(15)
+        if last_err is not None:
+            raise last_err
     else:
         print("no group id supplied; internal all-builds group picks it up automatically")
     return 0
