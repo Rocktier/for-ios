@@ -16,6 +16,11 @@ on:
       - '.github/workflows/boneandink-ci.yml'
   workflow_dispatch:
 
+# macOS arm64 只有一个重槽：同分支后推的提交直接取代排队中的旧 run，避免旧包占位、新包被挤掉。
+concurrency:
+  group: boneandink-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   core-and-data:
     runs-on: ubuntu-latest
