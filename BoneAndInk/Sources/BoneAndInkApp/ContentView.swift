@@ -6,9 +6,11 @@ import BoneAndInkUI
 struct ContentView: View {
     let glyphs: [Glyph]
     @Binding var theme: BnInkTheme
-    @State private var tab = 0
+    private enum RootTab: Hashable { case explore, radicals }
+    @State private var tab: RootTab = .explore
     @State private var selectedGlyph: Glyph?
     @State private var showingPaywall = false
+    @State private var showingSettings = false
 
     private var freeGlyphs: [Glyph] { glyphs.filter(\.free) }
 
@@ -22,32 +24,41 @@ struct ContentView: View {
                     showingPaywall: $showingPaywall
                 )
                 .navigationDestination(item: $selectedGlyph) { glyph in
-                    GlyphDetailView(glyph: glyph)
+                    GlyphDetailView(glyph: glyph, glyphs: glyphs, theme: $theme)
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showingSettings = true } label: {
+                            Image(systemName: "gearshape")
+                        }
+                        .accessibilityLabel("Settings")
+                    }
+                }
+                .sheet(isPresented: $showingSettings) {
+                    NavigationStack {
+                        SettingsView(glyphs: glyphs, theme: $theme)
+                            .navigationTitle("Settings")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button("Done") { showingSettings = false }
+                                }
+                            }
+                    }
+                    .applyTheme(theme)
                 }
             }
             .tabItem { Label("Explore", systemImage: "book.closed") }
-            .tag(0)
+            .tag(RootTab.explore)
 
             NavigationStack {
                 ComparisonView(glyphs: glyphs, selectedGlyph: $selectedGlyph)
                     .navigationDestination(item: $selectedGlyph) { glyph in
-                        GlyphDetailView(glyph: glyph)
+                        GlyphDetailView(glyph: glyph, glyphs: glyphs, theme: $theme)
                     }
             }
             .tabItem { Label("Radicals", systemImage: "square.stack.3d.up") }
-            .tag(1)
-
-            NavigationStack {
-                ShareCardView(glyphs: glyphs, theme: $theme)
-            }
-            .tabItem { Label("Share", systemImage: "square.and.arrow.up") }
-            .tag(2)
-
-            NavigationStack {
-                SettingsView(theme: $theme, showingPaywall: $showingPaywall)
-            }
-            .tabItem { Label("Settings", systemImage: "gearshape") }
-            .tag(3)
+            .tag(RootTab.radicals)
         }
         .sheet(isPresented: $showingPaywall) {
             PaywallView(glyphs: glyphs)
@@ -57,17 +68,18 @@ struct ContentView: View {
             guard url.scheme == "boneandink", url.host == "glyph" else { return }
             let id = url.lastPathComponent
             guard let glyph = glyphs.first(where: { $0.id == id }) else { return }
-            tab = 0
+            tab = .explore
             selectedGlyph = glyph
         }
     }
 }
 
-/// 轻量设置页：主题预览 + 显眼 Pro 入口（StoreKit 在 Dispatch 4 接入，本阶段不设本地解锁暗门）。
+/// 设置页（Explore 右上角齿轮呼出）：Pro 入口 + 主题切换；解锁状态只来自 StoreKit 交易，无本地暗门。
 private struct SettingsView: View {
+    let glyphs: [Glyph]
     @Binding var theme: BnInkTheme
-    @Binding var showingPaywall: Bool
     @Environment(StoreManager.self) private var store
+    @State private var showingPaywall = false
 
     var body: some View {
         List {
@@ -132,10 +144,14 @@ private struct SettingsView: View {
                 }
             }
         }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView(glyphs: glyphs)
+                .applyTheme(theme)
+        }
     }
 
     private var unlockSubtitle: String {
-        if store.isUnlocked { return "Every era, every share card." }
+        if store.isUnlocked { return "All 80 characters · watermark-free export." }
         if let price = store.product?.displayPrice {
             return "One-time purchase · \(price)"
         }

@@ -14,9 +14,10 @@ struct PaywallView: View {
     @State private var showAll = false
 
     private let benefits = [
-        "80 curated characters at launch",
-        "Radical family maps & every era",
-        "High-resolution, watermark-free cards"
+        "All 80 characters, three eras each",
+        "10 ink-wash visuals on the cultural characters",
+        "Watermark-free 9:16 Pure Ink wallpapers",
+        "Shuowen sources and oracle intent notes, character by character"
     ]
 
     var body: some View {

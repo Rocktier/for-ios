@@ -6,7 +6,8 @@ import BoneAndInkUI
 
 struct GlyphDetailView: View {
     let glyph: Glyph
-    @Environment(\.bnInkTheme) private var theme
+    let glyphs: [Glyph]
+    @Binding var theme: BnInkTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position: Double = 0
     @State private var tilt: CGSize = .zero
@@ -15,11 +16,39 @@ struct GlyphDetailView: View {
     @State private var audioPlayer: AVAudioPlayer?
     @State private var isPlaying = false
     @State private var showArtwork = false
+    @State private var exportMode: ExportMode?
     // 换幕仪式：墨洗过场（淡入淡出 + 模糊 + 缩放），状态全在本地。
     @State private var stageOpacity: Double = 1
     @State private var stageScale: CGFloat = 1
     @State private var stageBlur: CGFloat = 0
     @State private var washProgress: CGFloat = 1
+
+    /// 详情页直达的三种导出物（见 HANDOFF §20：分享是看到某字后的瞬时下游动作）。
+    enum ExportMode: String, Identifiable {
+        case card, wallpaper, tattoo
+        var id: String { rawValue }
+        var shareStyle: ShareCardView.ShareStyle {
+            switch self {
+            case .card: return .card
+            case .wallpaper: return .pureInk
+            case .tattoo: return .tattoo
+            }
+        }
+        var title: String {
+            switch self {
+            case .card: return "Share Card"
+            case .wallpaper: return "Pure Ink Wallpaper"
+            case .tattoo: return "Tattoo Reference"
+            }
+        }
+        var systemImage: String {
+            switch self {
+            case .card: return "square.and.arrow.up"
+            case .wallpaper: return "photo"
+            case .tattoo: return "hand.draw"
+            }
+        }
+    }
 
     private var stages: [GlyphStage] { glyph.stages }
 
@@ -47,11 +76,31 @@ struct GlyphDetailView: View {
                 formula
                 poem
                 tattooNote
+                exportActions
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
         .background(theme.background.ignoresSafeArea())
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { exportMode = .card } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("Share character")
+            }
+        }
+        .sheet(item: $exportMode) { mode in
+            NavigationStack {
+                ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph, initialStyle: mode.shareStyle)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { exportMode = nil }
+                        }
+                    }
+            }
+            .applyTheme(theme)
+        }
         .onAppear { ReviewGate.recordGlyphViewed(glyph.id) }
         .task { @MainActor in
             // 轮询 AVAudioPlayer 播放状态，驱动 Listen 细墨线频谱的起停。
@@ -358,6 +407,38 @@ struct GlyphDetailView: View {
                 .padding(.top, 4)
         }
         .foregroundStyle(theme.ink)
+    }
+
+    /// 底部操作区：看到字形即可直达产物，无需切 Tab 重新选字。
+    private var exportActions: some View {
+        VStack(spacing: 10) {
+            Button { exportMode = .card } label: {
+                Label(ExportMode.card.title, systemImage: ExportMode.card.systemImage)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .foregroundStyle(.white)
+            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+
+            HStack(spacing: 10) {
+                ForEach([ExportMode.wallpaper, .tattoo]) { mode in
+                    Button { exportMode = mode } label: {
+                        Label(mode.title, systemImage: mode.systemImage)
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .foregroundStyle(theme.ink)
+                    .background(theme.card, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.hairline, lineWidth: 0.5))
+                }
+            }
+        }
     }
 
     /// 精密刻度标尺：0.5pt 短竖线 + 朱砂发光锚点（3pt 核 + 10pt 0.25 光晕）。

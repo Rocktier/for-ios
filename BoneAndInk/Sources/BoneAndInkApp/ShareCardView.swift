@@ -3,13 +3,14 @@ import UIKit
 import BoneAndInkCore
 import BoneAndInkUI
 
-/// 屏 4（上半）：宣纸印章诗卡预览。Dispatch 2 只做预览与原生分享文字，
-/// 高清图片导出/3D 视差留待 Phase 3（需 Snapshot 渲染与实体印章资源）。
+/// 导出工作台：宣纸印章诗卡 / 9:16 Pure Ink 壁纸 / 纹身参考图，`ImageRenderer` @3x 出图后走原生分享面板。
+/// 由 `GlyphDetailView` 以 sheet 呼出并带入当前汉字（见 HANDOFF §20）。
 struct ShareCardView: View {
     let glyphs: [Glyph]
     @Binding var theme: BnInkTheme
     @Environment(\.bnInkTheme) private var envTheme
-    private enum ShareStyle: String, CaseIterable, Identifiable {
+    @Environment(StoreManager.self) private var store
+    enum ShareStyle: String, CaseIterable, Identifiable {
         case card
         case pureInk
         case tattoo
@@ -56,13 +57,26 @@ struct ShareCardView: View {
         }
     }
 
-    @State private var glyphId = "ming"
+    @State private var glyphId: String
     @State private var tall = false
-    @State private var style: ShareStyle = .card
+    @State private var style: ShareStyle
     @State private var shareItems: [Any] = []
     @State private var skin: SkinTone = .light
     @State private var tattooEra: GlyphEra = .oracle
     @State private var zoom: CGFloat = 1.0
+
+    /// 由详情页呼出时带入当前字与目标样式；根页调用时沿用默认值。
+    init(
+        glyphs: [Glyph],
+        theme: Binding<BnInkTheme>,
+        initialGlyph: Glyph? = nil,
+        initialStyle: ShareStyle? = nil
+    ) {
+        self.glyphs = glyphs
+        self._theme = theme
+        _glyphId = State(initialValue: initialGlyph?.id ?? "ming")
+        _style = State(initialValue: initialStyle ?? .card)
+    }
 
     private var glyph: Glyph? { glyphs.first { $0.id == glyphId } ?? glyphs.first }
 
@@ -357,24 +371,27 @@ struct ShareCardView: View {
                     .font(.subheadline)
                     .foregroundStyle(envTheme.inkSecondary)
                 Spacer()
-                HStack(spacing: 6) {
-                    Image("BrandMark")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 16, height: 16)
-                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                    Text("BONE & INK")
-                        .font(.system(size: 8, weight: .bold))
-                        .tracking(1.4)
-                        .foregroundStyle(envTheme.inkSecondary)
-                    Spacer()
-                    Text(bnInkSlogan)
-                        .font(.system(size: 7, weight: .medium))
-                        .foregroundStyle(envTheme.inkSecondary)
-                        .lineLimit(1)
+                // Pro 权益之一：9:16 Pure Ink 壁纸无角标导出；免费层保留克制印章署名。
+                if !store.isUnlocked {
+                    HStack(spacing: 6) {
+                        Image("BrandMark")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 16, height: 16)
+                            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                        Text("BONE & INK")
+                            .font(.system(size: 8, weight: .bold))
+                            .tracking(1.4)
+                            .foregroundStyle(envTheme.inkSecondary)
+                        Spacer()
+                        Text(bnInkSlogan)
+                            .font(.system(size: 7, weight: .medium))
+                            .foregroundStyle(envTheme.inkSecondary)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.bottom, 20)
                 }
-                .padding(.horizontal, 22)
-                .padding(.bottom, 20)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

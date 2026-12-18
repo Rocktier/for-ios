@@ -39,8 +39,19 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
             app.buttons["Evolution"].firstMatch.tap()
             sleep(1)
             snap("02-glyph-detail")
-            let back = app.navigationBars.buttons.element(boundBy: 0)
-            if back.exists { back.tap() }
+
+            // 导出直达产物：详情页底部 Share Card 呼出当前字的导出工作台。
+            if wait(app.buttons["Share Card"], timeout: 5) {
+                app.buttons["Share Card"].firstMatch.tap()
+                sleep(1)
+                snap("04-share")
+                let done = app.navigationBars.buttons["Done"]
+                if done.exists { done.tap() }
+            }
+
+            // 详情页导航栏分享键与底部按钮同源，无需再点。
+            app.tabBars.buttons["Explore"].tap()
+            sleep(1)
         }
 
         if wait(app.tabBars.buttons["Radicals"], timeout: 5) {
@@ -49,14 +60,10 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
             snap("03-radicals")
         }
 
-        if wait(app.tabBars.buttons["Share"], timeout: 5) {
-            app.tabBars.buttons["Share"].tap()
-            sleep(1)
-            snap("04-share")
-        }
-
-        if wait(app.tabBars.buttons["Settings"], timeout: 5) {
-            app.tabBars.buttons["Settings"].tap()
+        // Settings 已收进 Explore 右上角齿轮（HANDOFF §20）。
+        app.tabBars.buttons["Explore"].tap()
+        if wait(app.navigationBars.buttons["Settings"], timeout: 5) {
+            app.navigationBars.buttons["Settings"].tap()
             sleep(1)
             snap("05-settings")
 
