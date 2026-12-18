@@ -119,7 +119,7 @@ private struct SettingsView: View {
             Section("About") {
                 Text(bnInkSlogan)
                     .font(.footnote.weight(.medium))
-                Text("Glyph fonts: Oracular (SIL OFL 1.1) · Shuowen Seal (OFL / OGDL) — see Third-Party Notices")
+                Text("Oracle forms follow Li Zongkun, 『甲骨文字编』 (Zhonghua shuju 2012), rendered by the Oracular font (SIL OFL 1.1) · Seal: Kaiyuan Small Seal, re-traced from the 陳昌治本 Shuowen (SIL OFL 1.1) · Modern: LXGW WenKai GB subset (SIL OFL 1.1) — see Third-Party Notices")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

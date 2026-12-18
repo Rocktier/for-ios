@@ -209,37 +209,15 @@ struct ShareCardView: View {
         }
     }
 
-    @ViewBuilder
     private func tattooGlyph(for glyph: Glyph) -> some View {
-        switch tattooEra {
-        case .oracle:
-            GlyphPathCanvas(
-                stage: glyph.stage(for: .oracle),
-                fallback: glyph.hanzi,
-                lineWidth: 2.0,
-                fontName: "Oracular",
-                fontText: glyph.fontText(for: .oracle),
-                preferFont: true
-            )
-        case .seal:
-            GlyphPathCanvas(
-                stage: glyph.stage(for: .seal),
-                fallback: glyph.hanzi,
-                lineWidth: 2.0,
-                fontName: "ShuowenSeal-Regular",
-                fontText: glyph.hanzi,
-                preferFont: true
-            )
-        case .modern:
-            GlyphPathCanvas(
-                stage: nil,
-                fallback: glyph.hanzi,
-                lineWidth: 2.0,
-                fontName: nil,
-                fontText: nil,
-                preferFont: false
-            )
-        }
+        GlyphPathCanvas(
+            stage: glyph.stage(for: tattooEra),
+            fallback: glyph.hanzi,
+            lineWidth: 2.0,
+            fontName: fontName(for: tattooEra),
+            fontText: glyph.fontText(for: tattooEra),
+            preferFont: true
+        )
     }
 
     private var tattooControls: some View {
@@ -300,12 +278,14 @@ struct ShareCardView: View {
 
             Spacer(minLength: 4)
 
-            GlyphPathCanvas(stage: glyph.stage(for: .modern), fallback: glyph.hanzi)
+            GlyphPathCanvas(
+                stage: glyph.stage(for: .modern),
+                fallback: glyph.hanzi,
+                fontName: fontName(for: .modern),
+                fontText: glyph.fontText(for: .modern),
+                preferFont: true
+            )
                 .frame(maxWidth: 160, maxHeight: 160)
-
-            Text(glyph.hanzi)
-                .font(.system(size: 34, weight: .light, design: .serif))
-                .foregroundStyle(envTheme.ink)
 
             Text("\(glyph.pinyin) · \(glyph.meaning)")
                 .font(.caption.weight(.medium))
@@ -436,7 +416,7 @@ struct ShareCardView: View {
                         lineWidth: 1.0,
                         fontName: fontName(for: stage.era),
                         fontText: glyph.fontText(for: stage.era),
-                        preferFont: stage.era == .oracle || stage.era == .seal
+                        preferFont: true
                     )
                     .frame(width: 30, height: 30)
                     Text(eraShort(stage.era))
@@ -454,7 +434,7 @@ struct ShareCardView: View {
         switch era {
         case .oracle: return "Oracular"
         case .seal: return "ShuowenSeal-Regular"
-        default: return nil
+        case .modern: return "BnInkKai"
         }
     }
 

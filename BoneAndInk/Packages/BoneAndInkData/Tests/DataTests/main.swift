@@ -79,6 +79,12 @@ if !catalog.isEmpty {
           catalog.filter { $0.oracleChar == nil }.allSatisfy { $0.fontText(for: .oracle) == $0.traditional })
     check("seal fontText uses simplified", catalog.allSatisfy { $0.fontText(for: .seal) == $0.hanzi })
 
+    // 三档真源合同：甲骨字头只认《说文》正体；现代态必须落在规范简体字上（楷书库按 GB 取形）。
+    check("oracleChar equals 说文 headword", catalog.allSatisfy { $0.oracleChar == nil || $0.oracleChar == $0.shuowen?.headword })
+    checkEqual("oracleChar covers every 正体-differing glyph", catalog.compactMap(\.oracleChar).count, 17)
+    check("modern fontText uses simplified", catalog.allSatisfy { $0.fontText(for: .modern) == $0.hanzi })
+    check("every glyph has three stages", catalog.allSatisfy { g in GlyphEra.allCases.allSatisfy { g.stage(for: $0) != nil } })
+
     // Daily Glyph 是免费层特性：候选集必须是免费 15 字（函数本身对任意候选集通用）。
     check("daily glyph resolves on real catalog", GlyphAggregation.dailyGlyph(in: catalog, on: Date()) != nil)
     let today = GlyphAggregation.dailyGlyph(in: free, on: Date())

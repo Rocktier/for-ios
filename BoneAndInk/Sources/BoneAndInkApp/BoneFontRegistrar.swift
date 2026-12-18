@@ -9,7 +9,7 @@ enum BoneFontRegistrar {
     static func register() {
         guard !didRegister else { return }
         didRegister = true
-        for name in ["Oracular", "ShuowenSeal"] {
+        for name in ["Oracular", "ShuowenSeal", "BnInkKai"] {
             let url = Bundle.main.url(forResource: name, withExtension: "ttf")
                 ?? Bundle.main.url(forResource: name, withExtension: "ttf", subdirectory: "Resources")
             guard let url else { continue }

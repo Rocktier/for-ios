@@ -649,7 +649,8 @@
       "radical": "雲",
       "fanqie": "王分切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "雲"
   },
   {
     "id": "feng",
@@ -717,7 +718,8 @@
       "radical": "風",
       "fanqie": "方戎切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "風"
   },
   {
     "id": "xing",
@@ -1315,7 +1317,8 @@
       "radical": "从",
       "fanqie": "慈用切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "從"
   },
   {
     "id": "zhong",
@@ -1387,7 +1390,8 @@
       "radical": "㐺",
       "fanqie": "之仲切",
       "liushu": "会意"
-    }
+    },
+    "oracleChar": "眾"
   },
   {
     "id": "jian",
@@ -1455,7 +1459,8 @@
       "radical": "見",
       "fanqie": "古甸切",
       "liushu": "会意"
-    }
+    },
+    "oracleChar": "見"
   },
   {
     "id": "yan",
@@ -1980,7 +1985,8 @@
       "radical": "門",
       "fanqie": "莫奔切",
       "liushu": "象形"
-    }
+    },
+    "oracleChar": "門"
   },
   {
     "id": "jia",
@@ -2244,7 +2250,8 @@
       "radical": "車",
       "fanqie": "尺遮切",
       "liushu": "象形"
-    }
+    },
+    "oracleChar": "車"
   },
   {
     "id": "dao",
@@ -2572,7 +2579,8 @@
       "radical": "絲",
       "fanqie": "息茲切",
       "liushu": "会意"
-    }
+    },
+    "oracleChar": "絲"
   },
   {
     "id": "wang-2",
@@ -2769,7 +2777,8 @@
       "radical": "朙",
       "fanqie": "武兵切",
       "liushu": "会意"
-    }
+    },
+    "oracleChar": "朙"
   },
   {
     "id": "hao",
@@ -2980,7 +2989,8 @@
       "radical": "龠",
       "fanqie": "戶戈切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "龢"
   },
   {
     "id": "you",
@@ -3114,7 +3124,8 @@
       "radical": "木",
       "fanqie": "玉角切",
       "liushu": "象形"
-    }
+    },
+    "oracleChar": "樂"
   },
   {
     "id": "meng",
@@ -3182,7 +3193,8 @@
       "radical": "夕",
       "fanqie": "莫忠切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "夢"
   },
   {
     "id": "guang",
@@ -3318,7 +3330,8 @@
       "radical": "艸",
       "fanqie": "昌純切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "萅"
   },
   {
     "id": "qiu",
@@ -3722,7 +3735,8 @@
       "radical": "步",
       "fanqie": "相銳切",
       "liushu": "形声"
-    }
+    },
+    "oracleChar": "歲"
   },
   {
     "id": "zhao",
@@ -3980,7 +3994,8 @@
       "radical": "長",
       "fanqie": "直良切",
       "liushu": "象形"
-    }
+    },
+    "oracleChar": "長"
   },
   {
     "id": "xing-2",
@@ -4290,7 +4305,8 @@
       "radical": "矢",
       "fanqie": "陟离切",
       "liushu": "会意"
-    }
+    },
+    "oracleChar": "知"
   },
   {
     "id": "xi-3",

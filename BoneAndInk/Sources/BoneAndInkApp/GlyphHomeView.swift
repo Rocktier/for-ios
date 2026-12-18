@@ -95,7 +95,7 @@ struct GlyphHomeView: View {
                                 lineWidth: 1.0,
                                 fontName: fontName(for: stage.era),
                                 fontText: glyph.fontText(for: stage.era),
-                                preferFont: stage.era == .oracle || stage.era == .seal
+                                preferFont: true
                             )
                                 .opacity(0.10)
                                 .frame(maxWidth: .infinity)
@@ -183,7 +183,7 @@ struct GlyphHomeView: View {
         switch era {
         case .oracle: return "Oracular"
         case .seal: return "ShuowenSeal-Regular"
-        default: return nil
+        case .modern: return "BnInkKai"
         }
     }
 

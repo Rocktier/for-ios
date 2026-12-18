@@ -4,13 +4,13 @@ import CoreText
 import BoneAndInkCore
 import BoneAndInkUI
 
-/// 把标准化 SVG path 画到米字格方舞台。结构不一致的形变由上层给 pathOverride。
+/// 把字形画到米字格方舞台。三档一律优先字库真字形（甲骨 Oracular / 篆 ShuowenSeal /
+/// 楷 BnInkKai）；手绘 SVG 只在结构插值时出现——形变动画必须拿矢量才能逐帧插。
 struct GlyphPathCanvas: View {
     let stage: GlyphStage?
     var pathOverride: String? = nil
     var fallback: String = ""
     var lineWidth: CGFloat = 1.6
-    /// 甲骨/篆书阶段优先用打包的 Oracular / Shuowen Seal 字体，缺字时回退系统楷体或矢量 path。
     var fontName: String? = nil
     var fontText: String? = nil
     var preferFont: Bool = false
@@ -22,12 +22,16 @@ struct GlyphPathCanvas: View {
             let sy = geo.size.height / box.height
             ZStack {
                 MiGridOverlay()
-                if preferFont, let fontName, let glyphText = fontText ?? Optional(fallback), !glyphText.isEmpty, Self.fontSupports(fontName, glyphText) {
+                if let morphing = pathOverride {
+                    GlyphPathRenderer.build(morphing)
+                        .stroke(Color.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                        .scaleEffect(x: sx, y: sy, anchor: .topLeading)
+                } else if preferFont, let fontName, let glyphText = fontText ?? Optional(fallback), !glyphText.isEmpty, Self.fontSupports(fontName, glyphText) {
                     Text(glyphText)
                         .font(.custom(fontName, size: min(geo.size.width, geo.size.height) * 0.74))
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(.primary)
-                } else if let pathString = pathOverride ?? stage?.svgPath {
+                } else if let pathString = stage?.svgPath {
                     GlyphPathRenderer.build(pathString)
                         .stroke(Color.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                         .scaleEffect(x: sx, y: sy, anchor: .topLeading)

@@ -184,7 +184,7 @@ struct GlyphDetailView: View {
                         fallback: glyph.hanzi,
                         fontName: fontName(for: currentStage?.era),
                         fontText: glyph.fontText(for: currentStage?.era ?? .modern),
-                        preferFont: currentStage?.era == .oracle || currentStage?.era == .seal
+                        preferFont: true
                     )
                 }
             }
@@ -347,7 +347,8 @@ struct GlyphDetailView: View {
         switch era {
         case .oracle: return "Oracular"
         case .seal: return "ShuowenSeal-Regular"
-        default: return nil
+        case .modern: return "BnInkKai"
+        case nil: return nil
         }
     }
 

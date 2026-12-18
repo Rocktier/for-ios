@@ -36,6 +36,8 @@ targets:
         buildPhase: resources
       - path: Resources/ShuowenSeal.ttf
         buildPhase: resources
+      - path: Resources/BnInkKai.ttf
+        buildPhase: resources
       - path: Resources/OFL-1.1.txt
         buildPhase: resources
       - path: Resources/THIRD_PARTY_NOTICES.md
@@ -63,6 +65,7 @@ targets:
         UIAppFonts:
           - Oracular.ttf
           - ShuowenSeal.ttf
+          - BnInkKai.ttf
         CFBundleURLTypes:
           - CFBundleURLName: com.rocktier.boneandink
             CFBundleURLSchemes: [boneandink]
