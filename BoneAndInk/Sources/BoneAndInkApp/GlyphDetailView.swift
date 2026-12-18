@@ -13,6 +13,7 @@ struct GlyphDetailView: View {
     private let haptics = GlyphHaptics()
     @State private var speech = AVSpeechSynthesizer()
     @State private var audioPlayer: AVAudioPlayer?
+    @State private var isPlaying = false
     @State private var showArtwork = false
     // 换幕仪式：墨洗过场（淡入淡出 + 模糊 + 缩放），状态全在本地。
     @State private var stageOpacity: Double = 1
@@ -51,6 +52,14 @@ struct GlyphDetailView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .onAppear { ReviewGate.recordGlyphViewed(glyph.id) }
+        .task { @MainActor in
+            // 轮询 AVAudioPlayer 播放状态，驱动 Listen 细墨线频谱的起停。
+            while !Task.isCancelled {
+                let playing = audioPlayer?.isPlaying ?? false
+                if playing != isPlaying { isPlaying = playing }
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+        }
         .onChange(of: lowerIndex) { _, _ in
             runStageRitual()
         }
@@ -106,6 +115,11 @@ struct GlyphDetailView: View {
 
     private var stageCanvas: some View {
         ZStack(alignment: .topTrailing) {
+            // 背景层：4s 低频同心淡墨呼吸环，仅动背景，主字形与文字保持绝对静止。
+            InkBreathingRings()
+                .frame(maxWidth: 290)
+                .aspectRatio(1, contentMode: .fit)
+
             Group {
                 if showArtwork, let artworkImage {
                     Image(uiImage: artworkImage)
@@ -190,6 +204,7 @@ struct GlyphDetailView: View {
                 }
             ), in: 0...Double(max(0, stages.count - 1)), step: 1)
             .tint(theme.cinnabar)
+            precisionRuler
             if let stage = currentStage {
                 Text(stage.note)
                     .font(.footnote)
@@ -245,6 +260,7 @@ struct GlyphDetailView: View {
             }
             .buttonStyle(PressScaleButtonStyle())
             .foregroundStyle(theme.celadon)
+            ListenSpectrum(isPlaying: isPlaying)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -262,8 +278,10 @@ struct GlyphDetailView: View {
             audioPlayer = player
             player.prepareToPlay()
             player.play()
+            isPlaying = player.isPlaying
             return
         }
+        isPlaying = false
         speech.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: glyph.hanzi)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
@@ -281,5 +299,141 @@ struct GlyphDetailView: View {
                 .padding(.top, 4)
         }
         .foregroundStyle(theme.ink)
+    }
+
+    /// 精密刻度标尺：0.5pt 短竖线 + 朱砂发光锚点（3pt 核 + 10pt 0.25 光晕）。
+    private var precisionRuler: some View {
+        let count = stages.count
+        let fraction: Double = count > 1
+            ? min(max(position / Double(count - 1), 0), 1)
+            : 0
+        return GeometryReader { geo in
+            let inset: CGFloat = 14
+            let track = max(0, geo.size.width - inset * 2)
+            let anchorX = inset + CGFloat(fraction) * track
+            ZStack(alignment: .topLeading) {
+                Canvas { context, size in
+                    let intervals = max(count - 1, 1)
+                    let subSteps = 8
+                    let total = intervals * subSteps
+                    for i in 0...total {
+                        let f = CGFloat(i) / CGFloat(max(total, 1))
+                        let x = inset + f * track
+                        let major = i % subSteps == 0
+                        let tickHeight: CGFloat = major ? 8 : 4
+                        let rect = CGRect(
+                            x: x - 0.25,
+                            y: (size.height - tickHeight) / 2,
+                            width: 0.5,
+                            height: tickHeight
+                        )
+                        context.fill(
+                            Path(rect),
+                            with: .color(theme.inkSecondary.opacity(major ? 0.5 : 0.25))
+                        )
+                    }
+                }
+                Circle()
+                    .fill(theme.cinnabar.opacity(0.25))
+                    .frame(width: 10, height: 10)
+                    .position(x: anchorX, y: geo.size.height / 2)
+                Circle()
+                    .fill(theme.cinnabar)
+                    .frame(width: 3, height: 3)
+                    .position(x: anchorX, y: geo.size.height / 2)
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: lowerIndex)
+        }
+        .frame(height: 14)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - 4s 低频同心淡墨呼吸环（仅装饰背景层，不参与主字形布局）
+
+/// 4s 正弦呼吸（`sin(t · 2π / 4)`），透明度 0.04–0.10，无 spring 过冲；
+/// `accessibilityReduceMotion` 时暂停时间线并冻结在正弦零点静态帧。
+private struct InkBreathingRings: View {
+    @Environment(\.bnInkTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
+            let phase = reduceMotion ? 0.0 : context.date.timeIntervalSinceReferenceDate
+            let breath = sin(phase * 2 * Double.pi / 4.0)
+            let ringOpacity = 0.07 + 0.03 * breath          // 0.04 … 0.10
+            let ringScale = 1.0 + 0.015 * breath
+            Canvas { context, size in
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let base = min(size.width, size.height) / 2
+                let rings: [(factor: CGFloat, lineWidth: CGFloat)] = [
+                    (0.96, 0.5),
+                    (0.80, 0.75),
+                    (0.64, 0.5),
+                ]
+                for ring in rings {
+                    let radius = base * ring.factor * CGFloat(ringScale)
+                    let rect = CGRect(
+                        x: center.x - radius,
+                        y: center.y - radius,
+                        width: radius * 2,
+                        height: radius * 2
+                    )
+                    context.stroke(
+                        Path(ellipseIn: rect),
+                        with: .color(theme.ink.opacity(ringOpacity)),
+                        lineWidth: ring.lineWidth
+                    )
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Listen 细墨线频谱波形（1.5pt 竖线 · 2pt 间距 · 居中 · 左亮右暗）
+
+/// 仅当 `audioPlayer?.isPlaying` 为真时随 4s 正弦轻柔起伏；暂停或 reduceMotion 时为静态波形。
+private struct ListenSpectrum: View {
+    @Environment(\.bnInkTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let isPlaying: Bool
+
+    var body: some View {
+        let active = isPlaying && !reduceMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !active)) { context in
+            let t = active ? context.date.timeIntervalSinceReferenceDate : 0.0
+            Canvas { context, size in
+                let lineWidth: CGFloat = 1.5
+                let spacing: CGFloat = 2.0
+                let pitch = lineWidth + spacing
+                let count = max(1, Int((size.width + spacing) / pitch))
+                let totalWidth = CGFloat(count) * pitch - spacing
+                let startX = (size.width - totalWidth) / 2
+                let midY = size.height / 2
+                let swing = sin(t * 2 * Double.pi / 4.0)
+                for i in 0..<count {
+                    let f = count > 1 ? Double(i) / Double(count - 1) : 0
+                    let shape = 0.35 + 0.65 * abs(sin(Double(i) * 0.55 + 0.4))
+                    // 起止归零：t = 0 时与静态波形完全一致，避免播放/暂停瞬间跳变。
+                    let modulation = swing * sin(Double(i) * 0.22)
+                    let rawHeight = 4.0 + 12.0 * shape + 5.0 * shape * modulation
+                    let height = CGFloat(max(3.0, min(Double(size.height), rawHeight)))
+                    let x = startX + CGFloat(i) * pitch
+                    let rect = CGRect(x: x, y: midY - height / 2, width: lineWidth, height: height)
+                    let lineOpacity = 0.85 - 0.70 * f          // 左亮 → 右暗
+                    context.fill(
+                        Path(roundedRect: rect, cornerRadius: lineWidth / 2),
+                        with: .color(theme.ink.opacity(lineOpacity))
+                    )
+                }
+            }
+        }
+        .frame(maxWidth: 150)
+        .frame(height: 22)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
