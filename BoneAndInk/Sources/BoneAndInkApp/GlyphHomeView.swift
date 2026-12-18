@@ -84,7 +84,7 @@ struct GlyphHomeView: View {
                                 fallback: glyph.hanzi,
                                 lineWidth: 1.0,
                                 fontName: fontName(for: stage.era),
-                                fontText: stage.era == .oracle ? glyph.traditional : glyph.hanzi,
+                                fontText: glyph.fontText(for: stage.era),
                                 preferFont: stage.era == .oracle || stage.era == .seal
                             )
                                 .opacity(0.10)

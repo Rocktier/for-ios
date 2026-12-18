@@ -18,3 +18,7 @@ BoneAndInk/Sources/BoneAndInkApp/Info.plist
 
 # XcodeGen generated widget Info.plist
 BoneAndInk/Sources/BoneAndInkWidget/Info.plist
+
+# Python caches from data-build scripts
+__pycache__/
+*.pyc

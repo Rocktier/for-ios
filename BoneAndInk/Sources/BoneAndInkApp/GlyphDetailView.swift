@@ -43,6 +43,7 @@ struct GlyphDetailView: View {
             VStack(spacing: 20) {
                 stageCanvas
                 timeline
+                shuowenBlock
                 formula
                 poem
                 tattooNote
@@ -133,7 +134,7 @@ struct GlyphDetailView: View {
                         pathOverride: morphPath,
                         fallback: glyph.hanzi,
                         fontName: fontName(for: currentStage?.era),
-                        fontText: currentStage?.era == .oracle ? glyph.traditional : glyph.hanzi,
+                        fontText: glyph.fontText(for: currentStage?.era ?? .modern),
                         preferFont: currentStage?.era == .oracle || currentStage?.era == .seal
                     )
                 }
@@ -147,6 +148,22 @@ struct GlyphDetailView: View {
             stageWash
                 .frame(maxWidth: 290)
                 .aspectRatio(1, contentMode: .fit)
+
+            // 甲骨阶段附一句白话意象，让字形自身的画意可读；其余时代不显示。
+            if currentStage?.era == .oracle, let intent = glyph.intent, !showArtwork {
+                Text(intent)
+                    .font(.system(size: 11, weight: .medium, design: .serif))
+                    .italic()
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(theme.inkSecondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(theme.background.opacity(0.8), in: Capsule())
+                    .frame(maxWidth: 250, alignment: .center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 12)
+                    .allowsHitTesting(false)
+            }
 
             if artworkImage != nil {
                 Button { showArtwork.toggle() } label: {
@@ -213,6 +230,48 @@ struct GlyphDetailView: View {
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: lowerIndex)
             }
         }
+    }
+
+    /// 《说文解字》原文块（shuowen.org，Apache-2.0）；无条目（如 朝）时整块不出现。
+    @ViewBuilder
+    private var shuowenBlock: some View {
+        if let sw = glyph.shuowen {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("說文 · SHUOWEN")
+                        .font(.caption.weight(.semibold))
+                        .tracking(1.4)
+                        .foregroundStyle(theme.inkSecondary)
+                    Spacer(minLength: 4)
+                    Text(sw.headword)
+                        .font(.system(size: 17, weight: .semibold, design: .serif))
+                        .foregroundStyle(theme.ink)
+                }
+                Text(sw.text)
+                    .font(.system(.body, design: .serif))
+                    .foregroundStyle(theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    sealTag("\(sw.liushu) · \(sw.liushuGloss)", accent: true)
+                    sealTag("部首 \(sw.radical)")
+                    sealTag("反切 \(sw.fanqie)")
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
+        }
+    }
+
+    private func sealTag(_ text: String, accent: Bool = false) -> some View {
+        Text(text)
+            .font(.caption2.weight(accent ? .semibold : .regular))
+            .foregroundStyle(accent ? theme.cinnabar : theme.inkSecondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(accent ? theme.cinnabar.opacity(0.10) : theme.background.opacity(0.55), in: Capsule())
+            .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
     }
 
     private var formula: some View {

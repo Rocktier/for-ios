@@ -204,7 +204,7 @@ struct ShareCardView: View {
                 fallback: glyph.hanzi,
                 lineWidth: 2.0,
                 fontName: "Oracular",
-                fontText: glyph.traditional,
+                fontText: glyph.fontText(for: .oracle),
                 preferFont: true
             )
         case .seal:
@@ -304,6 +304,30 @@ struct ShareCardView: View {
 
             evolutionStrip(for: glyph)
 
+            if let intent = glyph.intent {
+                Text(intent)
+                    .font(.system(size: 10, weight: .medium, design: .serif))
+                    .italic()
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(envTheme.inkSecondary)
+                    .lineLimit(2)
+            }
+
+            if let sw = glyph.shuowen {
+                HStack(alignment: .top, spacing: 6) {
+                    Text(sw.liushu)
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(envTheme.cinnabar, in: Capsule())
+                    Text("《说文》\(sw.text)")
+                        .font(.system(size: 10, design: .serif))
+                        .foregroundStyle(envTheme.inkSecondary)
+                        .lineLimit(2)
+                }
+            }
+
             Spacer(minLength: 4)
         }
         .padding(20)
@@ -394,7 +418,7 @@ struct ShareCardView: View {
                         fallback: glyph.hanzi,
                         lineWidth: 1.0,
                         fontName: fontName(for: stage.era),
-                        fontText: stage.era == .oracle ? glyph.traditional : glyph.hanzi,
+                        fontText: glyph.fontText(for: stage.era),
                         preferFont: stage.era == .oracle || stage.era == .seal
                     )
                     .frame(width: 30, height: 30)

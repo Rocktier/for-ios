@@ -96,6 +96,37 @@ public enum GlyphCategory: String, Codable, Sendable, CaseIterable, Hashable {
     }
 }
 
+// MARK: - 《说文解字》条目（shuowen.org，Apache-2.0；只收原文/部首/反切/六书）
+
+public struct ShuowenEntry: Codable, Sendable, Equatable, Hashable {
+    /// 说文正体字头，如 朙、萅、秊。
+    public var headword: String
+    public var text: String
+    public var radical: String
+    public var fanqie: String
+    /// 六书：象形 / 指事 / 会意 / 形声。
+    public var liushu: String
+
+    public init(headword: String, text: String, radical: String, fanqie: String, liushu: String) {
+        self.headword = headword
+        self.text = text
+        self.radical = radical
+        self.fanqie = fanqie
+        self.liushu = liushu
+    }
+
+    /// 六书的英文读法，海外用户看得懂；未知值原样返回。
+    public var liushuGloss: String {
+        switch liushu {
+        case "象形": return "Pictogram"
+        case "指事": return "Simple ideogram"
+        case "会意": return "Compound ideogram"
+        case "形声": return "Phono-semantic compound"
+        default: return liushu
+        }
+    }
+}
+
 // MARK: - 单字主模型
 
 public struct Glyph: Codable, Sendable, Identifiable, Equatable, Hashable {
@@ -117,6 +148,11 @@ public struct Glyph: Codable, Sendable, Identifiable, Equatable, Hashable {
     public var poemEcho: PoemEcho
     public var tattooNote: String
     public var artwork: GlyphArtwork
+    /// 甲骨字形的白话意象注解（如 "a crescent with a seed of light"）。
+    public var intent: String?
+    public var shuowen: ShuowenEntry?
+    /// 甲骨文渲染用字（Oracular 未收该字繁体时改指可读的异体，如 網→网）。
+    public var oracleChar: String?
 
     public init(
         id: String,
@@ -133,7 +169,10 @@ public struct Glyph: Codable, Sendable, Identifiable, Equatable, Hashable {
         related: [String],
         poemEcho: PoemEcho,
         tattooNote: String,
-        artwork: GlyphArtwork
+        artwork: GlyphArtwork,
+        intent: String? = nil,
+        shuowen: ShuowenEntry? = nil,
+        oracleChar: String? = nil
     ) {
         self.id = id
         self.hanzi = hanzi
@@ -150,6 +189,9 @@ public struct Glyph: Codable, Sendable, Identifiable, Equatable, Hashable {
         self.poemEcho = poemEcho
         self.tattooNote = tattooNote
         self.artwork = artwork
+        self.intent = intent
+        self.shuowen = shuowen
+        self.oracleChar = oracleChar
     }
 
     /// 指定时代的舞台；缺档返回 nil。
@@ -160,5 +202,13 @@ public struct Glyph: Codable, Sendable, Identifiable, Equatable, Hashable {
     /// 该字是否带古形矢量（决定 Glyph/Artwork 胶囊与时间轴渲染路径）。
     public var hasAncientArtwork: Bool {
         stages.contains { $0.svgPath != nil && $0.era != .modern }
+    }
+
+    /// 古形字体渲染用字：甲骨优先 `oracleChar`（源字体未收该繁体时的异体），小篆与今字用简体。
+    public func fontText(for era: GlyphEra) -> String {
+        switch era {
+        case .oracle: return oracleChar ?? (traditional.isEmpty ? hanzi : traditional)
+        case .seal, .modern: return hanzi
+        }
     }
 }

@@ -59,6 +59,26 @@ if !catalog.isEmpty {
     // 简繁对照：繁体不得等于空且允许与简体同形
     check("trad/simp pairs present", catalog.allSatisfy { !$0.traditional.isEmpty })
 
+    // 意象 + 说文合同：甲骨白话注解 80/80；说文 79/80（朝无原文，禁止编造）。
+    check("all oracle intent lines filled", catalog.allSatisfy { !($0.intent ?? "").isEmpty })
+    let shuowenFilled = catalog.compactMap { g -> (Glyph, ShuowenEntry)? in g.shuowen.map { (g, $0) } }
+    checkEqual("shuowen entries filled 79", shuowenFilled.count, 79)
+    check("only 朝 lacks shuowen", Set(catalog.filter { $0.shuowen == nil }.map(\.id)) == ["zhao"])
+    check("shuowen text/radical/fanqie non-empty",
+          shuowenFilled.allSatisfy { !$0.1.text.isEmpty && !$0.1.radical.isEmpty && !$0.1.fanqie.isEmpty })
+    let liushuAllowed: Set<String> = ["象形", "指事", "会意", "形声"]
+    check("liushu within 六书四式", shuowenFilled.allSatisfy { liushuAllowed.contains($0.1.liushu) })
+    check("liushuGloss English label present", shuowenFilled.allSatisfy { !$0.1.liushuGloss.isEmpty })
+    check("shuowen headword is a single 正体", shuowenFilled.allSatisfy { $0.1.headword.count == 1 })
+    // 古字体缺字用 oracleChar 修正，展示用繁体不受污染。
+    let wang = catalog.first { $0.id == "wang-2" }
+    checkEqual("wang-2 oracleChar is 网", wang?.oracleChar, "网")
+    check("oracle fontText follows oracleChar", wang?.fontText(for: .oracle) == "网")
+    check("wang-2 traditional stays 網", wang?.traditional == "網")
+    check("other oracle fontText follows traditional",
+          catalog.filter { $0.oracleChar == nil }.allSatisfy { $0.fontText(for: .oracle) == $0.traditional })
+    check("seal fontText uses simplified", catalog.allSatisfy { $0.fontText(for: .seal) == $0.hanzi })
+
     // Daily Glyph 是免费层特性：候选集必须是免费 15 字（函数本身对任意候选集通用）。
     check("daily glyph resolves on real catalog", GlyphAggregation.dailyGlyph(in: catalog, on: Date()) != nil)
     let today = GlyphAggregation.dailyGlyph(in: free, on: Date())
