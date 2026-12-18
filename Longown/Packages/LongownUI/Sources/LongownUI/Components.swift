@@ -2,6 +2,7 @@ import SwiftUI
 import ImageIO
 
 /// Shared low-saturation card surface. Dark: 6% white; light: 4% black.
+/// Bento 卡片统一加 0.5pt 发丝高光描边（顶部微光渐隐），无重阴影、无布局位移。
 public struct CardSurface<Content: View>: View {
     @Environment(\.theme) private var theme
     private let content: Content
@@ -10,18 +11,43 @@ public struct CardSurface<Content: View>: View {
         self.content = content()
     }
 
+    private var isDark: Bool { theme.appearance == .dark }
+
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         content
             .padding(14)
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(theme.appearance == .dark
-                          ? Color.white.opacity(0.06)
-                          : Color.black.opacity(0.04))
+                shape.fill(
+                    LinearGradient(
+                        colors: isDark
+                            ? [Color.white.opacity(0.068), Color.white.opacity(0.048)]
+                            : [Color.black.opacity(0.036), Color.black.opacity(0.048)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(theme.foreground.opacity(0.08), lineWidth: 1)
+                shape.strokeBorder(
+                    theme.foreground.opacity(isDark ? 0.09 : 0.08),
+                    lineWidth: 0.5
+                )
+            )
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(isDark ? 0.16 : 0.55),
+                            Color.white.opacity(isDark ? 0.04 : 0.12),
+                            Color.clear,
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.5
+                )
+                .allowsHitTesting(false)
             )
     }
 }

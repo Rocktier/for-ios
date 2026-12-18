@@ -3,6 +3,11 @@ import LongownCore
 
 /// Day 1 peak falling toward today's low rate. Pure SwiftUI Path so it renders
 /// inside ImageRenderer for ASO / widget snapshots without Charts overhead.
+///
+/// 视觉语言：主线折旧曲线 + 8–10 条 0.5pt 半透明丝线包络（opacity 0.06–0.28 递减）
+/// + 拖拽时的发光准星（细竖线 + 锚点 + 既有 tooltip）。装饰层做 6s 完整正弦
+/// 微呼吸（无 spring 过冲、无高频闪烁）；Scrubbing、Reduce Motion 或 UI 测试时
+/// 冻结为静态终态，交互保持可用。
 public struct CostDecayChart: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -11,6 +16,14 @@ public struct CostDecayChart: View {
     private let currencyCode: String
     @State private var trim: CGFloat = 0
     @State private var scrubFraction: CGFloat?
+
+    /// 6s 完整正弦周期（规范 4s–8s），低频、无过冲。
+    private static let breathPeriod: Double = 6.0
+    /// 10 条平行丝线：相对主曲线的纵向偏移（占画布高度比例）与透明度，0.28 → 0.06 递减。
+    private static let silkLines: [(offset: CGFloat, opacity: Double)] = [
+        (-0.27, 0.06), (-0.21, 0.09), (-0.15, 0.13), (-0.09, 0.19), (-0.03, 0.26),
+        (0.03, 0.28), (0.09, 0.22), (0.15, 0.15), (0.21, 0.10), (0.27, 0.07),
+    ]
 
     public init(item: OwnedItem, currencyCode: String) {
         self.item = item
@@ -36,10 +49,15 @@ public struct CostDecayChart: View {
         return formatter.string(from: NSNumber(value: dropFraction)) ?? "0%"
     }
 
+    /// 呼吸/连续动效只在非 Scrubbing、非 Reduce Motion、非 UI 测试时运行。
+    private var ambientPaused: Bool {
+        reduceMotion || scrubFraction != nil || !AmbientMotion.allowsAmbientLoop
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let scrubFraction {
-                let day = 1 + (Double(scrubFraction) * Double(scrubFraction)) * Double(max(1, totalDays - 1))
+                let day = day(at: scrubFraction)
                 Text("\(String(localized: "Day")) \(Int(day.rounded())) · \(CurrencyFormat.string(rate(atDay: day), code: currencyCode))/\(String(localized: "day"))")
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(theme.accent)
@@ -47,30 +65,22 @@ public struct CostDecayChart: View {
             }
             GeometryReader { proxy in
                 let size = proxy.size
-                ZStack(alignment: .topLeading) {
-                    baseline(size: size)
-                    areaFill(size: size)
-                    glowStroke(size: size)
-                    thresholdLine(size: size)
-                    curvePath(size: size)
-                        .trim(from: 0, to: trim)
-                        .stroke(
-                            LinearGradient(
-                                colors: [theme.accent.opacity(0.55), theme.accent, theme.accent],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ),
-                            style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)
-                        )
-                    todayDot(size: size)
-                    if let scrubFraction {
-                        Path { path in
-                            let x = scrubFraction * size.width
-                            path.move(to: CGPoint(x: x, y: 0))
-                            path.addLine(to: CGPoint(x: x, y: size.height))
+                let curve = curvePath(size: size)
+                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: ambientPaused)) { timeline in
+                    let breath = breathValue(at: timeline.date)
+                    ZStack(alignment: .topLeading) {
+                        baseline(size: size)
+                        areaFill(curve: curve, size: size)
+                        silkEnvelope(curve: curve, size: size)
+                        glowStroke(curve: curve, breath: breath)
+                        thresholdLine(size: size)
+                        mainCurve(curve: curve)
+                        todayDot(size: size, breath: breath)
+                        if let scrubFraction {
+                            crosshair(size: size, fraction: scrubFraction)
                         }
-                        .stroke(theme.foreground.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     }
+                    .frame(width: size.width, height: size.height)
                 }
                 .contentShape(Rectangle())
                 .gesture(
@@ -98,8 +108,19 @@ public struct CostDecayChart: View {
         .accessibilityIdentifier("detail.costDecay")
     }
 
+    private func breathValue(at date: Date) -> Double {
+        guard !ambientPaused else { return 0.5 }
+        let seconds = date.timeIntervalSinceReferenceDate
+        return 0.5 + 0.5 * sin(seconds * 2 * .pi / Self.breathPeriod)
+    }
+
     private func rate(atDay day: Double) -> Double {
         netCost / max(1, day)
+    }
+
+    /// 平方根时间轴映射：f ∈ [0,1] → 第 1 天至今天。
+    private func day(at fraction: CGFloat) -> Double {
+        1 + (Double(fraction) * Double(fraction)) * Double(max(1, totalDays - 1))
     }
 
     private func y(for rate: Double, height: CGFloat) -> CGFloat {
@@ -146,8 +167,8 @@ public struct CostDecayChart: View {
         .stroke(theme.foreground.opacity(0.10), lineWidth: 1)
     }
 
-    private func areaFill(size: CGSize) -> some View {
-        var area = curvePath(size: size)
+    private func areaFill(curve: Path, size: CGSize) -> some View {
+        var area = curve
         area.addLine(to: CGPoint(x: size.width, y: size.height))
         area.addLine(to: CGPoint(x: 0, y: size.height))
         area.closeSubpath()
@@ -155,26 +176,58 @@ public struct CostDecayChart: View {
             .trim(from: 0, to: trim)
             .fill(
                 LinearGradient(
-                    colors: [theme.accent.opacity(0.22), theme.accent.opacity(0.015)],
+                    colors: [theme.accent.opacity(0.16), theme.accent.opacity(0.012)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
             )
     }
 
-    private func glowStroke(size: CGSize) -> some View {
-        curvePath(size: size)
+    /// 8–10 条 0.5pt 半透明平行丝线包络，围绕主曲线对称铺开并随主曲线 trim 显影。
+    private func silkEnvelope(curve: Path, size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(Self.silkLines.enumerated()), id: \.offset) { _, line in
+                curve
+                    .offsetBy(dx: 0, dy: line.offset * size.height)
+                    .trim(from: 0, to: trim)
+                    .stroke(theme.accent.opacity(line.opacity), lineWidth: 0.5)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .clipped()
+        .allowsHitTesting(false)
+    }
+
+    private func mainCurve(curve: Path) -> some View {
+        curve
             .trim(from: 0, to: trim)
-            .stroke(theme.accent.opacity(0.26), lineWidth: 9)
-            .blur(radius: 8)
+            .stroke(
+                LinearGradient(
+                    colors: [
+                        theme.accent.opacity(0.35),
+                        theme.accent.opacity(0.85),
+                        theme.accent.opacity(0.85),
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                ),
+                style: StrokeStyle(lineWidth: 2.0, lineCap: .round, lineJoin: .round)
+            )
+    }
+
+    private func glowStroke(curve: Path, breath: Double) -> some View {
+        curve
+            .trim(from: 0, to: trim)
+            .stroke(theme.accent.opacity(0.18 + 0.14 * breath), lineWidth: 8)
+            .blur(radius: 7 + 2 * breath)
     }
 
     @ViewBuilder
-    private func todayDot(size: CGSize) -> some View {
+    private func todayDot(size: CGSize, breath: Double) -> some View {
         if trim > 0.98 {
             let endY = y(for: max(todayRate, 0), height: size.height)
             Circle()
-                .fill(theme.accent.opacity(0.22))
+                .fill(theme.accent.opacity(0.16 + 0.12 * breath))
                 .frame(width: 18, height: 18)
                 .blur(radius: 5)
                 .position(x: size.width - 3, y: endY)
@@ -184,6 +237,38 @@ public struct CostDecayChart: View {
                 .overlay(Circle().stroke(theme.background.opacity(0.9), lineWidth: 1.5))
                 .position(x: size.width - 3, y: endY)
         }
+    }
+
+    /// 拖拽准星：发光细竖线 + 沿曲线滑行的锚点（3pt 实心核 + 10pt 0.25 光晕圆）。
+    @ViewBuilder
+    private func crosshair(size: CGSize, fraction: CGFloat) -> some View {
+        let x = fraction * size.width
+        let anchorY = y(for: rate(atDay: day(at: fraction)), height: size.height)
+        ZStack(alignment: .topLeading) {
+            Path { path in
+                path.move(to: CGPoint(x: x, y: 0))
+                path.addLine(to: CGPoint(x: x, y: size.height))
+            }
+            .stroke(theme.accent.opacity(0.30), lineWidth: 2.5)
+            .blur(radius: 2.5)
+
+            Path { path in
+                path.move(to: CGPoint(x: x, y: 0))
+                path.addLine(to: CGPoint(x: x, y: size.height))
+            }
+            .stroke(theme.accent.opacity(0.55), style: StrokeStyle(lineWidth: 0.75, dash: [3, 3]))
+
+            Circle()
+                .fill(theme.accent.opacity(0.25))
+                .frame(width: 10, height: 10)
+                .position(x: x, y: anchorY)
+            Circle()
+                .fill(theme.accent)
+                .frame(width: 3, height: 3)
+                .position(x: x, y: anchorY)
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder
