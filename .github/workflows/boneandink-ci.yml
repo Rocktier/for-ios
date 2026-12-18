@@ -39,22 +39,18 @@ jobs:
         working-directory: BoneAndInk
         run: swift run --package-path Packages/BoneAndInkData DataTests
 
-  ui-build:
+  app-build:
+    # Dispatch 2：XcodeGen 工程接通后，验证 5 屏 SwiftUI 源码可在模拟器 SDK 编译。
+    # UI 包编译作为本 job 的第一步而非独立 job：一个 run 只占一个 macOS 槽，
+    # 连推时 cancel-in-progress 只会让旧 run 整体让位，不会出现新旧同时被取消。
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - name: Build UI package (tokens compile)
         working-directory: BoneAndInk
         run: swift build --package-path Packages/BoneAndInkUI
-
-  app-build:
-    # Dispatch 2：XcodeGen 工程接通后，验证 5 屏 SwiftUI 源码可在模拟器 SDK 编译。
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
 
       - name: Install XcodeGen
         run: brew install xcodegen
