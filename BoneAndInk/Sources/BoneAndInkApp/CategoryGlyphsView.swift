@@ -34,6 +34,7 @@ struct CategoryGlyphsView: View {
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(category.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
     }
 
     private func cell(_ glyph: Glyph) -> some View {

@@ -26,7 +26,8 @@ struct ContentView: View {
                     glyphs: glyphs,
                     dailyGlyph: GlyphAggregation.dailyGlyph(in: freeGlyphs, on: Date()),
                     selectedGlyph: $exploreGlyph,
-                    showingPaywall: $showingPaywall
+                    showingPaywall: $showingPaywall,
+                    showingSettings: $showingSettings
                 )
                 .navigationDestination(item: $exploreGlyph) { glyph in
                     GlyphDetailView(glyph: glyph, glyphs: glyphs, theme: $theme)
@@ -39,14 +40,9 @@ struct ContentView: View {
                         showingPaywall: $showingPaywall
                     )
                 }
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button { showingSettings = true } label: {
-                            Image(systemName: "gearshape")
-                        }
-                        .accessibilityLabel("Settings")
-                    }
-                }
+                // 两个 root tab 都不要导航栏：品牌块自己占住顶部，齿轮跟品牌同一行，
+                // 免得空栏把设置按钮顶到状态栏边上。
+                .toolbar(.hidden, for: .navigationBar)
                 .sheet(isPresented: $showingSettings) {
                     NavigationStack {
                         SettingsView(glyphs: glyphs, theme: $theme)
@@ -66,6 +62,7 @@ struct ContentView: View {
 
             NavigationStack {
                 ComparisonView(glyphs: glyphs, selectedGlyph: $radicalsGlyph)
+                    .toolbar(.hidden, for: .navigationBar)
                     .navigationDestination(item: $radicalsGlyph) { glyph in
                         GlyphDetailView(glyph: glyph, glyphs: glyphs, theme: $theme)
                     }
@@ -127,6 +124,18 @@ private struct SettingsView: View {
                 .listRowBackground(Color.clear)
             }
 
+            Section("About the characters") {
+                settingRow(
+                    "Chinese characters (汉字)",
+                    "The writing system of the Chinese language. One character carries one syllable and one core meaning.")
+                settingRow(
+                    "Where this app starts",
+                    "Oracle bone script — pictures carved on turtle plastron and animal bone around 1200 BCE, the oldest substantial corpus of Chinese writing.")
+                settingRow(
+                    "Three stages per character",
+                    "Oracle bone → the small seal of the Shuowen Jiezi (121 CE) → the standard script (楷书) still written today. The headline character is its simplified form; pinyin gives the reading.")
+            }
+
             Section {
                 NavigationLink("About Bone & Ink") { AboutView() }
             } footer: {
@@ -163,6 +172,15 @@ private struct SettingsView: View {
             PaywallView(glyphs: glyphs)
                 .applyTheme(theme)
         }
+    }
+
+    private func settingRow(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline.weight(.medium))
+            Text(detail).font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 2)
     }
 
     private var unlockSubtitle: String {

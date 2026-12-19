@@ -38,6 +38,14 @@ struct ComparisonView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Radicals")
+                        .font(.system(size: 26, design: .serif))
+                        .foregroundStyle(theme.ink)
+                    Text("The parts inside a Chinese character — and the families they build")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(theme.inkSecondary)
+                }
                 if let root {
                     sandbox(for: root)
                     familySection(root: root)

@@ -32,7 +32,7 @@ struct AboutView: View {
             }
 
             Section("What's inside") {
-                aboutRow("80 characters", "Nature 15 · Human 15 · Home & Craft 15 · Seasons 15 · Philosophy 20")
+                aboutRow("80 Chinese characters (汉字)", "Nature 15 · Human 15 · Home & Craft 15 · Seasons 15 · Philosophy 20")
                 aboutRow("Three stages per character", "Oracle bone → small seal → standard 楷书, each drawn from a real typeface")
                 aboutRow("One-time unlock", "No subscription, no account, no sign-in")
                 aboutRow("Offline by design", "All 80 characters and every font ship inside the app. No analytics, no third-party trackers — the only network call is the App Store purchase.")

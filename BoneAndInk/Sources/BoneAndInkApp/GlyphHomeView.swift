@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import BoneAndInkCore
 import BoneAndInkData
 import BoneAndInkUI
@@ -8,6 +9,7 @@ struct GlyphHomeView: View {
     let dailyGlyph: Glyph?
     @Binding var selectedGlyph: Glyph?
     @Binding var showingPaywall: Bool
+    @Binding var showingSettings: Bool
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(StoreManager.self) private var store
@@ -30,10 +32,7 @@ struct GlyphHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(bnInkSlogan)
-                    .font(.caption.weight(.medium))
-                    .tracking(0.3)
-                    .foregroundStyle(theme.inkSecondary)
+                brandHeader
                 hero
                 findCharacterEntry
                 bento
@@ -54,6 +53,46 @@ struct GlyphHomeView: View {
         }
     }
 
+    /// 品牌块占住 H1 位置：题材（汉字）在这里一次说清，齿轮与品牌同一行，
+    /// 不再贴着状态栏悬在半空。
+    private var brandHeader: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("CHINESE CHARACTERS · 汉字")
+                    .font(.caption2.weight(.semibold))
+                    .tracking(1.6)
+                    .foregroundStyle(theme.cinnabar)
+                HStack(alignment: .center, spacing: 10) {
+                    Image("BrandMark")
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 30, height: 30)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Bone & Ink")
+                            .font(.system(size: 26, design: .serif))
+                            .foregroundStyle(theme.ink)
+                        Text(bnInkSlogan)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(theme.inkSecondary)
+                    }
+                }
+            }
+            Spacer(minLength: 4)
+            Button { showingSettings = true } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(theme.inkSecondary)
+                    .frame(width: 44, height: 44)
+                    .background(theme.card, in: Circle())
+                    .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityLabel("Settings")
+        }
+    }
+
     private var findCharacterEntry: some View {
         Button { showingFinder = true } label: {
             HStack(spacing: 12) {
@@ -61,7 +100,7 @@ struct GlyphHomeView: View {
                     Text("Find your character")
                         .font(.headline)
                         .foregroundStyle(theme.ink)
-                    Text("Three questions · one of 80 characters")
+                    Text("Three questions · one of 80 Chinese characters")
                         .font(.caption)
                         .foregroundStyle(theme.inkSecondary)
                 }
@@ -87,32 +126,9 @@ struct GlyphHomeView: View {
                 } label: {
                     ZStack(alignment: .bottomLeading) {
                         RoundedRectangle(cornerRadius: 20).fill(theme.card)
-                        // 背景层：低饱和水墨远山随昼夜时段做 Golden → Blue Hour 色温迁移。
-                        heroMountains
-
-                        // 用字库自带的四档字形做淡墨底图，不依赖外部插画。
-                        HStack(spacing: 0) {
-                            ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
-                                GlyphPathCanvas(
-                                    stage: stage,
-                                    fallback: glyph.hanzi,
-                                    lineWidth: 1.0,
-                                    fontName: fontName(for: stage.era),
-                                    fontText: glyph.fontText(for: stage.era),
-                                    preferFont: true
-                                )
-                                    .opacity(0.10)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 30)
-                            }
-                        }
-                        .padding(.horizontal, 10)
-
-                        LinearGradient(
-                            colors: [theme.card.opacity(0.05), theme.card.opacity(0.92), theme.card],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
+                        artworkLayer(for: glyph)
+                        daylightTint
+                        legibilityFade
 
                         VStack(alignment: .leading, spacing: 10) {
                             Text("GLYPH OF THE DAY")
@@ -136,7 +152,7 @@ struct GlyphHomeView: View {
                         }
                         .padding(18)
                     }
-                    .frame(minHeight: 230)
+                    .frame(height: 236)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
                 }
@@ -145,15 +161,52 @@ struct GlyphHomeView: View {
         }
     }
 
-    /// Hero 背景水墨远山：按时钟做分钟级低饱和色温缓移（无高频闪烁），
-    /// reduceMotion 时暂停时间线并冻结在进入页面时的时段色温。
-    private var heroMountains: some View {
+    /// 首页主视觉直接用生成的水墨插画。顶对齐裁切：这批稿子的构图是「留白在上、景物在下」，
+    /// 日轮月轮都在画面上三分之一，居中裁会把它们切成半圆。
+    private func artworkLayer(for glyph: Glyph) -> some View {
+        GeometryReader { geo in
+            Group {
+                if let name = glyph.artwork.imageName, let art = UIImage(named: name) {
+                    Image(uiImage: art)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                        .clipped()
+                } else {
+                    theme.background
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// 昼夜色温迁移压在插画上：分钟级缓移、无高频闪烁；reduceMotion 时冻结在进入页面时的时段。
+    private var daylightTint: some View {
         TimelineView(.animation(minimumInterval: 1.0, paused: reduceMotion)) { context in
             let hour = reduceMotion ? frozenHour : Self.hourOfDay(from: context.date)
-            HeroInkMountains(goldenWeight: Self.goldenWeight(hour: hour))
+            let golden = Self.goldenWeight(hour: hour)
+            ZStack {
+                theme.celadon.opacity(0.17 * (1 - golden))
+                theme.cinnabar.opacity(0.14 * golden)
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// 纸色渐变：下缘压到不透明，让 GLYPH OF THE DAY、汉字、字义与 Evolution 全部落在纸上读。
+    private var legibilityFade: some View {
+        LinearGradient(
+            stops: [
+                .init(color: theme.card.opacity(0), location: 0.26),
+                .init(color: theme.card.opacity(0.35), location: 0.46),
+                .init(color: theme.card.opacity(0.86), location: 0.64),
+                .init(color: theme.card.opacity(1), location: 0.76),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .allowsHitTesting(false)
     }
 
     private static func hourOfDay(from date: Date) -> Double {
@@ -178,14 +231,6 @@ struct GlyphHomeView: View {
             }
         }
         return 0
-    }
-
-    private func fontName(for era: GlyphEra) -> String? {
-        switch era {
-        case .oracle: return "Oracular"
-        case .seal: return "ShuowenSeal-Regular"
-        case .modern: return "BnInkKai"
-        }
     }
 
     private var unlockBanner: some View {
@@ -256,68 +301,5 @@ struct GlyphHomeView: View {
             .foregroundStyle(theme.inkSecondary)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, 4)
-    }
-}
-
-// MARK: - Hero 背景淡墨远山（低饱和 Golden → Blue Hour 色温迁移）
-
-/// 三层柔焦远山，仅用主题 cinnabar（暖金）/ celadon（冷青）在极低透明度下交叉淡入淡出，
-/// 并以遮罩压在后半程淡出，绝不遮挡底部主标题与汉字。
-private struct HeroInkMountains: View {
-    @Environment(\.bnInkTheme) private var theme
-    /// 1 = 暖金时段，0 = 冷蓝时段。
-    let goldenWeight: Double
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            ZStack(alignment: .topLeading) {
-                ridge(width: w, height: h, baseline: 0.60, amplitude: 0.15, frequency: 1.15, phase: 0.4)
-                    .fill(theme.celadon)
-                    .opacity(0.14 * (1 - goldenWeight))
-                ridge(width: w, height: h, baseline: 0.68, amplitude: 0.17, frequency: 0.9, phase: 2.1)
-                    .fill(theme.cinnabar)
-                    .opacity(0.12 * goldenWeight)
-                ridge(width: w, height: h, baseline: 0.76, amplitude: 0.14, frequency: 1.5, phase: 4.0)
-                    .fill(theme.ink)
-                    .opacity(0.045)
-            }
-            .blur(radius: 7)
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0.0),
-                        .init(color: .black, location: 0.45),
-                        .init(color: .clear, location: 0.82),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-        }
-        .allowsHitTesting(false)
-    }
-
-    private func ridge(
-        width: CGFloat,
-        height: CGFloat,
-        baseline: CGFloat,
-        amplitude: CGFloat,
-        frequency: Double,
-        phase: Double
-    ) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: height))
-        let steps = 28
-        for step in 0...steps {
-            let u = Double(step) / Double(steps)
-            let wave = 0.5 + 0.5 * sin(u * frequency * 2 * Double.pi + phase)
-            let y = height * (baseline - amplitude * CGFloat(wave))
-            path.addLine(to: CGPoint(x: width * CGFloat(u), y: y))
-        }
-        path.addLine(to: CGPoint(x: width, y: height))
-        path.closeSubpath()
-        return path
     }
 }

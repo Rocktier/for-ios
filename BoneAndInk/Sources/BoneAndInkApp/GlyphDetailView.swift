@@ -105,6 +105,8 @@ struct GlyphDetailView: View {
         }
         .navigationTitle(glyph.hanzi)
         .navigationBarTitleDisplayMode(.inline)
+        // root tab 隐藏了导航栏，推入页必须显式要回来，否则标题和返回按钮一起消失。
+        .toolbar(.visible, for: .navigationBar)
     }
 
     /// 墨洗换幕：旧形随淡出+轻模糊收拢，新形自淡墨中舒展显现，并伴一声轻棘轮。
