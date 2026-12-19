@@ -92,10 +92,20 @@ final class DeeplogScreenshotUITests: XCTestCase {
 
     /// 裸 `element.tap()` 在事件合成超时时抛错，一条断言失败就把整条走查的后半程带走
     /// （run 50507020758 实锤：193 行点 Projects 超时，09/10/11 直接没有）。
+    /// 一个屏可能有多种合法外观（有数据 / 全空），任一锚点出现即算落点正确。
+    private func anyExists(_ anchors: [XCUIElement], timeout: TimeInterval) -> Bool {
+        let each = max(1.5, timeout / Double(max(anchors.count, 1)))
+        for anchor in anchors where anchor.waitForExistence(timeout: each) {
+            return true
+        }
+        return false
+    }
+
     /// 改成元素自身 frame 的归一化坐标点击 + 落点锚点校验，失败只留日志和实拍，绝不抛。
     @discardableResult
     private func tapSoft(_ element: XCUIElement, _ label: String,
-                         timeout: TimeInterval = 8, landing: XCUIElement? = nil) -> Bool {
+                         timeout: TimeInterval = 8, landing: XCUIElement? = nil,
+                         landingAny: [XCUIElement] = []) -> Bool {
         guard element.waitForExistence(timeout: timeout) else {
             log("\(label): element missing")
             return false
@@ -103,8 +113,9 @@ final class DeeplogScreenshotUITests: XCTestCase {
         log("\(label): frame=\(element.frame) hittable=\(element.isHittable)")
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(1)
-        guard let landing else { return true }
-        guard landing.waitForExistence(timeout: 8) else {
+        let anchors = landing.map { [$0] } ?? landingAny
+        guard !anchors.isEmpty else { return true }
+        guard anyExists(anchors, timeout: 10) else {
             log("\(label): wrong screen after tap — \(app.debugDescription.prefix(3000))")
             snap("99-stuck-after-\(label.replacingOccurrences(of: " ", with: "-"))")
             return false
@@ -122,9 +133,10 @@ final class DeeplogScreenshotUITests: XCTestCase {
     }
 
     /// 每个 tab 屏必须独立可达：走查要的是图，不是前后顺序。失败就重启重试一次。
-    private func goto(_ tab: String, landing anchor: XCUIElement) -> Bool {
+    /// root tab 屏按项目规范不写 navigationTitle，落点锚只能用屏内控件标识。
+    private func goto(_ tab: String, landing anchors: [XCUIElement]) -> Bool {
         for attempt in 1...2 {
-            if tapSoft(app.tabBars.buttons[tab], "tab \(tab) #\(attempt)", landing: anchor) {
+            if tapSoft(app.tabBars.buttons[tab], "tab \(tab) #\(attempt)", landingAny: anchors) {
                 return true
             }
             restartToHome()
@@ -218,7 +230,8 @@ final class DeeplogScreenshotUITests: XCTestCase {
                 snap("04-deepmode-sheet")
 
                 // startDeepMode 会暂停普通会话（产品行为）并启动 deep 会话
-                if tapSoft(app.buttons["Start Deep Mode"], "Start Deep Mode", landing: app.buttons["End early"]) {
+                if tapSoft(app.buttons["Start Deep Mode"], "Start Deep Mode",
+                    landingAny: [app.buttons["End early"], app.staticTexts["DEEP MODE"]]) {
                     sleep(1)
                     snap("05-deepmode")
 
@@ -236,7 +249,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
         drainAnyRunningSession()
 
         // 07 · Projects（独立可达，前面的链断了也不影响）
-        if goto("Projects", landing: app.navigationBars["Projects"]) {
+        if goto("Projects", landing: [app.buttons["new-project"], app.buttons["projects-reorder-toggle"]]) {
             sleep(1)
             snap("07-projects")
 
@@ -246,12 +259,13 @@ final class DeeplogScreenshotUITests: XCTestCase {
                 sleep(1)
                 snap("08-project-detail")
                 tapSoft(app.navigationBars.buttons.element(boundBy: 0), "back",
-                        landing: app.navigationBars["Projects"])
+                        landing: app.buttons["new-project"])
             }
         }
 
         // 09 · Insights（热力图：尾列幽灵格补齐当前周）
-        if goto("Insights", landing: app.navigationBars["Insights"]) {
+        if goto("Insights", landing: [app.buttons["insights-share-month"],
+                                   app.staticTexts["Nothing recorded yet"]]) {
             sleep(1)
             snap("09-insights")
 
@@ -267,7 +281,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
         }
 
         // 10 · Settings（Home 齿轮进入，含主题网格）
-        if goto("Home", landing: app.buttons["settings-gear"]),
+        if goto("Home", landing: [app.buttons["settings-gear"], app.buttons["home-ring-button"]]),
             tapSoft(app.buttons["settings-gear"], "settings-gear",
                     landing: app.navigationBars["Settings"]) {
             sleep(1)
@@ -276,7 +290,7 @@ final class DeeplogScreenshotUITests: XCTestCase {
 
         // 11 · 付费墙——IAP 审核截图素材（软失败 + 失败点留证：90-dN 图直接指明断在哪步）。
         // 触发路径：免费名额已被 seed 占满（Piano+Language 两个活跃项目），建第 2 项目必弹
-        if goto("Projects", landing: app.navigationBars["Projects"]) {
+        if goto("Projects", landing: [app.buttons["new-project"], app.buttons["projects-reorder-toggle"]]) {
             let plus = app.buttons["new-project"]
             if tapSoft(plus, "new-project", landing: app.textFields["e.g. Piano"]) {
                 let titleField = app.textFields["e.g. Piano"]
