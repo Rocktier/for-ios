@@ -11,7 +11,6 @@ struct GlyphDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position: Double = 0
     @State private var tilt: CGSize = .zero
-    private let haptics = GlyphHaptics()
     @State private var speech = AVSpeechSynthesizer()
     @State private var audioPlayer: AVAudioPlayer?
     @State private var isPlaying = false
@@ -120,7 +119,7 @@ struct GlyphDetailView: View {
     /// 墨洗换幕：旧形随淡出+轻模糊收拢，新形自淡墨中舒展显现，并伴一声轻棘轮。
     private func runStageRitual() {
         guard !reduceMotion else { return }
-        haptics.ratchet()
+        GlyphHaptics.shared.ratchet()
         withAnimation(.easeIn(duration: 0.14)) {
             stageOpacity = 0
             stageScale = 0.94

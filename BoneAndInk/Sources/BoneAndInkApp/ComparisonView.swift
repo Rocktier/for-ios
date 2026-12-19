@@ -17,7 +17,6 @@ struct ComparisonView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var combinedPart: FormulaPart?
     @State private var inkProgress: CGFloat = 0
-    private let haptics = GlyphHaptics()
 
     private var root: Glyph? { glyphs.first { $0.id == rootId } ?? glyphs.first }
 
@@ -221,7 +220,7 @@ struct ComparisonView: View {
             inkProgress = 0
             return
         }
-        haptics.ratchet()
+        GlyphHaptics.shared.ratchet()
         combinedPart = part
         inkProgress = 0
         withAnimation(.easeOut(duration: 0.75)) {
