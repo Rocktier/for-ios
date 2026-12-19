@@ -10,7 +10,7 @@ struct GlyphDetailView: View {
     @Binding var theme: BnInkTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position: Double = 0
-    @State private var tilt: CGSize = .zero
+    @State private var tiltX: CGFloat = 0
     @State private var speech = AVSpeechSynthesizer()
     @State private var audioPlayer: AVAudioPlayer?
     @State private var isPlaying = false
@@ -70,24 +70,17 @@ struct GlyphDetailView: View {
                     }
                 }
                 timeline
+                // 导出紧跟舞台：看到字形的此刻就是产物的下游动作，别压到六屏阅读内容之后。
+                exportActions
                 shuowenBlock
                 formula
                 poem
                 tattooNote
-                exportActions
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
         .background(theme.background.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { exportMode = .card } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Share character")
-            }
-        }
         .sheet(item: $exportMode) { mode in
             NavigationStack {
                 ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph, initialStyle: mode.shareStyle)
@@ -247,20 +240,17 @@ struct GlyphDetailView: View {
         .padding(16)
         .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
-        .rotation3DEffect(.degrees(reduceMotion ? 0 : -tilt.height / 18), axis: (x: 1, y: 0, z: 0), perspective: 0.45)
-        .rotation3DEffect(.degrees(reduceMotion ? 0 : tilt.width / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+        .rotation3DEffect(.degrees(reduceMotion ? 0 : tiltX / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         .gesture(
-            DragGesture()
+            // 只认横向主导的拖动：纵向必须留给 ScrollView，否则滚页面会把整块舞台带歪。
+            DragGesture(minimumDistance: 12)
                 .onChanged { value in
-                    guard !reduceMotion else { return }
-                    tilt = CGSize(
-                        width: max(-90, min(90, value.translation.width)),
-                        height: max(-90, min(90, value.translation.height))
-                    )
+                    guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) else { return }
+                    tiltX = max(-90, min(90, value.translation.width))
                 }
                 .onEnded { _ in
                     withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
-                        tilt = .zero
+                        tiltX = 0
                     }
                 }
         )
