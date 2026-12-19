@@ -309,13 +309,13 @@ struct ShareCardView: View {
 
             if let sw = glyph.shuowen {
                 HStack(alignment: .top, spacing: 6) {
-                    Text(sw.liushu)
+                    Text(sw.liushuGloss)
                         .font(.system(size: 8, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(envTheme.cinnabar, in: Capsule())
-                    Text("《说文》\(sw.text)")
+                    Text("Shuowen Jiezi, 121 CE · old form \(sw.headword)")
                         .font(.system(size: 10, design: .serif))
                         .foregroundStyle(envTheme.inkSecondary)
                         .lineLimit(2)

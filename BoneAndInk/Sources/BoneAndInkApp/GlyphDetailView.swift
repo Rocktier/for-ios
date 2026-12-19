@@ -273,29 +273,25 @@ struct GlyphDetailView: View {
         }
     }
 
-    /// 《说文解字》原文块（shuowen.org，Apache-2.0）；无条目（如 朝）时整块不出现。
+    /// 《说文解字》著录块（shuowen.org，Apache-2.0）：只显示英文读者用得上的三项——
+    /// 六书、部首、正体字头。文言原文与反切不显示：初学者读不懂，等于没有信息（HANDOFF §30）。
+    /// 无条目（如 朝）时整块不出现。
     @ViewBuilder
     private var shuowenBlock: some View {
         if let sw = glyph.shuowen {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("說文 · SHUOWEN")
-                        .font(.caption.weight(.semibold))
-                        .tracking(1.4)
-                        .foregroundStyle(theme.inkSecondary)
-                    Spacer(minLength: 4)
-                    Text(sw.headword)
-                        .font(.system(size: 17, weight: .semibold, design: .serif))
-                        .foregroundStyle(theme.ink)
-                }
-                Text(sw.text)
-                    .font(.system(.body, design: .serif))
-                    .foregroundStyle(theme.ink)
+                Text("SHUOWEN · 121 CE")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.4)
+                    .foregroundStyle(theme.inkSecondary)
+                Text("The first dictionary to break this character down.")
+                    .font(.footnote)
+                    .foregroundStyle(theme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
-                    sealTag("\(sw.liushu) · \(sw.liushuGloss)", accent: true)
-                    sealTag("部首 \(sw.radical)")
-                    sealTag("反切 \(sw.fanqie)")
+                    sealTag(sw.liushuGloss, accent: true)
+                    sealTag("Radical \(sw.radical)")
+                    sealTag("Old form \(sw.headword)")
                 }
             }
             .padding(14)
