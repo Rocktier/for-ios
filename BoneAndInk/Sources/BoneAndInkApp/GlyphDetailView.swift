@@ -176,15 +176,18 @@ struct GlyphDetailView: View {
 
     private func artworkSegment(_ title: String, isOn: Bool) -> some View {
         Button {
-            guard showArtwork != isOn else { return }
-            showArtwork = (title == "Artwork")
+            // isOn 是「这段是否已选中」，不是要点成的目标值：Artwork 段未选中时 isOn 也是 false，
+            // 拿它当目标值会让第一次点击直接自杀（build 12 真机即「Artwork 点不动」）。
+            let next = (title == "Artwork")
+            guard showArtwork != next else { return }
+            showArtwork = next
             GlyphHaptics.shared.ratchet()
         } label: {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(isOn ? theme.background : theme.inkSecondary)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .padding(.vertical, 12)
                 .background(isOn ? theme.ink : Color.clear, in: Capsule())
         }
         .buttonStyle(PressScaleButtonStyle())
@@ -372,13 +375,19 @@ struct GlyphDetailView: View {
             Text(glyph.poemEcho.author)
                 .font(.caption2)
                 .foregroundStyle(theme.cinnabar)
+            // 频谱是「正在读」的指示器，和朗读按钮同一行同一点击区：整行 ≥44pt。
             Button(action: speakGlyph) {
-                Label("Listen · \(glyph.pinyin)", systemImage: "speaker.wave.2")
-                    .font(.subheadline)
+                HStack(spacing: 12) {
+                    Label("Listen · \(glyph.pinyin)", systemImage: "speaker.wave.2")
+                        .font(.subheadline)
+                    Spacer(minLength: 8)
+                    ListenSpectrum(isPlaying: isPlaying)
+                }
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleButtonStyle())
             .foregroundStyle(theme.celadon)
-            ListenSpectrum(isPlaying: isPlaying)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -410,11 +419,17 @@ struct GlyphDetailView: View {
     }
 
     private var tattooNote: some View {
-        DisclosureGroup("Tattoo & Cultural Note") {
+        DisclosureGroup {
             Text(glyph.tattooNote)
                 .font(.footnote)
                 .foregroundStyle(theme.inkSecondary)
                 .padding(.top, 4)
+        } label: {
+            // 默认只有标题那几个字能点，整行其余部分与 20pt 高度都是死区。
+            Text("Tattoo & Cultural Note")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
         }
         .foregroundStyle(theme.ink)
     }

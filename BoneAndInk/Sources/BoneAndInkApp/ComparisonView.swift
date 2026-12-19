@@ -1,5 +1,6 @@
 import SwiftUI
 import BoneAndInkCore
+import BoneAndInkData
 import BoneAndInkUI
 
 /// 屏 3：拆字积木与部首家族。本阶段用目录内已标注的 formula/related 构建家族网。
@@ -9,7 +10,11 @@ struct ComparisonView: View {
     @Binding var selectedGlyph: Glyph?
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(StoreManager.self) private var store
     @State private var rootId = "mu"
+    @State private var showingPaywall = false
+
+    private let limits = BnInkPlanLimits()
 
     // 组合手势状态（用索引而非汉字标识，避免 林/森 这类同形部件冲突）
     @State private var selectedPartIndex: Int?
@@ -43,6 +48,10 @@ struct ComparisonView: View {
             .padding(.bottom, 28)
         }
         .background(theme.background.ignoresSafeArea())
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView(glyphs: glyphs)
+                .applyTheme(theme)
+        }
     }
 
     // MARK: - 部首沙盒
@@ -67,6 +76,8 @@ struct ComparisonView: View {
             Text("\(root.hanzi) · \(root.meaning)")
                 .font(.subheadline)
                 .foregroundStyle(theme.inkSecondary)
+
+            openDetailButton(root)
 
             if let combinedPart {
                 combinedBanner(combinedPart, root: root)
@@ -197,8 +208,8 @@ struct ComparisonView: View {
                 Text("Reset")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(theme.celadon)
-                    .padding(.vertical, 4)
-                    .padding(.horizontal, 4)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel("Reset combination")
@@ -207,6 +218,29 @@ struct ComparisonView: View {
         .padding(.vertical, 7)
         .background(theme.cinnabar.opacity(0.08), in: Capsule())
         .overlay(Capsule().stroke(theme.cinnabar.opacity(0.3), lineWidth: 0.5))
+    }
+
+    /// 沙盒只预览部件关系；三时代演化、说文与导出仍在详情页，付费字走同一道墙。
+    private func openDetailButton(_ root: Glyph) -> some View {
+        let unlocked = limits.isUnlocked(glyph: root, proUnlocked: store.isUnlocked)
+        return Button {
+            if unlocked {
+                selectedGlyph = root
+            } else {
+                showingPaywall = true
+            }
+        } label: {
+            Label(unlocked ? "Open \(root.hanzi) · full evolution" : "Unlock \(root.hanzi) · full evolution",
+                  systemImage: unlocked ? "arrow.up.right" : "lock.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(unlocked ? theme.celadon : theme.inkSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(theme.card, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.hairline, lineWidth: 0.5))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private func select(_ index: Int) {
@@ -249,40 +283,77 @@ struct ComparisonView: View {
     // MARK: - 同族字
 
     private var familySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("SAME FAMILY")
-                .font(.caption.weight(.semibold))
-                .tracking(1.4)
-                .foregroundStyle(theme.inkSecondary)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 10) {
-                ForEach(glyphs, id: \.id) { glyph in
-                    Button {
-                        selectRoot(glyph.id)
-                    } label: {
-                        VStack(spacing: 4) {
-                            Text(glyph.hanzi)
-                                .font(.system(size: 28, weight: .light, design: .serif))
-                            Text(glyph.meaning)
-                                .font(.caption2)
-                                .lineLimit(1)
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("SAME FAMILY · \(root.hanzi)")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.4)
+                    .foregroundStyle(theme.inkSecondary)
+                if family.isEmpty {
+                    Text("No derived characters indexed yet.")
+                        .font(.footnote)
+                        .foregroundStyle(theme.inkSecondary)
+                } else {
+                    // 原来这行只是朱砂色文字，看着能点、点了没反应；改成真正的芯片网格。
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], alignment: .leading, spacing: 8) {
+                        ForEach(family, id: \.id) { glyph in
+                            Button {
+                                selectRoot(glyph.id)
+                            } label: {
+                                VStack(spacing: 2) {
+                                    Text(glyph.hanzi)
+                                        .font(.system(size: 24, weight: .light, design: .serif))
+                                    Text(glyph.pinyin)
+                                        .font(.system(size: 8, weight: .medium))
+                                }
+                                .foregroundStyle(theme.celadon)
+                                .frame(width: 52, height: 52)
+                                .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressScaleButtonStyle())
+                            .accessibilityLabel("\(glyph.hanzi), \(glyph.meaning)")
                         }
-                        .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
                     }
-                    .buttonStyle(PressScaleButtonStyle())
                 }
             }
-            if family.isEmpty {
-                Text("No derived characters indexed yet.")
-                    .font(.footnote)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("BROWSE ALL \(glyphs.count)")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.4)
                     .foregroundStyle(theme.inkSecondary)
-            } else {
-                Text(family.map(\.hanzi).joined(separator: " · "))
-                    .font(.subheadline)
-                    .foregroundStyle(theme.celadon)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 10) {
+                    ForEach(glyphs, id: \.id) { glyph in
+                        Button {
+                            selectRoot(glyph.id)
+                        } label: {
+                            VStack(spacing: 4) {
+                                Text(glyph.hanzi)
+                                    .font(.system(size: 28, weight: .light, design: .serif))
+                                Text(glyph.meaning)
+                                    .font(.caption2)
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
+                            .overlay(alignment: .topTrailing) {
+                                if !limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
+                                    Image(systemName: "lock.fill")
+                                        .font(.system(size: 8, weight: .semibold))
+                                        .foregroundStyle(theme.inkSecondary)
+                                        .padding(6)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                    }
+                }
             }
         }
     }

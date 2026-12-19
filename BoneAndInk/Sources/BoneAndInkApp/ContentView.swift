@@ -8,7 +8,10 @@ struct ContentView: View {
     @Binding var theme: BnInkTheme
     private enum RootTab: Hashable { case explore, radicals }
     @State private var tab: RootTab = .explore
-    @State private var selectedGlyph: Glyph?
+    // 两个 Tab 各自持有栈顶选择：共用一个 binding 会让两个 navigationDestination 同时命中，
+    // 切 Tab 时另一条栈被自动推出一个详情页。
+    @State private var exploreGlyph: Glyph?
+    @State private var radicalsGlyph: Glyph?
     @State private var showingPaywall = false
     @State private var showingSettings = false
     @Environment(StoreManager.self) private var store
@@ -22,11 +25,19 @@ struct ContentView: View {
                 GlyphHomeView(
                     glyphs: glyphs,
                     dailyGlyph: GlyphAggregation.dailyGlyph(in: freeGlyphs, on: Date()),
-                    selectedGlyph: $selectedGlyph,
+                    selectedGlyph: $exploreGlyph,
                     showingPaywall: $showingPaywall
                 )
-                .navigationDestination(item: $selectedGlyph) { glyph in
+                .navigationDestination(item: $exploreGlyph) { glyph in
                     GlyphDetailView(glyph: glyph, glyphs: glyphs, theme: $theme)
+                }
+                .navigationDestination(for: GlyphCategory.self) { category in
+                    CategoryGlyphsView(
+                        category: category,
+                        glyphs: glyphs,
+                        selectedGlyph: $exploreGlyph,
+                        showingPaywall: $showingPaywall
+                    )
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -54,8 +65,8 @@ struct ContentView: View {
             .tag(RootTab.explore)
 
             NavigationStack {
-                ComparisonView(glyphs: glyphs, selectedGlyph: $selectedGlyph)
-                    .navigationDestination(item: $selectedGlyph) { glyph in
+                ComparisonView(glyphs: glyphs, selectedGlyph: $radicalsGlyph)
+                    .navigationDestination(item: $radicalsGlyph) { glyph in
                         GlyphDetailView(glyph: glyph, glyphs: glyphs, theme: $theme)
                     }
             }
@@ -72,7 +83,7 @@ struct ContentView: View {
             guard let glyph = glyphs.first(where: { $0.id == id }) else { return }
             tab = .explore
             if limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
-                selectedGlyph = glyph
+                exploreGlyph = glyph
             } else {
                 showingPaywall = true
             }

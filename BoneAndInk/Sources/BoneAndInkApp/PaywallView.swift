@@ -15,7 +15,7 @@ struct PaywallView: View {
 
     private let benefits = [
         "All 80 characters, three eras each",
-        "10 ink-wash visuals on the cultural characters",
+        "An ink-wash illustration for every character",
         "Watermark-free 9:16 Pure Ink wallpapers",
         "Shuowen sources and oracle intent notes, character by character"
     ]
@@ -94,6 +94,8 @@ struct PaywallView: View {
             Button(showAll ? "Show locked preview" : "Show full 80 preview") { showAll.toggle() }
                 .font(.caption2)
                 .foregroundStyle(theme.celadon)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .padding(12)
         .background(theme.card.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))

@@ -66,6 +66,8 @@ struct FindYourGlyphView: View {
                         .frame(width: 32, height: 32)
                         .background(theme.card, in: Circle())
                         .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .accessibilityLabel("Close")
@@ -136,7 +138,8 @@ struct FindYourGlyphView: View {
                     Label("Back", systemImage: "arrow.left")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(theme.inkSecondary)
-                        .padding(.vertical, 4)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleButtonStyle())
             }

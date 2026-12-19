@@ -81,65 +81,66 @@ struct GlyphHomeView: View {
     private var hero: some View {
         Group {
             if let glyph = dailyGlyph {
-                ZStack(alignment: .bottomLeading) {
-                    RoundedRectangle(cornerRadius: 20).fill(theme.card)
-                    // 背景层：低饱和水墨远山随昼夜时段做 Golden → Blue Hour 色温迁移。
-                    heroMountains
+                // 整张卡即入口：主行动必须占满视觉主体，而不是藏在角落的一行小字。
+                Button {
+                    openDetail(glyph)
+                } label: {
+                    ZStack(alignment: .bottomLeading) {
+                        RoundedRectangle(cornerRadius: 20).fill(theme.card)
+                        // 背景层：低饱和水墨远山随昼夜时段做 Golden → Blue Hour 色温迁移。
+                        heroMountains
 
-                    // 用字库自带的四档字形做淡墨底图，不依赖外部插画。
-                    HStack(spacing: 0) {
-                        ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
-                            GlyphPathCanvas(
-                                stage: stage,
-                                fallback: glyph.hanzi,
-                                lineWidth: 1.0,
-                                fontName: fontName(for: stage.era),
-                                fontText: glyph.fontText(for: stage.era),
-                                preferFont: true
-                            )
-                                .opacity(0.10)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 30)
-                        }
-                    }
-                    .padding(.horizontal, 10)
-
-                    LinearGradient(
-                        colors: [theme.card.opacity(0.05), theme.card.opacity(0.92), theme.card],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("GLYPH OF THE DAY")
-                            .font(.caption.weight(.semibold))
-                            .tracking(1.4)
-                            .foregroundStyle(theme.cinnabar)
-                        HStack(alignment: .bottom, spacing: 12) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(glyph.hanzi)
-                                    .font(.system(size: 44, weight: .light, design: .serif))
-                                    .foregroundStyle(theme.ink)
-                                Text(glyph.meaning)
-                                    .font(.subheadline)
-                                    .foregroundStyle(theme.inkSecondary)
+                        // 用字库自带的四档字形做淡墨底图，不依赖外部插画。
+                        HStack(spacing: 0) {
+                            ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
+                                GlyphPathCanvas(
+                                    stage: stage,
+                                    fallback: glyph.hanzi,
+                                    lineWidth: 1.0,
+                                    fontName: fontName(for: stage.era),
+                                    fontText: glyph.fontText(for: stage.era),
+                                    preferFont: true
+                                )
+                                    .opacity(0.10)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 30)
                             }
-                            Spacer()
-                            Button {
-                                selectedGlyph = glyph
-                            } label: {
+                        }
+                        .padding(.horizontal, 10)
+
+                        LinearGradient(
+                            colors: [theme.card.opacity(0.05), theme.card.opacity(0.92), theme.card],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("GLYPH OF THE DAY")
+                                .font(.caption.weight(.semibold))
+                                .tracking(1.4)
+                                .foregroundStyle(theme.cinnabar)
+                            HStack(alignment: .bottom, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(glyph.hanzi)
+                                        .font(.system(size: 44, weight: .light, design: .serif))
+                                        .foregroundStyle(theme.ink)
+                                    Text(glyph.meaning)
+                                        .font(.subheadline)
+                                        .foregroundStyle(theme.inkSecondary)
+                                }
+                                Spacer()
                                 Label("Evolution", systemImage: "arrow.right")
                                     .font(.subheadline.weight(.medium))
                                     .foregroundStyle(theme.celadon)
                             }
-                            .buttonStyle(PressScaleButtonStyle())
                         }
+                        .padding(18)
                     }
-                    .padding(18)
+                    .frame(minHeight: 230)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
                 }
-                .frame(minHeight: 230)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
     }
@@ -217,9 +218,7 @@ struct GlyphHomeView: View {
                 .foregroundStyle(theme.inkSecondary)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(categories, id: \.self) { category in
-                    Button {
-                        showingPaywall = true
-                    } label: {
+                    NavigationLink(value: category) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(category.displayName)
                                 .font(.headline)
@@ -236,6 +235,13 @@ struct GlyphHomeView: View {
                         .padding(14)
                         .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(theme.inkSecondary)
+                                .padding(12)
+                        }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(PressScaleButtonStyle())
                 }
