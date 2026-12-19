@@ -90,5 +90,8 @@ morphGlyph.stages[0].svgPath = "M0,0 L10,10"
 morphGlyph.stages[1].svgPath = "M10,10 L20,20"
 check("glyph stage morph uses interpolation",
       GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 0.5) != nil)
+check("morph yields to real fonts at rest on a stage",
+      GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 0) == nil
+        && GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 1) == nil)
 
 reportAndExit("CoreTests")

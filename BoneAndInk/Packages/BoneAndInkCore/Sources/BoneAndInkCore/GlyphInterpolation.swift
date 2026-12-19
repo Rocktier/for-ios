@@ -73,8 +73,12 @@ public enum GlyphInterpolation {
 
 /// 舞台形变入口：把相邻时代的 SVG 轮廓交给插值引擎。
 public enum GlyphMorph {
-    /// 可插值时返回形变 path；否则 nil（UI 用 opacity 交叉淡入）。
+    /// 仅在真正处于两档之间时返回形变 path；端点返回 nil（UI 用 opacity 交叉淡入）。
+    ///
+    /// 端点必须是 nil：详情页的滑杆落在整档上，若此时仍返回插值结果，`GlyphPathCanvas`
+    /// 的 `pathOverride` 分支会永远压过字库分支，三档就全都画成手绘 SVG 线稿而非真字形。
     public static func path(from: GlyphStage?, to: GlyphStage?, progress: Double) -> String? {
+        guard progress > 0, progress < 1 else { return nil }
         guard let fromPath = from?.svgPath, let toPath = to?.svgPath else { return nil }
         return GlyphInterpolation.interpolate(fromPath, to: toPath, progress: progress)
     }
