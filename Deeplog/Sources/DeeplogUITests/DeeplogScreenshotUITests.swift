@@ -77,6 +77,86 @@ final class DeeplogScreenshotUITests: XCTestCase {
         _ = waitAnchor(app.buttons["Start"], timeout: 8)
     }
 
+    /// 走查诊断必须进 artifact：CI 那步只 `tail -60`，断言所在的 NSLog 早被截掉。
+    private func log(_ line: String) {
+        let url = shotsDir.appendingPathComponent("walk.log")
+        guard let data = "DL-WALK \(line)\n".data(using: .utf8) else { return }
+        if let handle = try? FileHandle(forWritingTo: url) {
+            try? handle.seekToEnd()
+            handle.write(data)
+            try? handle.close()
+        } else {
+            try? data.write(to: url)
+        }
+    }
+
+    /// 裸 `element.tap()` 在事件合成超时时抛错，一条断言失败就把整条走查的后半程带走
+    /// （run 50507020758 实锤：193 行点 Projects 超时，09/10/11 直接没有）。
+    /// 改成元素自身 frame 的归一化坐标点击 + 落点锚点校验，失败只留日志和实拍，绝不抛。
+    @discardableResult
+    private func tapSoft(_ element: XCUIElement, _ label: String,
+                         timeout: TimeInterval = 8, landing: XCUIElement? = nil) -> Bool {
+        guard element.waitForExistence(timeout: timeout) else {
+            log("\(label): element missing")
+            return false
+        }
+        log("\(label): frame=\(element.frame) hittable=\(element.isHittable)")
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(1)
+        guard let landing else { return true }
+        guard landing.waitForExistence(timeout: 8) else {
+            log("\(label): wrong screen after tap — \(app.debugDescription.prefix(3000))")
+            snap("99-stuck-after-\(label.replacingOccurrences(of: " ", with: "-"))")
+            return false
+        }
+        return true
+    }
+
+    /// 关键节点后重启回到干净 Home，并顺手清掉系统弹窗。
+    private func restartToHome() {
+        app.terminate()
+        app.launch()
+        _ = waitAnchor(app.buttons["home-ring-button"], timeout: 12)
+        dismissPendingSystemAlert(in: app)
+        sleep(1)
+    }
+
+    /// 每个 tab 屏必须独立可达：走查要的是图，不是前后顺序。失败就重启重试一次。
+    private func goto(_ tab: String, landing anchor: XCUIElement) -> Bool {
+        for attempt in 1...2 {
+            if tapSoft(app.tabBars.buttons[tab], "tab \(tab) #\(attempt)", landing: anchor) {
+                return true
+            }
+            restartToHome()
+        }
+        return false
+    }
+
+    /// 泄漏的会话（deep 或普通）会让重启后的 Home 一直处于活动态，后续点击全部合成超时。
+    /// 走 tab 之前先把它们真删掉。
+    private func drainAnyRunningSession() {
+        restartToHome()
+        for _ in 0..<2 {
+            if tapSoft(app.buttons["End early"], "leaked deep session", timeout: 3,
+                       landing: app.staticTexts["Great session"]) {
+                discardViaEndSheet()
+                restartToHome()
+                continue
+            }
+            if tapSoft(app.buttons["Resume"], "paused session", timeout: 3,
+                       landing: app.buttons["Timer"]) {
+                if tapSoft(app.buttons["Timer"], "Timer", landing: app.buttons["End session"]) {
+                    if tapSoft(app.buttons["End session"], "End session", landing: app.buttons["Discard"]) {
+                        discardViaEndSheet()
+                    }
+                }
+                restartToHome()
+                continue
+            }
+            return
+        }
+    }
+
     func testCaptureAllScreens() throws {
         // 本轮若指定了走查语言，这条英文 18 屏不必再跑一遍：
         // 两者定位方式不同（这条按英文文案，本地化那条按 identifier），
@@ -112,180 +192,137 @@ final class DeeplogScreenshotUITests: XCTestCase {
         snap("02-home")
 
         // ---- 03：Start 进计时页，填 focus（键盘浮层见 dismissKeyboardClutter）----
-        let start = app.buttons["Start"]
-        guard waitAnchor(start, timeout: 5) else { return }
-        start.tap()
-        dismissKeyboardClutter()
-        let focusField = app.textFields["Session focus"]
-        if waitAnchor(focusField, timeout: 8) {
-            focusField.tap()
-            if app.keyboards.element.waitForExistence(timeout: 5) {
-                sleep(1)
-                focusField.typeText("Chopin Nocturnes")
-                let done = app.keyboards.buttons["done"]
-                if done.exists, done.isHittable {
-                    done.tap()
+        // 03–06 是一条链，断了也不许带走 tab 走查，所以整段包在 if 里而不是 return。
+        if tapSoft(app.buttons["Start"], "Start", timeout: 5, landing: app.buttons["deepmode-entry"]) {
+            dismissKeyboardClutter()
+            let focusField = app.textFields["Session focus"]
+            if tapSoft(focusField, "focus field") {
+                if app.keyboards.element.waitForExistence(timeout: 5) {
+                    sleep(1)
+                    focusField.typeText("Chopin Nocturnes")
+                    let done = app.keyboards.buttons["done"]
+                    if done.exists, done.isHittable {
+                        done.tap()
+                    }
+                    // 无 "\n" 兜底：键盘焦点可能已被浮层/自动纠正吞掉，typeText 抛异常会杀死
+                    // 整个走查（run18 实锤）。文字已在框内，03 图可见；未提交无碍（随会话丢弃）
                 }
-                // 无 "\n" 兜底：键盘焦点可能已被浮层/自动纠正吞掉，typeText 抛异常会杀死
-                // 整个走查（run18 实锤）。文字已在框内，03 图可见；未提交无碍（随会话丢弃）
             }
-        }
-        waitAnchor(app.buttons["deepmode-entry"], timeout: 8)
-        sleep(1)
-        snap("03-timer")
+            sleep(1)
+            snap("03-timer")
 
-        // ---- 04-06：Deep Mode 链（同一 launch 内连续走，run5 实证此链稳定）----
-        // 软失败：链断也要保住 07-10 的 tab 走查
-        let dmEntry = app.buttons["deepmode-entry"]
-        if waitAnchor(dmEntry, timeout: 8) {
-            dmEntry.tap()
-            if waitAnchor(app.buttons["Start Deep Mode"], timeout: 8) {
+            // ---- 04-06：Deep Mode 链（软失败，绝不带走后面的 tab 走查）----
+            let dmEntry = app.buttons["deepmode-entry"]
+            if tapSoft(dmEntry, "deepmode-entry", landing: app.buttons["Start Deep Mode"]) {
                 sleep(1)
                 snap("04-deepmode-sheet")
 
-                app.buttons["Start Deep Mode"].tap()
                 // startDeepMode 会暂停普通会话（产品行为）并启动 deep 会话
-                if waitAnchor(app.buttons["End early"], timeout: 8) {
+                if tapSoft(app.buttons["Start Deep Mode"], "Start Deep Mode", landing: app.buttons["End early"]) {
                     sleep(1)
                     snap("05-deepmode")
 
-                    app.buttons["End early"].tap()
-                    if waitAnchor(app.staticTexts["Great session"], timeout: 8) {
+                    if tapSoft(app.buttons["End early"], "End early", landing: app.staticTexts["Great session"]) {
                         sleep(1)
                         snap("06-endsheet")
-
-                        // deep 会话 Discard 真删
                         discardViaEndSheet()
                     }
                 }
             }
+
         }
 
-        // ---- 清理后兜底 restart（普通会话此时为 paused，下面一并真删）----
-        app.terminate()
-        app.launch()
-        waitAnchor(app.buttons["home-ring-button"], timeout: 10)
-        sleep(1)
+        // ---- tab 走查前彻底清场：泄漏的活动会话会让 Home 一直不 idle ----
+        drainAnyRunningSession()
 
-        // paused 普通会话（startDeepMode 留底）：Resume → Timer → End → Discard
-        let resumeHome = app.buttons["Resume"]
-        if waitAnchor(resumeHome, timeout: 5) {
-            resumeHome.tap()
-            if waitAnchor(app.buttons["Timer"], timeout: 5) {
-                app.buttons["Timer"].tap()
-                let endBtn = app.buttons["End session"]
-                if waitAnchor(endBtn, timeout: 5) {
-                    endBtn.tap()
-                    discardViaEndSheet()
-                }
-            }
-        }
-
-        // restart 兜底回干净 Home，再走 tab 走查
-        app.terminate()
-        app.launch()
-        waitAnchor(app.buttons["home-ring-button"], timeout: 10)
-        sleep(1)
-
-        // 07 · Projects
-        let projectsTab = app.tabBars.buttons["Projects"]
-        guard waitAnchor(projectsTab, timeout: 8) else { return }
-        projectsTab.tap()
-        if waitAnchor(app.navigationBars["Projects"], timeout: 8) {
+        // 07 · Projects（独立可达，前面的链断了也不影响）
+        if goto("Projects", landing: app.navigationBars["Projects"]) {
             sleep(1)
             snap("07-projects")
 
             // 08 · 项目详情（种子项目 Piano）
             let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Piano'")).firstMatch
-            if waitAnchor(row, timeout: 8) {
-                row.tap()
-                if waitAnchor(app.navigationBars["Piano"], timeout: 8) {
-                    sleep(1)
-                    snap("08-project-detail")
-                }
-                let back = app.navigationBars.buttons.element(boundBy: 0)
-                if waitAnchor(back, timeout: 5) {
-                    back.tap()
-                    waitAnchor(app.navigationBars["Projects"], timeout: 5)
-                }
+            if tapSoft(row, "Piano row", landing: app.navigationBars["Piano"]) {
+                sleep(1)
+                snap("08-project-detail")
+                tapSoft(app.navigationBars.buttons.element(boundBy: 0), "back",
+                        landing: app.navigationBars["Projects"])
             }
         }
 
         // 09 · Insights（热力图：尾列幽灵格补齐当前周）
-        let insightsTab = app.tabBars.buttons["Insights"]
-        guard waitAnchor(insightsTab, timeout: 8) else { return }
-        insightsTab.tap()
-        waitAnchor(app.navigationBars["Insights"], timeout: 8)
-        sleep(1)
-        snap("09-insights")
+        if goto("Insights", landing: app.navigationBars["Insights"]) {
+            sleep(1)
+            snap("09-insights")
 
-        // 09b · 滚到底：Insights 内容是页内最长的一屏，
-        // 分布末行会不会被 iOS 26 的浮动 tab 栏压住，只有滚到底才看得出来。
-        app.swipeUp()
-        sleep(1)
-        app.swipeUp()
-        sleep(1)
-        snap("09b-insights-bottom")
-        app.swipeDown()
-        app.swipeDown()
+            // 09b · 滚到底：Insights 内容是页内最长的一屏，
+            // 分布末行会不会被 iOS 26 的浮动 tab 栏压住，只有滚到底才看得出来。
+            app.swipeUp()
+            sleep(1)
+            app.swipeUp()
+            sleep(1)
+            snap("09b-insights-bottom")
+            app.swipeDown()
+            app.swipeDown()
+        }
 
         // 10 · Settings（Home 齿轮进入，含主题网格）
-        let homeTab = app.tabBars.buttons["Home"]
-        guard waitAnchor(homeTab, timeout: 8) else { return }
-        homeTab.tap()
-        let gear = app.buttons["settings-gear"]
-        guard waitAnchor(gear, timeout: 8) else { return }
-        gear.tap()
-        waitAnchor(app.navigationBars["Settings"], timeout: 8)
-        sleep(1)
-        snap("10-settings")
+        if goto("Home", landing: app.buttons["settings-gear"]),
+            tapSoft(app.buttons["settings-gear"], "settings-gear",
+                    landing: app.navigationBars["Settings"]) {
+            sleep(1)
+            snap("10-settings")
+        }
 
         // 11 · 付费墙——IAP 审核截图素材（软失败 + 失败点留证：90-dN 图直接指明断在哪步）。
         // 触发路径：免费名额已被 seed 占满（Piano+Language 两个活跃项目），建第 2 项目必弹
-        let projectsTab2 = app.tabBars.buttons["Projects"]
-        if waitAnchor(projectsTab2, timeout: 8) {
-            projectsTab2.tap()
-            if waitAnchor(app.navigationBars["Projects"], timeout: 8) {
-                let plus = app.buttons["new-project"]
-                if waitAnchor(plus, timeout: 8) {
-                    plus.tap()
-                    let titleField = app.textFields["e.g. Piano"]
-                    if waitAnchor(titleField, timeout: 8) {
-                        titleField.tap()
-                        titleField.typeText("Second Craft")
-                        let createBtn = app.buttons["Create"]
-                        if !waitAnchor(createBtn, timeout: 5) {
-                            snap("90-d5-no-create")
-                        } else if !createBtn.isEnabled {
-                            snap("90-d6-create-disabled")
-                        } else {
-                            createBtn.tap()
-                            // createProject 超限 → paywallContext = .createProject（AppModel）
-                            if waitAnchor(app.staticTexts["Unlimited projects"], timeout: 8) {
-                                sleep(1)
-                                snap("11-paywall")
-                                app.swipeDown() // 关付费墙 → 回 NewProjectSheet
-                                let cancel = app.buttons["Cancel"]
-                                if waitAnchor(cancel, timeout: 5) {
-                                    cancel.tap() // 弃单，不留残留项目
-                                }
-                            } else {
-                                snap("90-d7-no-paywall")
-                            }
+        if goto("Projects", landing: app.navigationBars["Projects"]) {
+            let plus = app.buttons["new-project"]
+            if tapSoft(plus, "new-project", landing: app.textFields["e.g. Piano"]) {
+                let titleField = app.textFields["e.g. Piano"]
+                tapSoft(titleField, "project title field")
+                titleField.typeText("Second Craft")
+                let createBtn = app.buttons["Create"]
+                if !waitAnchor(createBtn, timeout: 5) {
+                    snap("90-d5-no-create")
+                } else if !createBtn.isEnabled {
+                    snap("90-d6-create-disabled")
+                } else if tapSoft(createBtn, "Create") {
+                    // createProject 超限 → paywallContext = .createProject（AppModel）
+                    if app.staticTexts["Unlimited projects"].waitForExistence(timeout: 8) {
+                        sleep(1)
+                        snap("11-paywall")
+                        app.swipeDown() // 关付费墙 → 回 NewProjectSheet
+                        let cancel = app.buttons["Cancel"]
+                        if waitAnchor(cancel, timeout: 5) {
+                            cancel.tap() // 弃单，不留残留项目
                         }
                     } else {
-                        snap("90-d4-no-title-field")
+                        log("11: no paywall after Create — \(app.debugDescription.prefix(2000))")
+                        snap("90-d7-no-paywall")
                     }
-                } else {
-                    snap("90-d3-no-plus")
                 }
             } else {
-                snap("90-d2-no-projects-navbar")
+                snap("90-d3-no-plus")
             }
         } else {
             snap("90-d1-no-projects-tab")
         }
+
+        // continueAfterFailure 会把跳过的屏藏在一行日志里；收尾自检把缺的屏点名报出来。
+        // required = 纯导航可达的商店素材，缺一个就是走查坏了。
+        let required = ["02-home", "03-timer", "07-projects", "09-insights", "10-settings"]
+        let optional = ["01-onboarding-value", "04-deepmode-sheet", "05-deepmode", "06-endsheet",
+                        "08-project-detail", "09b-insights-bottom", "11-paywall"]
+        let written = Set((try? FileManager.default.contentsOfDirectory(atPath: shotsDir.path)) ?? [])
+        let missingRequired = required.filter { !written.contains("\($0).png") }
+        let missingOptional = optional.filter { !written.contains("\($0).png") }
+        log("done: written=\(written.sorted().filter { $0.hasSuffix(".png") }) "
+            + "missingRequired=\(missingRequired) missingOptional=\(missingOptional)")
+        XCTAssertTrue(missingRequired.isEmpty,
+                      "screenshot walk skipped required screens: \(missingRequired.joined(separator: ", "))")
     }
+
 
     /// 多语言裁切走查（Card 2）。
     ///
