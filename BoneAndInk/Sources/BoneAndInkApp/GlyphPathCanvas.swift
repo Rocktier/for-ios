@@ -46,12 +46,13 @@ struct GlyphPathCanvas: View {
 
     private static func fontSupports(_ name: String, _ text: String) -> Bool {
         guard let font = BoneFontRegistrar.makeFont(name, size: 16) else { return false }
-        return text.utf16.withContiguousStorageIfAvailable { buffer in
-            guard let base = buffer.baseAddress else { return false }
-            var glyphs = [CGGlyph](repeating: 0, count: buffer.count)
-            let ok = CTFontGetGlyphsForCharacters(font, base, &glyphs, buffer.count)
-            return ok && !glyphs.contains(0)
-        } ?? false
+        // String 原生存储是 UTF-8，utf16 视图必须转码，withContiguousStorageIfAvailable 恒为 nil
+        // （连 "A" 都拿不到指针）——用它判定会让字库分支变成死代码，三档全画成 SVG 线稿。
+        let units = Array(text.utf16)
+        guard !units.isEmpty else { return false }
+        var glyphs = [CGGlyph](repeating: 0, count: units.count)
+        guard CTFontGetGlyphsForCharacters(font, units, &glyphs, units.count) else { return false }
+        return !glyphs.contains(0)
     }
 
     private static func viewBox(from raw: String?) -> (width: CGFloat, height: CGFloat) {
