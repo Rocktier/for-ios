@@ -439,7 +439,7 @@
     },
     "tattooNote": "Quiet shelter and companionship. A gentle choice for people who value calm and privacy.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-lin",
       "visualConcept": "Two tall trees standing close together, moonlight between their trunks echoing 林.",
       "generationPrompt": "Minimalist ink illustration of two tall trees close together with a bright moon between their crowns, echoing the paired-tree Chinese character 林, rice paper texture, no text"
     },
@@ -510,7 +510,7 @@
     },
     "tattooNote": "Depth, immersion, and the unknown within nature. Distinct and visually striking in vertical layouts.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-sen",
       "visualConcept": "A deep layered forest — one tall tree above two below — fading into mist like 森.",
       "generationPrompt": "Minimalist ink wash of a layered deep forest, one tree crown above two trunks below fading into mist, echoing the stacked-tree Chinese character 森, moody atmosphere, no text"
     },
@@ -707,7 +707,7 @@
     },
     "tattooNote": "Freedom and change. In 风骨 (wind-bone) it means character and inner strength.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-feng",
       "visualConcept": "Grass bending in a steppe wind, the bend echoing the swept frame of 风.",
       "generationPrompt": "Minimalist ink illustration of windswept grass on an open steppe, bending curves echoing the swept frame of the Chinese character 风, airy negative space, no text"
     },
@@ -840,7 +840,7 @@
     },
     "tattooNote": "Perseverance and the flow of time. 川流不息 (an endless stream) is its most loved compound.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-chuan",
       "visualConcept": "Three parallel river channels crossing a plain, echoing 川.",
       "generationPrompt": "Minimalist ink illustration of three parallel river channels crossing a broad plain, curves echoing the Chinese character 川, warm paper texture, no text"
     },
@@ -908,7 +908,7 @@
     },
     "tattooNote": "Perseverance — stone as the steadfast heart. 磐石 (bedrock) is its strongest compound.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-shi",
       "visualConcept": "A round river stone under a mountain overhang, echoing 石.",
       "generationPrompt": "Minimalist ink illustration of a smooth round stone resting under a cliff overhang, echoing the Chinese character 石, monochrome with one cinnabar seal accent, no text"
     },
@@ -972,7 +972,7 @@
     },
     "tattooNote": "Belonging and groundedness. 乡土 (native soil) carries deep homeland feeling in Chinese culture.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-tu",
       "visualConcept": "A rounded earthen mound on open ground, echoing 土.",
       "generationPrompt": "Minimalist ink illustration of a rounded earthen mound on flat open ground with a small tree shoot, echoing the Chinese character 土, warm earth tones, no text"
     },
@@ -1101,7 +1101,7 @@
     },
     "tattooNote": "Greatness and expansiveness. 天 (heaven) is literally 大 with one great head above.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-da",
       "visualConcept": "A figure with arms spread facing a vast horizon, echoing 大.",
       "generationPrompt": "Minimalist ink illustration of a figure with arms spread wide facing a vast empty horizon, pose echoing the Chinese character 大, enormous negative space, no text"
     },
@@ -1169,7 +1169,7 @@
     },
     "tattooNote": "Independence and resolve — from 立志 (to set one's resolve). A favorite for milestones.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-li",
       "visualConcept": "A single figure standing firm on a wide plain at dawn, echoing 立.",
       "generationPrompt": "Minimalist ink illustration of a figure standing firm on a wide plain at dawn, stance echoing the Chinese character 立, long ground shadow, no text"
     },
@@ -1238,7 +1238,7 @@
     },
     "tattooNote": "Carries a calm, mindful sense of stillness and pause. Also means 'to retire/cease' in compounds — standalone 休 reads clearly as rest.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-xiu",
       "visualConcept": "A solitary traveler resting against the trunk of a pine tree, posture and branches subtly echoing the strokes of 休.",
       "generationPrompt": "Minimalist ink wash illustration on warm paper: a quiet human figure leaning against a tall tree trunk, tree branches and human silhouette subtly forming the Chinese character 休, serene atmosphere, negative space, no text"
     },
@@ -1306,7 +1306,7 @@
     },
     "tattooNote": "Loyalty and discipleship. 从心 (follow the heart) became beloved after Confucius's 从心所欲不逾矩.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-cong",
       "visualConcept": "Two walkers in single file on a mountain path, echoing 从.",
       "generationPrompt": "Minimalist ink illustration of two travelers walking in single file on a mountain path, spacing echoing the Chinese character 从, mist, no text"
     },
@@ -1379,7 +1379,7 @@
     },
     "tattooNote": "Community and collective strength. Distinct pyramid shape reads well even at small sizes.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-zhong",
       "visualConcept": "Three figures gathered around a rising fire, echoing the stacked 众.",
       "generationPrompt": "Minimalist ink illustration of three figures gathered around a small fire, arrangement echoing the pyramid of the Chinese character 众, warm dusk tones, no text"
     },
@@ -1448,7 +1448,7 @@
     },
     "tattooNote": "Awareness and openness of vision. 见天地 — to see the world — is a modern travel motto.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-jian",
       "visualConcept": "A wide-open eye above a walking figure, echoing the oracle form of 见.",
       "generationPrompt": "Minimalist ink illustration of a wide open eye hovering above a small walking figure, composition echoing the Chinese character 见, warm paper, no text"
     },
@@ -1517,7 +1517,7 @@
     },
     "tattooNote": "Integrity of one's word. Note: 言 itself is neutral — the weight comes from 信 (trust) beside it.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-yan",
       "visualConcept": "Sound waves rising from an open mouth in ink layers, echoing 言.",
       "generationPrompt": "Minimalist ink illustration of layered sound waves rising from an open mouth, echoing the Chinese character 言, monochrome, no text"
     },
@@ -1646,7 +1646,7 @@
     },
     "tattooNote": "Vision and perception. 目 alone is clean and symmetrical — a designer's character.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-mu-2",
       "visualConcept": "A single upright eye shape on rice paper, echoing 目.",
       "generationPrompt": "Minimalist ink drawing of a single upright eye with calm pupil, shape echoing the Chinese character 目, warm paper, no text"
     },
@@ -1710,7 +1710,7 @@
     },
     "tattooNote": "Listening before speaking — a quiet philosophy. 耳 stands for receptivity.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-er",
       "visualConcept": "A single calm ear outline with wind lines, echoing 耳.",
       "generationPrompt": "Minimalist ink drawing of a single ear outline with faint wind lines passing it, echoing the Chinese character 耳, warm paper, no text"
     },
@@ -1774,7 +1774,7 @@
     },
     "tattooNote": "Voice and expression. In counting people — 一口人 — it humbly stands for a whole person.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-kou",
       "visualConcept": "An open mouth releasing layered sound waves, echoing 口.",
       "generationPrompt": "Minimalist ink illustration of an open square mouth with sound waves escaping, echoing the Chinese character 口, monochrome, no text"
     },
@@ -1842,7 +1842,7 @@
     },
     "tattooNote": "Motion and journey. 奔走相告 — running to spread good news — is its warmest compound.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-zou",
       "visualConcept": "A rider crossing a vast plain at speed, echoing the striding foot of 走.",
       "generationPrompt": "Minimalist ink illustration of a rider galloping across a vast plain, motion lines echoing the Chinese character 走, dust strokes, no text"
     },
@@ -1910,7 +1910,7 @@
     },
     "tattooNote": "Joy and embodiment. 舞 connects ritual, music, and freedom of the body.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-wu",
       "visualConcept": "A dancer's flowing sleeves and crossed feet, echoing the strokes of 舞.",
       "generationPrompt": "Minimalist ink illustration of a dancer with flowing sleeves and crossed feet, strokes echoing the Chinese character 舞, dynamic but calm, no text"
     },
@@ -1974,7 +1974,7 @@
     },
     "tattooNote": "Threshold and welcome. 门下 (under one's gate) means household and discipleship.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-men",
       "visualConcept": "An old city gate with two panels open to the street, echoing 門.",
       "generationPrompt": "Minimalist ink illustration of an ancient double-panel gate open onto a street, panels echoing the Chinese character 門, warm stone tones, no text"
     },
@@ -2043,7 +2043,7 @@
     },
     "tattooNote": "Belonging and warmth. 家 is among the most tattooed Chinese characters worldwide — and the safest.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-jia",
       "visualConcept": "A warm lit window under a broad roof, a pig sty beside it, echoing 家.",
       "generationPrompt": "Minimalist ink illustration of a warm lit window under a broad farmhouse roof, roofline echoing the Chinese character 家, cozy dusk tones, no text"
     },
@@ -2111,7 +2111,7 @@
     },
     "tattooNote": "Inner sanctuary. 不欺室 — integrity in one's own room — is its oldest moral use.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-shi-2",
       "visualConcept": "A quiet lamplit room with a low desk, roofline echoing 室.",
       "generationPrompt": "Minimalist ink illustration of a quiet lamplit study room, roof edge echoing the Chinese character 室, warm dusk tones, no text"
     },
@@ -2175,7 +2175,7 @@
     },
     "tattooNote": "Journey and passage. 同舟共济 — crossing in the same boat — means solidarity.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-zhou",
       "visualConcept": "A light boat crossing a river between mountain walls, echoing 舟.",
       "generationPrompt": "Minimalist ink illustration of a light boat crossing a river between tall misted cliffs, hull echoing the Chinese character 舟, flowing water lines, no text"
     },
@@ -2239,7 +2239,7 @@
     },
     "tattooNote": "Motion and craftsmanship. 学富五车 — five carts of books — praised a learned scholar.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-che",
       "visualConcept": "An ancient chariot wheel in motion on a dusty road, echoing 車.",
       "generationPrompt": "Minimalist ink illustration of an ancient chariot wheel mid-turn on a dusty road, spokes echoing the Chinese character 車, dust strokes, no text"
     },
@@ -2304,7 +2304,7 @@
     },
     "tattooNote": "Precision and decisiveness. 刀 alone is stark; guard the meaning with context like 磨刀 (sharpening).",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-dao",
       "visualConcept": "A single curved blade on a whetstone, edge echoing 刀.",
       "generationPrompt": "Minimalist ink illustration of a single curved knife resting on a whetstone, blade echoing the Chinese character 刀, monochrome, no text"
     },
@@ -2368,7 +2368,7 @@
     },
     "tattooNote": "Tension and aim. 引而不发 — drawing the bow without loosing — is disciplined restraint.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-gong",
       "visualConcept": "A strung bow at full draw against the sky, curve echoing 弓.",
       "generationPrompt": "Minimalist ink illustration of a fully drawn bow against an open sky, curve echoing the Chinese character 弓, single arrow line, no text"
     },
@@ -2432,7 +2432,7 @@
     },
     "tattooNote": "Rarity with meaning: capacity and humility. 盈 means abundance — a full vessel.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-min",
       "visualConcept": "A bronze dish holding water at the half — the honest middle — echoing 皿.",
       "generationPrompt": "Minimalist ink illustration of a bronze dish holding water at its halfway line, echoing the Chinese character 皿, reflective water surface, no text"
     },
@@ -2500,7 +2500,7 @@
     },
     "tattooNote": "Purity, virtue, and refinement. 君子如玉 — a gentleman is like jade — is the ideal it carries.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-yu-2",
       "visualConcept": "Strung jade discs glowing softly, cord echoing 玉.",
       "generationPrompt": "Minimalist ink illustration of strung jade discs glowing softly on a cord, arrangement echoing the Chinese character 玉, pale celadon green, no text"
     },
@@ -2568,7 +2568,7 @@
     },
     "tattooNote": "Connection and endurance. 丝 carries the Silk Road's whole history in six strokes.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-si",
       "visualConcept": "Silk threads strung between two spools, coils echoing 丝.",
       "generationPrompt": "Minimalist ink illustration of silk threads strung between two spools, coils echoing the Chinese character 丝, pale gold thread on paper, no text"
     },
@@ -2633,7 +2633,7 @@
     },
     "tattooNote": "Interconnection. 网 now also means the internet — an ancient character for a modern world.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-wang-2",
       "visualConcept": "A fishing net's lattice against water, knotwork echoing 網.",
       "generationPrompt": "Minimalist ink illustration of a fishing net lattice over water, knot corners echoing the Chinese character 網, water reflections, no text"
     },
@@ -2698,7 +2698,7 @@
     },
     "tattooNote": "Care and shelter. 衣锦还乡 — returning home in fine clothes — is its proudest phrase.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-yi",
       "visualConcept": "A folded robe with a deep collar, lines echoing 衣.",
       "generationPrompt": "Minimalist ink illustration of a folded traditional robe with deep collar, drape lines echoing the Chinese character 衣, soft fabric texture, no text"
     },
@@ -2766,7 +2766,7 @@
     },
     "tattooNote": "Universal positive meaning (brightness, clarity, tomorrow). Safe and timeless as a single character.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-ming",
       "visualConcept": "Warm morning sun glowing beside a thin crescent moon over quiet ink mountains, forming the left-right balance of 明.",
       "generationPrompt": "Minimalist East Asian ink and warm rice-paper illustration combining a golden sun disc on the left and a pale crescent moon on the right, subtle silhouette echoing the Chinese character 明, calm editorial aesthetic, no text"
     },
@@ -2837,7 +2837,7 @@
     },
     "tattooNote": "Warmth and approval. As hào it means curiosity and love of learning — 好学, to love study.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-hao",
       "visualConcept": "A mother and child under a plum branch, the pair echoing 好.",
       "generationPrompt": "Minimalist ink illustration of a mother kneeling beside her child under a plum branch, pair echoing the Chinese character 好, tender warm tones, no text"
     },
@@ -2905,7 +2905,7 @@
     },
     "tattooNote": "Calm, safety, and homecoming. 安心 — a heart at rest — is its most personal compound.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-an",
       "visualConcept": "A seated figure at rest under a broad thatched roof, rain outside, echoing 安.",
       "generationPrompt": "Minimalist ink illustration of a seated figure at rest under a broad thatched roof with rain outside, composition echoing the Chinese character 安, serene warm tones, no text"
     },
@@ -2978,7 +2978,7 @@
     },
     "tattooNote": "Peace and concord. 和平 (peace) is the word for peace itself — deeply positive worldwide.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-he",
       "visualConcept": "A grain stalk leaning over a shared bowl, echoing 和.",
       "generationPrompt": "Minimalist ink illustration of a grain stalk leaning over a shared bowl of rice, pairing echoing the Chinese character 和, warm harvest tones, no text"
     },
@@ -3047,7 +3047,7 @@
     },
     "tattooNote": "Companionship and trust. 友 is simpler and more understated than 爱.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-you",
       "visualConcept": "Two hands clasping in greeting, echoing 友.",
       "generationPrompt": "Minimalist ink illustration of two hands clasping in a warm handshake, curves echoing the Chinese character 友, welcoming tones, no text"
     },
@@ -3113,7 +3113,7 @@
     },
     "tattooNote": "Dual reading: lè (joy) and yuè (music). Joy as the highest form of engagement.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-le",
       "visualConcept": "Strings of a qin vibrating into sound waves, echoing 樂.",
       "generationPrompt": "Minimalist ink illustration of qin strings vibrating into gentle sound waves, instrument echoing the Chinese character 樂, resonant tones, no text"
     },
@@ -3182,7 +3182,7 @@
     },
     "tattooNote": "Hope and the unconscious. 梦想 — dream and aspiration — is the modern favorite.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-meng",
       "visualConcept": "A moonlit forest path where dream figures walk, echoing 梦.",
       "generationPrompt": "Minimalist ink illustration of a moonlit forest path with faint dream figures walking between trees, woods-and-evening echoing the Chinese character 梦, indigo night tones, no text"
     },
@@ -3251,7 +3251,7 @@
     },
     "tattooNote": "Hope and guidance. 光明 — brightness — is the compound of an unquenchable heart (此心光明).",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-guang",
       "visualConcept": "A figure holding a torch aloft at night, crown of flame echoing 光.",
       "generationPrompt": "Minimalist ink illustration of a figure holding a torch aloft in darkness, flame crown echoing the Chinese character 光, single warm glow, no text"
     },
@@ -3388,7 +3388,7 @@
     },
     "tattooNote": "Harvest and reflection. 金秋 — golden autumn — celebrates abundance.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-qiu",
       "visualConcept": "A harvested field with stalk-smoke rising at dusk, echoing 秋.",
       "generationPrompt": "Minimalist ink illustration of a harvested field with gentle stalk smoke rising at dusk, grain-and-fire echoing the Chinese character 秋, amber dusk tones, no text"
     },
@@ -3456,7 +3456,7 @@
     },
     "tattooNote": "New beginnings — 元旦 is New Year's Day. The cleanest 'fresh start' character.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-dan",
       "visualConcept": "The sun breaking the horizon over calm water, echoing 旦.",
       "generationPrompt": "Minimalist ink illustration of the sun breaking the horizon over calm water, disc-and-line echoing the Chinese character 旦, first-light gradient, no text"
     },
@@ -3524,7 +3524,7 @@
     },
     "tattooNote": "Memory and homage to what came before. 昔 is quieter than 今 — the past behind the present.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-xi",
       "visualConcept": "An old tower at sunset with layered sun-marks in the sky, echoing 昔.",
       "generationPrompt": "Minimalist ink illustration of an ancient tower at sunset with layered sun-marks in the sky above, past-time echoing the Chinese character 昔, nostalgic warm tones, no text"
     },
@@ -3588,7 +3588,7 @@
     },
     "tattooNote": "Presence. 今 is the smallest temporal character — the point of time we actually own.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-jin",
       "visualConcept": "A single drop of water caught mid-air — the present instant, echoing 今.",
       "generationPrompt": "Minimalist ink illustration of a single water drop caught mid-air above a ripple, instant echoing the Chinese character 今, crisp focus, no text"
     },
@@ -3656,7 +3656,7 @@
     },
     "tattooNote": "Cycles and patience. 年年有余 — abundance year after year — is the new-year blessing.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-nian",
       "visualConcept": "A farmer bearing a heavy harvest of grain home, echoing 年.",
       "generationPrompt": "Minimalist ink illustration of a farmer bearing heavy grain stalks homeward at sunset, load echoing the Chinese character 年, golden harvest tones, no text"
     },
@@ -3724,7 +3724,7 @@
     },
     "tattooNote": "Aging with grace. 岁月 — years and months — flows through every reflective tattoo.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-sui",
       "visualConcept": "Tree rings spreading under a starry sky, counting years like 岁.",
       "generationPrompt": "Minimalist ink illustration of tree rings spreading beneath a starry sky with one bright planet, year-counting echoing the Chinese character 岁, deep night palette, no text"
     },
@@ -3795,7 +3795,7 @@
     },
     "tattooNote": "Dawn and eras. 朝气 — morning vigor — is its living compound. Note the second reading cháo: court, dynasty.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-zhao",
       "visualConcept": "Sunrise over grass with the moon still faintly visible, echoing 朝.",
       "generationPrompt": "Minimalist ink illustration of sunrise over dewy grass with a faint moon still in the sky, both-lights echoing the Chinese character 朝, dawn gradient, no text"
     },
@@ -3853,7 +3853,7 @@
     },
     "tattooNote": "Quiet endings. 朝夕 — dawn to dusk — means every single day.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-xi-2",
       "visualConcept": "A thin crescent just visible at early evening, echoing 夕.",
       "generationPrompt": "Minimalist ink illustration of a thin early-evening crescent barely visible in a dusky sky, spareness echoing the Chinese character 夕, muted violet tones, no text"
     },
@@ -3917,7 +3917,7 @@
     },
     "tattooNote": "Vitality and becoming. 生命 — life itself — is its gravest and warmest compound.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-sheng",
       "visualConcept": "A green sprout cracking dark soil into sunlight, echoing 生.",
       "generationPrompt": "Minimalist ink illustration of a single sprout cracking dark soil into sunlight, sprout shape echoing the Chinese character 生, hopeful light rays, no text"
     },
@@ -3983,7 +3983,7 @@
     },
     "tattooNote": "Growth and endurance. Read zhǎng it is becoming; read cháng it is lasting — 长长久久, forever and longer.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-chang",
       "visualConcept": "A river winding far into the horizon, length echoing 長.",
       "generationPrompt": "Minimalist ink illustration of a river winding far into a misty horizon, endless length echoing the Chinese character 長, flowing lines, no text"
     },
@@ -4050,7 +4050,7 @@
     },
     "tattooNote": "A calm traveler mark; 行 also means conduct and practice.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-xing-2",
       "visualConcept": "A lone figure walking an ink road toward empty mountains.",
       "generationPrompt": "Minimalist ink illustration of a small traveler on a winding mountain path, vast empty rice paper, no text"
     },
@@ -4110,7 +4110,7 @@
     },
     "tattooNote": "A strong, ancient mark of ritual and authority; rare in modern tattoos.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-ding",
       "visualConcept": "A three-legged bronze cauldron half-sunk in still water.",
       "generationPrompt": "Minimalist ink illustration of an ancient three-legged bronze cauldron reflected in still water, museum lighting, no text"
     },
@@ -4170,7 +4170,7 @@
     },
     "tattooNote": "A rhythm and courage mark; 鼓 is sound made visible.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-gu",
       "visualConcept": "A war drum under a cold moon, ink splashes as sound.",
       "generationPrompt": "Minimalist ink illustration of a single ancient drum under a pale moon, ink splashes suggesting sound, no text"
     },
@@ -4230,7 +4230,7 @@
     },
     "tattooNote": "A quiet vessel mark; 玉壶 is a classical image of purity.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-hu",
       "visualConcept": "A jade-white jar holding a single plum branch.",
       "generationPrompt": "Minimalist ink illustration of a slender ancient jar with one plum branch, cool celadon tones, no text"
     },
@@ -4415,7 +4415,7 @@
     },
     "tattooNote": "A blessing mark used on seals and New Year paper.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-ji",
       "visualConcept": "A red seal on empty paper, a single ray of light.",
       "generationPrompt": "Minimalist ink illustration of a cinnabar seal on warm rice paper with a single shaft of light, no text"
     },
@@ -4479,7 +4479,7 @@
     },
     "tattooNote": "A graceful mark; beauty in the classical sense includes goodness and ritual.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-mei",
       "visualConcept": "A single plum branch above cloud-like ink bands.",
       "generationPrompt": "Minimalist ink illustration of one plum branch above layered cloud-like ink washes, elegant negative space, no text"
     },
@@ -4539,7 +4539,7 @@
     },
     "tattooNote": "A sharp, cautious mark; not a casual tattoo choice.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-wei",
       "visualConcept": "A tiny figure on a high cliff above cloud.",
       "generationPrompt": "Minimalist ink illustration of a tiny figure on a high cliff edge above clouds, vertiginous scale, no text"
     },
@@ -4603,7 +4603,7 @@
     },
     "tattooNote": "A solemn mark; handle with cultural care and clear intention.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-si-2",
       "visualConcept": "A single bare branch against a pale moon.",
       "generationPrompt": "Minimalist ink illustration of one bare branch against a pale moon, quiet and solemn, no text"
     },
@@ -4667,7 +4667,7 @@
     },
     "tattooNote": "A tender mark about care and protection.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-you-2",
       "visualConcept": "A small shoot beside a larger stone.",
       "generationPrompt": "Minimalist ink illustration of a young shoot beside a large stone, soft morning light, no text"
     },
@@ -4731,7 +4731,7 @@
     },
     "tattooNote": "A mark of initiative and responsibility.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-xian",
       "visualConcept": "A single footprint ahead on an empty path.",
       "generationPrompt": "Minimalist ink illustration of one footprint ahead on an empty mountain path, no text"
     },
@@ -4795,7 +4795,7 @@
     },
     "tattooNote": "A gentle transformation mark; endings becoming nourishment.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-hua",
       "visualConcept": "Falling petals turning into dark soil.",
       "generationPrompt": "Minimalist ink illustration of falling petals meeting dark soil, soft gradient, no text"
     },
@@ -4859,7 +4859,7 @@
     },
     "tattooNote": "A protective mark; 保 is care in motion.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-bao",
       "visualConcept": "A figure carrying a small child through mist.",
       "generationPrompt": "Minimalist ink illustration of a figure carrying a child on their back through soft mist, no text"
     },
@@ -4923,7 +4923,7 @@
     },
     "tattooNote": "A family and lineage mark; use with respect for ancestry.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-zong",
       "visualConcept": "A small ancestral hall roof in rain.",
       "generationPrompt": "Minimalist ink illustration of a small ancestral hall roof in fine rain, muted ink, no text"
     },
@@ -4987,7 +4987,7 @@
     },
     "tattooNote": "A blessing mark; often used in seals and New Year wishes.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-zhu",
       "visualConcept": "A small altar with one rising thread of smoke.",
       "generationPrompt": "Minimalist ink illustration of a small stone altar with a single thread of smoke, warm neutral tones, no text"
     },
@@ -5051,7 +5051,7 @@
     },
     "tattooNote": "A quiet winter mark; cold as clarity and solitude.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-han",
       "visualConcept": "A lone fisherman on a cold river under snow.",
       "generationPrompt": "Minimalist ink illustration of a lone fisherman on a cold river under snow, vast white space, no text"
     },
@@ -5115,7 +5115,7 @@
     },
     "tattooNote": "A fresh-start mark; dawn and departure.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-chen",
       "visualConcept": "A pale sun rising over a road and distant bells.",
       "generationPrompt": "Minimalist ink illustration of a pale sun rising over a mountain road, morning mist, no text"
     },
@@ -5179,7 +5179,7 @@
     },
     "tattooNote": "A nocturnal mark; quiet and interior.",
     "artwork": {
-      "imageName": null,
+      "imageName": "artwork-ye",
       "visualConcept": "A moonlit window with rain lines.",
       "generationPrompt": "Minimalist ink illustration of a moonlit window with fine rain lines, deep indigo ink, no text"
     },
