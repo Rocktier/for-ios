@@ -3,6 +3,12 @@ import BoneAndInkCore
 import BoneAndInkData
 import BoneAndInkUI
 
+/// iOS 26 浮动 Tab Bar 是半透明浮层，不缩 ScrollView 的 content safe area：胶囊顶距屏底约 103pt，
+/// 两个 root tab 的最后一行必须自己让开，否则压在胶囊下读不出。
+enum BnRootLayout {
+    static let tabBarClearance: CGFloat = 116
+}
+
 struct ContentView: View {
     let glyphs: [Glyph]
     @Binding var theme: BnInkTheme

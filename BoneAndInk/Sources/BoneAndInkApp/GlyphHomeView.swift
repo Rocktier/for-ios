@@ -43,7 +43,7 @@ struct GlyphHomeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 28)
+            .padding(.bottom, BnRootLayout.tabBarClearance)
         }
         .background(theme.background.ignoresSafeArea())
         .onAppear { frozenHour = Self.hourOfDay(from: Date()) }
