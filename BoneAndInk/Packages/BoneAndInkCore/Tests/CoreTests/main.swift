@@ -76,22 +76,16 @@ var withPath = g
 withPath.stages[0].svgPath = "M0,0 L10,10"
 check("hasAncientArtwork true with oracle path", withPath.hasAncientArtwork)
 
-// ---- 6. 矢量插值引擎 ----
+// ---- 6. SVG path 解析 ----
 
-print("Glyph interpolation")
-check("identical paths interpolate", GlyphInterpolation.interpolate("M0,0 L10,10", to: "M0,0 L10,10", progress: 0.5) != nil)
-check("structure mismatch returns nil",
-      GlyphInterpolation.interpolate("M0,0", to: "M0,0 L10,10", progress: 0.5) == nil)
-checkEqual("midpoint interpolation",
-           GlyphInterpolation.interpolate("M0,0 L10,10", to: "M10,10 L20,20", progress: 0.5) ?? "",
-           "M5.00,5.00 L15.00,15.00")
-var morphGlyph = g
-morphGlyph.stages[0].svgPath = "M0,0 L10,10"
-morphGlyph.stages[1].svgPath = "M10,10 L20,20"
-check("glyph stage morph uses interpolation",
-      GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 0.5) != nil)
-check("morph yields to real fonts at rest on a stage",
-      GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 0) == nil
-        && GlyphMorph.path(from: morphGlyph.stages[0], to: morphGlyph.stages[1], progress: 1) == nil)
+print("Glyph path parsing")
+let cmds = GlyphPathParser.parse("M0,0 L10,10 Q5,5 1,2")
+checkEqual("command count", cmds.count, 3)
+check("letters preserved", cmds.map(\.letter) == ["M", "L", "Q"])
+checkEqual("params of last command", cmds[2].values, [5, 5, 1, 2])
+check("empty source yields nothing", GlyphPathParser.parse("").isEmpty)
+let sep = GlyphPathParser.parse("M10 20L-3.5,4")
+checkEqual("space-separated commands", sep.count, 2)
+checkEqual("negative value kept", sep[1].values, [-3.5, 4])
 
 reportAndExit("CoreTests")

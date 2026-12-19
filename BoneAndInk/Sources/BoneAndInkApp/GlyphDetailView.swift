@@ -60,12 +60,6 @@ struct GlyphDetailView: View {
         stages.indices.contains(lowerIndex) ? stages[lowerIndex] : nil
     }
 
-    private var morphPath: String? {
-        guard stages.count > 1, lowerIndex < stages.count - 1 else { return nil }
-        let fraction = position - Double(lowerIndex)
-        return GlyphMorph.path(from: stages[lowerIndex], to: stages[lowerIndex + 1], progress: fraction)
-    }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -179,7 +173,6 @@ struct GlyphDetailView: View {
                 } else {
                     GlyphPathCanvas(
                         stage: currentStage,
-                        pathOverride: morphPath,
                         fallback: glyph.hanzi,
                         fontName: fontName(for: currentStage?.era),
                         fontText: glyph.fontText(for: currentStage?.era ?? .modern),

@@ -5,10 +5,9 @@ import BoneAndInkCore
 import BoneAndInkUI
 
 /// 把字形画到米字格方舞台。三档一律优先字库真字形（甲骨 Oracular / 篆 ShuowenSeal /
-/// 楷 BnInkKai）；手绘 SVG 只在结构插值时出现——形变动画必须拿矢量才能逐帧插。
+/// 楷 BnInkKai）；手绘 SVG 只作兜底——字体没注册上或该字体缺这个字时才画线稿。
 struct GlyphPathCanvas: View {
     let stage: GlyphStage?
-    var pathOverride: String? = nil
     var fallback: String = ""
     var lineWidth: CGFloat = 1.6
     var fontName: String? = nil
@@ -22,11 +21,7 @@ struct GlyphPathCanvas: View {
             let sy = geo.size.height / box.height
             ZStack {
                 MiGridOverlay()
-                if let morphing = pathOverride {
-                    GlyphPathRenderer.build(morphing)
-                        .stroke(Color.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                        .scaleEffect(x: sx, y: sy, anchor: .topLeading)
-                } else if preferFont, let fontName, let glyphText = fontText ?? Optional(fallback), !glyphText.isEmpty, Self.fontSupports(fontName, glyphText) {
+                if preferFont, let fontName, let glyphText = fontText ?? Optional(fallback), !glyphText.isEmpty, Self.fontSupports(fontName, glyphText) {
                     Text(glyphText)
                         .font(.custom(fontName, size: min(geo.size.width, geo.size.height) * 0.74))
                         .minimumScaleFactor(0.6)
@@ -70,7 +65,7 @@ enum GlyphPathRenderer {
     static func build(_ source: String) -> Path {
         var path = Path()
         var current = CGPoint.zero
-        for command in GlyphInterpolation.parse(source) {
+        for command in GlyphPathParser.parse(source) {
             let v = command.values
             switch command.letter {
             case "M":
