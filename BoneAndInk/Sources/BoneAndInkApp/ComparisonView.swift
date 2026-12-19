@@ -55,7 +55,13 @@ struct ComparisonView: View {
             .padding(.top, 12)
             .padding(.bottom, BnRootLayout.tabBarClearance)
         }
-        .background(theme.background.ignoresSafeArea())
+        .background {
+            ZStack {
+                theme.background.ignoresSafeArea()
+                BnInkPaperGrain()
+            }
+        }
+        .bnInkTopScrollFade(theme)
         .sheet(isPresented: $showingPaywall) {
             PaywallView(glyphs: glyphs)
                 .applyTheme(theme)
@@ -107,8 +113,9 @@ struct ComparisonView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(16)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: combinedPart)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: selectedPartIndex)
+        .bnInkCardSurface(theme, cornerRadius: 16)
+        .animation(reduceMotion ? nil : BnInkMotion.snappy, value: combinedPart)
+        .animation(reduceMotion ? nil : BnInkMotion.snappy, value: selectedPartIndex)
     }
 
     private var isDraggingTowardTarget: Bool {
@@ -127,7 +134,13 @@ struct ComparisonView: View {
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(isSelected ? theme.cinnabar : theme.hairline, lineWidth: isSelected ? 1 : 0.5)
             )
-            .scaleEffect(isDragging ? 1.08 : 1)
+            .scaleEffect(isDragging ? 1.09 : 1)
+            .shadow(
+                color: isDragging ? theme.ink.opacity(theme.appearance == .dark ? 0.35 : 0.16) : .clear,
+                radius: isDragging ? 12 : 0,
+                x: 0,
+                y: isDragging ? 6 : 0
+            )
             .offset(isDragging ? dragOffset : .zero)
             .zIndex(isDragging ? 2 : 0)
             .contentShape(RoundedRectangle(cornerRadius: 10))

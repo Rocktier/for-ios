@@ -22,6 +22,7 @@ struct CategoryGlyphsView: View {
                 Text("\(members.count) characters · \(unlockedCount) unlocked")
                     .font(.footnote)
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(theme.inkSecondary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                     ForEach(members, id: \.id) { glyph in
@@ -31,7 +32,12 @@ struct CategoryGlyphsView: View {
             }
             .padding(20)
         }
-        .background(theme.background.ignoresSafeArea())
+        .background {
+            ZStack {
+                theme.background.ignoresSafeArea()
+                BnInkPaperGrain()
+            }
+        }
         .navigationTitle(category.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -62,8 +68,7 @@ struct CategoryGlyphsView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 96)
             .padding(10)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.hairline, lineWidth: 0.5))
+            .bnInkCardSurface(theme, cornerRadius: 12)
             .overlay(alignment: .topTrailing) {
                 if !unlocked {
                     Image(systemName: "lock.fill")

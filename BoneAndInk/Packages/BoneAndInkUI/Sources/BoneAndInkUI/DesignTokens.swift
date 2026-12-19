@@ -46,11 +46,11 @@ public struct BnInkTheme: Identifiable, Sendable, Equatable, Hashable {
 
 public extension BnInkTheme {
 
-    /// 宣纸昼（默认）。
+    /// 宣纸昼（默认）：温润古籍绢白卡片压在暖宣纸上，避免刺眼冷白。
     static let xuanPaper = BnInkTheme(
         id: "xuanPaper", name: "Xuan Paper", appearance: .light,
         background: Color(hex: 0xF7F3EA),
-        card: Color(hex: 0xFFFFFF),
+        card: Color(hex: 0xFCF9F2),
         hairline: Color(hex: 0xE2DACB),
         ink: Color(hex: 0x1C1B18),
         inkSecondary: Color(hex: 0x5B574F),
@@ -116,6 +116,87 @@ public extension View {
             self.environment(\.bnInkTheme, theme)
                 .environment(\.colorScheme, theme.appearance == .dark ? .dark : .light)
                 .background(theme.background.ignoresSafeArea())
+        }
+    }
+}
+
+// MARK: - 统一物理动效曲线（临界阻尼弹簧，告别生硬线性切换）
+
+public enum BnInkMotion {
+    /// 交互响应：迅捷、无多余弹跳。
+    public static var snappy: Animation { .spring(response: 0.34, dampingFraction: 0.86) }
+    /// 仪式感入场（换幕/归位）：带极轻微物理阻尼重量。
+    public static var ritual: Animation { .spring(response: 0.46, dampingFraction: 0.78) }
+}
+
+// MARK: - 宣纸微肌理与卡片实体光影
+
+/// 程序化极淡宣纸纤维肌理（2% 透明度，静态确定性网格，零外部资源与帧率开销）。
+public struct BnInkPaperGrain: View {
+    @Environment(\.bnInkTheme) private var theme
+
+    public init() {}
+
+    public var body: some View {
+        Canvas(opaque: false, rendersAsynchronously: true) { context, size in
+            let step: CGFloat = 18
+            let cols = Int(size.width / step) + 1
+            let rows = Int(size.height / step) + 1
+            let dotOpacity: Double = theme.appearance == .dark ? 0.025 : 0.022
+            for r in 0..<rows {
+                for c in 0..<cols {
+                    let h = (r * 73856093) ^ (c * 19349663)
+                    let dx = CGFloat(abs(h % 13))
+                    let dy = CGFloat(abs((h / 13) % 13))
+                    let w: CGFloat = (h & 3) == 0 ? 1.5 : 0.8
+                    let rect = CGRect(x: CGFloat(c) * step + dx, y: CGFloat(r) * step + dy, width: w, height: 0.8)
+                    context.fill(Path(rect), with: .color(theme.ink.opacity(dotOpacity)))
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+public extension View {
+    /// 实体卡片表面：浅色带极淡暖弥散影，深色带顶部 0.5pt 微高光描边。
+    func bnInkCardSurface(_ theme: BnInkTheme, cornerRadius: CGFloat = 14) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return self
+            .background(theme.card, in: shape)
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(
+                        colors: theme.appearance == .dark
+                            ? [Color.white.opacity(0.11), theme.hairline]
+                            : [Color.white.opacity(0.75), theme.hairline],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.5
+                )
+            )
+            .shadow(
+                color: theme.appearance == .dark ? .clear : theme.ink.opacity(0.045),
+                radius: 10,
+                x: 0,
+                y: 4
+            )
+    }
+
+    /// 无原生导航栏页面的顶部渐隐雾化遮罩，防止滚过状态栏时间下方产生穿模。
+    func bnInkTopScrollFade(_ theme: BnInkTheme) -> some View {
+        self.overlay(alignment: .top) {
+            LinearGradient(
+                colors: [theme.background, theme.background.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 22)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 }

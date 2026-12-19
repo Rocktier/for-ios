@@ -45,7 +45,13 @@ struct GlyphHomeView: View {
             .padding(.top, 12)
             .padding(.bottom, BnRootLayout.tabBarClearance)
         }
-        .background(theme.background.ignoresSafeArea())
+        .background {
+            ZStack {
+                theme.background.ignoresSafeArea()
+                BnInkPaperGrain()
+            }
+        }
+        .bnInkTopScrollFade(theme)
         .onAppear { frozenHour = Self.hourOfDay(from: Date()) }
         .sheet(isPresented: $showingFinder, onDismiss: {
             if let glyph = pendingQuizGlyph {
@@ -119,8 +125,8 @@ struct GlyphHomeView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.cinnabar.opacity(0.35), lineWidth: 0.5))
+            .bnInkCardSurface(theme, cornerRadius: 14)
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(theme.cinnabar.opacity(0.32), lineWidth: 0.5))
         }
         .buttonStyle(PressScaleButtonStyle())
     }
@@ -282,22 +288,33 @@ struct GlyphHomeView: View {
 
     private func categoryCard(_ category: GlyphCategory) -> some View {
         NavigationLink(value: category) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(category.displayName)
-                    .font(.headline)
-                    .foregroundStyle(theme.ink)
-                HStack(spacing: 4) {
-                    Text("\(GlyphAggregation.count(in: glyphs, category: category))")
-                        .monospacedDigit()
-                    Text("characters")
+            ZStack(alignment: .bottomTrailing) {
+                // 所见即所得：每张主题卡右下角嵌一枚极淡甲骨文水印字形，不读英文也能识别主题。
+                Text(categoryOracleWatermark(category))
+                    .font(.custom("Oracular", size: 50))
+                    .foregroundStyle(theme.ink.opacity(theme.appearance == .dark ? 0.08 : 0.055))
+                    .offset(x: -18, y: 6)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(category.displayName)
+                        .font(.headline)
+                        .foregroundStyle(theme.ink)
+                    HStack(spacing: 4) {
+                        Text("\(GlyphAggregation.count(in: glyphs, category: category))")
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                        Text("characters")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(theme.inkSecondary)
                 }
-                .font(.caption)
-                .foregroundStyle(theme.inkSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
+            .clipped()
+            .bnInkCardSurface(theme, cornerRadius: 14)
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
@@ -307,6 +324,16 @@ struct GlyphHomeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle())
+    }
+
+    private func categoryOracleWatermark(_ category: GlyphCategory) -> String {
+        switch category {
+        case .nature: return "山"
+        case .human: return "人"
+        case .craft: return "鼎"
+        case .seasons: return "雪"
+        case .philosophy: return "吉"
+        }
     }
 
     private var statusLine: some View {

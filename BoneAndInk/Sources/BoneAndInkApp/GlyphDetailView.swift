@@ -10,6 +10,8 @@ struct GlyphDetailView: View {
     @Binding var theme: BnInkTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position: Double = 0
+    @State private var dragFraction: Double?
+    @State private var isScrubbingTimeline = false
     @State private var tiltX: CGFloat = 0
     @State private var speech = AVSpeechSynthesizer()
     @State private var audioPlayer: AVAudioPlayer?
@@ -72,7 +74,12 @@ struct GlyphDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
-        .background(theme.background.ignoresSafeArea())
+        .background {
+            ZStack {
+                theme.background.ignoresSafeArea()
+                BnInkPaperGrain()
+            }
+        }
         .sheet(item: $exportMode) { _ in
             NavigationStack {
                 // 三个入口都进同一张 Illustrated 卡：壁纸与模板稿在工作台的 Style 菜单里选。
@@ -233,8 +240,7 @@ struct GlyphDetailView: View {
             }
         }
         .padding(16)
-        .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
+        .bnInkCardSurface(theme, cornerRadius: 18)
         .rotation3DEffect(.degrees(reduceMotion ? 0 : tiltX / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         .gesture(
             // 只认横向主导的拖动：纵向必须留给 ScrollView，否则滚页面会把整块舞台带歪。
@@ -252,32 +258,41 @@ struct GlyphDetailView: View {
     }
 
     private var timeline: some View {
-        VStack(spacing: 10) {
-            HStack {
+        VStack(spacing: 8) {
+            HStack(spacing: 0) {
                 ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
-                    Text(stage.era.displayLabel)
-                        .font(.caption2)
-                        .monospacedDigit()
-                        .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
-                        .frame(maxWidth: .infinity)
+                    Button {
+                        selectStage(index)
+                    } label: {
+                        Text(stage.era.displayLabel)
+                            .font(.caption2.weight(index == lowerIndex ? .semibold : .regular))
+                            .monospacedDigit()
+                            .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            Slider(value: Binding(
-                get: { self.position },
-                set: { newValue in
-                    // 棘轮反馈与墨洗换幕统一由 onChange(of: lowerIndex) 触发，避免重复震动。
-                    let next = Int(newValue.rounded())
-                    self.position = Double(next)
-                }
-            ), in: 0...Double(max(0, stages.count - 1)), step: 1)
-            .tint(theme.cinnabar)
             precisionRuler
             if let stage = currentStage {
                 Text(stage.note)
                     .font(.footnote)
                     .foregroundStyle(theme.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: lowerIndex)
+                    .animation(reduceMotion ? nil : BnInkMotion.snappy, value: lowerIndex)
+            }
+        }
+    }
+
+    private func selectStage(_ index: Int) {
+        let clamped = max(0, min(stages.count - 1, index))
+        guard Double(clamped) != position else { return }
+        if reduceMotion {
+            position = Double(clamped)
+        } else {
+            withAnimation(BnInkMotion.snappy) {
+                position = Double(clamped)
             }
         }
     }
@@ -445,18 +460,24 @@ struct GlyphDetailView: View {
         }
     }
 
-    /// 精密刻度标尺：0.5pt 短竖线 + 朱砂发光锚点（3pt 核 + 10pt 0.25 光晕）。
+    /// 可拖动/点选磁吸「金石游标刻度轨」（取代原生系统 Slider）：
+    /// 44pt 触控热区 + 0.5pt 精密刻度 + 朱砂发光锚点，拖动时平滑跟手、松手临界阻尼磁吸落定。
     private var precisionRuler: some View {
         let count = stages.count
-        let fraction: Double = count > 1
+        let restingFraction: Double = count > 1
             ? min(max(position / Double(count - 1), 0), 1)
             : 0
+        let activeFraction = dragFraction ?? restingFraction
         return GeometryReader { geo in
-            let inset: CGFloat = 14
-            let track = max(0, geo.size.width - inset * 2)
-            let anchorX = inset + CGFloat(fraction) * track
+            let inset: CGFloat = 18
+            let track = max(1, geo.size.width - inset * 2)
+            let anchorX = inset + CGFloat(activeFraction) * track
             ZStack(alignment: .topLeading) {
                 Canvas { context, size in
+                    let midY = size.height / 2
+                    // 极细基线连接两端主刻度
+                    let baseline = CGRect(x: inset, y: midY - 0.25, width: track, height: 0.5)
+                    context.fill(Path(baseline), with: .color(theme.hairline))
                     let intervals = max(count - 1, 1)
                     let subSteps = 8
                     let total = intervals * subSteps
@@ -464,33 +485,74 @@ struct GlyphDetailView: View {
                         let f = CGFloat(i) / CGFloat(max(total, 1))
                         let x = inset + f * track
                         let major = i % subSteps == 0
-                        let tickHeight: CGFloat = major ? 8 : 4
+                        let tickHeight: CGFloat = major ? 13 : 6
                         let rect = CGRect(
-                            x: x - 0.25,
-                            y: (size.height - tickHeight) / 2,
-                            width: 0.5,
+                            x: x - 0.35,
+                            y: midY - tickHeight / 2,
+                            width: major ? 1.0 : 0.5,
                             height: tickHeight
                         )
                         context.fill(
                             Path(rect),
-                            with: .color(theme.inkSecondary.opacity(major ? 0.5 : 0.25))
+                            with: .color(theme.inkSecondary.opacity(major ? 0.62 : 0.26))
                         )
                     }
                 }
                 Circle()
-                    .fill(theme.cinnabar.opacity(0.25))
-                    .frame(width: 10, height: 10)
+                    .fill(theme.cinnabar.opacity(isScrubbingTimeline ? 0.28 : 0.22))
+                    .frame(width: isScrubbingTimeline ? 24 : 16, height: isScrubbingTimeline ? 24 : 16)
                     .position(x: anchorX, y: geo.size.height / 2)
                 Circle()
                     .fill(theme.cinnabar)
-                    .frame(width: 3, height: 3)
+                    .frame(width: isScrubbingTimeline ? 8 : 6, height: isScrubbingTimeline ? 8 : 6)
+                    .shadow(color: theme.cinnabar.opacity(0.35), radius: 4, x: 0, y: 0)
                     .position(x: anchorX, y: geo.size.height / 2)
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: lowerIndex)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        guard count > 1 else { return }
+                        if !isScrubbingTimeline {
+                            if reduceMotion {
+                                isScrubbingTimeline = true
+                            } else {
+                                withAnimation(BnInkMotion.snappy) { isScrubbingTimeline = true }
+                            }
+                        }
+                        let raw = Double((value.location.x - inset) / track)
+                        let clamped = min(max(raw, 0), 1)
+                        dragFraction = clamped
+                        let nearest = Int((clamped * Double(count - 1)).rounded())
+                        if Double(nearest) != position {
+                            position = Double(nearest)
+                        }
+                    }
+                    .onEnded { _ in
+                        if reduceMotion {
+                            dragFraction = nil
+                            isScrubbingTimeline = false
+                        } else {
+                            withAnimation(BnInkMotion.snappy) {
+                                dragFraction = nil
+                                isScrubbingTimeline = false
+                            }
+                        }
+                    }
+            )
+            .animation(reduceMotion ? nil : BnInkMotion.snappy, value: lowerIndex)
         }
-        .frame(height: 14)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        .frame(height: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Script era timeline")
+        .accessibilityValue(currentStage?.era.displayLabel ?? "")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: selectStage(lowerIndex + 1)
+            case .decrement: selectStage(lowerIndex - 1)
+            @unknown default: break
+            }
+        }
     }
 }
 

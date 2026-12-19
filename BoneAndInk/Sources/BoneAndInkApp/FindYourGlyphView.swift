@@ -32,7 +32,10 @@ struct FindYourGlyphView: View {
                 } else {
                     questionCard(Self.questions[step], index: step)
                         .id(step)
-                        .transition(reduceMotion ? .identity : .opacity)
+                        .transition(reduceMotion ? .identity : .asymmetric(
+                            insertion: .move(edge: .trailing).combined(with: .opacity),
+                            removal: .move(edge: .leading).combined(with: .opacity)
+                        ))
                 }
             }
             .padding(.horizontal, 20)
@@ -223,8 +226,7 @@ struct FindYourGlyphView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .background(theme.card, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(theme.hairline, lineWidth: 0.5))
+        .bnInkCardSurface(theme, cornerRadius: 18)
     }
 
     // MARK: - 流程
@@ -246,7 +248,7 @@ struct FindYourGlyphView: View {
             if reduceMotion {
                 finish(Self.questions.count, matched)
             } else {
-                withAnimation(.easeInOut(duration: 0.28)) {
+                withAnimation(BnInkMotion.ritual) {
                     finish(Self.questions.count, matched)
                 }
             }
@@ -254,7 +256,7 @@ struct FindYourGlyphView: View {
             if reduceMotion {
                 step += 1
             } else {
-                withAnimation(.easeInOut(duration: 0.22)) {
+                withAnimation(BnInkMotion.snappy) {
                     step += 1
                 }
             }
@@ -269,7 +271,7 @@ struct FindYourGlyphView: View {
         if reduceMotion {
             step -= 1
         } else {
-            withAnimation(.easeInOut(duration: 0.22)) {
+            withAnimation(BnInkMotion.snappy) {
                 step -= 1
             }
         }
@@ -281,7 +283,7 @@ struct FindYourGlyphView: View {
             step = 0
             result = nil
         } else {
-            withAnimation(.easeInOut(duration: 0.25)) {
+            withAnimation(BnInkMotion.snappy) {
                 step = 0
                 result = nil
             }
