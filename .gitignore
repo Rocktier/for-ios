@@ -25,3 +25,6 @@ __pycache__/
 
 # SceneMint artwork masters (41 MB PNGs), converted into Assets by scripts/import_artwork.py
 BoneAndInk/artwork/
+
+# impeccable 设计评审本地存档，不入库
+.impeccable/
