@@ -1,4 +1,5 @@
 import SwiftUI
+import BoneAndInkUI
 
 /// 设置 → About 的独立页面。设置页只留一行入口，来源与授权长文不再占主屏。
 /// 每条声明都能回指 `Resources/THIRD_PARTY_NOTICES.md` 里的核验记录，没有的就写「没有」。

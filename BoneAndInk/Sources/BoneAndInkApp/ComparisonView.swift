@@ -40,8 +40,8 @@ struct ComparisonView: View {
             VStack(alignment: .leading, spacing: 20) {
                 if let root {
                     sandbox(for: root)
+                    familySection(root: root)
                 }
-                familySection
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
@@ -282,7 +282,7 @@ struct ComparisonView: View {
 
     // MARK: - 同族字
 
-    private var familySection: some View {
+    private func familySection(root: Glyph) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("SAME FAMILY · \(root.hanzi)")
