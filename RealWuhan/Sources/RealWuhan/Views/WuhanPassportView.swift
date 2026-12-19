@@ -226,6 +226,7 @@ struct StampSealView: View {
     let text: String
     let region: WuhanRegion
     var diameter: CGFloat = 92
+    var rotationDegrees: Double = -8
 
     var body: some View {
         ZStack {
@@ -252,7 +253,7 @@ struct StampSealView: View {
             .multilineTextAlignment(.center)
         }
         .frame(width: diameter, height: diameter)
-        .rotationEffect(.degrees(-8))
+        .rotationEffect(.degrees(rotationDegrees))
         .accessibilityHidden(true)
     }
 }
@@ -269,10 +270,16 @@ private struct PassportStampCard: View {
         place.nameZh?.isEmpty == false ? place.nameZh! : place.name
     }
 
+    /// 按地点 ID 确定性派生手工盖章微倾角（-11° ... -3°），避免每枚章机械一致。
+    private var stampTilt: Double {
+        let sum = place.id.unicodeScalars.reduce(0) { ($0 &* 31) &+ Int($1.value) }
+        return -11.0 + Double(abs(sum) % 9)
+    }
+
     var body: some View {
         VStack(spacing: 8) {
             if isVisited {
-                StampSealView(text: chineseName, region: region, diameter: 92)
+                StampSealView(text: chineseName, region: region, diameter: 92, rotationDegrees: stampTilt)
                     .modifier(StampPressIn())
             } else {
                 ZStack {

@@ -397,10 +397,12 @@ private struct YangtzeSunsetBackdrop: View {
     let phase: Double
     let reduceMotion: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { context in
-            let breath = YangtzeBreath.value(at: context.date, reduceMotion: reduceMotion)
+        let paused = reduceMotion || scenePhase != .active
+        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: paused)) { context in
+            let breath = YangtzeBreath.value(at: context.date, reduceMotion: paused)
             Canvas { canvasContext, size in
                 draw(in: &canvasContext, size: size, breath: breath)
             }
@@ -465,12 +467,14 @@ private struct YangtzeSilkStrip: View {
     let phase: Double
     let reduceMotion: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
     private static let stripHeight: CGFloat = 50
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
-            let breath = YangtzeBreath.value(at: context.date, reduceMotion: reduceMotion)
+        let paused = reduceMotion || scenePhase != .active
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { context in
+            let breath = YangtzeBreath.value(at: context.date, reduceMotion: paused)
             Canvas { canvasContext, size in
                 draw(in: &canvasContext, size: size, breath: breath)
             }

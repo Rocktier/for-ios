@@ -270,6 +270,8 @@ struct PlaceDetailView: View {
             return
         }
         passport.markVisited(place.id)
+        // 先用 heavy 模拟实木印章落纸撞击，紧接 success 确认，手感更真实。
+        Haptic.impact(.heavy)
         Haptic.success()
         withAnimation(.spring(response: 0.4, dampingFraction: 0.62)) {
             showingStampSeal = true
@@ -310,10 +312,10 @@ struct PlaceDetailView: View {
         UIPasteboard.general.string = text
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         #endif
-        withAnimation { copiedAddress = true }
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) { copiedAddress = true }
         Task {
             try? await Task.sleep(nanoseconds: 1_600_000_000)
-            withAnimation { copiedAddress = false }
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) { copiedAddress = false }
         }
     }
 
