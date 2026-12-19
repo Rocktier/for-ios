@@ -106,7 +106,8 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
                 snap("04-share")
 
                 // 壁纸刚改成满屏比例（HANDOFF §39/§40），留一张实拍证据；取不到不算走查失败。
-                let styleMenu = app.buttons["Illustrated"].firstMatch
+                // `.pickerStyle(.menu)` 在无障碍树里是 popUpButton 而非 button，用 buttons 查永远 missing。
+                let styleMenu = app.popUpButtons["Illustrated"].firstMatch
                 if tap(styleMenu, "style menu") {
                     let pureInk = app.buttons["Pure Ink"].firstMatch
                     if tap(pureInk, "Pure Ink") {
