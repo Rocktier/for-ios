@@ -28,7 +28,7 @@ struct GlyphDetailView: View {
         var id: String { rawValue }
         var shareStyle: ShareCardView.ShareStyle {
             switch self {
-            case .card: return .card
+            case .card: return .illustrated
             case .wallpaper: return .pureInk
             case .tattoo: return .tattoo
             }
@@ -37,7 +37,7 @@ struct GlyphDetailView: View {
             switch self {
             case .card: return "Share Card"
             case .wallpaper: return "Pure Ink Wallpaper"
-            case .tattoo: return "Tattoo Reference"
+            case .tattoo: return "Tattoo Stencil"
             }
         }
         var systemImage: String {
@@ -72,7 +72,6 @@ struct GlyphDetailView: View {
                 timeline
                 // 导出紧跟舞台：看到字形的此刻就是产物的下游动作，别压到六屏阅读内容之后。
                 exportActions
-                shuowenBlock
                 formula
                 poem
                 tattooNote
@@ -287,44 +286,9 @@ struct GlyphDetailView: View {
         }
     }
 
-    /// 《说文解字》著录块（shuowen.org，Apache-2.0）：只显示英文读者用得上的三项——
-    /// 六书、部首、正体字头。文言原文与反切不显示：初学者读不懂，等于没有信息（HANDOFF §30）。
-    /// 无条目（如 朝）时整块不出现。
-    @ViewBuilder
-    private var shuowenBlock: some View {
-        if let sw = glyph.shuowen {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("SHUOWEN · 121 CE")
-                    .font(.caption.weight(.semibold))
-                    .tracking(1.4)
-                    .foregroundStyle(theme.inkSecondary)
-                Text("The first dictionary to break this character down.")
-                    .font(.footnote)
-                    .foregroundStyle(theme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 6) {
-                    sealTag(sw.liushuGloss, accent: true)
-                    sealTag("Radical \(sw.radical)")
-                    sealTag("Old form \(sw.headword)")
-                }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
-        }
-    }
-
-    private func sealTag(_ text: String, accent: Bool = false) -> some View {
-        Text(text)
-            .font(.caption2.weight(accent ? .semibold : .regular))
-            .foregroundStyle(accent ? theme.cinnabar : theme.inkSecondary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(accent ? theme.cinnabar.opacity(0.10) : theme.background.opacity(0.55), in: Capsule())
-            .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
-    }
-
+    /// 说文来源压成 DECOMPOSITION 底下的一行注记：三颗胶囊看着能点、其实点不动，
+    /// 而「Old form 川」用的是今字（79 条字头里 20 条是繁体/异体），交代不了任何东西。
+    /// 完整来源与授权在 设置 → About。
     private var formula: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("DECOMPOSITION")
@@ -340,6 +304,12 @@ struct GlyphDetailView: View {
                         .background(theme.card, in: Capsule())
                         .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
                 }
+            }
+            if let sw = glyph.shuowen {
+                Text("\(sw.liushuGloss) · recorded in the Shuowen Jiezi, 121 CE")
+                    .font(.caption2.italic())
+                    .foregroundStyle(theme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -403,8 +373,11 @@ struct GlyphDetailView: View {
         let utterance = AVSpeechUtterance(string: glyph.hanzi)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
             ?? AVSpeechSynthesisVoice(language: "zh")
-        utterance.rate = 0.42
+        utterance.rate = 0.35
         utterance.pitchMultiplier = 0.95
+        // 与随包录音同一套呼吸空间：裸单字前后不留白，声调还没听完就结束了。
+        utterance.preUtteranceDelay = 0.3
+        utterance.postUtteranceDelay = 0.8
         speech.speak(utterance)
     }
 
@@ -425,13 +398,17 @@ struct GlyphDetailView: View {
     }
 
     /// 底部操作区：看到字形即可直达产物，无需切 Tab 重新选字。
+    /// 图标与文字用 HStack 显式排：Button 里的 `Label` 标题走 leading，两个副按钮会一左一右不对称。
     private var exportActions: some View {
         VStack(spacing: 10) {
             Button { exportMode = .card } label: {
-                Label(ExportMode.card.title, systemImage: ExportMode.card.systemImage)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+                HStack(spacing: 7) {
+                    Image(systemName: ExportMode.card.systemImage)
+                    Text(ExportMode.card.title)
+                }
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
             }
             .buttonStyle(PressScaleButtonStyle())
             .foregroundStyle(.white)
@@ -440,12 +417,16 @@ struct GlyphDetailView: View {
             HStack(spacing: 10) {
                 ForEach([ExportMode.wallpaper, .tattoo]) { mode in
                     Button { exportMode = mode } label: {
-                        Label(mode.title, systemImage: mode.systemImage)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                        VStack(spacing: 5) {
+                            Image(systemName: mode.systemImage)
+                                .font(.system(size: 14, weight: .medium))
+                            Text(mode.title)
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
                     }
                     .buttonStyle(PressScaleButtonStyle())
                     .foregroundStyle(theme.ink)
