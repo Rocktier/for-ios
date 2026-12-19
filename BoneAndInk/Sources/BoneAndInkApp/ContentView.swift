@@ -116,12 +116,10 @@ private struct SettingsView: View {
                 .listRowBackground(Color.clear)
             }
 
-            Section("About") {
-                Text(bnInkSlogan)
-                    .font(.footnote.weight(.medium))
-                Text("Oracle forms follow Li Zongkun, 『甲骨文字编』 (Zhonghua shuju 2012), rendered by the Oracular font (SIL OFL 1.1) · Seal: Kaiyuan Small Seal, re-traced from the 陳昌治本 Shuowen (SIL OFL 1.1) · Modern: LXGW WenKai GB subset (SIL OFL 1.1) — see Third-Party Notices")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            Section {
+                NavigationLink("About Bone & Ink") { AboutView() }
+            } footer: {
+                Text("Sources, licenses and policies live on their own page.")
             }
 
             Section("Appearance") {
