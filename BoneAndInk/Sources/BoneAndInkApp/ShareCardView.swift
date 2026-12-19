@@ -33,17 +33,16 @@ struct ShareCardView: View {
     @State private var tattooEra: GlyphEra = .oracle
     @State private var zoom: CGFloat = 1.0
 
-    /// 由详情页呼出时带入当前字与目标样式；根页调用时沿用默认值。
+    /// 由详情页呼出时带入当前字；工作台永远从插画卡开始，其余样式在 Style 菜单里切。
     init(
         glyphs: [Glyph],
         theme: Binding<BnInkTheme>,
-        initialGlyph: Glyph? = nil,
-        initialStyle: ShareStyle? = nil
+        initialGlyph: Glyph? = nil
     ) {
         self.glyphs = glyphs
         self._theme = theme
         _glyphId = State(initialValue: initialGlyph?.id ?? "ming")
-        _style = State(initialValue: initialStyle ?? .illustrated)
+        _style = State(initialValue: .illustrated)
     }
 
     private var glyph: Glyph? { glyphs.first { $0.id == glyphId } ?? glyphs.first }

@@ -26,13 +26,6 @@ struct GlyphDetailView: View {
     enum ExportMode: String, Identifiable {
         case card, wallpaper, tattoo
         var id: String { rawValue }
-        var shareStyle: ShareCardView.ShareStyle {
-            switch self {
-            case .card: return .illustrated
-            case .wallpaper: return .pureInk
-            case .tattoo: return .tattoo
-            }
-        }
         var title: String {
             switch self {
             case .card: return "Share Card"
@@ -80,9 +73,10 @@ struct GlyphDetailView: View {
             .padding(.bottom, 32)
         }
         .background(theme.background.ignoresSafeArea())
-        .sheet(item: $exportMode) { mode in
+        .sheet(item: $exportMode) { _ in
             NavigationStack {
-                ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph, initialStyle: mode.shareStyle)
+                // 三个入口都进同一张 Illustrated 卡：壁纸与模板稿在工作台的 Style 菜单里选。
+                ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") { exportMode = nil }
@@ -326,8 +320,14 @@ struct GlyphDetailView: View {
         }
     }
 
+    /// 引文块要自己说明身份：80 条里既有唐诗，也有《论语》、《道德经》和两条现代谚语，
+    /// 所以标题不能只写 POEM。
     private var poem: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Text("CHINESE POEM OR SAYING")
+                .font(.caption.weight(.semibold))
+                .tracking(1.4)
+                .foregroundStyle(theme.inkSecondary)
             Text(glyph.poemEcho.chinese)
                 .font(.system(.body, design: .serif))
                 .foregroundStyle(theme.ink)
