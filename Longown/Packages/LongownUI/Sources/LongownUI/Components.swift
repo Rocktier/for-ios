@@ -49,6 +49,12 @@ public struct CardSurface<Content: View>: View {
                 )
                 .allowsHitTesting(false)
             )
+            .shadow(
+                color: isDark ? .clear : Color.black.opacity(0.038),
+                radius: 10,
+                x: 0,
+                y: 4
+            )
     }
 }
 

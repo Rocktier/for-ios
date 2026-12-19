@@ -10,7 +10,6 @@ public struct MilestoneLadder: View {
     private let progress: MilestoneProgress
     private let currencyCode: String
     private let stages: [Double] = [100, 50, 25, 10, 5, 1]
-    @State private var pulse = false
 
     public init(progress: MilestoneProgress, currencyCode: String) {
         self.progress = progress
@@ -70,13 +69,12 @@ public struct MilestoneLadder: View {
                         .shadow(color: reached ? theme.accent.opacity(0.55) : .clear, radius: 5)
                         .position(x: xs[index], y: height * 0.42)
 
-                    if isNext && !reduceMotion {
+                    // 克制精密的静态目标双环（去掉廉价无限扩散脉冲圈，契合 Dieter Rams 极简美学）。
+                    if isNext {
                         Circle()
-                            .stroke(theme.accent.opacity(pulse ? 0.0 : 0.45), lineWidth: 1.5)
-                            .frame(width: 18, height: 18)
-                            .scaleEffect(pulse ? 1.5 : 0.8)
+                            .stroke(theme.accent.opacity(0.36), lineWidth: 1)
+                            .frame(width: 14, height: 14)
                             .position(x: xs[index], y: height * 0.42)
-                            .animation(.easeOut(duration: 1.6).repeatForever(autoreverses: false), value: pulse)
                     }
 
                     Text(compact(value))
@@ -98,7 +96,6 @@ public struct MilestoneLadder: View {
             }
         }
         .frame(height: 84)
-        .onAppear { pulse = !reduceMotion }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(String(
             format: NSLocalizedString("Milestone ladder: %@ per day now", comment: ""),

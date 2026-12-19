@@ -35,7 +35,9 @@ public struct CostRateText: View {
                 Text(CurrencyFormat.string(rate, code: currencyCode))
                     .font(style)
                     .monospacedDigit()
+                    .contentTransition(.numericText(countsDown: true))
                     .minimumScaleFactor(0.6)
+                    .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: rate)
             }
             Text("/ \(unit)")
                 .font(.subheadline)
@@ -66,6 +68,6 @@ public struct CostRateText: View {
             }
         }
         .monospacedDigit()
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: rate)
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: rate)
     }
 }
