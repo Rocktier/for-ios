@@ -48,6 +48,20 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
                 app.buttons["Share Card"].firstMatch.tap()
                 sleep(1)
                 snap("04-share")
+
+                // 壁纸刚改成满屏比例（HANDOFF §39），留一张实拍证据；取不到不算走查失败。
+                let popup = app.popups.matching(NSPredicate(format: "label CONTAINS[c] 'Style'")).firstMatch
+                let styleMenu = popup.exists ? popup : app.buttons["Illustrated"].firstMatch
+                if wait(styleMenu, timeout: 4) {
+                    styleMenu.tap()
+                    let pureInk = app.buttons["Pure Ink"].firstMatch
+                    if wait(pureInk, timeout: 4) {
+                        pureInk.tap()
+                        sleep(1)
+                        snap("07-wallpaper")
+                    }
+                }
+
                 let done = app.navigationBars.buttons["Done"]
                 if done.exists { done.tap() }
             }

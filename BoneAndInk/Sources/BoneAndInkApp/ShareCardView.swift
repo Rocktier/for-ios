@@ -3,7 +3,7 @@ import UIKit
 import BoneAndInkCore
 import BoneAndInkUI
 
-/// 导出工作台：插画分享卡 / 学习笔记卡 / 9:16 Pure Ink 壁纸 / 纹身模板稿，`ImageRenderer` @3x 出图后走原生分享面板。
+/// 导出工作台：插画分享卡 / 学习笔记卡 / 满屏 Pure Ink 壁纸 / 纹身模板稿，`ImageRenderer` @3x 出图后走原生分享面板。
 /// 由 `GlyphDetailView` 以 sheet 呼出并带入当前汉字（见 HANDOFF §20）。
 struct ShareCardView: View {
     let glyphs: [Glyph]
@@ -51,9 +51,14 @@ struct ShareCardView: View {
         switch style {
         case .illustrated: return 2.0 / 3.0   // 与插画 1024×1536 同比例：满幅零裁切
         case .tattoo: return 4.0 / 5.0
-        case .pureInk: return 9.0 / 16.0
+        case .pureInk: return 1320.0 / 2868.0   // 满屏 iPhone 屏幕比例，与壁纸裁切一致
         case .study: return tall ? 9.0 / 16.0 : 3.0 / 4.0
         }
+    }
+
+    /// 壁纸卡是手机形的 2.17:1，不限高就会把 Share 按钮推出首屏；其余卡按比例走。
+    private var previewMaxHeight: CGFloat {
+        style == .pureInk ? 420 : .infinity
     }
 
     var body: some View {
@@ -61,7 +66,7 @@ struct ShareCardView: View {
             VStack(spacing: 18) {
                 if let glyph {
                     card(for: glyph)
-                        .frame(maxWidth: 320)
+                        .frame(maxWidth: 320, maxHeight: previewMaxHeight)
                         .aspectRatio(previewAspect, contentMode: .fit)
                 }
                 controls
@@ -369,7 +374,7 @@ struct ShareCardView: View {
                 colors: [envTheme.ink.opacity(0.09), envTheme.cinnabar.opacity(0.05), .clear],
                 center: .topTrailing,
                 startRadius: 10,
-                endRadius: 420
+                endRadius: 620
             )
             VStack(spacing: 12) {
                 Spacer()
@@ -384,7 +389,7 @@ struct ShareCardView: View {
                     .font(.subheadline)
                     .foregroundStyle(envTheme.inkSecondary)
                 Spacer()
-                // Pro 权益之一：9:16 Pure Ink 壁纸无角标导出；免费层保留克制印章署名。
+                // Pro 权益之一：满屏 Pure Ink 壁纸无角标导出；免费层保留克制印章署名。
                 if !store.isUnlocked {
                     HStack(spacing: 6) {
                         Image("BrandMark")
@@ -480,11 +485,13 @@ struct ShareCardView: View {
     }
 
     /// 导出像素尺寸：Illustrated 取 340×510 @3 = 1020×1530，和插画原生分辨率同档，不上采样。
+    /// Pure Ink 取 440×956 @3 = 1320×2868，即 16 Pro Max / 17 Pro Max 的原生点尺寸：
+    /// 全面屏 iPhone 是 2.17:1，出 9:16 要么上下留黑边要么左右被裁掉 18%。
     private var exportSize: CGSize {
         switch style {
         case .illustrated: return CGSize(width: 340, height: 510)
         case .tattoo: return CGSize(width: 360, height: 450)
-        case .pureInk: return CGSize(width: 360, height: 640)
+        case .pureInk: return CGSize(width: 440, height: 956)
         case .study: return CGSize(width: 360, height: tall ? 640 : 480)
         }
     }
@@ -504,7 +511,7 @@ struct ShareCardView: View {
         switch style {
         case .illustrated: return "High-resolution PNG · 1020 × 1530 (2:3)"
         case .tattoo: return "High-resolution PNG · 1080 × 1350 (4:5)"
-        case .pureInk: return "High-resolution PNG · 1080 × 1920 (9:16)"
+        case .pureInk: return "High-resolution PNG · 1320 × 2868 (full-screen iPhone)"
         case .study: return "High-resolution PNG · 1080 × 1440 or 1080 × 1920"
         }
     }
@@ -526,7 +533,7 @@ struct ShareCardView: View {
             .pickerStyle(.menu)
             switch style {
             case .pureInk:
-                Text("9:16 Pure Ink Wallpaper")
+                Text("Full-Screen Pure Ink Wallpaper")
                     .font(.caption)
                     .foregroundStyle(envTheme.inkSecondary)
             case .tattoo:

@@ -17,7 +17,7 @@ struct PaywallView: View {
     private let benefits = [
         "All 80 characters, three eras each",
         "An ink-wash illustration for every character",
-        "Watermark-free 9:16 Pure Ink wallpapers",
+        "Watermark-free full-screen iPhone wallpapers",
         "Shuowen sources and oracle intent notes, character by character"
     ]
 
