@@ -10,6 +10,7 @@ struct PaywallView: View {
     @Environment(\.bnInkTheme) private var theme
     @Environment(StoreManager.self) private var store
     @State private var showingError = false
+    @State private var purchasing = false
     @Environment(\.dismiss) private var dismiss
     @State private var showAll = false
 
@@ -39,18 +40,26 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Button {
+                    guard !purchasing else { return }
+                    purchasing = true
                     Task {
                         await store.purchase()
+                        purchasing = false
                         if store.lastError != nil { showingError = true }
                         if store.isUnlocked { dismiss() }
                     }
                 } label: {
-                    Text(store.product?.displayPrice ?? "$7.99 — Buy Once")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                    HStack(spacing: 10) {
+                        if purchasing { ProgressView().tint(.white) }
+                        Text(store.product?.displayPrice ?? "$7.99 — Buy Once")
+                            .font(.headline)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
                 }
                 .buttonStyle(PressScaleButtonStyle())
+                .disabled(purchasing)
+                .opacity(purchasing ? 0.75 : 1)
                 .foregroundStyle(.white)
                 .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
 
@@ -76,6 +85,18 @@ struct PaywallView: View {
             .padding(20)
         }
         .background(theme.background.ignoresSafeArea())
+        // showingError 之前只写不读：购买失败时界面毫无反应，用户只会反复点按钮。
+        .alert("Nothing was charged", isPresented: $showingError) {
+            Button("Try again", role: .cancel) {}
+            Button("Restore") {
+                Task {
+                    await store.restore()
+                    if store.isUnlocked { dismiss() }
+                }
+            }
+        } message: {
+            Text("The App Store did not complete the purchase. You can try again or restore a previous purchase.")
+        }
     }
 
     private var glyphGrid: some View {
