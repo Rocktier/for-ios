@@ -22,3 +22,6 @@ BoneAndInk/Sources/BoneAndInkWidget/Info.plist
 # Python caches from data-build scripts
 __pycache__/
 *.pyc
+
+# SceneMint artwork masters (41 MB PNGs), converted into Assets by scripts/import_artwork.py
+BoneAndInk/artwork/

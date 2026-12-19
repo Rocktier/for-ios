@@ -32,13 +32,13 @@
   {
     "id": "yue",
     "hanzi": "月",
-    "tier": "paid",
+    "tier": "free",
     "concept": "a slender pale crescent moon over quiet ink water, soft silver-grey wash, one faint cinnabar reflection"
   },
   {
     "id": "xing",
     "hanzi": "星",
-    "tier": "paid",
+    "tier": "free",
     "concept": "a few tiny scattered stars in deep ink-black paper, one larger cinnabar-gold star with a soft halo"
   },
   {
@@ -62,13 +62,13 @@
   {
     "id": "yu",
     "hanzi": "雨",
-    "tier": "paid",
+    "tier": "free",
     "concept": "fine diagonal ink rain lines over a pale misty river, one small cinnabar umbrella silhouette"
   },
   {
     "id": "yun",
     "hanzi": "云",
-    "tier": "paid",
+    "tier": "free",
     "concept": "layered soft ink cloud bands drifting across empty paper, a faint cinnabar sun behind them"
   },
   {
@@ -88,5 +88,395 @@
     "hanzi": "雪",
     "tier": "paid",
     "concept": "a single window frame looking onto distant snow-covered ink ridges, pale grey wash, vast quiet paper"
+  },
+  {
+    "id": "lin",
+    "hanzi": "林",
+    "tier": "free",
+    "concept": "Two tall trees standing close together, moonlight between their trunks."
+  },
+  {
+    "id": "sen",
+    "hanzi": "森",
+    "tier": "free",
+    "concept": "A deep layered forest, one tall tree above two below, fading into mist."
+  },
+  {
+    "id": "feng",
+    "hanzi": "风",
+    "tier": "free",
+    "concept": "Grass bending in a steppe wind."
+  },
+  {
+    "id": "chuan",
+    "hanzi": "川",
+    "tier": "free",
+    "concept": "Three parallel river channels crossing a plain."
+  },
+  {
+    "id": "shi",
+    "hanzi": "石",
+    "tier": "free",
+    "concept": "A round river stone under a mountain overhang."
+  },
+  {
+    "id": "tu",
+    "hanzi": "土",
+    "tier": "free",
+    "concept": "A rounded earthen mound on open ground."
+  },
+  {
+    "id": "da",
+    "hanzi": "大",
+    "tier": "paid",
+    "concept": "A figure with arms spread facing a vast horizon."
+  },
+  {
+    "id": "li",
+    "hanzi": "立",
+    "tier": "paid",
+    "concept": "A single figure standing firm on a wide plain at dawn."
+  },
+  {
+    "id": "xiu",
+    "hanzi": "休",
+    "tier": "paid",
+    "concept": "A solitary traveler resting against the trunk of a pine tree."
+  },
+  {
+    "id": "cong",
+    "hanzi": "从",
+    "tier": "paid",
+    "concept": "Two walkers in single file on a mountain path."
+  },
+  {
+    "id": "zhong",
+    "hanzi": "众",
+    "tier": "paid",
+    "concept": "Three figures gathered around a rising fire."
+  },
+  {
+    "id": "jian",
+    "hanzi": "见",
+    "tier": "paid",
+    "concept": "A wide-open eye above a walking figure."
+  },
+  {
+    "id": "yan",
+    "hanzi": "言",
+    "tier": "paid",
+    "concept": "Sound waves rising from an open mouth in ink layers."
+  },
+  {
+    "id": "mu-2",
+    "hanzi": "目",
+    "tier": "paid",
+    "concept": "A single upright eye shape on rice paper."
+  },
+  {
+    "id": "er",
+    "hanzi": "耳",
+    "tier": "paid",
+    "concept": "A single calm ear outline with wind lines."
+  },
+  {
+    "id": "kou",
+    "hanzi": "口",
+    "tier": "paid",
+    "concept": "An open mouth releasing layered sound waves."
+  },
+  {
+    "id": "zou",
+    "hanzi": "走",
+    "tier": "paid",
+    "concept": "A rider crossing a vast plain at speed."
+  },
+  {
+    "id": "wu",
+    "hanzi": "舞",
+    "tier": "paid",
+    "concept": "A dancer's flowing sleeves and crossed feet."
+  },
+  {
+    "id": "men",
+    "hanzi": "门",
+    "tier": "paid",
+    "concept": "An old city gate with two panels open to the street."
+  },
+  {
+    "id": "jia",
+    "hanzi": "家",
+    "tier": "paid",
+    "concept": "A warm lit window under a broad roof, a pig sty beside it."
+  },
+  {
+    "id": "shi-2",
+    "hanzi": "室",
+    "tier": "paid",
+    "concept": "A quiet lamplit room with a low desk."
+  },
+  {
+    "id": "zhou",
+    "hanzi": "舟",
+    "tier": "paid",
+    "concept": "A light boat crossing a river between mountain walls."
+  },
+  {
+    "id": "che",
+    "hanzi": "车",
+    "tier": "paid",
+    "concept": "An ancient chariot wheel in motion on a dusty road."
+  },
+  {
+    "id": "dao",
+    "hanzi": "刀",
+    "tier": "paid",
+    "concept": "A single curved blade on a whetstone."
+  },
+  {
+    "id": "gong",
+    "hanzi": "弓",
+    "tier": "paid",
+    "concept": "A strung bow at full draw against the sky."
+  },
+  {
+    "id": "min",
+    "hanzi": "皿",
+    "tier": "paid",
+    "concept": "A bronze dish holding water at the half, the honest middle."
+  },
+  {
+    "id": "yu-2",
+    "hanzi": "玉",
+    "tier": "paid",
+    "concept": "Strung jade discs glowing softly."
+  },
+  {
+    "id": "si",
+    "hanzi": "丝",
+    "tier": "paid",
+    "concept": "Silk threads strung between two spools."
+  },
+  {
+    "id": "wang-2",
+    "hanzi": "网",
+    "tier": "paid",
+    "concept": "A fishing net's lattice against water."
+  },
+  {
+    "id": "yi",
+    "hanzi": "衣",
+    "tier": "paid",
+    "concept": "A folded robe with a deep collar."
+  },
+  {
+    "id": "ming",
+    "hanzi": "明",
+    "tier": "paid",
+    "concept": "Warm morning sun glowing beside a thin crescent moon over quiet ink mountains."
+  },
+  {
+    "id": "hao",
+    "hanzi": "好",
+    "tier": "paid",
+    "concept": "A mother and child under a plum branch."
+  },
+  {
+    "id": "an",
+    "hanzi": "安",
+    "tier": "paid",
+    "concept": "A seated figure at rest under a broad thatched roof, rain outside."
+  },
+  {
+    "id": "he",
+    "hanzi": "和",
+    "tier": "paid",
+    "concept": "A grain stalk leaning over a shared bowl."
+  },
+  {
+    "id": "you",
+    "hanzi": "友",
+    "tier": "paid",
+    "concept": "Two hands clasping in greeting."
+  },
+  {
+    "id": "le",
+    "hanzi": "乐",
+    "tier": "paid",
+    "concept": "Strings of a qin vibrating into sound waves."
+  },
+  {
+    "id": "meng",
+    "hanzi": "梦",
+    "tier": "paid",
+    "concept": "A moonlit forest path where dream figures walk."
+  },
+  {
+    "id": "guang",
+    "hanzi": "光",
+    "tier": "paid",
+    "concept": "A figure holding a torch aloft at night."
+  },
+  {
+    "id": "qiu",
+    "hanzi": "秋",
+    "tier": "paid",
+    "concept": "A harvested field with stalk-smoke rising at dusk."
+  },
+  {
+    "id": "dan",
+    "hanzi": "旦",
+    "tier": "paid",
+    "concept": "The sun breaking the horizon over calm water."
+  },
+  {
+    "id": "xi",
+    "hanzi": "昔",
+    "tier": "paid",
+    "concept": "An old tower at sunset with layered sun-marks in the sky."
+  },
+  {
+    "id": "jin",
+    "hanzi": "今",
+    "tier": "paid",
+    "concept": "A single drop of water caught mid-air, the present instant."
+  },
+  {
+    "id": "nian",
+    "hanzi": "年",
+    "tier": "paid",
+    "concept": "A farmer bearing a heavy harvest of grain home."
+  },
+  {
+    "id": "sui",
+    "hanzi": "岁",
+    "tier": "paid",
+    "concept": "Tree rings spreading under a starry sky."
+  },
+  {
+    "id": "zhao",
+    "hanzi": "朝",
+    "tier": "paid",
+    "concept": "Sunrise over grass with the moon still faintly visible."
+  },
+  {
+    "id": "xi-2",
+    "hanzi": "夕",
+    "tier": "paid",
+    "concept": "A thin crescent just visible at early evening."
+  },
+  {
+    "id": "sheng",
+    "hanzi": "生",
+    "tier": "paid",
+    "concept": "A green sprout cracking dark soil into sunlight."
+  },
+  {
+    "id": "chang",
+    "hanzi": "长",
+    "tier": "paid",
+    "concept": "A river winding far into the horizon."
+  },
+  {
+    "id": "xing-2",
+    "hanzi": "行",
+    "tier": "paid",
+    "concept": "A lone figure walking an ink road toward empty mountains."
+  },
+  {
+    "id": "ding",
+    "hanzi": "鼎",
+    "tier": "paid",
+    "concept": "A three-legged bronze cauldron half-sunk in still water."
+  },
+  {
+    "id": "gu",
+    "hanzi": "鼓",
+    "tier": "paid",
+    "concept": "A war drum under a cold moon, ink splashes as sound."
+  },
+  {
+    "id": "hu",
+    "hanzi": "壺",
+    "tier": "paid",
+    "concept": "A jade-white jar holding a single plum branch."
+  },
+  {
+    "id": "ji",
+    "hanzi": "吉",
+    "tier": "paid",
+    "concept": "A red seal on empty paper, a single ray of light."
+  },
+  {
+    "id": "mei",
+    "hanzi": "美",
+    "tier": "paid",
+    "concept": "A single plum branch above cloud-like ink bands."
+  },
+  {
+    "id": "wei",
+    "hanzi": "危",
+    "tier": "paid",
+    "concept": "A tiny figure on a high cliff above cloud."
+  },
+  {
+    "id": "si-2",
+    "hanzi": "死",
+    "tier": "paid",
+    "concept": "A single bare branch against a pale moon."
+  },
+  {
+    "id": "you-2",
+    "hanzi": "幼",
+    "tier": "paid",
+    "concept": "A small shoot beside a larger stone."
+  },
+  {
+    "id": "xian",
+    "hanzi": "先",
+    "tier": "paid",
+    "concept": "A single footprint ahead on an empty path."
+  },
+  {
+    "id": "hua",
+    "hanzi": "化",
+    "tier": "paid",
+    "concept": "Falling petals turning into dark soil."
+  },
+  {
+    "id": "bao",
+    "hanzi": "保",
+    "tier": "paid",
+    "concept": "A figure carrying a small child through mist."
+  },
+  {
+    "id": "zong",
+    "hanzi": "宗",
+    "tier": "paid",
+    "concept": "A small ancestral hall roof in rain."
+  },
+  {
+    "id": "zhu",
+    "hanzi": "祝",
+    "tier": "paid",
+    "concept": "A small altar with one rising thread of smoke."
+  },
+  {
+    "id": "han",
+    "hanzi": "寒",
+    "tier": "paid",
+    "concept": "A lone fisherman on a cold river under snow."
+  },
+  {
+    "id": "chen",
+    "hanzi": "晨",
+    "tier": "paid",
+    "concept": "A pale sun rising over a road and distant bells."
+  },
+  {
+    "id": "ye",
+    "hanzi": "夜",
+    "tier": "paid",
+    "concept": "A moonlit window with rain lines."
   }
 ]

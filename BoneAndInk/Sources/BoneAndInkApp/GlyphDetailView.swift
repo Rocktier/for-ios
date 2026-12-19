@@ -63,7 +63,12 @@ struct GlyphDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                stageCanvas
+                VStack(spacing: 12) {
+                    stageCanvas
+                    if artworkImage != nil {
+                        artworkSwitch
+                    }
+                }
                 timeline
                 shuowenBlock
                 formula
@@ -156,6 +161,36 @@ struct GlyphDetailView: View {
         return UIImage(named: name)
     }
 
+    /// 字形／意象图常驻分段控件：放在米字格正下方，拇指区，切换即换整个舞台内容。
+    private var artworkSwitch: some View {
+        HStack(spacing: 4) {
+            artworkSegment("Glyph", isOn: !showArtwork)
+            artworkSegment("Artwork", isOn: showArtwork)
+        }
+        .padding(4)
+        .background(theme.card, in: Capsule())
+        .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+        .frame(maxWidth: 220)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: showArtwork)
+    }
+
+    private func artworkSegment(_ title: String, isOn: Bool) -> some View {
+        Button {
+            guard showArtwork != isOn else { return }
+            showArtwork = (title == "Artwork")
+            GlyphHaptics.shared.ratchet()
+        } label: {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(isOn ? theme.background : theme.inkSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(isOn ? theme.ink : Color.clear, in: Capsule())
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
     private var stageCanvas: some View {
         ZStack(alignment: .topTrailing) {
             // 背景层：4s 低频同心淡墨呼吸环，仅动背景，主字形与文字保持绝对静止。
@@ -204,20 +239,6 @@ struct GlyphDetailView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, 12)
                     .allowsHitTesting(false)
-            }
-
-            if artworkImage != nil {
-                Button { showArtwork.toggle() } label: {
-                    Text(showArtwork ? "Glyph" : "Artwork")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(theme.ink)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(theme.card.opacity(0.92), in: Capsule())
-                        .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .padding(10)
             }
         }
         .padding(16)
