@@ -30,7 +30,10 @@ def html_escape(v: str) -> str:
 def shot_body(shot: dict, base: Path) -> str:
     src = base / shot["source"]
     im = Image.open(src).convert("RGB")
-    cropped = im.crop((0, CROP_TOP, im.width, im.height - CROP_BOTTOM))
+    # 准则红线①「能局部绝不整窗」：shot 可给 crop=[left,top,right,bottom]（原图像素）只取卖点区并放大。
+    # 比例尽量贴舞台 960×1934（0.496），否则 object-fit:cover 会再裁掉一圈、把标注和文字切半。
+    box = shot.get("crop")
+    cropped = im.crop(tuple(box)) if box else im.crop((0, CROP_TOP, im.width, im.height - CROP_BOTTOM))
     buf = io.BytesIO()
     cropped.save(buf, format="PNG", optimize=True)
     data = base64.b64encode(buf.getvalue()).decode()

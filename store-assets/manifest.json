@@ -14,16 +14,16 @@
         "source": "boneandink/raw/01-explore.png",
         "title": "One glyph a day.<br><mark>3,000 years</mark> in view.",
         "caption": "Open to a daily glyph, then step through oracle bone, small seal and modern form.",
-        "badge": "80 characters · 3 eras",
+        "badge": "80 glyphs · 3 eras",
         "badgePos": {
           "right": "4%",
-          "top": "4%"
+          "top": "0.5%"
         },
         "ring": {
-          "left": "3%",
-          "top": "9%",
-          "width": "94%",
-          "height": "31%"
+          "left": "2%",
+          "top": "13%",
+          "width": "96%",
+          "height": "27%"
         }
       },
       {
@@ -32,16 +32,16 @@
         "source": "boneandink/raw/02-glyph-detail.png",
         "title": "Watch a glyph<br><mark>change eras</mark>.",
         "caption": "Step the timeline, read the seal, and switch to artwork for the same character.",
-        "badge": "Oracle → Seal → Modern",
+        "badge": "3 eras on one slider",
         "badgePos": {
-          "left": "4%",
-          "bottom": "8%"
+          "right": "4%",
+          "top": "1%"
         },
         "ring": {
-          "left": "8%",
-          "top": "10%",
-          "width": "84%",
-          "height": "34%"
+          "left": "4%",
+          "top": "61%",
+          "width": "92%",
+          "height": "12%"
         }
       },
       {
@@ -50,16 +50,16 @@
         "source": "boneandink/raw/03-radicals.png",
         "title": "Learn the pieces.<br><mark>Know the whole</mark>.",
         "caption": "Decompose a glyph and discover the radical family that connects related characters.",
-        "badge": "Radical families",
+        "badge": "Same-family grid",
         "badgePos": {
-          "left": "4%",
-          "bottom": "8%"
+          "right": "4%",
+          "top": "1%"
         },
         "ring": {
           "left": "4%",
-          "top": "28%",
+          "top": "41%",
           "width": "92%",
-          "height": "40%"
+          "height": "12%"
         }
       },
       {
@@ -67,17 +67,23 @@
         "kind": "shot",
         "source": "boneandink/raw/04-share.png",
         "title": "Share the story,<br><mark>not just the word</mark>.",
-        "caption": "Make a clean 3:4 card or a borderless 9:16 Pure Ink wallpaper, then share it natively.",
-        "badge": "3:4 card · 9:16 Pure Ink",
+        "caption": "Four card styles and two paper themes, exported at full resolution and shared natively.",
+        "badge": "4 styles · 2 papers",
+        "crop": [
+          11,
+          230,
+          1309,
+          2845
+        ],
         "badgePos": {
-          "right": "4%",
-          "top": "6%"
+          "left": "5%",
+          "top": "1%"
         },
         "ring": {
-          "left": "6%",
-          "top": "8%",
-          "width": "88%",
-          "height": "48%"
+          "left": "4%",
+          "top": "78.5%",
+          "width": "92%",
+          "height": "14%"
         }
       },
       {
