@@ -106,10 +106,13 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
                 snap("04-share")
 
                 // 壁纸刚改成满屏比例（HANDOFF §39/§40），留一张实拍证据；取不到不算走查失败。
-                // `.pickerStyle(.menu)` 在无障碍树里是 popUpButton 而非 button，用 buttons 查永远 missing。
-                let styleMenu = app.popUpButtons["Illustrated"].firstMatch
+                // 样式选择器既不在 buttons 也不在 popUpButtons 的精确 name 下（两轮实测均 missing），
+                // 按 label 跨元素类型找，命中哪个算哪个。
+                let styleMenu = app.descendants(matching: .any).matching(
+                    NSPredicate(format: "label CONTAINS 'Illustrated'")).firstMatch
                 if tap(styleMenu, "style menu") {
-                    let pureInk = app.buttons["Pure Ink"].firstMatch
+                    let pureInk = app.descendants(matching: .any).matching(
+                        NSPredicate(format: "label CONTAINS 'Pure Ink'")).firstMatch
                     if tap(pureInk, "Pure Ink") {
                         sleep(1)
                         snap("07-wallpaper")
