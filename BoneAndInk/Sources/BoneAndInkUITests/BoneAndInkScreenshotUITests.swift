@@ -28,27 +28,53 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
         element.waitForExistence(timeout: timeout)
     }
 
+    /// 走查诊断必须进 artifact：CI 那步把 xcodebuild 输出 `tail -60`，NSLog 早被截掉，
+    /// 上一轮只有 3 张图和一条 not-hittable，看不出点错了什么。
+    private func log(_ line: String) {
+        NSLog("BN-WALK \(line)")
+        let url = shotsDir.appendingPathComponent("walk.log")
+        guard let data = "BN-WALK \(line)\n".data(using: .utf8) else { return }
+        if let handle = try? FileHandle(forWritingTo: url) {
+            try? handle.seekToEnd()
+            handle.write(data)
+            try? handle.close()
+        } else {
+            try? data.write(to: url)
+        }
+    }
+
     /// tap() 会先 scroll-to-visible，落点却可能按滚动前的帧算：实测首页 hero 被点成了下面
     /// 那张 "Find your character" 卡，sheet 一压上来后面每一屏都塌。改用元素自身 frame 的
-    /// 归一化坐标点击，跳过那次滚动；点完再确认到了该到的屏，落错就把可访问性树打进日志。
+    /// 归一化坐标点击绕开那次滚动，并记下 frame 与落点屏，落错就留实拍 + 可访问性树。
     @discardableResult
     private func tap(_ element: XCUIElement, _ label: String, landing: XCUIElement? = nil) -> Bool {
         guard wait(element, timeout: 8) else {
-            NSLog("BN-WALK \(label): element missing")
+            log("\(label): element missing")
             return false
         }
+        log("\(label): frame=\(element.frame) hittable=\(element.isHittable)")
         guard element.isHittable else {
-            NSLog("BN-WALK \(label): element not hittable\n\(app.debugDescription)")
+            log("\(label): not hittable — \(app.debugDescription.prefix(3000))")
             return false
         }
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(1)
         guard let landing else { return true }
         guard wait(landing, timeout: 6) else {
-            NSLog("BN-WALK \(label): wrong screen after tap\n\(app.debugDescription)")
+            log("\(label): wrong screen after tap — \(app.debugDescription.prefix(3000))")
+            snap("99-stuck-after-\(label.replacingOccurrences(of: " ", with: "-"))")
             return false
         }
         return true
+    }
+
+    /// 误点进 finder sheet 时把走查拉回首页，否则后面每一屏都撞在同一个浮层上。
+    private func recoverToHome() {
+        let close = app.buttons["Close"].firstMatch
+        guard close.exists else { return }
+        log("recover: closing sheet")
+        close.tap()
+        sleep(1)
     }
 
     func testCaptureScreens() {
@@ -60,8 +86,19 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
 
         // 首页主视觉是一整张卡，卡片本身即入口（HANDOFF §35），所以按 identifier 点，
         // 不再找早已被并进卡片的 "Evolution" 子标签。
+        // 卡内那行小字是更准的落点：identifier 若被 SwiftUI 传到祖先容器，按钮 frame 的
+        // 中心会落到卡片外面（上一轮就是这么点进了下面的 finder 卡），小字的中心必在卡内。
         let shareCard = app.buttons["Share Card"]
-        if tap(app.buttons["heroGlyph"], "hero", landing: shareCard) {
+        let heroTag = app.staticTexts["GLYPH OF THE DAY"].firstMatch
+        let heroCard = app.buttons["heroGlyph"]
+        log("hero card frame=\(heroCard.frame) hero tag frame=\(heroTag.frame)")
+        var onDetail = tap(heroTag, "hero tag", landing: shareCard)
+        if !onDetail {
+            recoverToHome()
+            onDetail = tap(heroCard, "hero card", landing: shareCard)
+        }
+        if !onDetail { recoverToHome() }
+        if onDetail {
             snap("02-glyph-detail")
 
             // 导出直达产物：详情页底部 Share Card 呼出当前字的导出工作台。
@@ -98,8 +135,9 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
             tap(app.buttons["settingsGear"], "settingsGear", landing: unlock) {
             snap("05-settings")
 
-            if tap(unlock, "Unlock all 80 characters",
-                   landing: app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Bone & Ink Pro'")).firstMatch) {
+            let paywallTitle = app.staticTexts.matching(
+                NSPredicate(format: "label CONTAINS 'Bone & Ink Pro'")).firstMatch
+            if tap(unlock, "Unlock all 80 characters", landing: paywallTitle) {
                 sleep(1)
                 snap("06-paywall")
             }
@@ -109,6 +147,7 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
         let expected = ["01-explore", "02-glyph-detail", "03-radicals", "04-share", "05-settings", "06-paywall"]
         let written = Set((try? FileManager.default.contentsOfDirectory(atPath: shotsDir.path)) ?? [])
         let missing = expected.filter { !written.contains("\($0).png") }
+        log("done: written=\(written.sorted().filter { $0.hasSuffix(".png") }) missing=\(missing)")
         XCTAssertTrue(missing.isEmpty, "screenshot walk skipped: \(missing.joined(separator: ", "))")
     }
 }
