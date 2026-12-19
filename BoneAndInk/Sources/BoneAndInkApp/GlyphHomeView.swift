@@ -97,6 +97,7 @@ struct GlyphHomeView: View {
             }
             .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel("Settings")
+            .accessibilityIdentifier("settingsGear")
         }
     }
 
@@ -164,6 +165,8 @@ struct GlyphHomeView: View {
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
                 }
                 .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("Glyph of the day: \(glyph.hanzi), \(glyph.meaning). Open evolution.")
+                .accessibilityIdentifier("heroGlyph")
             }
         }
     }

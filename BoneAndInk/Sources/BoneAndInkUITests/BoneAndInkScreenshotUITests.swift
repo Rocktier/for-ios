@@ -35,8 +35,11 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
         sleep(1)
         snap("01-explore")
 
-        if wait(app.buttons["Evolution"], timeout: 5) {
-            app.buttons["Evolution"].firstMatch.tap()
+        // 首页主视觉是一整张卡，卡片本身即入口（HANDOFF §35），所以按 identifier 点，
+        // 不再找早已被并进卡片的 "Evolution" 子标签。
+        let hero = app.buttons["heroGlyph"]
+        if wait(hero, timeout: 8) {
+            hero.tap()
             sleep(1)
             snap("02-glyph-detail")
 
@@ -60,10 +63,11 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
             snap("03-radicals")
         }
 
-        // Settings 已收进 Explore 右上角齿轮（HANDOFF §20）。
+        // Settings 已从导航栏挪进 Explore 顶部的品牌行（HANDOFF §35），齿轮靠 identifier 找。
         app.tabBars.buttons["Explore"].tap()
-        if wait(app.navigationBars.buttons["Settings"], timeout: 5) {
-            app.navigationBars.buttons["Settings"].tap()
+        let gear = app.buttons["settingsGear"]
+        if wait(gear, timeout: 8) {
+            gear.tap()
             sleep(1)
             snap("05-settings")
 
@@ -77,5 +81,12 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
                 }
             }
         }
+
+        // continueAfterFailure = true 会让缺图只在日志里留一行；收尾断言把漏掉的屏点名报出来，
+        // 免得产物静默变成两张还以为整条走查跑通了。
+        let expected = ["01-explore", "02-glyph-detail", "03-radicals", "04-share", "05-settings", "06-paywall"]
+        let written = Set((try? FileManager.default.contentsOfDirectory(atPath: shotsDir.path)) ?? [])
+        let missing = expected.filter { !written.contains("\($0).png") }
+        XCTAssertTrue(missing.isEmpty, "screenshot walk skipped: \(missing.joined(separator: ", "))")
     }
 }
