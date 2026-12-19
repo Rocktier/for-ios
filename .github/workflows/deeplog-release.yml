@@ -133,6 +133,6 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_APP_ID: "6840284722"
-          ASC_GROUP_ID: "055d9ab0-c3b3-4ecf-b517-b90cee8c081f"
+          ASC_GROUP_ID: ""
           ASC_BUILD_NUMBER: ${{ github.event.inputs.build_number || inputs.build_number }}
         run: python3 .github/scripts/asc_attach_build.py

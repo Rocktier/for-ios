@@ -128,6 +128,14 @@ def main() -> int:
         raise SystemExit(f"timed out waiting for build {build_number} to become VALID")
 
     if group_id:
+        try:
+            group = api.request("GET", f"/betaGroups/{group_id}")["data"]["attributes"]
+        except RuntimeError as err:
+            print(f"group {group_id} unreadable: {err}", flush=True)
+            group = None
+        if group and group.get("hasAccessToAllBuilds"):
+            print(f"group {group_id} is an internal all-builds group; build {build_number} is already visible")
+            return 0
         last_err = None
         for attempt in range(6):
             try:
@@ -139,7 +147,7 @@ def main() -> int:
             except RuntimeError as err:
                 last_err = err
                 msg = str(err).lower()
-                if "already" in msg or "409" in msg or "422" in msg:
+                if "already" in msg or "409" in msg:
                     print(f"group attach skipped/already present: {err}")
                     last_err = None
                     break
