@@ -110,7 +110,9 @@ struct NoticesView: View {
         let text: String
     }
 
-    private let lines: [Line] = AboutResources.load("THIRD_PARTY_NOTICES", ext: "md").map(Self.parse)
+    // String 本身是 Character 集合，`.map(Self.parse)` 会把每个汉字喂给 parse(String)，
+    // 编译器直接放弃诊断（build 13 即挂在此处）——整篇一次性解析。
+    private let lines: [Line] = Self.parse(AboutResources.load("THIRD_PARTY_NOTICES", ext: "md"))
 
     var body: some View {
         ScrollView {
