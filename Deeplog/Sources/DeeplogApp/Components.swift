@@ -94,7 +94,7 @@ struct ImmersiveRing<Content: View>: View {
                         .trim(from: 0, to: progress)
                         .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: progress)
+                        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: progress)
                 }
             }
             .frame(width: ringDiameter, height: ringDiameter)
@@ -103,6 +103,22 @@ struct ImmersiveRing<Content: View>: View {
         .frame(width: diameter, height: diameter)
         .overlay {
             dialTicks
+        }
+        // 瑞士蓝宝石表镜反光细弧：12 点钟方向极细冷白微光，增强表盘物理纵深。
+        .overlay {
+            Circle()
+                .trim(from: 0.04, to: 0.22)
+                .stroke(
+                    LinearGradient(
+                        colors: [.clear, Color.white.opacity(0.22), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    ),
+                    style: StrokeStyle(lineWidth: 0.75, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-136))
+                .padding(1)
+                .allowsHitTesting(false)
         }
         // 发光进度端头：3pt 实心核 + 10pt 0.25 光晕 + 柔和径向扩散。
         .overlay {

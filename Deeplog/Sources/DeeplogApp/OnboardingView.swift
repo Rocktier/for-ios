@@ -8,6 +8,7 @@ struct OnboardingView: View {
     @Environment(ThemeController.self) private var themeController
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var step = 0
     @State private var pickedTheme: Theme = .midnight
@@ -44,6 +45,11 @@ struct OnboardingView: View {
                 default: firstTimerStep
                 }
             }
+            .id(step)
+            .transition(reduceMotion ? .opacity : .asymmetric(
+                insertion: .move(edge: .trailing).combined(with: .opacity),
+                removal: .move(edge: .leading).combined(with: .opacity)
+            ))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(theme.background)
@@ -72,7 +78,7 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
             Spacer()
             Button {
-                withAnimation { step = 1 }
+                if reduceMotion { step = 1 } else { withAnimation(.spring(response: 0.40, dampingFraction: 0.86)) { step = 1 } }
             } label: {
                 Text("Continue")
                     .font(.headline)
@@ -103,7 +109,7 @@ struct OnboardingView: View {
             .padding(.horizontal, 24)
             Spacer()
             Button {
-                withAnimation { step = 2 }
+                if reduceMotion { step = 2 } else { withAnimation(.spring(response: 0.40, dampingFraction: 0.86)) { step = 2 } }
             } label: {
                 Text("Continue")
                     .font(.headline)
@@ -170,7 +176,7 @@ struct OnboardingView: View {
                             accentKey: accentKey
                         )
                         if created {
-                            withAnimation { step = 3 }
+                            if reduceMotion { step = 3 } else { withAnimation(.spring(response: 0.40, dampingFraction: 0.86)) { step = 3 } }
                         }
                     }
                 } label: {

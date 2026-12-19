@@ -408,7 +408,8 @@ private struct SpectrumWaveform: View {
         let startX = (size.width - totalWidth) / 2 + Self.lineWidth / 2
         let midY = size.height / 2
         let maxHalf = max(2, size.height / 2 - 2)
-        let intensity: CGFloat = isPlaying ? 1 : 0.42
+        // 播放态舒展律动，暂停态优雅收束为平静水面基线（而非僵在半高）。
+        let intensity: CGFloat = isPlaying ? 1 : 0.16
         let phase = time * (2 * Double.pi / Self.breathPeriod)
         let playingFactor: Double = isPlaying ? 1 : 0
 
@@ -419,11 +420,11 @@ private struct SpectrumWaveform: View {
             let envelope = 0.32 + 0.68 * sin(distance * .pi)
             let ripple = 0.55 + 0.45 * sin(distance * 9.5 + phase * playingFactor)
             let amplitude = min(1, max(0.12, envelope * ripple))
-            let halfHeight = maxHalf * CGFloat(amplitude) * intensity
+            let halfHeight = max(1.5, maxHalf * CGFloat(amplitude) * intensity)
             let x = startX + CGFloat(i) * pitch
             // 左亮右暗：0.90 → 0.12；暂停时整体压暗。
             let brightness = 1 - u
-            let opacity = (0.12 + 0.78 * brightness) * (isPlaying ? 1 : 0.55)
+            let opacity = (0.12 + 0.78 * brightness) * (isPlaying ? 1 : 0.45)
             var line = Path()
             line.move(to: CGPoint(x: x, y: midY - halfHeight))
             line.addLine(to: CGPoint(x: x, y: midY + halfHeight))
