@@ -71,11 +71,17 @@ struct ComparisonView: View {
                 .tracking(1.4)
                 .foregroundStyle(theme.inkSecondary)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 ForEach(Array(root.formula.enumerated()), id: \.offset) { index, part in
+                    if index > 0 {
+                        Text("+")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.inkSecondary)
+                    }
                     partChip(part, index: index, root: root)
                 }
-                Image(systemName: "arrow.left.and.right")
+                Image(systemName: "arrow.right")
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(theme.cinnabar)
                 targetChip(root)
             }
@@ -84,8 +90,6 @@ struct ComparisonView: View {
             Text("\(root.hanzi) · \(root.meaning)")
                 .font(.subheadline)
                 .foregroundStyle(theme.inkSecondary)
-
-            openDetailButton(root)
 
             if let combinedPart {
                 combinedBanner(combinedPart, root: root)
@@ -98,6 +102,8 @@ struct ComparisonView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
+
+            openDetailButton(root)
         }
         .frame(maxWidth: .infinity)
         .padding(16)

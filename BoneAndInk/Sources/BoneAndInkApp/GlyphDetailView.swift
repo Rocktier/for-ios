@@ -368,6 +368,12 @@ struct GlyphDetailView: View {
             player.prepareToPlay()
             player.play()
             isPlaying = player.isPlaying
+            let delay = max(player.duration, 0.2) + 0.05
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                if self.audioPlayer === player {
+                    self.isPlaying = false
+                }
+            }
             return
         }
         isPlaying = false

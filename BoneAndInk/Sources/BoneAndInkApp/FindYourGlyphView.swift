@@ -160,7 +160,7 @@ struct FindYourGlyphView: View {
                 fallback: glyph.hanzi,
                 lineWidth: 1.2,
                 fontName: "ShuowenSeal-Regular",
-                fontText: glyph.hanzi,
+                fontText: glyph.fontText(for: .seal),
                 preferFont: true
             )
             .frame(width: 112, height: 112)

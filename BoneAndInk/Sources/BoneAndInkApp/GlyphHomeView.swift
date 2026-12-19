@@ -14,10 +14,12 @@ struct GlyphHomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(StoreManager.self) private var store
     @State private var showingFinder = false
+    @State private var pendingQuizGlyph: Glyph?
     /// reduceMotion 下冻结色温迁移所用的时刻快照（进入页面时取一次，避免每秒重算）。
     @State private var frozenHour: Double = 12
 
-    private let categories: [GlyphCategory] = [.nature, .human, .craft, .philosophy, .seasons]
+    private let gridCategories: [GlyphCategory] = [.nature, .human, .craft, .seasons]
+    private let featuredCategory: GlyphCategory = .philosophy
     private let limits = BnInkPlanLimits()
 
     /// 详情页是付费字的唯一入口：免费档碰到 65 个付费字先弹墙，不留本地暗门。
@@ -45,9 +47,14 @@ struct GlyphHomeView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .onAppear { frozenHour = Self.hourOfDay(from: Date()) }
-        .sheet(isPresented: $showingFinder) {
-            FindYourGlyphView(glyphs: glyphs) { glyph in
+        .sheet(isPresented: $showingFinder, onDismiss: {
+            if let glyph = pendingQuizGlyph {
+                pendingQuizGlyph = nil
                 openDetail(glyph)
+            }
+        }) {
+            FindYourGlyphView(glyphs: glyphs) { glyph in
+                pendingQuizGlyph = glyph
             }
             .applyTheme(theme)
         }
@@ -239,7 +246,7 @@ struct GlyphHomeView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Unlock all 80 characters")
                         .font(.headline)
-                    Text("One-time purchase · keep the 15 free ones")
+                    Text("All 80 characters · illustrations · watermark-free export")
                         .font(.caption)
                         .opacity(0.85)
                 }
@@ -262,36 +269,41 @@ struct GlyphHomeView: View {
                 .tracking(1.4)
                 .foregroundStyle(theme.inkSecondary)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                ForEach(categories, id: \.self) { category in
-                    NavigationLink(value: category) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(category.displayName)
-                                .font(.headline)
-                                .foregroundStyle(theme.ink)
-                            HStack(spacing: 4) {
-                                Text("\(GlyphAggregation.count(in: glyphs, category: category))")
-                                    .monospacedDigit()
-                                Text("characters")
-                            }
-                            .font(.caption)
-                            .foregroundStyle(theme.inkSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "chevron.right")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(theme.inkSecondary)
-                                .padding(12)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressScaleButtonStyle())
+                ForEach(gridCategories, id: \.self) { category in
+                    categoryCard(category)
                 }
             }
+            categoryCard(featuredCategory)
         }
+    }
+
+    private func categoryCard(_ category: GlyphCategory) -> some View {
+        NavigationLink(value: category) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(category.displayName)
+                    .font(.headline)
+                    .foregroundStyle(theme.ink)
+                HStack(spacing: 4) {
+                    Text("\(GlyphAggregation.count(in: glyphs, category: category))")
+                        .monospacedDigit()
+                    Text("characters")
+                }
+                .font(.caption)
+                .foregroundStyle(theme.inkSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(theme.inkSecondary)
+                    .padding(12)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private var statusLine: some View {
