@@ -455,6 +455,8 @@ struct SurvivalView: View {
     private var metroSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             DesignSystem.sectionLabel("Transport")
+            DesignSystem.packBand("rw-hero-transport")
+
 
             if metroVM.isLoading {
                 HStack {
@@ -651,6 +653,8 @@ struct SurvivalView: View {
     private var internetSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             DesignSystem.sectionLabel("Internet Guide")
+            DesignSystem.packBand("rw-hero-arrival")
+
 
             if internetVM.isLoading {
                 HStack {
@@ -752,6 +756,8 @@ struct SurvivalView: View {
     private var foodSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             DesignSystem.sectionLabel("Food Guide")
+            DesignSystem.packBand("rw-hero-food")
+
 
             if foodVM.isLoading {
                 HStack {
@@ -891,7 +897,10 @@ struct SurvivalView: View {
 
     @ViewBuilder
     private var currencySection: some View {
-        CurrencyConverterView()
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            DesignSystem.packBand("rw-hero-pay")
+            CurrencyConverterView()
+        }
     }
 
     // MARK: - Packing Checklist section

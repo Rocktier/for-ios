@@ -406,6 +406,9 @@ private struct YangtzeSunsetBackdrop: View {
             Canvas { canvasContext, size in
                 draw(in: &canvasContext, size: size, breath: breath)
             }
+            .overlay {
+                DesignSystem.packFill("rw-sunset-skyline", opacity: 0.45)
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -173,6 +173,44 @@ public struct DesignSystem {
             .padding(.bottom, Space.xs)
     }
 
+    /// A band of generated pack art, drawn only when the asset actually ships.
+    @ViewBuilder
+    public static func packBand(_ name: String, ratio: CGFloat = 16.0 / 9.0) -> some View {
+        if hasPackArt(name) {
+            Image(name)
+                .resizable()
+                .aspectRatio(ratio, contentMode: .fill)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Pack art stretched to fill its container, for silhouette overlays.
+    @ViewBuilder
+    public static func packFill(_ name: String, opacity: Double = 0.55) -> some View {
+        if hasPackArt(name) {
+            Image(name)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+                .opacity(opacity)
+                .blendMode(.multiply)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private static func hasPackArt(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        return UIImage(named: name) != nil
+        #elseif canImport(AppKit)
+        return Bundle.main.image(forResource: NSImage.Name(name)) != nil
+        #else
+        return false
+        #endif
+    }
+
     // MARK: - Adaptive color plumbing
 
     static func color(_ tone: Tone) -> Color {
