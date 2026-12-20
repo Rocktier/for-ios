@@ -39,6 +39,7 @@ struct AddToTripSheet: View {
                                                 Text("\(day.items.count) place\(day.items.count == 1 ? "" : "s")")
                                                     .font(DesignSystem.Typeface.caption)
                                                     .foregroundStyle(DesignSystem.textTertiary)
+                                                    .accessibilityIdentifier("addTrip.dayCount")
                                             }
                                             Spacer()
                                             Image(systemName: "plus.circle")
@@ -46,6 +47,7 @@ struct AddToTripSheet: View {
                                         }
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityIdentifier("addTrip.day")
                                 }
                             }
                         }

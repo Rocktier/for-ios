@@ -198,6 +198,52 @@ final class SmokeTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground after closing the taxi card")
     }
 
+    /// Two `.sheet` registrations on one view is not something SwiftUI supports, and
+    /// the share sheet was the one that won — so "Add to Trip" presented nothing.
+    /// The write is proven by reopening the sheet and reading the day's count, not by
+    /// visiting Plan: under `-UITestSeedTrip` every `loadTrips()` re-seeds in memory and
+    /// ignores what was persisted, so Plan cannot see the change in the same launch.
+    @MainActor
+    func testAddToTripPresentsAndWrites() {
+        continueAfterFailure = false
+        let app = launchApp(seedingTrip: true)
+
+        app.tabBars.buttons["Places"].tap()
+        let card = app.buttons["placeCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "Places list rendered no cards")
+        card.tap()
+
+        let addEntry = app.buttons["place.addToTrip"]
+        XCTAssertTrue(addEntry.waitForExistence(timeout: 10), "place detail has no Add to Trip entry")
+        reveal(addEntry, in: app)
+        addEntry.tap()
+
+        let sheetTitle = app.navigationBars.staticTexts["Add to Trip"]
+        XCTAssertTrue(sheetTitle.waitForExistence(timeout: 10),
+                      "tapping Add to Trip at \(addEntry.frame) presented no sheet")
+        attachScreenshot("add-to-trip-sheet")
+
+        let dayRow = app.buttons["addTrip.day"].firstMatch
+        XCTAssertTrue(dayRow.waitForExistence(timeout: 10),
+                      "the Add to Trip sheet opened but listed no days")
+        let before = app.staticTexts["addTrip.dayCount"].firstMatch.label
+        let beforeCount = Int(before.split(separator: " ").first.map(String.init) ?? "")
+        XCTAssertNotNil(beforeCount, "day row did not start with a place count: «\(before)»")
+        dayRow.tap()
+        XCTAssertFalse(sheetTitle.waitForExistence(timeout: 5),
+                       "the sheet stayed open after picking a day")
+
+        addEntry.tap()
+        XCTAssertTrue(sheetTitle.waitForExistence(timeout: 10),
+                      "the sheet would not present a second time")
+        let after = app.staticTexts["addTrip.dayCount"].firstMatch.label
+        let expected = ((beforeCount ?? 0) + 1) + " place" + ((beforeCount ?? 0) + 1 == 1 ? "" : "s")
+        XCTAssertEqual(after, expected,
+                       "picking a day left the count at «\(after)» instead of «\(expected)»")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertEqual(app.state, .runningForeground, "app left the foreground after adding a place")
+    }
+
     /// Plan rows carried a `swipeActions` delete that can never fire — the modifier is
     /// List-only and these cards live in a ScrollView — so the shipped app had no way to
     /// remove a trip. Proves the replacement entry both exists and writes the list.

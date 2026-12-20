@@ -13,11 +13,25 @@ struct PlaceDetailView: View {
     @StateObject private var coverResolver = PlaceCoverResolver.shared
     @StateObject private var passport = PassportStore.shared
     @State private var showingTaxiCard = false
-    @State private var showingAddToTrip = false
     @State private var showingMap = false
     @State private var showingStampSeal = false
     @State private var copiedAddress = false
-    @State private var shareImage: UIImage?
+    @State private var sheet: PlaceDetailSheet?
+
+    /// One `@State` for both sheets: SwiftUI does not support two `.sheet`
+    /// registrations on the same view, and the share sheet used to steal the
+    /// Add-to-Trip presentation.
+    enum PlaceDetailSheet: Identifiable {
+        case share(UIImage)
+        case addToTrip
+
+        var id: String {
+            switch self {
+            case .share: return "share"
+            case .addToTrip: return "addToTrip"
+            }
+        }
+    }
 
     private var chineseName: String {
         place.nameZh?.isEmpty == false ? place.nameZh! : place.name
@@ -155,21 +169,18 @@ struct PlaceDetailView: View {
                 .accessibilityIdentifier("place.share")
             }
         }
-        .sheet(isPresented: Binding(
-            get: { shareImage != nil },
-            set: { if !$0 { shareImage = nil } }
-        )) {
-            if let shareImage {
-                ActivityShareSheet(items: [shareImage])
+        .sheet(item: $sheet) { item in
+            switch item {
+            case .share(let image):
+                ActivityShareSheet(items: [image])
+            case .addToTrip:
+                AddToTripSheet(place: place, viewModel: tripVM)
             }
         }
         .task { tripVM.loadTrips() }
         .task { await coverResolver.loadIfNeeded() }
         .fullScreenCover(isPresented: $showingTaxiCard) {
             TaxiCardView(place: place)
-        }
-        .sheet(isPresented: $showingAddToTrip) {
-            AddToTripSheet(place: place, viewModel: tripVM)
         }
         .navigationDestination(isPresented: $showingMap) {
             PlaceOnOfflineMapView(place: place)
@@ -183,7 +194,9 @@ struct PlaceDetailView: View {
                 .environment(\.colorScheme, .light)
         )
         renderer.scale = 3
-        shareImage = renderer.uiImage
+        if let image = renderer.uiImage {
+            sheet = .share(image)
+        }
     }
 
     // MARK: - On-the-ground actions
@@ -213,14 +226,15 @@ struct PlaceDetailView: View {
             HStack(spacing: DesignSystem.Space.sm) {
                 actionButton(
                     title: copiedAddress ? "Copied" : "Copy address",
-                    icon: copiedAddress ? "checkmark" : "doc.on.doc"
+                    icon: copiedAddress ? "checkmark" : "doc.on.doc",
+                    testId: "place.copyAddress"
                 ) {
                     copyAddress()
                 }
-                actionButton(title: "Add to Trip", icon: "calendar.badge.plus") {
-                    showingAddToTrip = true
+                actionButton(title: "Add to Trip", icon: "calendar.badge.plus", testId: "place.addToTrip") {
+                    sheet = .addToTrip
                 }
-                actionButton(title: "Offline map", icon: "map") {
+                actionButton(title: "Offline map", icon: "map", testId: "place.offlineMap") {
                     showingMap = true
                 }
             }
@@ -283,7 +297,7 @@ struct PlaceDetailView: View {
         }
     }
 
-    private func actionButton(title: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func actionButton(title: String, icon: String, testId: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: icon)
@@ -302,6 +316,7 @@ struct PlaceDetailView: View {
             .foregroundStyle(DesignSystem.textSecondary)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(testId)
     }
 
     /// Paste-ready Chinese for DiDi / Amap: name on the first line, full
