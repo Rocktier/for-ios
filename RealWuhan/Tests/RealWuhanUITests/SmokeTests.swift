@@ -255,9 +255,21 @@ final class SmokeTests: XCTestCase {
         app.swipeUp()
         scanVisibleTexts(in: app, screen: "stories-scrolled", into: &offenders)
 
-        app.buttons["articleCard"].firstMatch.tap()
+        // The scans above scrolled the list, and `tap()` never scrolls back, so
+        // `firstMatch` may now sit above the viewport. A tap there hits nothing and
+        // reads as "detail did not open", which is a broken test rather than a
+        // broken app — hittability is what tells the two apart, so check it before
+        // tapping and name the frame in both failures.
+        let card = app.buttons["articleCard"].firstMatch
+        for _ in 0..<3 where !card.isHittable {
+            app.swipeDown()
+        }
+        let cardFrame = card.frame
+        XCTAssertTrue(card.isHittable,
+                      "first article card is not hittable at \(cardFrame) on a \(Int(canvas))pt screen")
+        card.tap()
         XCTAssertTrue(app.staticTexts["article.title"].waitForExistence(timeout: 15),
-                      "article detail did not open")
+                      "article detail did not open after tapping \(cardFrame)")
         for step in 0..<3 {
             scanVisibleTexts(in: app, screen: "detail-\(step)", into: &offenders)
             app.swipeUp()

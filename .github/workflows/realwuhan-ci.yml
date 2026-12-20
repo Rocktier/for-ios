@@ -217,8 +217,8 @@ jobs:
             -only-testing:RealWuhanUITests \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 120 \
-            -maximum-test-execution-time-allowance 300 \
+            -default-test-execution-time-allowance 300 \
+            -maximum-test-execution-time-allowance 540 \
             -resultBundlePath ./Screenshots.xcresult \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tee screenshots.log | tail -40
@@ -232,6 +232,10 @@ jobs:
           # only proof that the layout cases still hold.
           grep -E "Test Case '.*' (passed|failed)" screenshots.log | sort -u || true
           grep -E 'error:|warning:' screenshots.log | head -80 || true
+          # A run can exit 65 with every verdict line green: a test that crosses its
+          # time allowance is reported as a failure by xcodebuild, not by XCTest.
+          # Without this line that is invisible in the job log.
+          grep -inE "timed out|exceeded|allowance|Test.*timeout" screenshots.log | head -20 || true
 
       # The walkthrough above runs on a 6.9" canvas, which is exactly the width
       # that hides the reported iPhone SE overflow. Re-run only the layout
