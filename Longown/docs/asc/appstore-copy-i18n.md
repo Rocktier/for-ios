@@ -328,3 +328,88 @@ Pro inclut tous les thèmes, tous les modèles de partage et l'export CSV / JSON
 اسحب منحنى التكلفة لمراجعة أي يوم.
 يتضمن Pro جميع السمات وجميع قوالب المشاركة وتصدير CSV / JSON / PDF.
 ```
+
+
+## What's New — 1.2
+
+> 1.2 只带一样东西：分类 / 空态 / 退役印章的生成插画（8 张，随包 1.0 MB）。各语种「退役」用应用内实际词条：de beendet、es retirado、fr retiré、pt aposentado、ar تقاعد、ja 使用終了、ko 사용 종료、zh 退役。
+
+### en-US
+
+```
+Every category now carries its own artwork, so a row and a detail page read at a glance.
+The empty list and the Retired stamp got their own illustration too.
+Your cost-per-day maths is untouched — this release is about how it looks.
+```
+
+### zh-Hans
+
+```
+每个分类都有自己的插画，列表行和详情页一眼就能认出类型。
+空列表和「退役」印章也换上了对应的图。
+日均成本的算法完全没动——这一版只改外观。
+```
+
+### zh-Hant
+
+```
+每個分類都有自己的插畫，列表列與詳情頁一眼就能認出類型。
+空清單與「退役」印章也換上了對應的圖。
+日均成本的演算法完全沒動——這一版只改外觀。
+```
+
+### ja
+
+```
+カテゴリごとに専用アートワークを用意しました。一覧も詳細も一目で種類が分かります。
+空の状態と「使用終了」スタンプにも専用の絵を追加しました。
+1日あたりのコスト計算はそのままです。今回の変更は見た目だけです。
+```
+
+### ko
+
+```
+카테고리마다 전용 아트워크를 더했습니다. 목록과 상세 화면에서 종류를 바로 알아볼 수 있습니다.
+빈 목록과 '사용 종료' 도장에도 각각의 그림을 넣었습니다.
+하루 비용 계산은 그대로이고, 이번 판은 모양만 바꿨습니다.
+```
+
+### de
+
+```
+Jede Kategorie hat jetzt eigenes Bildmaterial – Liste und Detailseite sind auf einen Blick erkennbar.
+Auch die leere Ansicht und der „Beendet"-Stempel haben eine eigene Illustration erhalten.
+Die Kosten-pro-Tag-Rechnung bleibt unverändert – dieses Update ist reine Optik.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+Cada categoría tiene ahora su propia ilustración, así lista y ficha se reconocen de un vistazo.
+La lista vacía y el sello de «retirado» también tienen su propia imagen.
+El cálculo de coste por día no cambia — esta actualización es solo apariencia.
+```
+
+### pt-BR
+
+```
+Cada categoria agora tem sua própria ilustração, então a lista e o detalhe se reconhecem de imediato.
+A lista vazia e o carimbo de "aposentado" também ganharam arte própria.
+Seu cálculo de custo por dia não muda — esta versão é só aparência.
+```
+
+### fr-FR
+
+```
+Chaque catégorie a désormais sa propre illustration : la liste et la fiche se reconnaissent du premier coup d'œil.
+La liste vide et le tampon « retiré » ont aussi leur image.
+Votre calcul de coût par jour ne change pas — cette version ne touche que l'apparence.
+```
+
+### ar-SA
+
+```
+أصبح لكل فئة رسم خاص، فتظهر القائمة والتفاصيل بهوية واضحة من نظرة واحدة.
+الحالة الفارغة وختم «تقاعد» أصبح لهما رسم خاص أيضًا.
+لا يتغير حساب التكلفة اليومية — هذا التحديث للمظهر فقط.
+```
