@@ -78,6 +78,16 @@ public extension BnInkTheme {
     }
 }
 
+/// `@AppStorage` 桥：存的是 `id`，读出未知值时回落宣纸昼而不是崩成 nil——
+/// `resolved` 已经兜住，所以这里永不失败。
+extension BnInkTheme: RawRepresentable {
+    public init?(rawValue: String) {
+        self = .resolved(rawValue)
+    }
+
+    public var rawValue: String { id }
+}
+
 public extension Color {
     /// 0xRRGGBB 构造。
     init(hex: UInt32) {
