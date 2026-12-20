@@ -127,7 +127,7 @@ struct TimerView: View {
                         .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 72))
                         .padding(.bottom, 24)
                     }
-                    .keyboardDismissMode(.interactive)
+                    .scrollDismissesKeyboard(.interactively)
                 }
             } else if proxy.size.height >= 760 {
                 // Tall phones: pin the timer ring to the true screen center and
