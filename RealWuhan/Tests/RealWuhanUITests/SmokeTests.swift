@@ -163,8 +163,16 @@ final class SmokeTests: XCTestCase {
             // it costs nothing, because a dismissed card ends this test either way.
             let close = app.buttons["Close"].firstMatch
             let closeExists = close.exists
-            if closeExists { close.tap() }
-            let dismissed = !receipt.exists(withTimeout: 6)
+            var dismissed = false
+            if closeExists {
+                close.tap()
+                let until = Date().addingTimeInterval(6)
+                dismissed = !receipt.exists
+                while !dismissed && Date() < until {
+                    usleep(200_000)
+                    dismissed = !receipt.exists
+                }
+            }
             XCTFail("tapping «请打表» left the receipt at «\(before)» — chip \(chipFrame) on a "
                     + "\(Int(canvas))pt screen, hittable=\(chipHittable); probe: Close exists="
                     + "\(closeExists) cardDismissed=\(dismissed) (false means the main thread "
