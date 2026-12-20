@@ -5,11 +5,22 @@ final class ArticleDetailViewModel: ObservableObject {
     @Published var article: Article?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    private let repository: ArticleRepository
 
+    init(repository: ArticleRepository = BundledArticleRepository(
+        client: .shared,
+        cache: .shared
+    )) {
+        self.repository = repository
+    }
+
+    /// 列表 wrapper 只有 summary 字段，`bodyBlocks` 是空的（4,653 个正文块全在
+    /// `articles/<slug>.json` 里）。这里原先是把 summary 原样赋给自己：
+    /// 离线打开一篇故事永远只有摘要，包里的正文一次都没被读到过。
     func load(article summary: ArticleSummary) async {
         isLoading = true
         defer { isLoading = false }
-        article = summary
+        article = (try? await repository.fetchArticleDetail(slug: summary.slug)) ?? summary
         errorMessage = nil
     }
 }
@@ -137,7 +148,9 @@ struct ArticleDetailView: View {
 
             if let url = ContentClient.shared.canonicalURL(for: article) {
                 Button {
-                    openURL(url)
+                    // 走 openExternal：它带离线提示。裸 openURL 在断网时按下去没反应，
+                    // 看起来像按钮坏了。
+                    openExternal(url)
                 } label: {
                     Label("Open on realwuhan.com", systemImage: "safari")
                         .frame(maxWidth: .infinity)
