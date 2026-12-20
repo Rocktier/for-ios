@@ -135,12 +135,10 @@ final class SmokeTests: XCTestCase {
         let deadline = Date().addingTimeInterval(10)
         while receipt.label == before && Date() < deadline { usleep(200_000) }
         let after = receipt.label
-        let onScreen = app.staticTexts.allElementsBoundByIndex.compactMap { $0.label }
-            .filter { !$0.isEmpty }.prefix(14).map { "«\($0)»" }.joined(separator: " ")
-        XCTAssertTrue(after != before, """
-            tapping «请打表» changed nothing on screen; receipt stayed \(before). \
-            Card texts: \(onScreen)
-            """)
+        // A failure here names only the receipt value: enumerating the card's whole
+        // staticTexts query killed the test with a stale-snapshot error mid-sweep.
+        XCTAssertTrue(after != before,
+                      "tapping «请打表» left the receipt at «\(before)» — the tap never reached the phrase chip")
         XCTAssertFalse(after.hasPrefix("Audio error"),
                        "the audio session refused to activate: \(after)")
         XCTAssertTrue(after.contains("请打表"),

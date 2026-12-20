@@ -233,7 +233,10 @@ jobs:
       # that hides the reported iPhone SE overflow. Re-run only the layout
       # measurements on the smallest available iPhone so a 320pt screen is
       # actually measured in CI instead of guessed at from a laptop.
+      # `if: always()` keeps that measurement independent: a red speech test must
+      # not silence the only evidence about the overflow the user reported.
       - name: Narrow-screen layout check (iPhone SE)
+        if: always()
         shell: bash
         working-directory: RealWuhan
         run: |
