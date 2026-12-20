@@ -28,6 +28,23 @@
     "bytes": 239669
   },
   {
+    "file_title": "新华路水产市场.png",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "Re-encoded PNG with no EXIF; saved from a website.",
+    "place_id": "place-eagle-altar",
+    "place_name": "Xinhua Road Seafood Market",
+    "asset": "rw-place-eagle-altar",
+    "asset_file": "rw-place-eagle-altar.heic",
+    "bytes": 133326
+  },
+  {
     "file_title": "Wuhan East Lake Chu Castle 4160.jpg",
     "file_page": "https://commons.wikimedia.org/wiki/File:Wuhan_East_Lake_Chu_Castle_4160.jpg",
     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Wuhan_East_Lake_Chu_Castle_4160.jpg/960px-Wuhan_East_Lake_Chu_Castle_4160.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -42,6 +59,40 @@
     "asset": "rw-place-east-lake",
     "asset_file": "rw-place-east-lake.heic",
     "bytes": 86132
+  },
+  {
+    "file_title": "东湖梅园.jpg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "EXIF stripped to 4 tags; saved from a website.",
+    "place_id": "place-east-lake-plum-garden",
+    "place_name": "East Lake Plum Garden",
+    "asset": "rw-place-east-lake-plum-garden",
+    "asset_file": "rw-place-east-lake-plum-garden.heic",
+    "bytes": 130124
+  },
+  {
+    "file_title": "光谷时代广场夜市.jpg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "大众点评 user upload (EXIF: Xiaomi Redmi Note 7 Pro, 2024-01-12); platform watermark cropped out.",
+    "place_id": "place-guanggu-times-square-night-market",
+    "place_name": "Guanggu Times Square Night Market",
+    "asset": "rw-place-guanggu-times-square-night-market",
+    "asset_file": "rw-place-guanggu-times-square-night-market.heic",
+    "bytes": 68972
   },
   {
     "file_title": "Guiyuan temple Wuhan2.jpg",
@@ -84,6 +135,40 @@
     "asset": "rw-place-hanyang-iron-works-park",
     "asset_file": "rw-place-hanyang-iron-works-park.heic",
     "bytes": 105805
+  },
+  {
+    "file_title": "汉正街.jpeg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "No camera EXIF in the file; saved from a website.",
+    "place_id": "place-hanzheng-street",
+    "place_name": "Hanzheng Street",
+    "asset": "rw-place-hanzheng-street",
+    "asset_file": "rw-place-hanzheng-street.heic",
+    "bytes": 88238
+  },
+  {
+    "file_title": "合美术馆.jpeg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "No camera EXIF in the file; saved from a website.",
+    "place_id": "place-he-art-museum",
+    "place_name": "He Art Museum",
+    "asset": "rw-place-he-art-museum",
+    "asset_file": "rw-place-he-art-museum.heic",
+    "bytes": 40265
   },
   {
     "file_title": "Wuhan Wuying Ta 2012.11.21 10-45-25.jpg",
@@ -182,6 +267,23 @@
     "asset": "rw-place-jiqing-street",
     "asset_file": "rw-place-jiqing-street.heic",
     "bytes": 299337
+  },
+  {
+    "file_title": "粮道街.jpeg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "No camera EXIF in the file; saved from a website.",
+    "place_id": "place-liangdao-street",
+    "place_name": "Liangdao Street Breakfast Strip",
+    "asset": "rw-place-liangdao-street",
+    "asset_file": "rw-place-liangdao-street.heic",
+    "bytes": 57646
   },
   {
     "file_title": "首善堂.JPG",
@@ -310,6 +412,23 @@
     "bytes": 150639
   },
   {
+    "file_title": "VOX Livehouse.jpeg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "Camera EXIF: Apple iPhone 8, iOS 13.1.2, shot 2019-10-20.",
+    "place_id": "place-vox-livehouse",
+    "place_name": "Vox Livehouse area",
+    "asset": "rw-place-vox-livehouse",
+    "asset_file": "rw-place-vox-livehouse.heic",
+    "bytes": 69729
+  },
+  {
     "file_title": "Wuhan Art Museum.jpg",
     "file_page": "https://commons.wikimedia.org/wiki/File:Wuhan_Art_Museum.jpg",
     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Wuhan_Art_Museum.jpg/960px-Wuhan_Art_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -366,6 +485,23 @@
     "bytes": 513093
   },
   {
+    "file_title": "武汉马哥孛罗酒店.jpeg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "No camera EXIF; social-app frame border cropped away.",
+    "place_id": "place-wuhan-marco-polo-hotel",
+    "place_name": "Wuhan Marco Polo",
+    "asset": "rw-place-wuhan-marco-polo-hotel",
+    "asset_file": "rw-place-wuhan-marco-polo-hotel.heic",
+    "bytes": 121352
+  },
+  {
     "file_title": "武汉博物馆 20240731.jpg",
     "file_page": "https://commons.wikimedia.org/wiki/File:%E6%AD%A6%E6%B1%89%E5%8D%9A%E7%89%A9%E9%A6%86_20240731.jpg",
     "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/%E6%AD%A6%E6%B1%89%E5%8D%9A%E7%89%A9%E9%A6%86_20240731.jpg/960px-%E6%AD%A6%E6%B1%89%E5%8D%9A%E7%89%A9%E9%A6%86_20240731.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -420,5 +556,22 @@
     "asset": "rw-place-yellow-crane-tower",
     "asset_file": "rw-place-yellow-crane-tower.heic",
     "bytes": 169309
+  },
+  {
+    "file_title": "张之洞与武汉博物馆.jpeg",
+    "file_page": "",
+    "thumb_url": "",
+    "width": 600,
+    "height": 600,
+    "author": "Web source (photographer unidentified)",
+    "license": "Copyright stays with the photographer",
+    "matched_query": "local-ingest",
+    "kind": "web",
+    "note": "No camera EXIF in the file; saved from a website.",
+    "place_id": "place-zhang-zhidong-museum",
+    "place_name": "Museum of Zhang Zhidong and Wuhan",
+    "asset": "rw-place-zhang-zhidong-museum",
+    "asset_file": "rw-place-zhang-zhidong-museum.heic",
+    "bytes": 70584
   }
 ]

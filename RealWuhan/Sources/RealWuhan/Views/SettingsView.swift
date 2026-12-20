@@ -57,9 +57,11 @@ struct SettingsView: View {
 
     // MARK: - Photo credits
 
-    /// The passport photographs are Commons files under attribution licences, and
-    /// the app is fully offline — so the credit list is compiled in by
-    /// `scripts/fetch_place_photos.py` rather than fetched from a website.
+    /// The passport photographs are compiled in by `scripts/fetch_place_photos.py`
+    /// (Wikimedia Commons, attribution licences) and `scripts/ingest_place_photos.py`
+    /// (web-sourced, labelled as such). The app is fully offline, so nothing here can
+    /// be fetched at runtime — and a photo whose licence is unknown has to be described
+    /// honestly rather than left out of the list.
     @State private var showingPhotoCredits = false
 
     @ViewBuilder
@@ -68,7 +70,7 @@ struct SettingsView: View {
             DesignSystem.sectionLabel("Photographs")
 
             VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-                Text("\(PlacePhotoCredits.all.count) passport photos come from Wikimedia Commons under free licences.")
+                Text("\(PlacePhotoCredits.commons.count) passport photos come from Wikimedia Commons under free licences.")
                     .font(DesignSystem.Typeface.subheadline)
                     .foregroundStyle(DesignSystem.textSecondary)
 
@@ -80,7 +82,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.photoCredits")
 
                 if showingPhotoCredits {
-                    ForEach(PlacePhotoCredits.all) { credit in
+                    ForEach(PlacePhotoCredits.commons) { credit in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(credit.fileTitle)
                                 .font(DesignSystem.Typeface.caption.weight(.medium))
@@ -95,6 +97,31 @@ struct SettingsView: View {
                             }
                         }
                         .padding(.vertical, 2)
+                    }
+
+                    // These are not free-licensed, so the screen says what they are
+                    // instead of hiding it behind the Commons list.
+                    if !PlacePhotoCredits.webSourced.isEmpty {
+                        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+                            Text("\(PlacePhotoCredits.webSourced.count) photos were collected from public websites because no freely licensed photograph of that place could be found. Copyright stays with the original photographer; each one is shown only to mark the spot. If one of these is yours and should come out, contact us at realwuhan.com.")
+                                .font(DesignSystem.Typeface.footnote)
+                                .foregroundStyle(DesignSystem.textSecondary)
+                                .accessibilityIdentifier("settings.photoCredits.webNote")
+
+                            ForEach(PlacePhotoCredits.webSourced) { credit in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(credit.placeName.isEmpty ? credit.fileTitle : credit.placeName)
+                                        .font(DesignSystem.Typeface.caption.weight(.medium))
+                                        .foregroundStyle(DesignSystem.textPrimary)
+                                    Text(credit.note)
+                                        .font(DesignSystem.Typeface.caption2)
+                                        .foregroundStyle(DesignSystem.textTertiary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .padding(.vertical, 2)
+                            }
+                        }
+                        .padding(.top, DesignSystem.Space.xs)
                     }
                 }
             }
