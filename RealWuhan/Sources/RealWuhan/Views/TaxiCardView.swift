@@ -39,147 +39,11 @@ struct TaxiCardView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
-                HStack {
-                    Text("SHOW YOUR DRIVER")
-                        .font(DesignSystem.Typeface.overline)
-                        .tracking(1.8)
-                        .foregroundStyle(.white.opacity(0.6))
-                    Spacer()
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.7))
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
-                }
-
-                Spacer(minLength: 0)
-
-                // Deliberately fixed display sizes: the point of this screen is
-                // to be legible from a metre away, not to reflow like body copy.
-                Text(chineseName)
-                    .font(.system(size: 64, weight: .bold))
-                    .foregroundStyle(.white)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.3)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if place.nameZh?.isEmpty == false {
-                    Text(place.name)
-                        .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.75))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Divider()
-                    .overlay(.white.opacity(0.2))
-
-                // 有中文地址时这一行才是司机要看的；没有时英文照旧显示，但把话说明白，
-                // 别让旅客举着一行司机读不懂的路名以为已经传达清楚了。
-                Text(place.address)
-                    .font(.system(size: hasChineseAddress ? 34 : 26, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !hasChineseAddress {
-                    Text("This address is in English — for the driver, use the Chinese name above.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.white.opacity(0.6))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                if let metro = place.metro, !metro.isEmpty {
-                    Text(metro)
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundStyle(.white.opacity(0.6))
-                }
-
-                Spacer(minLength: 0)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(["请打表", "请不要绕路", "请靠边停车", "可以扫码支付"], id: \.self) { phrase in
-                            let spoken = speaker.lastSpoken == phrase
-                            Button {
-                                Haptic.selection()
-                                speaker.speak(phrase)
-                            } label: {
-                                HStack(spacing: 6) {
-                                    if spoken {
-                                        Image(systemName: "speaker.wave.2.fill")
-                                    }
-                                    Text(phrase)
-                                }
-                                .font(.system(size: 16, weight: .semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .background(Capsule().fill(.white.opacity(spoken ? 0.32 : 0.12)))
-                                .foregroundStyle(.white)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("taxi.phrase.\(phrase)")
-                        }
-                    }
-                }
-
-                // 语音在模拟器里、以及在机身静音拨片下都是听不见的，所以把刚发出去的句子
-                // 写回屏幕：旅客能确认按对了哪一句，模拟器走查也有个可断言的锚点。
-                // 这一行始终存在（没念过时是提示语），走查断言的是它的内容变化，
-                // 而不是「某个元素是否出现」——后者分不清按钮没生效还是文案没渲染。
-                Text(speechReceipt)
-                    .font(.system(size: 13))
-                    .foregroundStyle(speaker.sessionError == nil ? Color.white.opacity(0.6) : Color.yellow)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("taxi.lastSpoken")
-
-                HStack(spacing: DesignSystem.Space.sm) {
-                    Button {
-                        // 只把含汉字的片段交给 zh-CN 语音：念英文路名时它会逐字母
-                        // 拼读，司机听不懂，旅客还以为是发音功能坏了。
-                        speaker.speak(
-                            [chineseName, hasChineseAddress ? place.address : nil]
-                                .compactMap { $0 }
-                                .filter { Self.containsChinese($0) }
-                                .joined(separator: "，")
-                        )
-                    } label: {
-                        Label("Speak", systemImage: "speaker.wave.2.fill")
-                            .font(DesignSystem.Typeface.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Capsule().fill(.white))
-                            .foregroundStyle(.black)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("taxi.speak")
-
-                    Button {
-                        #if canImport(UIKit)
-                        UIPasteboard.general.string = copyText
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                        #endif
-                        copied = true
-                        Task {
-                            try? await Task.sleep(nanoseconds: 1_500_000_000)
-                            copied = false
-                        }
-                    } label: {
-                        Label(copied ? "Copied ✓" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
-                            .font(DesignSystem.Typeface.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Capsule().stroke(.white.opacity(0.4), lineWidth: 1))
-                            .foregroundStyle(.white)
-                    }
-                    .buttonStyle(.plain)
-                }
+            VStack(spacing: 0) {
+                header
+                readout
+                actions
             }
-            .padding(DesignSystem.Space.lg)
-            .padding(.vertical, DesignSystem.Space.md)
         }
         .onAppear {
             ReviewGate.recordTaxiCardUsed()
@@ -194,5 +58,162 @@ struct TaxiCardView: View {
             #endif
         }
     }
-}
 
+    private var header: some View {
+        HStack {
+            Text("SHOW YOUR DRIVER")
+                .font(DesignSystem.Typeface.overline)
+                .tracking(1.8)
+                .foregroundStyle(.white.opacity(0.6))
+            Spacer()
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close")
+        }
+        .padding(.horizontal, DesignSystem.Space.lg)
+        .padding(.top, DesignSystem.Space.md)
+    }
+
+    /// The name and address scroll when they cannot fit, so the phrase chips and
+    /// the action row stay inside the window and tappable — `SurvivalSOSView`
+    /// splits the same way. On a tall screen the block is still centred.
+    private var readout: some View {
+        GeometryReader { canvas in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
+                    // Deliberately fixed display sizes: the point of this screen is
+                    // to be legible from a metre away, not to reflow like body copy.
+                    Text(chineseName)
+                        .font(.system(size: 64, weight: .bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.3)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if place.nameZh?.isEmpty == false {
+                        Text(place.name)
+                            .font(.system(size: 24, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    Divider()
+                        .overlay(.white.opacity(0.2))
+
+                    // 有中文地址时这一行才是司机要看的；没有时英文照旧显示，但把话说明白，
+                    // 别让旅客举着一行司机读不懂的路名以为已经传达清楚了。
+                    Text(place.address)
+                        .font(.system(size: hasChineseAddress ? 34 : 26, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !hasChineseAddress {
+                        Text("This address is in English — for the driver, use the Chinese name above.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(.white.opacity(0.6))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let metro = place.metro, !metro.isEmpty {
+                        Text(metro)
+                            .font(.system(size: 18, weight: .regular))
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                }
+                .padding(.horizontal, DesignSystem.Space.lg)
+                .frame(maxWidth: .infinity, minHeight: canvas.size.height, alignment: .center)
+            }
+        }
+    }
+
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(["请打表", "请不要绕路", "请靠边停车", "可以扫码支付"], id: \.self) { phrase in
+                        let spoken = speaker.lastSpoken == phrase
+                        Button {
+                            Haptic.selection()
+                            speaker.speak(phrase)
+                        } label: {
+                            HStack(spacing: 6) {
+                                if spoken {
+                                    Image(systemName: "speaker.wave.2.fill")
+                                }
+                                Text(phrase)
+                            }
+                            .font(.system(size: 16, weight: .semibold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(Capsule().fill(.white.opacity(spoken ? 0.32 : 0.12)))
+                            .foregroundStyle(.white)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("taxi.phrase.\(phrase)")
+                    }
+                }
+            }
+
+            // 语音在模拟器里、以及在机身静音拨片下都是听不见的，所以把刚发出去的句子
+            // 写回屏幕：旅客能确认按对了哪一句，模拟器走查也有个可断言的锚点。
+            // 这一行始终存在（没念过时是提示语），走查断言的是它的内容变化，
+            // 而不是「某个元素是否出现」——后者分不清按钮没生效还是文案没渲染。
+            Text(speechReceipt)
+                .font(.system(size: 13))
+                .foregroundStyle(speaker.sessionError == nil ? Color.white.opacity(0.6) : Color.yellow)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("taxi.lastSpoken")
+
+            HStack(spacing: DesignSystem.Space.sm) {
+                Button {
+                    // 只把含汉字的片段交给 zh-CN 语音：念英文路名时它会逐字母
+                    // 拼读，司机听不懂，旅客还以为是发音功能坏了。
+                    speaker.speak(
+                        [chineseName, hasChineseAddress ? place.address : nil]
+                            .compactMap { $0 }
+                            .filter { Self.containsChinese($0) }
+                            .joined(separator: "，")
+                    )
+                } label: {
+                    Label("Speak", systemImage: "speaker.wave.2.fill")
+                        .font(DesignSystem.Typeface.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(Capsule().fill(.white))
+                        .foregroundStyle(.black)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("taxi.speak")
+
+                Button {
+                    #if canImport(UIKit)
+                    UIPasteboard.general.string = copyText
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    #endif
+                    copied = true
+                    Task {
+                        try? await Task.sleep(nanoseconds: 1_500_000_000)
+                        copied = false
+                    }
+                } label: {
+                    Label(copied ? "Copied ✓" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        .font(DesignSystem.Typeface.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(Capsule().stroke(.white.opacity(0.4), lineWidth: 1))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, DesignSystem.Space.lg)
+        .padding(.top, DesignSystem.Space.md)
+        .padding(.bottom, DesignSystem.Space.md)
+    }
+}

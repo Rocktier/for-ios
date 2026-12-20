@@ -134,6 +134,15 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(receipt.waitForExistence(timeout: 10),
                       "the taxi card opened without its speech receipt line")
         let before = receipt.label
+
+        // A tap XCUITest cannot place shows up as hit point {-1, -1} with no
+        // geometry attached, so record where the chip actually sits and what the
+        // card looked like at that instant — before the tap, so a failure keeps it.
+        attachMeasurement(name: "taxi-phrase-frame",
+                          text: "chip \(Int(phrase.frame.minX)),\(Int(phrase.frame.minY))–"
+                              + "\(Int(phrase.frame.maxX)),\(Int(phrase.frame.maxY)) in a "
+                              + "\(Int(canvas))pt-wide window, hittable=\(phrase.isHittable)")
+        attachScreenshot("taxi-card-before-tap")
         phrase.tap()
 
         // The receipt line is always on screen, so the assertion is on its value
