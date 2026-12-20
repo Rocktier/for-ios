@@ -79,3 +79,54 @@ struct BundledArticleImage: View {
         }
     }
 }
+
+/// 景点没有对应实拍时的区域底图：从包里按三镇（或吃喝类）取一张，
+/// 替掉 PlacesView 横滑卡和地图预览 sheet 里那个灰框。
+///
+/// 刻意保留低饱和 + hairline：它代表的是这片城区的氛围，不是这个景点的长相，
+/// 做得太像实拍反而是在骗人。素材缺位时整块不画，调用方自己回落。
+struct PlaceCoverFallback: View {
+    let district: String
+    var category: String?
+
+    private var assetName: String {
+        if let category, ["food-street", "market", "restaurant"].contains(category) {
+            return "rw-hero-food"
+        }
+        switch district {
+        case "Jiang'an", "Jianghan", "Hankou": return "rw-passport-hankou"
+        case "Hanyang": return "rw-passport-hanyang"
+        case "Wuchang", "Hongshan": return "rw-passport-wuchang"
+        default: return "rw-sunset-skyline"
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            DesignSystem.surfaceMuted
+            // 素材没打进包时只留色块：Image("不存在的名字") 会往控制台刷警告，
+            // 而且在某些尺寸下画成一条撕裂的占位。
+            if Self.exists(assetName) {
+                Image(assetName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .saturation(0.5)
+            }
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                .stroke(DesignSystem.hairline, lineWidth: 0.5)
+        )
+        .accessibilityHidden(true)
+    }
+
+    private static func exists(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        return UIImage(named: name) != nil
+        #elseif canImport(AppKit)
+        return Bundle.main.image(forResource: NSImage.Name(name)) != nil
+        #else
+        return false
+        #endif
+    }
+}

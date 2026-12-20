@@ -58,6 +58,16 @@ struct ArticleDetailView: View {
             .padding(.bottom, DesignSystem.Space.xxl)
         }
         .navigationTitle("Story")
+        // 正文里的 markdown 链接由 AttributedString 直接变成可点区域，绕开
+        // openExternal 那道闸门：飞行模式下点一下就是 Safari 报错页。
+        // 在这里注入同一个守卫，Text 内的链接才会走离线提示。
+        .environment(\.openURL, OpenURLAction { url in
+            if network.isOffline {
+                showingOfflineAlert = true
+                return .handled
+            }
+            return .systemAction
+        })
         .toolbarBackground(.ultraThinMaterial, for: .bottomBar)
         .modernListBackground()
         .toolbar {
@@ -105,7 +115,12 @@ struct ArticleDetailView: View {
         }
         .task {
             await viewModel.load(article: article)
-            relatedPlaces = (try? FileCacheStore.loadPlaces())?.filter { $0.post == article.slug } ?? []
+            // 缓存只在联网 seed 过之后才有内容：首装断网进故事，这里永远是空数组，
+            // 「Places in this story」一节凭空消失。包里的 places.json 本来就有
+            // 同一批 post 字段，缓存空了就直接读包，别把离线用户当成武汉没有景点。
+            let cached = (try? FileCacheStore.loadPlaces()) ?? []
+            let pool = cached.isEmpty ? ContentClient.shared.bundledPlaces() : cached
+            relatedPlaces = pool.filter { $0.post == article.slug }
         }
     }
 
@@ -380,9 +395,18 @@ struct ArticleDetailView: View {
                     .foregroundStyle(DesignSystem.warmRed)
             }
             if let url = ContentClient.shared.canonicalURL(for: article) {
-                Link("Open on realwuhan.com", destination: url)
-                    .font(DesignSystem.Typeface.subheadline.weight(.medium))
-                    .tint(DesignSystem.textTertiary)
+                // 裸 Link 不过离线守卫：断网时按下去只会把 Safari 推到一个报错页，
+                // 这屏本来就是「正文加载失败」，更该说清楚联网才看得到。
+                Button {
+                    openExternal(url)
+                } label: {
+                    Label("Open on realwuhan.com", systemImage: "safari")
+                        .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                        .foregroundStyle(DesignSystem.textTertiary)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(DesignSystem.Space.lg)

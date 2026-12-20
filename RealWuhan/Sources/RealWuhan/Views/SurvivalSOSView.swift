@@ -46,10 +46,44 @@ struct SOSPhrase: Identifiable, Equatable {
             spokenEnglish: "I will pay by Alipay or WeChat QR code.",
             icon: "qrcode"
         ),
+        // 下面四张是安全与求助类，不是点菜类：过敏那句要说得完整成句，
+        // 厨房听到的必须是「过敏」而不是「不要放」。
+        SOSPhrase(
+            id: "allergy-peanut",
+            chinese: "我对花生过敏",
+            english: "Peanut allergy",
+            spokenChinese: "我对花生过敏，请不要放花生和花生油，谢谢",
+            spokenEnglish: "I am allergic to peanuts. Please do not use peanuts or peanut oil.",
+            icon: "exclamationmark.triangle.fill"
+        ),
+        SOSPhrase(
+            id: "allergy-seafood",
+            chinese: "我对海鲜过敏",
+            english: "Seafood allergy",
+            spokenChinese: "我对海鲜过敏，请不要放鱼虾蟹和贝壳类，谢谢",
+            spokenEnglish: "I am allergic to seafood. Please do not use fish, shrimp, crab or shellfish.",
+            icon: "fish.fill"
+        ),
+        SOSPhrase(
+            id: "diet",
+            chinese: "我吃素 / 清真",
+            english: "Vegetarian or halal",
+            spokenChinese: "我吃素，请不要放肉，谢谢",
+            spokenEnglish: "I do not eat meat. Please make it vegetarian.",
+            icon: "leaf.circle.fill"
+        ),
+        SOSPhrase(
+            id: "lost",
+            chinese: "我迷路了，要去医院",
+            english: "I am lost, I need a hospital",
+            spokenChinese: "我迷路了，请带我去最近的医院",
+            spokenEnglish: "I am lost. Please take me to the nearest hospital.",
+            icon: "cross.case.fill"
+        ),
     ]
 }
 
-/// Full-screen救命卡: four very large bilingual cards for the table, the
+/// Full-screen救命卡: eight very large bilingual cards for the table, the
 /// kitchen or the taxi. Brightness goes to maximum on open (same pattern as
 /// `TaxiCardView`) and is restored on close. No network, no tracking.
 struct SurvivalSOSView: View {

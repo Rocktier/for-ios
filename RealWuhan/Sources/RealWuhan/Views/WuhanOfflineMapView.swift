@@ -53,10 +53,33 @@ struct WuhanOfflineMapView: UIViewRepresentable {
         // look hidden or review-specific (Guideline 5.6 feedback).
         mapView.logoView.isHidden = false
         mapView.delegate = context.coordinator
+        // 底图样式解析不到（json 或 pmtiles 没进包）时 MapLibre 只画一片灰，
+        // 看起来像在慢慢加载。离线地图正是这屏唯一的承诺，落空时必须说出来。
+        if mapView.styleURL == nil {
+            Self.showBasemapNotice(in: mapView)
+        }
         context.coordinator.route = route
         context.coordinator.colorScheme = colorScheme
         return mapView
     }
+
+    /// 底图缺席时贴在地图区的一段说明。用标签而不是空 View：地图上的列表、
+    /// 步行清单和景点针脚仍然可用，只说「底图没了」会把整屏判死。
+    static func showBasemapNotice(in mapView: MLNMapView) {
+        guard mapView.viewWithTag(basemapNoticeTag) == nil else { return }
+        let label = UILabel()
+        label.tag = basemapNoticeTag
+        label.text = "The offline basemap is missing from this build. Pins, walking lists and place details still work."
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.textColor = .secondaryLabel
+        label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        label.accessibilityIdentifier("map-basemap-missing")
+        mapView.addSubview(label)
+    }
+
+    private static let basemapNoticeTag = 8_817
 
     func updateUIView(_ mapView: MLNMapView, context: Context) {
         context.coordinator.places = places
@@ -154,6 +177,12 @@ struct WuhanOfflineMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             syncRoute(mapView)
+        }
+
+        // 样式 URL 存在但解析失败（pmtiles 头读不出来 / CJK 字形缺失）走这条，
+        // 和 styleURL == nil 一样得说明，否则用户只会盯着一块灰。
+        func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: any Error) {
+            WuhanOfflineMapView.showBasemapNotice(in: mapView)
         }
 
         func syncRoute(_ mapView: MLNMapView) {

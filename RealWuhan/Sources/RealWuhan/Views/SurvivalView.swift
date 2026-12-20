@@ -347,10 +347,18 @@ struct SurvivalView: View {
             Text(contact.address)
                 .font(DesignSystem.Typeface.body)
                 .foregroundStyle(DesignSystem.textSecondary)
-            Link(destination: URL(string: "tel:\(contact.phone.filter { $0.isNumber })")!) {
-                Label(contact.phone, systemImage: "phone.fill")
+            // 强解包的 tel: URL 在 phone 没有数字时直接崩（URL(string: "tel:") == nil）。
+            // 号码一律走 EmergencyContact.dialURL，取不到就把这一行降级成纯文本。
+            if let dial = contact.dialURL {
+                Link(destination: dial) {
+                    Label(contact.phone, systemImage: "phone.fill")
+                }
+                .tint(DesignSystem.accent)
+            } else {
+                Label("No dialable number", systemImage: "phone.circle")
+                    .font(DesignSystem.Typeface.subheadline)
+                    .foregroundStyle(DesignSystem.textTertiary)
             }
-            .tint(DesignSystem.accent)
         }
         .padding(DesignSystem.Space.lg)
         .navigationTitle(contact.name)
@@ -990,7 +998,7 @@ struct SurvivalView: View {
     /// Renders tip body text with tappable phone numbers for emergency calls.
     @ViewBuilder
     private func tipBodyWithPhoneLinks(_ text: String) -> some View {
-        let phonePattern = #"\b(110|120|119|12395|12320)\b"#
+        let phonePattern = #"\b(12308|12345|12395|12320|110|120|119|122)\b"#
         let regex = try? NSRegularExpression(pattern: phonePattern)
         let nsText = text as NSString
         let matches = regex?.matches(in: text, range: NSRange(location: 0, length: nsText.length)) ?? []
@@ -1040,6 +1048,9 @@ struct SurvivalView: View {
         case "119": return "Fire"
         case "12395": return "Maritime"
         case "12320": return "Health"
+        case "122": return "Traffic"
+        case "12308": return "Consular"
+        case "12345": return "City"
         default: return "Call"
         }
     }

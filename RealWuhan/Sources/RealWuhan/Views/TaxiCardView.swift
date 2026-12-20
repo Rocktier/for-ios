@@ -15,10 +15,17 @@ struct TaxiCardView: View {
     @State private var previousBrightness: CGFloat?
 
     private var chineseName: String { place.nameZh?.isEmpty == false ? place.nameZh! : place.name }
+    /// 地址里有没有汉字：包里的 40 条 address 目前全是英文路名，这条决定
+    /// 语音念什么、以及卡片要不要说明「这是给你看的英文」。
+    private var hasChineseAddress: Bool { Self.containsChinese(place.address) }
     private var copyText: String {
         [chineseName, place.address]
             .filter { !$0.isEmpty }
             .joined(separator: "\n")
+    }
+
+    static func containsChinese(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
     }
 
     var body: some View {
@@ -65,10 +72,18 @@ struct TaxiCardView: View {
                 Divider()
                     .overlay(.white.opacity(0.2))
 
+                // 有中文地址时这一行才是司机要看的；没有时英文照旧显示，但把话说明白，
+                // 别让旅客举着一行司机读不懂的路名以为已经传达清楚了。
                 Text(place.address)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(size: hasChineseAddress ? 34 : 26, weight: .semibold))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
+                if !hasChineseAddress {
+                    Text("This address is in English — for the driver, use the Chinese name above.")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 if let metro = place.metro, !metro.isEmpty {
                     Text(metro)
@@ -98,7 +113,14 @@ struct TaxiCardView: View {
 
                 HStack(spacing: DesignSystem.Space.sm) {
                     Button {
-                        speaker.speak([chineseName, place.address].filter { !$0.isEmpty }.joined(separator: "，"))
+                        // 只把含汉字的片段交给 zh-CN 语音：念英文路名时它会逐字母
+                        // 拼读，司机听不懂，旅客还以为是发音功能坏了。
+                        speaker.speak(
+                            [chineseName, hasChineseAddress ? place.address : nil]
+                                .compactMap { $0 }
+                                .filter { Self.containsChinese($0) }
+                                .joined(separator: "，")
+                        )
                     } label: {
                         Label("Speak", systemImage: "speaker.wave.2.fill")
                             .font(DesignSystem.Typeface.headline)

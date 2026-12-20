@@ -188,15 +188,32 @@ struct PlacesView: View {
                                 Button {
                                     selectedPlace = place
                                 } label: {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(place.name)
-                                            .font(DesignSystem.Typeface.subheadline.weight(.semibold))
-                                            .foregroundStyle(DesignSystem.textPrimary)
-                                            .lineLimit(1)
-                                        Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
-                                            .font(DesignSystem.Typeface.caption2)
-                                            .foregroundStyle(DesignSystem.textSecondary)
-                                            .lineLimit(1)
+                                    HStack(spacing: 10) {
+                                        // 地图底下这一排是用户决定「先进哪个」的地方，
+                                        // 之前只有两行字。缩略图走详情页同一套封面解析，
+                                        // 解析不到才落区域底图。
+                                        Group {
+                                            if let cover = coverResolver.coverPath(for: place) {
+                                                BundledArticleImage(path: cover)
+                                            } else {
+                                                PlaceCoverFallback(district: place.district, category: place.category)
+                                            }
+                                        }
+                                        .frame(width: 58, height: 58)
+                                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
+
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(place.name)
+                                                .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                                                .foregroundStyle(DesignSystem.textPrimary)
+                                                .lineLimit(2)
+                                                .multilineTextAlignment(.leading)
+                                            Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
+                                                .font(DesignSystem.Typeface.caption2)
+                                                .foregroundStyle(DesignSystem.textSecondary)
+                                                .lineLimit(1)
+                                        }
+                                        Spacer(minLength: 0)
                                     }
                                     .frame(width: 220, alignment: .leading)
                                     .padding(12)
