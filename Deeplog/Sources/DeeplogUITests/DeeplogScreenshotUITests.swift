@@ -481,24 +481,10 @@ final class DeeplogScreenshotUITests: XCTestCase {
 
         app.buttons["poster.done"].firstMatch.tap()
 
-        // ---- 17：空态 Home（不带 -uiTestSeed）----
-        // 空态那张场景卡与免费限制是本轮改的两处，此前所有走查都带着种子数据：
-        // Home 永远有内容，那两张图根本没进过产物，改了等于没验。
-        app.terminate()
-        app.launchArguments = [
-            "-uiTestSkipOnboarding", "-uiTestTrialExpired",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-        ]
-        app.launch()
-        dismissPendingSystemAlert(in: app)
-        guard waitAnchor(app.buttons["Create your first project"], timeout: 12) else {
-            log("home-empty: empty state missing")
-            snap("99-stuck-home-empty")
-            XCTFail("无种子数据时 Home 没出空态：Create your first project 不在屏上")
-            return
-        }
-        sleep(1)
-        snap("17-home-empty")
+        // 空态 Home 不在这里拍：SwiftData 库在同一个模拟器容器里是跨启动持久的，
+        // `-uiTestSeed` 只是「这次不播种」，前面已经播下的项目仍在库里，重启后
+        // Home 照样是 Piano。空态要走 `HomeEmptyStateUITests`——CI 在那一步之前
+        // 先 `simctl uninstall`，容器真的干净。
     }
 
     private var app: XCUIApplication!

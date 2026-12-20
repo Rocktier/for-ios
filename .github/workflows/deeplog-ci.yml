@@ -98,6 +98,23 @@ jobs:
             -only-testing:DeeplogUITests/LargeTextLayoutUITests \
             2>&1 | tee /tmp/xcodebuild-shots.log | tail -60
 
+      # 空态那两张图必须独占一次启动：SwiftData 库在同一个模拟器容器里跨启动持久，
+      # 走查里播下的 Piano 会跟着下一次 launch，`-uiTestSeed` 只是「这次不播种」。
+      # 所以先 uninstall 把容器清空，再单独跑 HomeEmptyStateUITests。
+      - name: Run empty-state walkthrough on a clean container
+        working-directory: Deeplog
+        run: |
+          set -o pipefail
+          xcrun simctl uninstall "$UDID" com.rocktier.deeplog || true
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
+          xcodebuild test-without-building \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:DeeplogUITests/HomeEmptyStateUITests \
+            -resultBundlePath HomeEmpty.xcresult \
+            2>&1 | tee /tmp/xcodebuild-home-empty.log | tail -40
+
       # 失败时更需要图：走查挂了，第一件想做的事就是看最后一张截图长什么样。
       # 之前这两步没写 if: always()，失败时一张都不上传。
       - name: Collect screenshots
@@ -124,7 +141,9 @@ jobs:
           name: deeplog-screenshot-failure-evidence
           path: |
             /tmp/xcodebuild-shots.log
+            /tmp/xcodebuild-home-empty.log
             TestResults.xcresult
+            HomeEmpty.xcresult
           if-no-files-found: warn
 
   storekit-test:
