@@ -22,6 +22,8 @@ public struct ItemDetailView: View {
 
     @State private var feedbackTick = 0
     @State private var simulatedResale = 0.0
+    /// 次要明细默认收起：这一屏原本叠到 8 张 CardSurface，回本进度反而被挤出首屏。
+    @State private var detailsExpanded = false
 
     public init(
         item: OwnedItem,
@@ -99,10 +101,6 @@ public struct ItemDetailView: View {
                     }
                 }
 
-                if item.status == .active && item.price > 0 {
-                    resaleSimulatorCard
-                }
-
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(String(localized: "Milestone"))
@@ -115,6 +113,21 @@ public struct ItemDetailView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        // 超越另一件物品本来就是里程碑进度的一句话结论，单独占一张
+                        // CardSurface 只是让这一屏再多一块同色方块。
+                        if let comparisonItem {
+                            HStack(alignment: .center, spacing: 8) {
+                                Image(systemName: "chart.line.downtrend.xyaxis")
+                                    .font(.caption)
+                                    .foregroundStyle(theme.accent)
+                                Text(String(
+                                    format: NSLocalizedString("Now costs less per day than %@", comment: ""),
+                                    comparisonItem.name
+                                ))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -123,33 +136,34 @@ public struct ItemDetailView: View {
                     returnCountdownCard
                 }
 
-                if let comparisonItem {
+                // 保修与转卖模拟是「偶尔看一眼」的明细，原来各占一张卡，
+                // 和回本进度抢同一屏。收进一张卡的折叠区，展开后内容不变。
+                if item.status == .active && item.price > 0 || warranty.status != .none {
                     CardSurface {
-                        HStack(alignment: .center, spacing: 10) {
-                            Image(systemName: "chart.line.downtrend.xyaxis")
-                                .foregroundStyle(theme.accent)
-                            Text(String(
-                                format: NSLocalizedString("Now costs less per day than %@", comment: ""),
-                                comparisonItem.name
-                            ))
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(theme.foreground)
+                        DisclosureGroup(isExpanded: $detailsExpanded) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                if item.status == .active && item.price > 0 {
+                                    resaleSimulatorSection
+                                }
+                                if warranty.status != .none {
+                                    HStack(alignment: .center, spacing: 8) {
+                                        Image(systemName: "checkmark.shield")
+                                            .font(.caption)
+                                            .foregroundStyle(theme.accent)
+                                        Text(warrantyLabel)
+                                            .font(.caption)
+                                            .foregroundStyle(warranty.status == .expired ? .secondary : theme.foreground)
+                                            .monospacedDigit()
+                                    }
+                                }
+                            }
+                            .padding(.top, 10)
+                        } label: {
+                            SectionTitle(String(localized: "Details"))
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .tint(theme.accent)
                     }
-                }
-
-                if warranty.status != .none {
-                    CardSurface {
-                        VStack(alignment: .leading, spacing: 6) {
-                            SectionTitle(String(localized: "Warranty"))
-                            Text(warrantyLabel)
-                                .font(.subheadline)
-                                .foregroundStyle(warranty.status == .expired ? .secondary : theme.accent)
-                                .monospacedDigit()
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                    .accessibilityIdentifier("detail.details")
                 }
 
                 if item.trackingMode == .perUse {
@@ -435,41 +449,40 @@ public struct ItemDetailView: View {
         .accessibilityIdentifier("detail.sold")
     }
 
-    private var resaleSimulatorCard: some View {
+    /// 展开区内不再自套 CardSurface：外层 Details 已经是一张卡，卡里套卡只会把纵向重量加回来。
+    private var resaleSimulatorSection: some View {
         let simulatedRate = OwnershipEngine.simulatedNetDailyCost(of: item, estimatedResale: simulatedResale)
         let simulatedNet = max(0, item.price - simulatedResale)
-        return CardSurface {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    SectionTitle(String(localized: "Resale"))
-                    Spacer()
-                    Text(CurrencyFormat.string(simulatedResale, code: item.currencyCode))
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                }
-                Slider(value: $simulatedResale, in: 0...max(1, item.price))
-                    .tint(theme.accent)
-                HStack {
-                    CostRateText(rate: simulatedRate, currencyCode: item.currencyCode, unit: unitLabel, size: 24)
-                    Spacer()
-                    Text(CurrencyFormat.string(simulatedNet, code: item.currencyCode))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-                if let onShareResale {
-                    Button {
-                        onShareResale(simulatedResale)
-                    } label: {
-                        Label(String(localized: "Share Net Cost"), systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(theme.accent)
-                    .accessibilityIdentifier("detail.shareResale")
-                }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                SectionTitle(String(localized: "Resale"))
+                Spacer()
+                Text(CurrencyFormat.string(simulatedResale, code: item.currencyCode))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Slider(value: $simulatedResale, in: 0...max(1, item.price))
+                .tint(theme.accent)
+            HStack {
+                CostRateText(rate: simulatedRate, currencyCode: item.currencyCode, unit: unitLabel, size: 24)
+                Spacer()
+                Text(CurrencyFormat.string(simulatedNet, code: item.currencyCode))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            if let onShareResale {
+                Button {
+                    onShareResale(simulatedResale)
+                } label: {
+                    Label(String(localized: "Share Net Cost"), systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+                .accessibilityIdentifier("detail.shareResale")
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
