@@ -78,9 +78,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: RealWuhan-UnitTests
+          # Every build step above runs with working-directory RealWuhan, so the
+          # logs land there; upload paths are relative to the repo root.
           path: |
-            ./UnitTests.xcresult
-            ./unit-tests.log
+            RealWuhan/UnitTests.xcresult
+            RealWuhan/unit-tests.log
           retention-days: 30
 
   build:
@@ -157,8 +159,8 @@ jobs:
         with:
           name: RealWuhan-App
           path: |
-            RealWuhan-App.ipa
-            smoke-home.png
+            RealWuhan/RealWuhan-App.ipa
+            RealWuhan/smoke-home.png
           retention-days: 30
 
   screenshots:
@@ -298,7 +300,9 @@ jobs:
         with:
           name: RealWuhan-Screenshots
           path: |
-            ./Screenshots.xcresult
-            ./screenshots.log
-            ./docs/screenshots/*.png
+            RealWuhan/Screenshots.xcresult
+            RealWuhan/screenshots.log
+            RealWuhan/narrow.log
+            RealWuhan/narrow-home.png
+            RealWuhan/docs/screenshots/*.png
           retention-days: 30

@@ -23,6 +23,14 @@ struct TaxiCardView: View {
             .joined(separator: "\n")
     }
 
+    /// One line that is always on screen: what was handed to the synthesizer,
+    /// or why the audio session refused it.
+    private var speechReceipt: String {
+        if let sessionError = speaker.sessionError { return "Audio error: \(sessionError)" }
+        if let lastSpoken = speaker.lastSpoken { return "Spoken: \(lastSpoken)" }
+        return "Tap a phrase to hear it"
+    }
+
     static func containsChinese(_ text: String) -> Bool {
         text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
     }
@@ -120,17 +128,13 @@ struct TaxiCardView: View {
 
                 // 语音在模拟器里、以及在机身静音拨片下都是听不见的，所以把刚发出去的句子
                 // 写回屏幕：旅客能确认按对了哪一句，模拟器走查也有个可断言的锚点。
-                if let sessionError = speaker.sessionError {
-                    Label(sessionError, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.yellow)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else if let lastSpoken = speaker.lastSpoken {
-                    Text("Spoken: \(lastSpoken)")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.6))
-                        .accessibilityIdentifier("taxi.lastSpoken")
-                }
+                // 这一行始终存在（没念过时是提示语），走查断言的是它的内容变化，
+                // 而不是「某个元素是否出现」——后者分不清按钮没生效还是文案没渲染。
+                Text(speechReceipt)
+                    .font(.system(size: 13))
+                    .foregroundStyle(speaker.sessionError == nil ? Color.white.opacity(0.6) : Color.yellow)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("taxi.lastSpoken")
 
                 HStack(spacing: DesignSystem.Space.sm) {
                     Button {

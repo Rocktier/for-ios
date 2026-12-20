@@ -121,13 +121,30 @@ final class SmokeTests: XCTestCase {
 
         let phrase = app.buttons["taxi.phrase.请打表"]
         XCTAssertTrue(phrase.waitForExistence(timeout: 10), "taxi card did not present its phrases")
-        phrase.tap()
 
         let receipt = app.staticTexts["taxi.lastSpoken"]
-        XCTAssertTrue(receipt.waitForExistence(timeout: 5),
-                      "no speech receipt after tapping a phrase — the utterance was dropped silently")
-        XCTAssertTrue(receipt.label.contains("请打表"),
-                      "speech receipt said «\(receipt.label)» instead of the tapped phrase")
+        XCTAssertTrue(receipt.waitForExistence(timeout: 10),
+                      "the taxi card opened without its speech receipt line")
+        let before = receipt.label
+        phrase.tap()
+
+        // The receipt line is always on screen, so the assertion is on its value
+        // moving rather than on some element appearing. That separates "the tap
+        // never reached the chip" from "the chip fired and the utterance was
+        // dropped", which an existence check cannot tell apart.
+        let deadline = Date().addingTimeInterval(10)
+        while receipt.label == before && Date() < deadline { usleep(200_000) }
+        let after = receipt.label
+        let onScreen = app.staticTexts.allElementsBoundByIndex.compactMap { $0.label }
+            .filter { !$0.isEmpty }.prefix(14).map { "«\($0)»" }.joined(separator: " ")
+        XCTAssertTrue(after != before, """
+            tapping «请打表» changed nothing on screen; receipt stayed \(before). \
+            Card texts: \(onScreen)
+            """)
+        XCTAssertFalse(after.hasPrefix("Audio error"),
+                       "the audio session refused to activate: \(after)")
+        XCTAssertTrue(after.contains("请打表"),
+                      "speech receipt said «\(after)» instead of the tapped phrase")
         attachScreenshot("taxi-speech-receipt")
 
         // The card maximises brightness so the driver can read it, and restores
