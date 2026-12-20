@@ -1,0 +1,10 @@
+{
+  "ratio": "9:16",
+  "style": "Very dark low-saturation atmospheric photograph, near-black charcoal palette with one faint warm highlight, shallow depth of field, fine film grain, quiet and meditative, composed so the middle stays calm enough to sit white type and a dial on top. {concept}",
+  "items": [
+    {"id": "scene-rain", "concept": "night rain on a window pane, out-of-focus droplets and distant streetlight bokeh"},
+    {"id": "scene-pulse", "concept": "extreme macro of a mechanical watch balance wheel half swallowed by shadow"},
+    {"id": "scene-idle", "concept": "dust motes hovering in a thin shaft of dusk light above a dark wooden desk"},
+    {"id": "scene-empty", "concept": "a small desk silhouette in an empty room before dawn, one cold cup, nothing moved"}
+  ]
+}

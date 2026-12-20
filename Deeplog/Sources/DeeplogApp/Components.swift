@@ -531,6 +531,21 @@ struct ThemePickerGrid: View {
     }
 }
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Generated pack art from the app target's catalog. `nil` when the asset is
+/// absent, so every caller keeps its procedural fallback.
+enum DeeplogArt {
+    static func image(_ name: String) -> Image? {
+        #if canImport(UIKit)
+        guard UIImage(named: name) != nil else { return nil }
+        #endif
+        return Image(name)
+    }
+}
+
 // MARK: - 空状态（无项目）
 
 struct EmptyStateView: View {
@@ -540,6 +555,13 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 16) {
             ZStack {
+                if let art = DeeplogArt.image("dl-scene-empty") {
+                    art
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 120, height: 120)
+                        .clipShape(Circle())
+                }
                 Circle().stroke(Color.accentColor.opacity(0.25), lineWidth: 10)
                 Circle()
                     .trim(from: 0, to: 0.2)

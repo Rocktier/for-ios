@@ -293,6 +293,12 @@ struct AmbientSoundControl: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Sound-scene texture: metronome shows the escapement, rain the window, idle the desk.
+    private var ambientSceneName: String {
+        if !ambient.isPlaying { return "dl-scene-idle" }
+        return ambient.pulseEnabled ? "dl-scene-pulse" : "dl-scene-rain"
+    }
+
     /// 连续动画守卫：暂停 / Reduce Motion / UI 走查时波形一律静止。
     private var animatesSpectrum: Bool {
         ambient.isPlaying && !reduceMotion && !AmbientMotion.isUITesting
@@ -374,10 +380,19 @@ struct AmbientSoundControl: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(
+        .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(theme.foreground.opacity(0.05))
-        )
+                .overlay {
+                    if let art = DeeplogArt.image(ambientSceneName) {
+                        art
+                            .resizable()
+                            .scaledToFill()
+                            .opacity(0.42)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
     }
 }
 
