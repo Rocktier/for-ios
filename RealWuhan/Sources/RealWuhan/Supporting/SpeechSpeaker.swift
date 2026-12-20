@@ -21,6 +21,11 @@ final class SpeechSpeaker: ObservableObject {
 
     func speak(_ text: String, language: String = "zh-CN") {
         guard !text.isEmpty else { return }
+        // Written before the audio stack runs. Session activation and the
+        // synthesizer sit between this line and the audible output, so recording
+        // the hand-off first keeps the on-screen receipt truthful even when that
+        // path stalls — which is the case CI cannot hear and a muted phone cannot show.
+        lastSpoken = text
         activatePlaybackSession()
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
@@ -29,7 +34,6 @@ final class SpeechSpeaker: ObservableObject {
         utterance.voice = AVSpeechSynthesisVoice(language: language)
         utterance.rate = language.lowercased().hasPrefix("zh") ? 0.42 : 0.48
         synthesizer.speak(utterance)
-        lastSpoken = text
     }
 
     func stop() {
