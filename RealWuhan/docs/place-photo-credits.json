@@ -28,18 +28,20 @@
     "bytes": 239669
   },
   {
-    "file_title": "看东湖区和赣江 03.jpg",
-    "file_page": "https://commons.wikimedia.org/wiki/File:%E7%9C%8B%E4%B8%9C%E6%B9%96%E5%8C%BA%E5%92%8C%E8%B5%A3%E6%B1%9F_03.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/%E7%9C%8B%E4%B8%9C%E6%B9%96%E5%8C%BA%E5%92%8C%E8%B5%A3%E6%B1%9F_03.jpg/960px-%E7%9C%8B%E4%B8%9C%E6%B9%96%E5%8C%BA%E5%92%8C%E8%B5%A3%E6%B1%9F_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 3648,
-    "height": 2736,
-    "author": "Liuxingy",
-    "license": "CC BY-SA 4.0",
-    "matched_query": "东湖",
+    "file_title": "Wuhan East Lake Chu Castle 4160.jpg",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Wuhan_East_Lake_Chu_Castle_4160.jpg",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Wuhan_East_Lake_Chu_Castle_4160.jpg/960px-Wuhan_East_Lake_Chu_Castle_4160.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2048,
+    "height": 1536,
+    "author": "User:Vmenkov",
+    "license": "CC BY-SA 3.0",
+    "matched_query": "curated",
+    "distance_km": 0.9,
+    "wuhan_anchored": true,
     "place_id": "place-east-lake",
     "asset": "rw-place-east-lake",
     "asset_file": "rw-place-east-lake.heic",
-    "bytes": 105024
+    "bytes": 86132
   },
   {
     "file_title": "Guiyuan temple Wuhan2.jpg",
@@ -82,20 +84,6 @@
     "asset": "rw-place-hanyang-iron-works-park",
     "asset_file": "rw-place-hanyang-iron-works-park.heic",
     "bytes": 105805
-  },
-  {
-    "file_title": "He Art Museum Entry.jpg",
-    "file_page": "https://commons.wikimedia.org/wiki/File:He_Art_Museum_Entry.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/He_Art_Museum_Entry.jpg/960px-He_Art_Museum_Entry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 7187,
-    "height": 4310,
-    "author": "Iswzo",
-    "license": "CC BY-SA 4.0",
-    "matched_query": "\"He Art Museum\"",
-    "place_id": "place-he-art-museum",
-    "asset": "rw-place-he-art-museum",
-    "asset_file": "rw-place-he-art-museum.heic",
-    "bytes": 183787
   },
   {
     "file_title": "Wuhan Wuying Ta 2012.11.21 10-45-25.jpg",

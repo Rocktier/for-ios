@@ -20,6 +20,7 @@ so run it with the system proxy, e.g.
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -138,6 +139,7 @@ def strip_html(text: str) -> str:
 PREFERRED_FILES = {
     "place-chuhe-hanjie": "楚河汉街 02.jpg",
     "place-baotong-temple": "Wuhan - Baotong Temple - DSCF1168.JPG",
+    "place-east-lake": "Wuhan East Lake Chu Castle 4160.jpg",
     "place-hongshan-park": "Wuhan Wuying Ta 2012.11.21 10-45-25.jpg",
     "place-hubei-museum-of-art": "Hubei-Museum-of-Art-0142.jpg",
     "place-jianghan-road": "Hakou Jianghan Lu - P1050124.JPG",
@@ -161,11 +163,82 @@ SKIPPED_PLACES = {
     "place-eagle-altar": "no Commons photography of the seafood market",
     "place-vox-livehouse": "no Commons photography of the venue",
     "place-east-lake-plum-garden": "no Commons photography of the plum garden",
+    "place-he-art-museum": "Commons photographs 和美术馆 in Foshan, not 合美术馆 in Wuhan",
 }
 
 
-def file_record(title: str) -> dict | None:
-    """Metadata for one exact Commons file, licence-gated like a search hit."""
+# A filename match proves a file *mentions* the place, not that it shows it. That
+# gap put a Nanchang river view (filename: 看东湖区和赣江) into the 东湖 cell and the
+# Tadao Ando museum in Foshan into the 合美术馆 cell, because both names exist twice
+# in China. Anchoring is the check the name cannot do: the file's own Commons
+# coordinates, or its category tree, has to place it in Wuhan.
+WUHAN_TOKENS = re.compile(
+    r"(wuhan|武汉|hubei|湖北|jiangan|jianghan|qiaokou|hanyang|wuchang|hongshan"
+    r"|jiangxia|huangpi|xinzhou"
+    r"|江岸|江汉|硚口|汉阳|武昌|洪山|江夏|黄陂|新洲|东西湖)",
+    re.IGNORECASE,
+)
+# Commons coordinates on imported panoramio files often carry the photographer's
+# home GPS rather than the subject's, so this only rejects a file that sits in
+# another city; it never claims to confirm one.
+ANCHOR_KM = 30.0
+_anchor_cache: dict[str, tuple[float | None, bool]] = {}
+
+
+def _distance_km(lat: float, lon: float, plat: float, plon: float) -> float:
+    mean = math.radians((lat + plat) / 2)
+    return 111.32 * math.hypot(lat - plat, (lon - plon) * math.cos(mean))
+
+
+def _categories_of(names: list[str]) -> set[str]:
+    """Category names one level above the given pages, in one batch call."""
+    titles = "|".join(f"Category:{n}" for n in names[:12])
+    data = api({
+        "action": "query",
+        "titles": titles,
+        "prop": "revisions",
+        "rvprop": "content",
+        "rvslots": "main",
+    })
+    found: set[str] = set()
+    for page in (data.get("query") or {}).get("pages", {}).values():
+        wikitext = ((page.get("revisions") or [{}])[0].get("slots", {}) or {}).get("main", {}).get("*", "")
+        found.update(re.findall(r"\[\[Category:([^\]|#]+)", wikitext or ""))
+    return found
+
+
+def anchor_state(title: str, place: dict) -> tuple[float | None, bool]:
+    """(km from the place, whether Commons itself puts this file in Wuhan)."""
+    if title in _anchor_cache:
+        return _anchor_cache[title]
+    data = api({
+        "action": "query",
+        "titles": f"File:{title}",
+        "prop": "revisions|coordinates",
+        "rvprop": "content",
+        "rvslots": "main",
+    })
+    page = next(iter((data.get("query") or {}).get("pages", {}).values()), {})
+    wikitext = ((page.get("revisions") or [{}])[0].get("slots", {}) or {}).get("main", {}).get("*", "")
+    cats = set(re.findall(r"\[\[Category:([^\]|#]+)", wikitext or ""))
+    coords = (page.get("coordinates") or [None])[0]
+    distance = None
+    coord = place.get("coordinate") or {}
+    plat, plon = coord.get("latitude"), coord.get("longitude")
+    if coords and plat and coords.get("lat") is not None:
+        distance = _distance_km(float(coords["lat"]), float(coords.get("lon") or 0), float(plat), float(plon or 0))
+    blob = " ".join(cats | _categories_of(sorted(cats))) + " " + title
+    anchored = bool(WUHAN_TOKENS.search(blob)) or (distance is not None and distance <= ANCHOR_KM)
+    _anchor_cache[title] = (distance, anchored)
+    return distance, anchored
+
+
+def file_record(title: str, place: dict) -> dict | None:
+    """Metadata for one exact Commons file, licence-gated like a search hit.
+
+    A curated title was looked at by a person, so only a hard contradiction
+    rejects it: Commons coordinates that put the file in another city.
+    """
     data = api({
         "action": "query",
         "titles": f"File:{title}",
@@ -185,6 +258,10 @@ def file_record(title: str) -> dict | None:
         return None
     if not (ALLOWED_LICENSES.search(license_name) or ALLOWED_LICENSES.search(usage)):
         return None
+    distance, anchored = anchor_state(title.removeprefix("File:"), place)
+    if distance is not None and distance > ANCHOR_KM:
+        print(f"  curated file is {distance:.0f} km from {place.get('id')}: {title}", file=sys.stderr)
+        return None
     return {
         "file_title": (page["title"]).removeprefix("File:"),
         "file_page": info.get("descriptionurl"),
@@ -194,7 +271,10 @@ def file_record(title: str) -> dict | None:
         "author": strip_html((meta.get("Artist") or {}).get("value", "")) or "unknown",
         "license": license_name or usage,
         "matched_query": "curated",
+        "distance_km": None if distance is None else round(distance, 1),
+        "wuhan_anchored": anchored,
     }
+
 
 
 # Query hints for places whose bundled name does not appear as a Commons filename.
@@ -263,7 +343,7 @@ def pick(place: dict) -> dict | None:
     keys = name_keys(place)
     preferred = PREFERRED_FILES.get(place.get("id", ""))
     if preferred:
-        found = file_record(preferred)
+        found = file_record(preferred, place)
         if found:
             return found
         print(f"  curated file rejected or missing for {place.get('id')}: {preferred}",
@@ -302,8 +382,16 @@ def pick(place: dict) -> dict | None:
                 continue
             if not (ALLOWED_LICENSES.search(license_name) or ALLOWED_LICENSES.search(usage)):
                 continue
+            clean_title = title.removeprefix("File:")
+            distance, anchored = anchor_state(clean_title, place)
+            # A machine-picked hit has to prove where it is, because the name alone
+            # already shipped a Nanchang river and a Foshan museum into Wuhan cells.
+            if distance is not None and distance > ANCHOR_KM:
+                continue
+            if not anchored:
+                continue
             return {
-                "file_title": title.removeprefix("File:"),
+                "file_title": clean_title,
                 "file_page": info.get("descriptionurl"),
                 "thumb_url": info.get("thumburl"),
                 "width": info.get("width"),
@@ -311,6 +399,8 @@ def pick(place: dict) -> dict | None:
                 "author": strip_html((meta.get("Artist") or {}).get("value", "")) or "unknown",
                 "license": license_name or usage,
                 "matched_query": search,
+                "distance_km": None if distance is None else round(distance, 1),
+                "wuhan_anchored": anchored,
             }
     return None
 
