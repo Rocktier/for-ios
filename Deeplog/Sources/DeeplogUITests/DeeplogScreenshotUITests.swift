@@ -470,9 +470,12 @@ final class DeeplogScreenshotUITests: XCTestCase {
             return
         }
         sleep(1)
-        XCTAssertTrue(
+        // 里程碑这句话这轮改成了画进导出图片本身，sheet 里不再重复一行脚注。
+        // 元素树读不到位图里的字，所以这条链的证据是 16 这张图：肉眼确认
+        // 海报里有那句跨线说明，且图下没有回声脚注。
+        XCTAssertFalse(
             app.staticTexts["poster-milestone-line"].exists,
-            "海报 sheet 里没有里程碑一行字"
+            "会话海报已把里程碑画进图片，sheet 里不该再出现重复脚注"
         )
         snap("16-completion-share")
 

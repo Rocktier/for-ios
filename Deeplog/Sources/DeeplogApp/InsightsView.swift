@@ -106,16 +106,36 @@ struct InsightsView: View {
         let days = Aggregation.annualRings(year: year, sessions: app.sessions, calendar: .current, now: app.now)
         let activeDays = days.filter { $0.hours > 0 }.count
         if activeDays > 0 {
+            // 免费版只放开热力图那 30 天，年轮取同一段：格架照旧画满一年（否则
+            // 看不出少了什么），窗口外的日子留空，圆心压一把锁。
+            let window = app.isUnlocked ? days : Array(days.suffix(PlanLimits.free.heatmapDays ?? 30))
             VStack(alignment: .leading, spacing: 10) {
                 // 标题栏不再放 Share：正下方整张年卡本身就是同一个动作，
                 // 两个相邻控件干同一件事只会让人怀疑点错了。
                 sectionHeader("Annual focus rings")
                 Button {
-                    showAnnualPoster = true
+                    // 此前这里是免费可用的：同一份全年历史，热力图锁着、年轮却画满
+                    // 整年还能一键导出高清海报，等于把付费项白送一遍。口径统一到闸门。
+                    if app.isUnlocked {
+                        showAnnualPoster = true
+                    } else {
+                        app.paywallContext = .fullHistory
+                    }
                 } label: {
                     HStack(spacing: 16) {
-                        AnnualRingCanvas(days: days, accent: theme.accent, lineWidth: 1.5)
-                            .frame(width: 112, height: 112)
+                        ZStack {
+                            AnnualRingCanvas(
+                                days: app.isUnlocked ? days : blanked(days, keeping: window),
+                                accent: theme.accent,
+                                lineWidth: 1.5
+                            )
+                            if !app.isUnlocked {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(width: 112, height: 112)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(String(year))
                                 .font(.caption.weight(.semibold))
@@ -123,14 +143,24 @@ struct InsightsView: View {
                             Text("Your year in focus")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.primary)
-                            Text("\(activeDays) days")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            if app.isUnlocked {
+                                Text("\(activeDays) days")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                // 与热力图那条入口同一句已翻译文案，不新增 8 语键，
+                                // 也让两处限制读起来是同一个限制。
+                                Text("30-day window on the free plan — unlock for a full year.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
-                        Spacer()
+                        Spacer(minLength: 0)
                         // 卡片点下去是出海报，不是进详情页：用分享符号，
                         // 不写 chevron（那代表「还有一层页面」，也正是刚才那个标题按钮的活）。
-                        Image(systemName: "square.and.arrow.up")
+                        // 免费版换成锁：它点开的本来就是 Paywall，不是海报。
+                        Image(systemName: app.isUnlocked ? "square.and.arrow.up" : "lock.open")
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(theme.accent)
                     }
@@ -139,10 +169,20 @@ struct InsightsView: View {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .fill(theme.foreground.opacity(0.05))
                     )
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                // 不加 accessibilityValue("Locked")：锁图标 + 那句 30 天说明本来就在
+                // 按钮的朗读内容里，再补一个键还得翻 8 语。
             }
         }
+    }
+
+    /// 把免费版没放开的日子抹成 0 小时，环的骨架与刻度位置保持不变。
+    /// 直接截断数组会让整圈环挤进 30 天，看着像数据坏了而不是权限到了边界。
+    private func blanked(_ days: [AnnualRingDay], keeping window: [AnnualRingDay]) -> [AnnualRingDay] {
+        let visible = Set(window.map(\.dayOfYear))
+        return days.map { visible.contains($0.dayOfYear) ? $0 : AnnualRingDay(date: $0.date, dayOfYear: $0.dayOfYear, hours: 0) }
     }
 
     /// 年轮海报复用海报分享 sheet：模板默认落在年轮，可切回会话海报，
@@ -196,7 +236,10 @@ struct InsightsView: View {
     /// 全空时不做零值仪表盘：一张全是 0 的图表比没有图表更让人失去信心。
     /// 只给一句说明「这里将来会有什么」，不催、不引导注册。
     private var emptyState: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 16) {
+            // 与 Home 空态同一张场景图：这页此前是一坨居中小灰字，
+            // 两个 tab 的空态长得毫无关系，素材明明已经入包却只有一处在用。
+            EmptyStateSceneCard(name: "dl-scene-empty")
             Text("Nothing recorded yet")
                 .font(.subheadline.weight(.medium))
             Text("Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went.")
@@ -205,8 +248,8 @@ struct InsightsView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 40)
-        .padding(.top, 80)
+        .padding(.horizontal, 24)
+        .padding(.top, 60)
     }
 
     // MARK: ① 总时长 + 活跃天数

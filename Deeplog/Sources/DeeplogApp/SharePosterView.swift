@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Photos
 import DeeplogCore
 import DeeplogUI
 
@@ -33,6 +34,11 @@ struct PosterView: View {
     /// 海报中间留白一大块只放一个数字，看不出这是长期里的一次；
     /// 补上累计，这张图才自己讲得清「又攒了一次」。
     var totalHours: Double? = nil
+    /// 里程碑一句话（nil = 不画；年轮与总账模板各有自己的合计，不重复画）。
+    ///
+    /// 跨线那一刻正是这张海报的由头，此前它只活在 sheet 的脚注里：
+    /// 图片本身一句不提，分享出去只看见一个数字，没人知道这次有什么不一样。
+    var milestoneLine: String? = nil
 
     /// 不足 1 小时按分钟显示。
     /// "0.4 h" 是把秒折算成小时再四舍五入的产物：数字很精确，意思很含糊——
@@ -108,6 +114,18 @@ struct PosterView: View {
                         .foregroundStyle(theme.foreground.opacity(0.75))
                         .lineLimit(2)
                         .padding(.top, 30)
+                }
+                if let milestoneLine, !milestoneLine.isEmpty {
+                    // 和引文块同一条强调色竖线：海报上只有这一处用强调色，
+                    // 视线从大数字下来正好落在这儿。
+                    HStack(alignment: .top, spacing: 16) {
+                        Capsule().fill(theme.accent).frame(width: 4)
+                        Text(verbatim: milestoneLine)
+                            .font(.system(size: 28, weight: .medium))
+                            .foregroundStyle(theme.foreground.opacity(0.88))
+                            .lineLimit(3)
+                    }
+                    .padding(.top, 34)
                 }
                 Spacer(minLength: 40)
                 Rectangle()
@@ -286,8 +304,7 @@ struct SharePosterSheet: View {
     let focusLine: String?
     let dateText: String
     /// 里程碑一句话（跨过 10/25/50/100… 小时时才有）。
-    /// 只显示在 sheet 里、**不画进海报图片**——分享出去的是这次练习，
-    /// 不是一张成就证书。
+    /// 会话模板直接画进导出图片；年轮与总账模板不画，只在 sheet 里留脚注。
     var milestoneLine: String? = nil
     /// 会话海报上的项目累计时长（nil = 不画）。
     var totalHours: Double? = nil
@@ -299,12 +316,13 @@ struct SharePosterSheet: View {
     @State private var posterImage: UIImage?
     @State private var template: PosterTemplate
     @State private var saveState: SaveState = .idle
+    @State private var saveError: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 手指拖动位移（clamp 到 ±120），映射成 ±6° 的 3D 微倾。
     @State private var tilt: CGSize = .zero
 
     private enum SaveState {
-        case idle, saved
+        case idle, saving, saved, failed
     }
 
     /// 保留原有调用点；传入 annual 时默认直接落在年轮模板，省去用户再切一次。
@@ -410,7 +428,9 @@ struct SharePosterSheet: View {
                             .padding(.horizontal, 20)
                         }
 
-                        if let milestoneLine {
+                        if let milestoneLine, template != .session {
+                            // 会话模板已经把这句话画进预览图了，再在图下重复一行
+                            // 只是回声；年轮/总账模板不画它，脚注留着才看得到。
                             Text(milestoneLine)
                                 .font(.footnote)
                                 .foregroundStyle(theme.foreground.opacity(0.75))
@@ -440,11 +460,24 @@ struct SharePosterSheet: View {
                                 }
                                 .buttonStyle(.bordered)
                                 .tint(theme.accent)
+                                .disabled(saveState == .saving)
                             }
                         }
                         .controlSize(.large)
                         .font(.body.weight(.semibold))
                         .padding(.horizontal, 20)
+                        if saveState == .failed {
+                            // 失败写在按钮旁边，不留到用户自己去相册里找。
+                            // 复用设置页那条已翻译的导出失败文案，不新增 8 语键；
+                            // 取色跟项目里既有的警示色一致（.orange），不新造 token。
+                            Text("Export failed: \(saveError ?? "")")
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                                .padding(.top, 6)
+                                .accessibilityIdentifier("poster-save-error")
+                        }
                     }
                     .padding(.vertical, 24)
                 } else {
@@ -500,7 +533,8 @@ struct SharePosterSheet: View {
                     targetHours: targetHours,
                     focusLine: focusLine,
                     dateText: dateText,
-                    totalHours: totalHours
+                    totalHours: totalHours,
+                    milestoneLine: template == .session ? milestoneLine : nil
                 )
             )
             renderer.scale = 3
@@ -510,7 +544,19 @@ struct SharePosterSheet: View {
     }
 
     private func saveToPhotos(_ image: UIImage) {
-        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
-        saveState = .saved
+        // UIImageWriteToSavedPhotosAlbum 是异步的，旧代码却在调用后立刻把状态设成
+        // .saved：权限被拒或写盘失败时界面照样打勾，相册里什么都没有。
+        // 换 PhotoKit 的 performChanges，它给真实 error，状态只跟 error 走。
+        // 权限声明用的是已有的 NSPhotoLibraryAddUsageDescription（add-only），没加新权限。
+        saveState = .saving
+        saveError = nil
+        PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.creationRequestForAsset(from: image)
+        } completionHandler: { finished, error in
+            DispatchQueue.main.async {
+                saveState = finished ? .saved : .failed
+                saveError = error?.localizedDescription
+            }
+        }
     }
 }

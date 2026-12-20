@@ -15,6 +15,10 @@ struct DeepModeView: View {
     var isPaused: Bool = false
 
     @State private var showEndSheet = false
+    /// 提前结束后要弹出的海报。到点自然收尾走的是 DeepModeCompletionView，
+    /// 这条路（End early）以前只 `EndSheetView()` 不接 onSaved：会话存了，
+    /// 分享入口却整个没了——同一次练习，按不按「提前结束」决定了有没有海报。
+    @State private var posterData: EndedPosterData?
     /// 入场柔化：0.22s 淡入 = 「关门专注」的心理切换。
     @State private var appeared = false
     @State private var feedbackTick = 0
@@ -85,8 +89,25 @@ struct DeepModeView: View {
                 }
             }
             .sheet(isPresented: $showEndSheet) {
-                EndSheetView()
-                    .applyTheme(theme)
+                EndSheetView { data in
+                    posterData = data
+                }
+                .applyTheme(theme)
+            }
+            .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
+                SharePosterSheet(
+                    theme: theme,
+                    title: data.projectTitle,
+                    hours: data.hours,
+                    // 与 TimerView 那条路径同一口径：单场时长不配拿项目目标做进度条。
+                    targetHours: nil,
+                    focusLine: data.focusLine,
+                    dateText: Format.posterStamp(Date()),
+                    milestoneLine: data.milestoneLine,
+                    totalHours: data.totalHours,
+                    evidence: app.evidenceCard()
+                )
+                .applyTheme(theme)
             }
         }
     }

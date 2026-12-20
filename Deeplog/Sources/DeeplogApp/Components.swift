@@ -572,27 +572,41 @@ enum DeeplogArt {
 
 // MARK: - 空状态（无项目）
 
+/// 空态的场景卡。包里有素材就上位，缺素材时这里什么都不画，
+/// 由调用方决定回落成什么（Home 回落到环，Insights 直接只留文字）。
+///
+/// 9:16 原图裁进 120pt 圆里只剩一团黑，主体（桌沿、冷掉的杯子）全丢，
+/// 所以按原比例给一条横幅位；饱和压一点，免得跟内容层抢注意力。
+struct EmptyStateSceneCard: View {
+    @Environment(\.theme) private var theme
+    let name: String
+
+    var body: some View {
+        if let art = DeeplogArt.image(name) {
+            art
+                .resizable()
+                .scaledToFill()
+                .frame(height: 180)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .saturation(0.78)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(theme.accent.opacity(0.22), lineWidth: 1)
+                )
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 struct EmptyStateView: View {
     @Environment(\.theme) private var theme
     let onCreate: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
-            // 空态的主角换成「天没亮的书桌」整张场景：9:16 原图裁进 120pt 圆里
-            // 只剩一团黑，主体（桌沿、冷掉的杯子）全丢。缺素材时回落到原来的环。
-            if let art = DeeplogArt.image("dl-scene-empty") {
-                art
-                    .resizable()
-                    .scaledToFill()
-                    .frame(height: 180)
-                    .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .saturation(0.78)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(theme.accent.opacity(0.22), lineWidth: 1)
-                    )
-                    .accessibilityHidden(true)
+            if DeeplogArt.image("dl-scene-empty") != nil {
+                EmptyStateSceneCard(name: "dl-scene-empty")
             } else {
                 ZStack {
                     Circle().stroke(Color.accentColor.opacity(0.25), lineWidth: 10)
