@@ -19,7 +19,7 @@ Wuhan guide that works offline
 ## Promotional text (170)
 
 ```
-101 local stories, 40 places, metro, phrases and a day planner — all inside the app. No signal, no account, no roaming bill.
+101 local stories, 39 places, metro, phrases and a day planner — all inside the app. No signal, no account, no roaming bill.
 ```
 
 ## Keywords (100)
@@ -40,7 +40,7 @@ WHAT IS INSIDE
 
 101 stories about the city — what guo zao actually costs, how to order hot dry noodles, why Hankou looks the way it does, where to go when it rains for a week.
 
-40 places with the details that matter on the ground: opening hours, ticket prices, which metro exit, how long to allow, whether English is spoken, and what locals actually pay with.
+39 places with the details that matter on the ground: opening hours, ticket prices, which metro exit, how long to allow, whether English is spoken, and what locals actually pay with.
 
 A metro map that does not need a connection.
 
@@ -94,7 +94,7 @@ raw simulator dumps.
 |---|---|---|
 | 1 | Home with featured story | "101 stories from the street" |
 | 2 | Article body with photo | "Written on the ground, checked in person" |
-| 3 | Places list | "40 places with hours, tickets and metro exits" |
+| 3 | Places list | "39 places with hours, tickets and metro exits" |
 | 4 | Offline map | "The whole city, no signal required" |
 | 5 | Place detail | "What locals actually pay with" |
 | 6 | Plan tab | "Build a trip, share it as text" |

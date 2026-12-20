@@ -156,7 +156,6 @@ PREFERRED_FILES = {
 SKIPPED_PLACES = {
     "place-hanzheng-street": "only 汉正街站 station interiors are free-licensed",
     "place-wuhan-marco-polo-hotel": "no Commons photography of the hotel",
-    "place-jieling-street": "no Commons photography of the night market",
     "place-guanggu-times-square-night-market": "no Commons photography of the mall",
     "place-liangdao-street": "no Commons photography of the breakfast street",
     "place-zhang-zhidong-museum": "no Commons photography of the museum",

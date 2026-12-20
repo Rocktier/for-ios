@@ -17,6 +17,9 @@ struct WuhanPassportView: View {
         GridItem(.flexible(), spacing: DesignSystem.Space.sm),
     ]
 
+    /// Stamps are keyed by place id and stay on the device, so a place removed by a
+    /// later content package would keep counting in the header while having no cell
+    /// left to show. Every tally on this screen goes through the shipped places.
     private var visitedPlaces: [Place] {
         places.filter { store.isVisited($0.id) }
     }
@@ -88,7 +91,7 @@ struct WuhanPassportView: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
-                Text("\(store.count)")
+                Text("\(visitedPlaces.count)")
                     .font(.system(size: 44, weight: .bold, design: .serif))
                     .foregroundStyle(DesignSystem.textPrimary)
                 Text("/ \(places.count) places")
@@ -128,13 +131,14 @@ struct WuhanPassportView: View {
 
     private var progressBar: some View {
         let total = max(places.count, 1)
-        let fraction = min(max(Double(store.count) / Double(total), 0), 1)
+        let stampedCount = visitedPlaces.count
+        let fraction = min(max(Double(stampedCount) / Double(total), 0), 1)
         return GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(DesignSystem.surfaceMuted)
                 Capsule()
                     .fill(DesignSystem.accent)
-                    .frame(width: max(geo.size.width * fraction, store.count > 0 ? 8 : 0))
+                    .frame(width: max(geo.size.width * fraction, stampedCount > 0 ? 8 : 0))
             }
         }
         .frame(height: 8)

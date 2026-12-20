@@ -45,7 +45,7 @@ final class SmokeTests: XCTestCase {
             attachScreenshot("tab-\(label.lowercased())")
         }
 
-        // The bundle ships 101 stories and 40 places. An empty list means the
+        // The bundle ships 101 stories and 39 places. An empty list means the
         // content package failed to decode or the view never observed its model,
         // so fail loudly instead of shipping a blank app.
         app.tabBars.buttons["Stories"].tap()

@@ -418,41 +418,6 @@
       }
     },
     {
-      "id": "place-jieling-street",
-      "name": "Jiling Street Night Market",
-      "nameZh": "吉灵街夜市",
-      "category": "food-street",
-      "district": "Jiang'an",
-      "tags": [
-        "food",
-        "night",
-        "local"
-      ],
-      "coordinate": {
-        "id": "5d8c5270-2c0a-4dc5-b60b-71fdbda195d1",
-        "latitude": 30.6055,
-        "longitude": 114.2906
-      },
-      "address": "Jiling Street, Jiang'an District, Wuhan",
-      "hours": "Evening to late night",
-      "ticket": "Free; street prices",
-      "metro": "Line 1, then walk",
-      "timeNeeded": "1 hour",
-      "paymentMethods": [
-        "Mobile pay",
-        "Cash"
-      ],
-      "englishFriendly": true,
-      "localTips": "Where Hankou locals actually go for late barbecue; far fewer tourists than Jiqing.",
-      "post": "wuhan-night-markets-after-dark",
-      "updatedAt": "2026-12-02T08:47:46.803Z",
-      "cityId": "wuhan",
-      "media": {
-        "id": "49a8a488-9223-498d-b8d7-faf0d48934c5",
-        "coverImage": null
-      }
-    },
-    {
       "id": "place-guanggu-times-square-night-market",
       "name": "Guanggu Times Square Night Market",
       "nameZh": "光谷时代广场夜市",

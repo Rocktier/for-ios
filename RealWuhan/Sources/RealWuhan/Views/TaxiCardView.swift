@@ -14,7 +14,7 @@ struct TaxiCardView: View {
     @State private var previousBrightness: CGFloat?
 
     private var chineseName: String { place.nameZh?.isEmpty == false ? place.nameZh! : place.name }
-    /// 地址里有没有汉字：包里的 40 条 address 目前全是英文路名，这条决定
+    /// 地址里有没有汉字：包里的 39 条 address 目前全是英文路名，这条决定
     /// 语音念什么、以及卡片要不要说明「这是给你看的英文」。
     private var hasChineseAddress: Bool { Self.containsChinese(place.address) }
     private var copyText: String {
