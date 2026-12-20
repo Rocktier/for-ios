@@ -91,6 +91,14 @@ public final class StoreManager {
     public private(set) var state: Entitlement = .unknown
     public private(set) var product: Product?
     public private(set) var lastError: String?
+    /// 商品实际扣款币种（ISO 4217）。StoreKit 只给数字价，示例数据要落库就得自己取币种，
+    /// 否则日元用户的「Longown Pro」会挂着美元符号。
+    public private(set) var productCurrencyCode: String?
+
+    public var productAmount: Double? {
+        guard let product else { return nil }
+        return NSDecimalNumber(decimal: product.price).doubleValue
+    }
 
     private let entitlements: any EntitlementSource
 
@@ -114,7 +122,19 @@ public final class StoreManager {
         }
         if loadProduct {
             product = await fetchProduct()
+            productCurrencyCode = await Self.resolveCurrencyCode()
         }
+    }
+
+    /// 扣款币种跟的是 App Store storefront，而不是设备区域设置——出国或改过区就会分叉，
+    /// 所以先问 `Storefront`，取不到才退回设备币种。
+    private static func resolveCurrencyCode() async -> String? {
+        let region = await Storefront.current?.countryCode
+        if let region,
+           let code = NSLocale(localeIdentifier: "en_\(region)").object(forKey: .currencyCode) as? String {
+            return code
+        }
+        return NSLocale(localeIdentifier: Locale.current.identifier).object(forKey: .currencyCode) as? String
     }
 
     private func fetchProduct(timeoutSeconds: UInt64 = 10) async -> Product? {

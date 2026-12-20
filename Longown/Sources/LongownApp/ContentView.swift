@@ -246,7 +246,7 @@ struct ContentView: View {
                     try? await model.setPhoto(data, for: updated.id)
                 }
             } else {
-                if !store.isUnlocked && model.activeCount >= 3 {
+                if !store.isUnlocked && model.quotaCount >= 3 {
                     // Fourth-item preview: don't save; show the entered item + blurred
                     // Cost/day estimate above the paywall, then let the user decide.
                     let draftItem = OwnedItem(

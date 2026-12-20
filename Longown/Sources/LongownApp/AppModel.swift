@@ -23,6 +23,10 @@ struct LimitPreview: Identifiable, Equatable {
 @MainActor
 @Observable
 final class AppModel {
+    /// 「Longown Pro」元商品的固定身份：免费额度靠它把这条演示记录排除在外，
+    /// 用户手动删掉也就删掉了，不需要额外字段进库。
+    static let proItemID = UUID(uuidString: "4640EF1D-ED67-4486-9690-B860F319E698")!
+
     private let repository: SwiftDataItemRepository
 
     var store: StoreManager?
@@ -54,8 +58,12 @@ final class AppModel {
     var summary: OwnershipSummary { OwnershipEngine.summary(of: items) }
     var activeCount: Int { items.filter { $0.status == .active }.count }
 
+    /// 额度判定专用：`Longown Pro` 是示例里的元商品，不该吃掉用户自己的 3 件名额。
+    /// 可见计数仍走 `activeCount`，否则列表数量和卡片会对不上。
+    var quotaCount: Int { items.filter { $0.status == .active && $0.id != Self.proItemID }.count }
+
     var canAdd: Bool {
-        (store?.isUnlocked ?? false) || PlanLimits.free.canAddItem(activeCount: activeCount)
+        (store?.isUnlocked ?? false) || PlanLimits.free.canAddItem(activeCount: quotaCount)
     }
 
     func load() async {
@@ -177,12 +185,27 @@ final class AppModel {
         guard canAdd else { return }
         let now = Date()
         let day: TimeInterval = 86_400
-        let samples = [
+        // 元商品放第一条：一件用满一年的软件摊到每天是这台设备上最便宜的持有物，
+        // 比下面任何一块硬件都便宜——这一屏的说服力就来自这个排序。
+        // 价与币种一律取 StoreKit 真值；拿不到商品就不塞，绝不写死一个数冒充。
+        var samples: [OwnedItem] = []
+        if let amount = store?.productAmount, amount > 0 {
+            samples.append(
+                OwnedItem(id: Self.proItemID,
+                          name: String(localized: "Longown Pro"),
+                          category: .other,
+                          price: amount,
+                          currencyCode: store?.productCurrencyCode ?? "USD",
+                          purchasedAt: now.addingTimeInterval(-365 * day),
+                          note: String(localized: "One-time purchase, no subscription"))
+            )
+        }
+        samples.append(contentsOf: [
             OwnedItem(name: "MacBook Pro", category: .tech, price: 1999,
                       purchasedAt: now.addingTimeInterval(-420 * day)),
             OwnedItem(name: "Noise-Cancelling Headphones", category: .tech, price: 349,
                       purchasedAt: now.addingTimeInterval(-260 * day)),
-        ]
+        ])
         for item in samples { try? await repository.add(item) }
         await load()
     }
