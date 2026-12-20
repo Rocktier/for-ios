@@ -227,6 +227,10 @@ jobs:
         if: failure()
         working-directory: RealWuhan
         run: |
+          # Every verdict, not just the last 40 lines of xcodebuild: a red case
+          # otherwise hides whether its neighbours passed, and the full list is the
+          # only proof that the layout cases still hold.
+          grep -E "Test Case '.*' (passed|failed)" screenshots.log | sort -u || true
           grep -E 'error:|warning:' screenshots.log | head -80 || true
 
       # The walkthrough above runs on a 6.9" canvas, which is exactly the width
@@ -278,6 +282,7 @@ jobs:
         if: failure()
         working-directory: RealWuhan
         run: |
+          grep -E "Test Case '.*' (passed|failed)" narrow.log | sort -u || true
           grep -E 'error:|XCTAssert|overflow the window' narrow.log | head -60 || true
 
       - name: Capture light and dark screens
