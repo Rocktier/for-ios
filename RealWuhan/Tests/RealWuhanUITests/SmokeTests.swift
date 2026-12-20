@@ -10,6 +10,7 @@ final class SmokeTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += [
+            "-uiTest",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-UITestSkipLocationPrompt",
@@ -119,8 +120,13 @@ final class SmokeTests: XCTestCase {
         reveal(driverButton, in: app)
         driverButton.tap()
 
+        // A fresh simulator has never been asked to rate, so the first card open
+        // would put the StoreKit sheet over the walkthrough and every assertion
+        // below it reads the alert instead of the app.
         let phrase = app.buttons["taxi.phrase.请打表"]
         XCTAssertTrue(phrase.waitForExistence(timeout: 10), "taxi card did not present its phrases")
+        XCTAssertFalse(app.buttons["star.rating"].exists || app.alerts.firstMatch.exists,
+                      "the rating request fired while the driver-facing card was up")
         reveal(phrase, in: app)
 
         // speak() writes lastSpoken unconditionally, so a receipt that never moved
@@ -194,6 +200,7 @@ final class SmokeTests: XCTestCase {
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += [
+            "-uiTest",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-UITestSkipLocationPrompt",

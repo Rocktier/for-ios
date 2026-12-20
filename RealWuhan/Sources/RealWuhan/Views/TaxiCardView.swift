@@ -46,7 +46,6 @@ struct TaxiCardView: View {
             }
         }
         .onAppear {
-            ReviewGate.recordTaxiCardUsed()
             #if canImport(UIKit)
             previousBrightness = UIScreen.main.brightness
             UIScreen.main.brightness = 1.0
@@ -56,6 +55,10 @@ struct TaxiCardView: View {
             #if canImport(UIKit)
             if let previousBrightness { UIScreen.main.brightness = previousBrightness }
             #endif
+            // Asked on appearance, the system rating sheet lands on top of the
+            // screen the traveller is holding out to a driver and eats every tap
+            // under it. Ask only once the card is gone.
+            ReviewGate.recordTaxiCardUsed()
         }
     }
 
