@@ -78,8 +78,8 @@ targets:
           - CFBundleURLName: com.rocktier.longown
             CFBundleURLSchemes: [longown]
         # Version bumps at release time; build number comes from release.yml's
-        # build_number input (ASC global increment).
-        CFBundleShortVersionString: "1.1"
+        # build_number input (ASC global increment; 1.1 ended at 12, 1.2 starts at 13).
+        CFBundleShortVersionString: "1.2"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/LongownApp/LongownApp.entitlements
