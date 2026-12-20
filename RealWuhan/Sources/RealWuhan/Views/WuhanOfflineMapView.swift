@@ -75,7 +75,7 @@ struct WuhanOfflineMapView: UIViewRepresentable {
         label.font = .preferredFont(forTextStyle: .footnote)
         label.textColor = .secondaryLabel
         label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        label.accessibilityIdentifier("map-basemap-missing")
+        label.accessibilityIdentifier = "map-basemap-missing"
         mapView.addSubview(label)
     }
 
