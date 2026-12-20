@@ -227,6 +227,47 @@ jobs:
         run: |
           grep -E 'error:|warning:' screenshots.log | head -80 || true
 
+      # The walkthrough above runs on a 6.9" canvas, which is exactly the width
+      # that hides the reported iPhone SE overflow. Re-run only the layout
+      # measurements on the smallest available iPhone so a 320pt screen is
+      # actually measured in CI instead of guessed at from a laptop.
+      - name: Narrow-screen layout check (iPhone SE)
+        shell: bash
+        working-directory: RealWuhan
+        run: |
+          set -euo pipefail
+          SE_ID=$(xcrun simctl list devices available -j | python3 -c "
+          import sys, json
+          flat = [d for r in json.load(sys.stdin)['devices'].values() for d in r]
+          iphones = [d for d in flat if d['name'].startswith('iPhone')]
+          se = [d for d in iphones if 'SE' in d['name']] or [d for d in iphones if 'mini' in d['name']]
+          print(se[0]['udid'] if se else '')")
+          if [ -z "$SE_ID" ]; then
+            echo "No small-screen simulator on this runner; skipping the 320pt check."
+            exit 0
+          fi
+          xcrun simctl boot "$SE_ID" || true
+          xcrun simctl bootstatus "$SE_ID" -b
+          xcodebuild test \
+            -project RealWuhan.xcodeproj \
+            -scheme RealWuhan \
+            -destination "platform=iOS Simulator,id=$SE_ID" \
+            -configuration Debug \
+            -only-testing:RealWuhanUITests/SmokeTests/testArticleTextStaysInsideTheWindow \
+            -only-testing:RealWuhanUITests/SmokeTests/testPlacesListCardPushesDetail \
+            -only-testing:RealWuhanUITests/SmokeTests/testTaxiCardShowsSpeechReceipt \
+            -parallel-testing-enabled NO \
+            -resultBundlePath ./NarrowScreen.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tee narrow.log | tail -40
+          xcrun simctl io "$SE_ID" screenshot ./narrow-home.png || true
+
+      - name: Print narrow-screen failures
+        if: failure()
+        working-directory: RealWuhan
+        run: |
+          grep -E 'error:|XCTAssert|overflow the window' narrow.log | head -60 || true
+
       - name: Capture light and dark screens
         shell: bash
         working-directory: RealWuhan

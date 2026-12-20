@@ -207,6 +207,7 @@ struct PlaceDetailView: View {
                     .foregroundStyle(DesignSystem.textOnAccent)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("place.showToDriver")
             .accessibilityHint("Opens a full-screen card with the Chinese name and address")
 
             HStack(spacing: DesignSystem.Space.sm) {

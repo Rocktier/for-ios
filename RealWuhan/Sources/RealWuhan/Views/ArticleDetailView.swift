@@ -142,6 +142,9 @@ struct ArticleDetailView: View {
                 Text(article.title)
                     .font(DesignSystem.Typeface.title2)
                     .foregroundStyle(DesignSystem.textPrimary)
+                    .allowsTightening(true)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityIdentifier("article.title")
 
                 if let checked = article.lastChecked,
                    let formatted = FormattingHelpers.shortDateString(fromISODate: checked) {
@@ -305,16 +308,22 @@ struct ArticleDetailView: View {
             .padding(.vertical, DesignSystem.Space.sm)
 
         case "code":
-            Text(block.value ?? "")
-                .font(.system(.footnote, design: .monospaced))
-                .foregroundStyle(DesignSystem.textPrimary)
-                .padding(DesignSystem.Space.md)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
-                        .fill(DesignSystem.surfaceMuted)
-                )
-                .padding(.bottom, DesignSystem.Space.md)
+            // 等宽代码没有可断的空格，窄屏上只会从卡片边缘溢出或被打断。
+            // 和表格块一样横向滚动，行宽保持原样。
+            ScrollView(.horizontal, showsIndicators: false) {
+                Text(block.value ?? "")
+                    .font(.system(.footnote, design: .monospaced))
+                    .foregroundStyle(DesignSystem.textPrimary)
+                    .fixedSize(horizontal: true, vertical: true)
+                    .padding(.vertical, 4)
+            }
+            .padding(.horizontal, DesignSystem.Space.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                    .fill(DesignSystem.surfaceMuted)
+            )
+            .padding(.bottom, DesignSystem.Space.md)
 
         case "divider":
             Rectangle()

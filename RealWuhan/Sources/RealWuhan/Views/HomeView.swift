@@ -290,11 +290,16 @@ struct HomeView: View {
                 .font(DesignSystem.Typeface.title2)
                 .foregroundStyle(DesignSystem.textPrimary)
                 .lineLimit(3)
+                // 22pt 的展示级标题在 320pt 屏上三行也读不完一句英文标题；
+                // 允许收紧并留 0.8 的下限，比裁掉后半句更好读。
+                .allowsTightening(true)
+                .minimumScaleFactor(0.8)
 
             Text(article.summary)
                 .font(DesignSystem.Typeface.body)
                 .foregroundStyle(DesignSystem.textSecondary)
                 .lineLimit(3)
+                .allowsTightening(true)
 
             Rectangle()
                 .fill(DesignSystem.divider)

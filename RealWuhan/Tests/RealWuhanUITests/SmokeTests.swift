@@ -70,6 +70,158 @@ final class SmokeTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground during tab walkthrough")
     }
 
+    /// Defect 3: the Places list card animated the press but never pushed.
+    /// The `.navigationDestination(item:)` modifier used to sit inside every
+    /// card, so 40 registrations fought over one binding and the stack dropped
+    /// the request. This test is the only proof that path exists — the code is
+    /// SwiftUI-only and nothing else exercises a push.
+    @MainActor
+    func testPlacesListCardPushesDetail() {
+        continueAfterFailure = false
+        let app = launchApp()
+
+        app.tabBars.buttons["Places"].tap()
+        let card = app.buttons["placeCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "Places list rendered no cards")
+
+        // Nothing else in the app asserts a push, so read the nav bar title
+        // first: without a destination the bar still says "Places".
+        let fromTitle = app.navigationBars.staticTexts["Places"].exists
+        card.tap()
+
+        XCTAssertTrue(app.buttons["place.share"].waitForExistence(timeout: 10),
+                      "tapping a place card stayed on the list (fromPlacesTitle=\(fromTitle))")
+        attachScreenshot("place-detail-from-list")
+
+        // A pushed stack must carry the detail's own actions, not just a title.
+        reveal(app.buttons["place.showToDriver"], in: app)
+        XCTAssertTrue(app.buttons["place.showToDriver"].exists,
+                      "detail pushed but its show-to-driver action is missing")
+    }
+
+    /// Defect 5: "Show to driver" spoke nothing on a muted phone. The audio fix
+    /// cannot be heard by a simulator, so the assertion targets the visible
+    /// receipt the card now writes back: which string was handed to the
+    /// synthesizer, or why the session refused to start.
+    @MainActor
+    func testTaxiCardShowsSpeechReceipt() {
+        continueAfterFailure = false
+        let app = launchApp()
+
+        app.tabBars.buttons["Places"].tap()
+        XCTAssertTrue(app.buttons["placeCard"].firstMatch.waitForExistence(timeout: 15),
+                      "Places list rendered no cards")
+        app.buttons["placeCard"].firstMatch.tap()
+
+        let driverButton = app.buttons["place.showToDriver"]
+        XCTAssertTrue(driverButton.waitForExistence(timeout: 10),
+                      "place detail missing the show-to-driver entry")
+        reveal(driverButton, in: app)
+        driverButton.tap()
+
+        let phrase = app.buttons["taxi.phrase.请打表"]
+        XCTAssertTrue(phrase.waitForExistence(timeout: 10), "taxi card did not present its phrases")
+        phrase.tap()
+
+        let receipt = app.staticTexts["taxi.lastSpoken"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5),
+                      "no speech receipt after tapping a phrase — the utterance was dropped silently")
+        XCTAssertTrue(receipt.label.contains("请打表"),
+                      "speech receipt said «\(receipt.label)» instead of the tapped phrase")
+        attachScreenshot("taxi-speech-receipt")
+
+        // The card maximises brightness so the driver can read it, and restores
+        // it on disappear; leaving through the close button must not strand the
+        // app in a half-rendered cover.
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertEqual(app.state, .runningForeground, "app left the foreground after closing the taxi card")
+    }
+
+    /// The detail's action panel sits below the fold on a 4.7-inch screen and
+    /// `tap()` never scrolls, so lift the element into view first.
+    @MainActor
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<3 where !element.isHittable {
+            app.swipeUp()
+        }
+    }
+
+    @MainActor
+    private func launchApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-AppleLanguages", "(en)",
+            "-AppleLocale", "en_US",
+            "-UITestSkipLocationPrompt",
+        ]
+        app.launch()
+        addUIInterruptionMonitor(withDescription: "Location permission") { alert in
+            for label in ["Allow While Using App", "Allow Once", "Don't Allow"] {
+                if alert.buttons[label].exists {
+                    alert.buttons[label].tap()
+                    return true
+                }
+            }
+            return false
+        }
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15),
+                      "tab bar did not appear after launch")
+        return app
+    }
+
+    /// Defects 1–2 as a measurement rather than a guess: nobody can render
+    /// 320-point layout from a laptop, so walk every visible string and report
+    /// the ones crossing the window edge. This only reproduces the reported
+    /// device if CI boots an iPhone SE — see the simulator preference in
+    /// `.github/workflows/realwuhan-ci.yml`.
+    @MainActor
+    func testArticleTextStaysInsideTheWindow() {
+        // Collect every offender instead of stopping at the first one.
+        continueAfterFailure = true
+        let app = launchApp()
+
+        var offenders: [String] = []
+        scanVisibleTexts(in: app, screen: "home", into: &offenders)
+        app.swipeUp()
+        scanVisibleTexts(in: app, screen: "home-scrolled", into: &offenders)
+
+        app.tabBars.buttons["Stories"].tap()
+        XCTAssertTrue(app.buttons["articleCard"].firstMatch.waitForExistence(timeout: 15),
+                      "Stories tab rendered no bundled articles")
+        scanVisibleTexts(in: app, screen: "stories", into: &offenders)
+        app.swipeUp()
+        scanVisibleTexts(in: app, screen: "stories-scrolled", into: &offenders)
+
+        app.buttons["articleCard"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["article.title"].waitForExistence(timeout: 15),
+                      "article detail did not open")
+        for step in 0..<3 {
+            scanVisibleTexts(in: app, screen: "detail-\(step)", into: &offenders)
+            app.swipeUp()
+        }
+
+        XCTAssertTrue(offenders.isEmpty,
+                      "\(offenders.count) text element(s) overflow the window:\n" + offenders.prefix(15).joined(separator: "\n"))
+    }
+
+    /// Horizontal overflow only. Vertically a scrolled list is expected to push
+    /// rows off-screen, and the table and code blocks scroll sideways on
+    /// purpose, so any element wider than the window is skipped.
+    @MainActor
+    private func scanVisibleTexts(in app: XCUIApplication, screen: String, into offenders: inout [String]) {
+        let window = app.windows.firstMatch.frame
+        guard window.width > 0 else { return }
+        for element in app.staticTexts.allElementsBoundByIndex.prefix(80) {
+            let frame = element.frame
+            guard frame.intersects(window), frame.width <= window.width else { continue }
+            if frame.maxX > window.maxX + 1 || frame.minX < window.minX - 1 {
+                let name = element.identifier.isEmpty ? element.label : element.identifier
+                offenders.append("\(screen) «\(name.prefix(40))» x \(Int(frame.minX))–\(Int(frame.maxX)) in \(Int(window.width))pt")
+            }
+        }
+        attachScreenshot("overflow-\(screen)")
+    }
+
     @MainActor
     private func attachScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

@@ -301,7 +301,9 @@ private struct YangtzeSunsetCardBody: View {
                 .tracking(1.2)
                 .foregroundStyle(DesignSystem.textTertiary)
         }
-        .fixedSize(horizontal: true, vertical: true)
+        // 横向必须是 false：`horizontal: true` 让这一段按理想宽度排版，
+        // 320pt 的 SE 上「RIVERBANK AIR」这类带字距的标签会直接画出卡片边界。
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var footer: some View {

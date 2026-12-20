@@ -56,7 +56,6 @@ final class PlacesViewModel: ObservableObject {
 struct PlacesView: View {
     @StateObject private var viewModel = PlacesViewModel()
     @State private var selectedPlace: Place?
-    @State private var previewPlace: Place?
     @State private var mapFocus: Place?
     @State private var carouselSelection: String?
     @State private var showMap = PlacesView.initialMapState
@@ -97,6 +96,13 @@ struct PlacesView: View {
                 }
             }
             .modernListBackground()
+            #if os(iOS)
+            // 目的地必须挂在栈的内容上、整栈注册一次。原先它跟着 `placeCard` 每个卡片各注册
+            // 一份、40 个注册共享同一个 `selectedPlace`：按钮 action 照跑（所以看得到按下动画），
+            // push 请求却不归当前栈认领，被静默丢弃。挂到 Group 上还顺带修好地图轮播那条
+            // 从未注册过目的地的路径。
+            .navigationDestination(item: $selectedPlace) { PlaceDetailView(place: $0) }
+            #endif
             #if os(iOS)
             .searchable(text: $viewModel.searchQuery, placement: .navigationBarDrawer, prompt: "Search places")
             #else
@@ -413,9 +419,6 @@ struct PlacesView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("placeCard")
-        #if os(iOS)
-        .navigationDestination(item: $selectedPlace) { PlaceDetailView(place: $0) }
-        #endif
     }
 
     /// Compact badges for the list card. The full-size version lives in

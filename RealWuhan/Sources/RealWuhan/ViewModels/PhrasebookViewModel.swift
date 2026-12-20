@@ -1,5 +1,4 @@
 import Foundation
-import AVFoundation
 
 @MainActor
 final class PhrasebookViewModel: ObservableObject {
@@ -9,7 +8,8 @@ final class PhrasebookViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var selectedCategoryId: String?
 
-    private let synthesizer = AVSpeechSynthesizer()
+    /// 和打车卡、SOS 卡共用同一个发音器：静音拨片下的修复只写在一处。
+    private let speaker = SpeechSpeaker()
 
     var filteredPhrases: [Phrase] {
         guard let catId = selectedCategoryId else { return phrases }
@@ -43,9 +43,6 @@ final class PhrasebookViewModel: ObservableObject {
     }
 
     func speak(_ phrase: Phrase) {
-        let utterance = AVSpeechUtterance(string: phrase.chinese)
-        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
-        utterance.rate = 0.45
-        synthesizer.speak(utterance)
+        speaker.speak(phrase.chinese, language: "zh-CN")
     }
 }

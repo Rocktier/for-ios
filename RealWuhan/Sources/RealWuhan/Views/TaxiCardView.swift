@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -96,19 +95,41 @@ struct TaxiCardView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(["请打表", "请不要绕路", "请靠边停车", "可以扫码支付"], id: \.self) { phrase in
+                            let spoken = speaker.lastSpoken == phrase
                             Button {
+                                Haptic.selection()
                                 speaker.speak(phrase)
                             } label: {
-                                Text(phrase)
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 10)
-                                    .background(Capsule().fill(.white.opacity(0.12)))
-                                    .foregroundStyle(.white)
+                                HStack(spacing: 6) {
+                                    if spoken {
+                                        Image(systemName: "speaker.wave.2.fill")
+                                    }
+                                    Text(phrase)
+                                }
+                                .font(.system(size: 16, weight: .semibold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Capsule().fill(.white.opacity(spoken ? 0.32 : 0.12)))
+                                .foregroundStyle(.white)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("taxi.phrase.\(phrase)")
                         }
                     }
+                }
+
+                // 语音在模拟器里、以及在机身静音拨片下都是听不见的，所以把刚发出去的句子
+                // 写回屏幕：旅客能确认按对了哪一句，模拟器走查也有个可断言的锚点。
+                if let sessionError = speaker.sessionError {
+                    Label(sessionError, systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.yellow)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let lastSpoken = speaker.lastSpoken {
+                    Text("Spoken: \(lastSpoken)")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .accessibilityIdentifier("taxi.lastSpoken")
                 }
 
                 HStack(spacing: DesignSystem.Space.sm) {
@@ -130,6 +151,7 @@ struct TaxiCardView: View {
                             .foregroundStyle(.black)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("taxi.speak")
 
                     Button {
                         #if canImport(UIKit)
@@ -170,27 +192,3 @@ struct TaxiCardView: View {
     }
 }
 
-/// Small wrapper so the synthesizer's lifetime follows the card. Shared by the
-/// taxi card and the Survival SOS救命卡; both voices ship with iOS, so speech
-/// works in airplane mode.
-@MainActor
-final class SpeechSpeaker: ObservableObject {
-    private let synthesizer = AVSpeechSynthesizer()
-
-    func speak(_ text: String, language: String = "zh-CN") {
-        guard !text.isEmpty else { return }
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-        }
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: language)
-        utterance.rate = language.lowercased().hasPrefix("zh") ? 0.42 : 0.48
-        synthesizer.speak(utterance)
-    }
-
-    func stop() {
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-        }
-    }
-}

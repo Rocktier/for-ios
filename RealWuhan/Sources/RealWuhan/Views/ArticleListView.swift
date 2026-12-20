@@ -100,6 +100,11 @@ struct ArticleListView: View {
                         .font(DesignSystem.Typeface.headline)
                         .foregroundStyle(DesignSystem.textPrimary)
                         .lineLimit(2)
+                        // 320pt 的 SE 上缩略图 + 两级 24pt 边距只给正文留七十来点，
+                        // 先收紧字距、再让标题在 HStack 里优先占宽，否则整行被裁成半句。
+                        .allowsTightening(true)
+                        .minimumScaleFactor(0.85)
+                        .layoutPriority(1)
                     Spacer(minLength: 0)
                     Button {
                         favStore.toggle(FavoriteItem(
@@ -124,6 +129,7 @@ struct ArticleListView: View {
                     .font(DesignSystem.Typeface.body)
                     .foregroundStyle(DesignSystem.textSecondary)
                     .lineLimit(2)
+                    .allowsTightening(true)
 
                 HStack(spacing: DesignSystem.Space.sm) {
                     if let firstTag = article.tags.first {
