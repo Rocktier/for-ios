@@ -230,8 +230,16 @@ final class SmokeTests: XCTestCase {
         let beforeCount = Int(before.split(separator: " ").first.map(String.init) ?? "")
         XCTAssertNotNil(beforeCount, "day row did not start with a place count: «\(before)»")
         dayRow.tap()
-        XCTAssertFalse(sheetTitle.waitForExistence(timeout: 5),
-                       "the sheet stayed open after picking a day")
+        if sheetTitle.waitForExistence(timeout: 5) {
+            // Two faults read identical from here: a tap that never landed leaves the
+            // count alone, while a write that landed but lost the dismissal race leaves
+            // the sheet up with the count already moved. Name which one it is.
+            let after = app.staticTexts["addTrip.dayCount"].firstMatch.label
+            XCTFail("the sheet stayed open after tapping \(dayRow.frame) — rows="
+                    + "\(app.buttons["addTrip.day"].count) count «\(before)» → «\(after)» "
+                    + "(unchanged means the tap missed, moved means dismissal lost)")
+            return
+        }
 
         addEntry.tap()
         XCTAssertTrue(sheetTitle.waitForExistence(timeout: 10),
@@ -258,6 +266,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 15), "seeded trip did not appear in Plan")
         XCTAssertTrue(card.isHittable, "seeded trip card at \(card.frame) is not hittable")
         card.tap()
+        let detailTitle = app.navigationBars.staticTexts.firstMatch.label
 
         let delete = app.buttons["trip.delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 10), "trip detail has no delete entry")
@@ -268,8 +277,15 @@ final class SmokeTests: XCTestCase {
         attachScreenshot("trip-delete-confirm")
         confirm.tap()
 
-        XCTAssertTrue(app.staticTexts["No trips yet"].waitForExistence(timeout: 15),
-                      "deleting the trip left the Plan list unchanged")
+        if !app.staticTexts["No trips yet"].waitForExistence(timeout: 15) {
+            // Three places the flow can stop: the dialog swallowed the tap, the delete
+            // landed but `dismiss()` lost to the re-render the delete itself triggered,
+            // or the list kept showing a card nobody holds. The dump names which.
+            XCTFail("delete left no empty state — nav=\(detailTitle) dialogStillUp="
+                    + "\(app.buttons["Delete Trip"].exists) notFound=\(app.staticTexts["Trip not found"].exists) "
+                    + "cards=\(app.buttons["tripCard"].count) deleteEntry=\(app.buttons["trip.delete"].exists)")
+            return
+        }
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground after deleting a trip")
     }
 
