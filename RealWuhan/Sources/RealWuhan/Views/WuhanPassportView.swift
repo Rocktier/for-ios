@@ -154,7 +154,7 @@ struct WuhanPassportView: View {
     private func regionSection(_ region: WuhanRegion, places: [Place]) -> some View {
         let stamped = places.filter { store.isVisited($0.id) }.count
         return VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            DesignSystem.packBand("rw-passport-\(region.rawValue)", ratio: 4.0 / 3.0)
+            DesignSystem.packBand("rw-passport-\(region.rawValue)", ratio: 3.0 / 2.0)
             HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
                 Text(region.title)
                     .font(DesignSystem.Typeface.title3)

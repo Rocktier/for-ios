@@ -1,10 +1,10 @@
 {
-  "ratio": "3:4",
+  "ratio": "3:2",
   "style": "Retro low-saturation editorial travel poster illustration, screen-printed texture with visible paper grain and slight ink misregistration, muted teal, ochre and brick palette, atmospheric depth, no lettering, no signage, no faces. {concept}",
   "items": [
-    {"id": "passport-hankou", "ratio": "3:4", "concept": "Hankou riverfront arcade silhouettes at dusk along the Yangtze with ferry lights on the water"},
-    {"id": "passport-wuchang", "ratio": "3:4", "concept": "a tiered crane-tower roof silhouette above a sea of city rooftops at golden hour"},
-    {"id": "passport-hanyang", "ratio": "3:4", "concept": "a moonlit lakeside terrace pavilion with lotus stems and a low stone bridge"},
+    {"id": "passport-hankou", "ratio": "3:2", "concept": "Hankou riverfront arcade silhouettes at dusk along the Yangtze with ferry lights on the water"},
+    {"id": "passport-wuchang", "ratio": "3:2", "concept": "a tiered crane-tower roof silhouette above a sea of city rooftops at golden hour"},
+    {"id": "passport-hanyang", "ratio": "3:2", "concept": "a moonlit lakeside terrace pavilion with lotus stems and a low stone bridge"},
     {"id": "hero-transport", "ratio": "16:9", "concept": "a metro platform and a night cab seen through wet station glass, headlight smear, no readable sign"},
     {"id": "hero-food", "ratio": "16:9", "concept": "a steaming bowl of sesame-paste noodles with chopsticks at a dawn street stall, warm blur behind"},
     {"id": "hero-pay", "ratio": "16:9", "concept": "a hand raising a phone toward a glowing payment scanner pad, the screen only a blank light"},
