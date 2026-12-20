@@ -237,7 +237,8 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(sheetTitle.waitForExistence(timeout: 10),
                       "the sheet would not present a second time")
         let after = app.staticTexts["addTrip.dayCount"].firstMatch.label
-        let expected = ((beforeCount ?? 0) + 1) + " place" + ((beforeCount ?? 0) + 1 == 1 ? "" : "s")
+        let next = (beforeCount ?? 0) + 1
+        let expected = "\(next) place\(next == 1 ? "" : "s")"
         XCTAssertEqual(after, expected,
                        "picking a day left the count at «\(after)» instead of «\(expected)»")
         app.buttons["Cancel"].firstMatch.tap()
