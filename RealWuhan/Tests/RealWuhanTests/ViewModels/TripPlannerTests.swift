@@ -149,6 +149,27 @@ final class TripPlannerTests: XCTestCase {
         XCTAssertNil(vm.trip(by: "nope"))
     }
 
+    // MARK: - Cross-instance consistency
+
+    func test_twoViewModels_stayInLockstepThroughTheSharedStore() {
+        let plan = TripViewModel()
+        let detail = TripViewModel()
+
+        plan.createTrip(name: "Trip", startDate: date(2026, 12, 1), endDate: date(2026, 12, 1))
+        XCTAssertEqual(detail.trips.map(\.id), plan.trips.map(\.id),
+                       "a view model created before the trip must see it appear")
+
+        let tripId = plan.trips[0].id
+        let dayId = plan.trips[0].days[0].id
+        detail.addPlaceToDay(tripId: tripId, dayId: dayId, placeId: "place-east-lake", title: "East Lake")
+        XCTAssertEqual(plan.trips[0].days[0].items.map(\.title), ["East Lake"],
+                       "adding from the place detail must show up in the plan view model")
+
+        detail.deleteTrip(tripId)
+        XCTAssertTrue(plan.trips.isEmpty,
+                      "deleting through one view model must clear the other, not leave a stale copy")
+    }
+
     // MARK: - TripStore persistence
 
     func test_tripStore_saveThenLoad_roundTripsThroughUserDefaults() {

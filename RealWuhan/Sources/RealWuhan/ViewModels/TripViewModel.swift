@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 @MainActor
 final class TripViewModel: ObservableObject {
@@ -6,6 +7,16 @@ final class TripViewModel: ObservableObject {
     @Published var showingNewTrip = false
 
     private let store = TripStore.shared
+    private var storeSubscription: AnyCancellable?
+
+    init() {
+        // Plan and place detail each own a view model; mirroring the store keeps a
+        // write in one visible to the other, and stops a stale copy from saving
+        // over (or resurrecting) a trip that was changed elsewhere.
+        storeSubscription = store.$trips.sink { [weak self] trips in
+            self?.trips = trips
+        }
+    }
 
     var isEmpty: Bool { trips.isEmpty }
     var totalCount: Int { trips.count }
