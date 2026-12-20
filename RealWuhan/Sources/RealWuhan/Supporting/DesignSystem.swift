@@ -201,7 +201,9 @@ public struct DesignSystem {
         }
     }
 
-    private static func hasPackArt(_ name: String) -> Bool {
+    /// Whether a bundled artwork name resolves. Public so views outside the
+    /// design system (the passport grid) can fall back when a place has no photo.
+    public static func hasPackArt(_ name: String) -> Bool {
         #if canImport(UIKit)
         return UIImage(named: name) != nil
         #elseif canImport(AppKit)

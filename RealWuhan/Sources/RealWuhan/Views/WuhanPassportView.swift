@@ -277,11 +277,31 @@ private struct PassportStampCard: View {
         return -11.0 + Double(abs(sum) % 9)
     }
 
+    /// 按地点 ID 派生的实景照片资源名（scripts/fetch_place_photos.py 生成）。
+    private var placeArtName: String {
+        "rw-place-" + place.id.replacingOccurrences(of: "place-", with: "")
+    }
+
     var body: some View {
         VStack(spacing: 8) {
             if isVisited {
                 StampSealView(text: chineseName, region: region, diameter: 92, rotationDegrees: stampTilt)
                     .modifier(StampPressIn())
+            } else if DesignSystem.hasPackArt(placeArtName) {
+                // 原先每个未去过的格子都是一个 seal 符号，四十格一模一样，
+                // 看起来就是占位符。改成实景圆图，虚线环保留「待盖章」的语义。
+                Image(placeArtName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 82, height: 82)
+                    .clipShape(Circle())
+                    .overlay(
+                        Circle().strokeBorder(
+                            DesignSystem.divider,
+                            style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])
+                        )
+                    )
+                    .accessibilityHidden(true)
             } else {
                 ZStack {
                     Circle().fill(DesignSystem.surfaceMuted)

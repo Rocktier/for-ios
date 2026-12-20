@@ -8,6 +8,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: DesignSystem.Space.xl) {
                     contentSection
+                    photoCreditsSection
                     aboutSection
                 }
                 .padding(.horizontal, DesignSystem.Space.lg)
@@ -51,6 +52,54 @@ struct SettingsView: View {
             Text(value)
                 .font(DesignSystem.Typeface.subheadline.weight(.medium))
                 .foregroundStyle(DesignSystem.textSecondary)
+        }
+    }
+
+    // MARK: - Photo credits
+
+    /// The passport photographs are Commons files under attribution licences, and
+    /// the app is fully offline — so the credit list is compiled in by
+    /// `scripts/fetch_place_photos.py` rather than fetched from a website.
+    @State private var showingPhotoCredits = false
+
+    @ViewBuilder
+    private var photoCreditsSection: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            DesignSystem.sectionLabel("Photographs")
+
+            VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+                Text("\(PlacePhotoCredits.all.count) passport photos come from Wikimedia Commons under free licences.")
+                    .font(DesignSystem.Typeface.subheadline)
+                    .foregroundStyle(DesignSystem.textSecondary)
+
+                Button(showingPhotoCredits ? "Hide credits" : "Show photo credits") {
+                    withAnimation(.snappy) { showingPhotoCredits.toggle() }
+                }
+                .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                .foregroundStyle(DesignSystem.accent)
+                .accessibilityIdentifier("settings.photoCredits")
+
+                if showingPhotoCredits {
+                    ForEach(PlacePhotoCredits.all) { credit in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(credit.fileTitle)
+                                .font(DesignSystem.Typeface.caption.weight(.medium))
+                                .foregroundStyle(DesignSystem.textPrimary)
+                            Text("\(credit.author) · \(credit.license)")
+                                .font(DesignSystem.Typeface.caption2)
+                                .foregroundStyle(DesignSystem.textTertiary)
+                            if let url = credit.url {
+                                Link("File page", destination: url)
+                                    .font(DesignSystem.Typeface.caption2)
+                                    .foregroundStyle(DesignSystem.accent)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+            .padding(DesignSystem.Space.lg)
+            .nothingCard(cornerRadius: DesignSystem.Radius.md)
         }
     }
 
