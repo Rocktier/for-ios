@@ -14,6 +14,7 @@ final class SmokeTests: XCTestCase {
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-UITestSkipLocationPrompt",
+            "-UITestResetStore",
         ]
         app.launch()
 
@@ -200,13 +201,15 @@ final class SmokeTests: XCTestCase {
 
     /// Two `.sheet` registrations on one view is not something SwiftUI supports, and
     /// the share sheet was the one that won — so "Add to Trip" presented nothing.
-    /// The write is proven by reopening the sheet and reading the day's count, not by
-    /// visiting Plan: under `-UITestSeedTrip` every `loadTrips()` re-seeds in memory and
-    /// ignores what was persisted, so Plan cannot see the change in the same launch.
+    /// The trip is imported through the Plan UI rather than `-UITestSeedTrip`: the seed
+    /// hook rewrites the view model's in-memory list on every re-appearance, so it can
+    /// rewind the very write this test observes, and a failure cannot tell that rewind
+    /// apart from a dead control.
     @MainActor
     func testAddToTripPresentsAndWrites() {
         continueAfterFailure = false
-        let app = launchApp(seedingTrip: true)
+        let app = launchApp()
+        importTemplateTrip(app)
 
         app.tabBars.buttons["Places"].tap()
         let card = app.buttons["placeCard"].firstMatch
@@ -226,21 +229,13 @@ final class SmokeTests: XCTestCase {
         let dayRow = app.buttons["addTrip.day"].firstMatch
         XCTAssertTrue(dayRow.waitForExistence(timeout: 10),
                       "the Add to Trip sheet opened but listed no days")
+        XCTAssertTrue(dayRow.isHittable, "the first day row at \(dayRow.frame) is not hittable")
         let before = app.staticTexts["addTrip.dayCount"].firstMatch.label
         let beforeCount = Int(before.split(separator: " ").first.map(String.init) ?? "")
         XCTAssertNotNil(beforeCount, "day row did not start with a place count: «\(before)»")
         dayRow.tap()
-        if sheetTitle.waitForExistence(timeout: 5) {
-            // Two faults read identical from here: a tap that never landed leaves the
-            // count alone, while a write that landed but lost the dismissal race leaves
-            // the sheet up with the count already moved. Name which one it is.
-            let after = app.staticTexts["addTrip.dayCount"].firstMatch.label
-            XCTFail("the sheet stayed open after tapping \(dayRow.frame) — rows="
-                    + "\(app.buttons.allElementsBoundByIndex.filter { $0.identifier == "addTrip.day" }.count) "
-                    + "count «\(before)» → «\(after)» "
-                    + "(unchanged means the tap missed, moved means dismissal lost)")
-            return
-        }
+        XCTAssertFalse(sheetTitle.waitForExistence(timeout: 5),
+                       "the sheet stayed open after tapping \(dayRow.frame) with count «\(before)»")
 
         addEntry.tap()
         XCTAssertTrue(sheetTitle.waitForExistence(timeout: 10),
@@ -254,20 +249,35 @@ final class SmokeTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground after adding a place")
     }
 
+    /// Creates a stored trip the way a traveller does, so the write tests run on the real
+    /// persistence path rather than a screenshot fixture.
+    @MainActor
+    private func importTemplateTrip(_ app: XCUIApplication) {
+        app.tabBars.buttons["Plan"].tap()
+        let empty = app.staticTexts["No trips yet"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 15), "Plan did not open on an empty list")
+        let template = app.buttons["plan.template"].firstMatch
+        XCTAssertTrue(template.waitForExistence(timeout: 10), "the empty Plan state offers no route to import")
+        reveal(template, in: app)
+        template.tap()
+        let card = app.buttons["tripCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "importing a route left no trip in Plan")
+    }
+
     /// Plan rows carried a `swipeActions` delete that can never fire — the modifier is
     /// List-only and these cards live in a ScrollView — so the shipped app had no way to
-    /// remove a trip. Proves the replacement entry both exists and writes the list.
+    /// remove a trip. Proves the replacement entry both exists and writes the list, on a
+    /// trip imported through the Plan UI: the `-UITestSeedTrip` hook re-seeds on every
+    /// `loadTrips()`, so it can restore a card that was really deleted.
     @MainActor
-    func testSeededTripCanBeDeleted() {
+    func testImportedTripCanBeDeleted() {
         continueAfterFailure = false
-        let app = launchApp(seedingTrip: true)
+        let app = launchApp()
+        importTemplateTrip(app)
 
-        app.tabBars.buttons["Plan"].tap()
         let card = app.buttons["tripCard"].firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 15), "seeded trip did not appear in Plan")
-        XCTAssertTrue(card.isHittable, "seeded trip card at \(card.frame) is not hittable")
+        XCTAssertTrue(card.isHittable, "imported trip card at \(card.frame) is not hittable")
         card.tap()
-        let detailTitle = app.navigationBars.staticTexts.firstMatch.label
 
         let delete = app.buttons["trip.delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 10), "trip detail has no delete entry")
@@ -278,16 +288,12 @@ final class SmokeTests: XCTestCase {
         attachScreenshot("trip-delete-confirm")
         confirm.tap()
 
-        if !app.staticTexts["No trips yet"].waitForExistence(timeout: 15) {
-            // Three places the flow can stop: the dialog swallowed the tap, the delete
-            // landed but `dismiss()` lost to the re-render the delete itself triggered,
-            // or the list kept showing a card nobody holds. The dump names which.
-            XCTFail("delete left no empty state — nav=\(detailTitle) dialogStillUp="
-                    + "\(app.buttons["Delete Trip"].exists) notFound=\(app.staticTexts["Trip not found"].exists) "
-                    + "cards=\(app.buttons.allElementsBoundByIndex.filter { $0.identifier == "tripCard" }.count) "
-                    + "deleteEntry=\(app.buttons["trip.delete"].exists)")
-            return
-        }
+        XCTAssertTrue(app.staticTexts["No trips yet"].waitForExistence(timeout: 15),
+                      "delete left the Plan list unchanged — cards="
+                        + "\(app.buttons.allElementsBoundByIndex.filter { $0.identifier == "tripCard" }.count) "
+                        + "dialogStillUp=\(app.buttons["Delete Trip"].exists) "
+                        + "notFound=\(app.staticTexts["Trip not found"].exists) "
+                        + "deleteEntry=\(app.buttons["trip.delete"].exists)")
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground after deleting a trip")
     }
 
@@ -301,17 +307,15 @@ final class SmokeTests: XCTestCase {
     }
 
     @MainActor
-    private func launchApp(seedingTrip: Bool = false) -> XCUIApplication {
+    private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += [
             "-uiTest",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-UITestSkipLocationPrompt",
+            "-UITestResetStore",
         ]
-        if seedingTrip {
-            app.launchArguments.append("-UITestSeedTrip")
-        }
         app.launch()
         addUIInterruptionMonitor(withDescription: "Location permission") { alert in
             for label in ["Allow While Using App", "Allow Once", "Don't Allow"] {

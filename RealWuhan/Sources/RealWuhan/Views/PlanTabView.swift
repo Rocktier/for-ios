@@ -186,6 +186,7 @@ struct PlanTabView: View {
                     .nothingCard(cornerRadius: DesignSystem.Radius.md)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("plan.template")
                 .accessibilityHint("Creates this itinerary")
             }
         }

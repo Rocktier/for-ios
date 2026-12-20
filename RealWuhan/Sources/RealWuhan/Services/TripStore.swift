@@ -9,6 +9,13 @@ final class TripStore: ObservableObject {
     private let key = "trip_plans"
 
     private init() {
+        #if DEBUG
+        // UI tests share one simulator container, so whatever an earlier test stored
+        // would leak into the next one; ask for a clean slate explicitly.
+        if ProcessInfo.processInfo.arguments.contains("-UITestResetStore") {
+            defaults.removeObject(forKey: key)
+        }
+        #endif
         load()
     }
 
