@@ -241,6 +241,11 @@ public struct ItemDetailView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let art = LongownArt.image("lo-cat-\(item.category.rawValue)") {
+                art
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 LinearGradient(
                     colors: [theme.accent.opacity(0.28), theme.accent.opacity(0.04)],
@@ -298,10 +303,18 @@ public struct ItemDetailView: View {
                     .stroke(theme.accent.opacity(0.6), lineWidth: 1.2)
             )
             .rotationEffect(.degrees(-6))
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(theme.background.opacity(0.55))
-            )
+            .background {
+                if let paper = LongownArt.image("lo-retired-paper") {
+                    paper
+                        .resizable()
+                        .scaledToFill()
+                        .opacity(0.55)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                } else {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(theme.background.opacity(0.55))
+                }
+            }
             .accessibilityIdentifier("detail.stamp")
     }
 

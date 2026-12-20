@@ -1,5 +1,20 @@
 import SwiftUI
 import ImageIO
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Generated pack art from the app target's catalog. `nil` when the asset is
+/// absent, so every caller keeps its original vector fallback.
+public enum LongownArt {
+    public static func image(_ name: String) -> Image? {
+        #if canImport(UIKit)
+        guard UIImage(named: name) != nil else { return nil }
+        #endif
+        return Image(name)
+    }
+}
+
 
 /// Shared low-saturation card surface. Dark: 6% white; light: 4% black.
 /// Bento 卡片统一加 0.5pt 发丝高光描边（顶部微光渐隐），无重阴影、无布局位移。
@@ -77,11 +92,13 @@ public struct ItemThumb: View {
     private let data: Data?
     private let name: String
     private let accent: Color
+    private let artworkName: String?
 
-    public init(data: Data?, name: String, accent: Color) {
+    public init(data: Data?, name: String, accent: Color, artworkName: String? = nil) {
         self.data = data
         self.name = name
         self.accent = accent
+        self.artworkName = artworkName
     }
 
     private var cgImage: CGImage? {
@@ -96,6 +113,8 @@ public struct ItemThumb: View {
                 Image(decorative: cgImage, scale: 1)
                     .resizable()
                     .scaledToFill()
+            } else if let artworkName, let art = LongownArt.image(artworkName) {
+                art.resizable().scaledToFill()
             } else {
                 ZStack {
                     accent.opacity(0.22)

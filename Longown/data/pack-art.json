@@ -1,0 +1,14 @@
+{
+  "ratio": "1:1",
+  "style": "Dieter Rams / Braun industrial-design still life, {concept}. Single subject on a warm bone-grey seamless studio backdrop, soft raking light, matte anodised aluminium and oiled walnut props, restrained muted palette, generous negative space, calm museum-catalogue composition.",
+  "items": [
+    {"id": "cat-tech", "concept": "a compact dark aluminium gadget resting on a low plinth"},
+    {"id": "cat-gear", "concept": "a waxed canvas roll-top pouch with a leather strap and a small brass torch"},
+    {"id": "cat-home", "concept": "a stoneware mug beside a small turned table lamp"},
+    {"id": "cat-clothing", "concept": "a folded charcoal wool jacket on a pale wooden hanger"},
+    {"id": "cat-consumable", "concept": "a plain glass jar of coffee beans with a wooden scoop"},
+    {"id": "cat-other", "concept": "a single neutral grey cube and a soft shadow"},
+    {"id": "empty-shelf", "concept": "an empty pale oak shelf with one long soft shadow"},
+    {"id": "retired-paper", "concept": "blank warm paper fibre with one faint crease and a soft corner fold"}
+  ]
+}

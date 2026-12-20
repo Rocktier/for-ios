@@ -109,9 +109,17 @@ public struct ItemsView: View {
                 if visible.isEmpty {
                     CardSurface {
                         VStack(spacing: 8) {
-                            Image(systemName: "tray")
-                                .font(.title)
-                                .foregroundStyle(.secondary)
+                            if let art = LongownArt.image("lo-empty-shelf") {
+                                art
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(height: 132)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            } else {
+                                Image(systemName: "tray")
+                                    .font(.title)
+                                    .foregroundStyle(.secondary)
+                            }
                             Text(String(localized: "No items yet. Add the first one."))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -199,7 +207,12 @@ private struct ItemRow: View {
     var body: some View {
         CardSurface {
             HStack(spacing: 12) {
-                ItemThumb(data: photoData, name: item.name, accent: theme.accent)
+                ItemThumb(
+                    data: photoData,
+                    name: item.name,
+                    accent: theme.accent,
+                    artworkName: "lo-cat-\(item.category.rawValue)"
+                )
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name)
                         .font(.headline)
