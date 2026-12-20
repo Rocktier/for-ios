@@ -51,7 +51,7 @@ struct PaywallView: View {
                 } label: {
                     HStack(spacing: 10) {
                         if purchasing { ProgressView().tint(.white) }
-                        Text(store.product?.displayPrice ?? "$7.99 — Buy Once")
+                        Text("\(store.product?.displayPrice ?? "$7.99") — Buy Once")
                             .font(.headline)
                     }
                     .frame(maxWidth: .infinity)

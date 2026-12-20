@@ -42,6 +42,14 @@ struct GlyphDetailView: View {
             case .tattoo: return "hand.draw"
             }
         }
+        /// 按钮写着什么，工作台就打开什么样式；三个入口都落插画卡等于让前两个按钮撒谎。
+        var shareStyle: ShareCardView.ShareStyle {
+            switch self {
+            case .card: return .illustrated
+            case .wallpaper: return .pureInk
+            case .tattoo: return .tattoo
+            }
+        }
     }
 
     private var stages: [GlyphStage] { glyph.stages }
@@ -80,10 +88,9 @@ struct GlyphDetailView: View {
                 BnInkPaperGrain()
             }
         }
-        .sheet(item: $exportMode) { _ in
+        .sheet(item: $exportMode) { mode in
             NavigationStack {
-                // 三个入口都进同一张 Illustrated 卡：壁纸与模板稿在工作台的 Style 菜单里选。
-                ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph)
+                ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph, initialStyle: mode.shareStyle)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") { exportMode = nil }
