@@ -149,8 +149,22 @@ final class SmokeTests: XCTestCase {
         let deadline = Date().addingTimeInterval(10)
         while receipt.label == before && Date() < deadline { usleep(200_000) }
         let after = receipt.label
-        // A failure here names only the receipt value: enumerating the card's whole
-        // staticTexts query killed the test with a stale-snapshot error mid-sweep.
+        if after == before {
+            // Two faults look identical from the receipt alone: a tap that never
+            // reached the button's action, and an action that ran but left the
+            // thread doing the drawing blocked. `Close` lives in the same cover and
+            // needs no audio, so whether it still dismisses tells them apart — and
+            // it costs nothing, because a dismissed card ends this test either way.
+            let close = app.buttons["Close"].firstMatch
+            let closeExists = close.exists
+            if closeExists { close.tap() }
+            let dismissed = !receipt.exists(withTimeout: 6)
+            XCTFail("tapping «请打表» left the receipt at «\(before)» — chip \(chipFrame) on a "
+                    + "\(Int(canvas))pt screen, hittable=\(chipHittable); probe: Close exists="
+                    + "\(closeExists) cardDismissed=\(dismissed) (false means the main thread "
+                    + "was blocked, not that the tap missed)")
+            return
+        }
         XCTAssertTrue(after != before,
                       "tapping «请打表» left the receipt at «\(before)» — chip \(chipFrame) on a "
                           + "\(Int(canvas))pt screen, hittable=\(chipHittable)")
