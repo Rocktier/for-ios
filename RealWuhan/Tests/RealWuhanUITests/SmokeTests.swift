@@ -121,6 +121,14 @@ final class SmokeTests: XCTestCase {
 
         let phrase = app.buttons["taxi.phrase.请打表"]
         XCTAssertTrue(phrase.waitForExistence(timeout: 10), "taxi card did not present its phrases")
+        reveal(phrase, in: app)
+
+        // speak() writes lastSpoken unconditionally, so a receipt that never moved
+        // can only mean the tap missed. Name which half: an element that exists but
+        // cannot be hit is the card's problem, a hit that writes nothing is wiring.
+        let canvas = app.windows.firstMatch.frame.width
+        XCTAssertTrue(phrase.isHittable,
+                      "«请打表» exists at \(phrase.frame) on a \(Int(canvas))pt screen but is not hittable")
 
         let receipt = app.staticTexts["taxi.lastSpoken"]
         XCTAssertTrue(receipt.waitForExistence(timeout: 10),
@@ -195,6 +203,10 @@ final class SmokeTests: XCTestCase {
         continueAfterFailure = true
         let app = launchApp()
 
+        let canvas = app.windows.firstMatch.frame.width
+        attachMeasurement(name: "measured-canvas-width",
+                          text: "scanned a \(Int(canvas))pt-wide window")
+
         var offenders: [String] = []
         scanVisibleTexts(in: app, screen: "home", into: &offenders)
         app.swipeUp()
@@ -240,6 +252,16 @@ final class SmokeTests: XCTestCase {
     @MainActor
     private func attachScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// A green overflow scan proves nothing without the width it measured, so the
+    /// number is attached next to the screenshots.
+    @MainActor
+    private func attachMeasurement(name: String, text: String) {
+        let attachment = XCTAttachment(string: text)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

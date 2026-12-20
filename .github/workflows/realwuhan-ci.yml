@@ -251,6 +251,13 @@ jobs:
             echo "No small-screen simulator on this runner; skipping the 320pt check."
             exit 0
           fi
+          # Name the device in the log: a green narrow check on a wide canvas is
+          # the exact false pass this step exists to avoid.
+          xcrun simctl list devices available -j | SE_ID="$SE_ID" python3 -c "
+          import json,os,sys
+          want = os.environ['SE_ID']
+          flat = [d for r in json.load(sys.stdin)['devices'].values() for d in r]
+          print('narrow canvas device:', next(d['name'] for d in flat if d['udid'] == want))"
           xcrun simctl boot "$SE_ID" || true
           xcrun simctl bootstatus "$SE_ID" -b
           xcodebuild test \
