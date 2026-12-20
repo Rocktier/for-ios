@@ -11,6 +11,9 @@ public struct Theme: Identifiable, Sendable, Equatable {
     public let id: String
     public let name: String
     public let appearance: Appearance
+    /// Pro 专属主题。`ThemePickerSheet` 按这个字段真拦：非 Pro 点了不选中，只弹付费墙。
+    /// 默认 `false`，新主题不加参数就是免费的——白嫖面必须由声明方主动打开。
+    public let isPro: Bool
     public let background: Color
     public let accent: Color
     public let foreground: Color
@@ -22,7 +25,8 @@ public struct Theme: Identifiable, Sendable, Equatable {
         appearance: Appearance,
         background: Color,
         accent: Color,
-        foreground: Color
+        foreground: Color,
+        isPro: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -30,6 +34,7 @@ public struct Theme: Identifiable, Sendable, Equatable {
         self.background = background
         self.accent = accent
         self.foreground = foreground
+        self.isPro = isPro
     }
 
     // MARK: Catalog — 4 dark + 4 light
@@ -46,7 +51,8 @@ public struct Theme: Identifiable, Sendable, Equatable {
         id: "deepPurple", name: "Nocturne", appearance: .dark,
         background: Color(red: 0.078, green: 0.063, blue: 0.102),
         accent: Color(red: 0.651, green: 0.576, blue: 0.784),
-        foreground: Color(red: 0.96, green: 0.95, blue: 0.97)
+        foreground: Color(red: 0.96, green: 0.95, blue: 0.97),
+        isPro: true
     )
 
     public static let spaceBlack = Theme(
@@ -60,7 +66,8 @@ public struct Theme: Identifiable, Sendable, Equatable {
         id: "desertTitanium", name: "Golden Hour", appearance: .dark,
         background: Color(red: 0.090, green: 0.071, blue: 0.047),
         accent: Color(red: 0.753, green: 0.647, blue: 0.471),
-        foreground: Color(red: 0.96, green: 0.94, blue: 0.91)
+        foreground: Color(red: 0.96, green: 0.94, blue: 0.91),
+        isPro: true
     )
 
     /// Default light: Sage.
@@ -75,7 +82,8 @@ public struct Theme: Identifiable, Sendable, Equatable {
         id: "sierraBlue", name: "Dawn", appearance: .light,
         background: Color(red: 0.941, green: 0.957, blue: 0.969),
         accent: Color(red: 0.498, green: 0.651, blue: 0.788),
-        foreground: Color(red: 0.10, green: 0.12, blue: 0.13)
+        foreground: Color(red: 0.10, green: 0.12, blue: 0.13),
+        isPro: true
     )
 
     public static let starlight = Theme(
@@ -89,13 +97,21 @@ public struct Theme: Identifiable, Sendable, Equatable {
         id: "pink", name: "First Blush", appearance: .light,
         background: Color(red: 0.973, green: 0.945, blue: 0.937),
         accent: Color(red: 0.847, green: 0.604, blue: 0.557),
-        foreground: Color(red: 0.12, green: 0.10, blue: 0.10)
+        foreground: Color(red: 0.12, green: 0.10, blue: 0.10),
+        isPro: true
     )
 
     public static let all: [Theme] = [
         .midnight, .deepPurple, .spaceBlack, .desertTitanium,
         .green, .sierraBlue, .starlight, .pink,
     ]
+
+    /// 非 Pro 时把已选主题压回免费集。退款或撤权之后，持久化下来的 Pro 主题必须真的
+    /// 失效——否则门控只是少画一个锁标，主题照用。
+    public static func clamp(_ id: String, pro: Bool) -> String {
+        guard !pro, let theme = all.first(where: { $0.id == id }), theme.isPro else { return id }
+        return midnight.id
+    }
 
     public static func resolved(_ key: String) -> Theme {
         switch key {

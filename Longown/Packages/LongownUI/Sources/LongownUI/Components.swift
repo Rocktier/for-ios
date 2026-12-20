@@ -162,21 +162,36 @@ public struct MilestoneMiniRing: View {
     }
 }
 
-/// Read-only coffee equivalent estimate. Fixed reference price: $4.00 per cup.
+/// Read-only coffee-equivalent estimate.
+///
+/// 杯价跟着用户的币种走：写死 `$4.00` 时，日元用户看到的「4 杯咖啡」其实是
+/// 4 杯 × 400 日元的尺度，卡片直接把等价物说错。这里按币种给一杯普通咖啡的
+/// 本地近似价——是刻意取整的体感尺度（界面明写 Estimate），不是行情数据。
 public enum CoffeeEquivalent {
-    public static let referencePrice: Double = 4.0
+    /// 一杯普通咖啡在该币种下的近似本地价（以该币种金额计）。
+    /// 键与 `SettingsView` 的币种表一致；表外用 USD 兜底。
+    public static let cupPriceByCurrency: [String: Double] = [
+        "USD": 4.00, "EUR": 3.20, "GBP": 3.00, "JPY": 420, "KRW": 4_500,
+        "CNY": 20, "HKD": 30, "TWD": 60, "SGD": 5.50, "AUD": 5.00,
+        "CAD": 4.50, "VND": 40_000, "THB": 70, "MYR": 8, "IDR": 18_000,
+        "BRL": 10, "AED": 15, "SAR": 12, "CHF": 5.00,
+    ]
 
-    public static func cups(dailyCost: Double) -> Double {
-        max(0, dailyCost) / referencePrice
+    public static func cupPrice(currencyCode: String) -> Double {
+        cupPriceByCurrency[currencyCode.uppercased()] ?? cupPriceByCurrency["USD"]!
     }
 
-    public static func text(dailyCost: Double) -> String {
+    public static func cups(dailyCost: Double, currencyCode: String) -> Double {
+        max(0, dailyCost) / cupPrice(currencyCode: currencyCode)
+    }
+
+    public static func text(dailyCost: Double, currencyCode: String) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 1
         formatter.maximumFractionDigits = 1
-        let amount = formatter.string(from: NSNumber(value: cups(dailyCost: dailyCost)))
-            ?? String(format: "%.1f", cups(dailyCost: dailyCost))
+        let amount = formatter.string(from: NSNumber(value: cups(dailyCost: dailyCost, currencyCode: currencyCode)))
+            ?? String(format: "%.1f", cups(dailyCost: dailyCost, currencyCode: currencyCode))
         return String(format: String(localized: "≈ %@ cups of coffee / day"), amount)
     }
 }

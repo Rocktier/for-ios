@@ -48,7 +48,7 @@
 "Dust Collector" = "Staubfänger";
 "Edit" = "Bearbeiten";
 "English" = "Englisch";
-"Estimate · $4.00 per cup" = "Schätzung · $4.00 pro Tasse";
+"Estimate · %@ per cup" = "Schätzung · %@ pro Tasse";
 "Estimated Cost Per Day" = "Geschätzte Kosten pro Tag";
 "Export CSV" = "CSV exportieren";
 "Export JSON Backup" = "JSON-Sicherung exportieren";

@@ -48,7 +48,7 @@
 "Dust Collector" = "Dust Collector";
 "Edit" = "Edit";
 "English" = "English";
-"Estimate · $4.00 per cup" = "Estimate · $4.00 per cup";
+"Estimate · %@ per cup" = "Estimate · %@ per cup";
 "Estimated Cost Per Day" = "Estimated Cost Per Day";
 "Export CSV" = "Export CSV";
 "Export JSON Backup" = "Export JSON Backup";

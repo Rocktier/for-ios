@@ -343,16 +343,19 @@ public struct ItemDetailView: View {
         }
     }
 
-    /// Read-only estimate: daily cost expressed in $4.00 coffee cups.
+    /// Read-only estimate: daily cost expressed in local coffee cups.
     private var coffeeEquivalentCard: some View {
         CardSurface {
             VStack(alignment: .leading, spacing: 6) {
                 SectionTitle(String(localized: "Coffee Equivalent"))
-                Text(CoffeeEquivalent.text(dailyCost: rate))
+                Text(CoffeeEquivalent.text(dailyCost: rate, currencyCode: currencyCode))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.foreground)
                     .monospacedDigit()
-                Text(String(localized: "Estimate · $4.00 per cup"))
+                Text(String(
+                    format: String(localized: "Estimate · %@ per cup"),
+                    CurrencyFormat.string(CoffeeEquivalent.cupPrice(currencyCode: currencyCode), code: currencyCode)
+                ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

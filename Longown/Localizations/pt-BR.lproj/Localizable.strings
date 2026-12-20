@@ -48,7 +48,7 @@
 "Dust Collector" = "Acumulador de poeira";
 "Edit" = "Editar";
 "English" = "Inglês";
-"Estimate · $4.00 per cup" = "Estimativa · $4.00 por xícara";
+"Estimate · %@ per cup" = "Estimativa · %@ por xícara";
 "Estimated Cost Per Day" = "Custo diário estimado";
 "Export CSV" = "Exportar CSV";
 "Export JSON Backup" = "Exportar backup JSON";

@@ -22,4 +22,13 @@ final class ThemeController {
         _ = scheme
         return Theme.resolved(themeID)
     }
+
+    /// 权益确认后收敛主题：只在**已经知道**用户不是 Pro 时才降级。
+    /// `.unknown` 阶段绝不动手动 `themeID`——冷启动时权益还没刷回来，
+    /// 那时降级会把合法 Pro 用户的选择抹掉，而且抹完不会再自动恢复。
+    func syncEntitlement(with state: StoreManager.Entitlement) {
+        guard state != .unknown else { return }
+        let clamped = Theme.clamp(themeID, pro: state == .purchased)
+        if clamped != themeID { themeID = clamped }
+    }
 }

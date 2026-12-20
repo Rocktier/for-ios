@@ -48,7 +48,7 @@
 "Dust Collector" = "埃をかぶる";
 "Edit" = "編集";
 "English" = "英語";
-"Estimate · $4.00 per cup" = "概算 · 1杯 $4.00";
+"Estimate · %@ per cup" = "概算 · 1杯 %@";
 "Estimated Cost Per Day" = "推定1日あたりコスト";
 "Export CSV" = "CSV エクスポート";
 "Export JSON Backup" = "JSON バックアップをエクスポート";

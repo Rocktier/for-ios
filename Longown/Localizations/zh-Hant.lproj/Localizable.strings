@@ -48,7 +48,7 @@
 "Dust Collector" = "吃灰神器";
 "Edit" = "編輯";
 "English" = "英語";
-"Estimate · $4.00 per cup" = "估算 · 每杯 $4.00";
+"Estimate · %@ per cup" = "估算 · 每杯 %@";
 "Estimated Cost Per Day" = "預估日均成本";
 "Export CSV" = "匯出 CSV";
 "Export JSON Backup" = "匯出 JSON 備份";

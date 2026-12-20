@@ -20,6 +20,11 @@ struct ContentView: View {
             tabContent(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
         }
             .applyTheme(theme)
+            // Pro 主题门控的另一半：光在选择器里画锁不够，已选中的状态也要跟着权益收敛。
+            .task { themeController.syncEntitlement(with: store.state) }
+            .onChange(of: store.state) { _, state in
+                themeController.syncEntitlement(with: state)
+            }
             // 每个 sheet 只挂在一个 presenter 上：同一 presenter 同时只能存在一个 sheet，
             // 叠放会被 iOS 静默丢弃。编辑/分享挂在详情 sheet 内，付费挂在 Settings 与 Add sheet 内。
             .sheet(isPresented: $model.showingAdd) {

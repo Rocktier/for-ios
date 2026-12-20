@@ -150,7 +150,9 @@ private struct ThemePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     let selectedID: String
-    var isPro: Bool = true
+    /// 不给默认值：默认 `true` 正是这个门控能长期假到没人发现的原因——
+    /// 调用方漏传就等于全套主题白送。
+    let isPro: Bool
     var onLocked: (() -> Void)? = nil
     let onSelect: (String) -> Void
 
@@ -158,6 +160,13 @@ private struct ThemePickerSheet: View {
         NavigationStack {
             List(Theme.all) { item in
                 Button {
+                    if item.isPro && !isPro {
+                        // 先收掉这层再报付费墙：付费墙挂在上一层 presenter 上，
+                        // 主题选择器还盖着的时候它是被静默丢弃的那一个。
+                        dismiss()
+                        onLocked?()
+                        return
+                    }
                     onSelect(item.id)
                     dismiss()
                 } label: {
@@ -166,7 +175,13 @@ private struct ThemePickerSheet: View {
                         Text(item.name)
                             .foregroundStyle(.primary)
                         Spacer()
-                        if item.id == selectedID {
+                        if item.isPro && !isPro {
+                            // 不加 accessibilityLabel：`lock.fill` 由系统读成当地语言的
+                            // "Locked"，自己写一句就要为 10 个 .lproj 补键。
+                            Image(systemName: "lock.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.tertiary)
+                        } else if item.id == selectedID {
                             Image(systemName: "checkmark")
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(.tint)
