@@ -984,6 +984,90 @@ Essayez Pro avec votre propre carte de chaleur avant l'achat.
 
 ---
 
+## What's New — 1.8
+
+> 1.8 只带一样东西：环境音与空态的生成插画（4 张，随包 336 KB）。发版前先确认 `dl-scene-*` 已进 `Assets.xcassets/Artwork`。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+Ambient sound now has a scene behind it: rain on a night window while it plays, a watch escapement when the metronome runs, dust in a shaft of dusk light on standby.
+The empty screen shows a desk before dawn instead of a bare ring.
+Your sessions and rings are untouched — this release is atmosphere.
+```
+
+### zh-Hans
+
+```
+环境音背后有了画面：播放时是夜雨敲窗，开节拍器是暗处的机芯摆轮，待机时是暮光里浮尘的木桌。
+空状态不再是光秃的圆环，换成拂晓前的一张书桌。
+你的专注记录和数据没有任何改动——这一版只管气氛。
+```
+
+### zh-Hant
+
+```
+環境音背後有了畫面：播放時是夜雨敲窗，開節拍器是暗處的機芯擺輪，待機時是暮光裡浮塵的木桌。
+空狀態不再是光禿的圓環，換成拂曉前的一張書桌。
+你的專注記錄與數據沒有任何改動——這一版只管氣氛。
+```
+
+### ja
+
+```
+環境音に情景がつきました。再生中は夜の雨窓、メトロノームをオンにすると暗がりのテンプ、待機中は夕光に舞う埃のデスク。
+空の画面は素のリングではなく、夜明け前のデスクになります。
+記録やデータはそのまま。このバージョンは雰囲気だけの更新です。
+```
+
+### ko
+
+```
+환경음에 장면이 생겼습니다. 재생 중에는 밤비 맞은 창문, 메트로놈을 켜면 어둠 속 시계의 밸런스 휠, 대기 중에는 석양 빛이 드는 책상.
+빈 화면은 맨 링 대신 새벽 전의 책상을 보여줍니다.
+기록과 데이터는 그대로이고, 이번 판은 분위기만 바꿨습니다.
+```
+
+### de
+
+```
+Der Umgebungsklang hat jetzt eine Szene: Regentropfen am Nachtfenster beim Abspielen, eine Unruh im Dunkel beim Metronom, Staub im Dämmerlicht im Leerlauf.
+Der leere Bildschirm zeigt einen Schreibtisch vor der Morgendämmerung statt eines nackten Rings.
+Ihre Sessions und Ringe bleiben unverändert – dieses Update ist reine Atmosphäre.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+El sonido ambiente ahora tiene escena: lluvia nocturna en la ventana mientras suena, el volante del reloj con el metrónomo, polvo en la luz del ocaso en espera.
+La pantalla vacía muestra un escritorio antes del amanecer en lugar de un anillo desnudo.
+Tus sesiones y anillos no cambian — esta actualización es solo atmósfera.
+```
+
+### pt-BR
+
+```
+O som ambiente agora tem cena: chuva na janela à noite enquanto toca, a roda de um relógio no escuro com o metrônomo, poeira na luz do crepúsculo em repouso.
+A tela vazia mostra uma mesa antes do amanhecer em vez de um anel nu.
+Suas sessões e anéis continuam iguais — esta versão é só atmosfera.
+```
+
+### fr-FR
+
+```
+Le son d'ambiance a désormais une scène : pluie nocturne sur la vitre pendant la lecture, un balancier de montre dans l'ombre avec le métronome, de la poussière dans la lumière du crépuscule en veille.
+L'écran vide montre un bureau avant l'aube au lieu d'un anneau nu.
+Vos sessions et vos anneaux ne changent pas — cette version ne touche qu'à l'atmosphère.
+```
+
+### pl
+
+```
+Dźwięk w tle ma teraz scenę: nocny deszcz na szybie podczas odtwarzania, koło balansowe w ciemności przy metronomie, kurz w smudze zmierzchu w trybie gotowości.
+Pusty ekran pokazuje biurko przed świtem zamiast nagiego pierścienia.
+Twoje sesje i pierścienie pozostają bez zmian — ta wersja to tylko klimat.
+```
+
 ## 提交顺序与坑
 
 1. **代码先进包，商店文案后填。** 语言支持没进构建就填了日语元数据，审核和用户都会撞见
