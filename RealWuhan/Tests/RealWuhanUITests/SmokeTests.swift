@@ -236,7 +236,8 @@ final class SmokeTests: XCTestCase {
             // the sheet up with the count already moved. Name which one it is.
             let after = app.staticTexts["addTrip.dayCount"].firstMatch.label
             XCTFail("the sheet stayed open after tapping \(dayRow.frame) — rows="
-                    + "\(app.buttons["addTrip.day"].count) count «\(before)» → «\(after)» "
+                    + "\(app.buttons.allElementsBoundByIndex.filter { $0.identifier == "addTrip.day" }.count) "
+                    + "count «\(before)» → «\(after)» "
                     + "(unchanged means the tap missed, moved means dismissal lost)")
             return
         }
@@ -283,7 +284,8 @@ final class SmokeTests: XCTestCase {
             // or the list kept showing a card nobody holds. The dump names which.
             XCTFail("delete left no empty state — nav=\(detailTitle) dialogStillUp="
                     + "\(app.buttons["Delete Trip"].exists) notFound=\(app.staticTexts["Trip not found"].exists) "
-                    + "cards=\(app.buttons["tripCard"].count) deleteEntry=\(app.buttons["trip.delete"].exists)")
+                    + "cards=\(app.buttons.allElementsBoundByIndex.filter { $0.identifier == "tripCard" }.count) "
+                    + "deleteEntry=\(app.buttons["trip.delete"].exists)")
             return
         }
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground after deleting a trip")
