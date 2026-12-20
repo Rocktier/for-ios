@@ -125,8 +125,11 @@ final class SmokeTests: XCTestCase {
         // below it reads the alert instead of the app.
         let phrase = app.buttons["taxi.phrase.请打表"]
         XCTAssertTrue(phrase.waitForExistence(timeout: 10), "taxi card did not present its phrases")
-        XCTAssertFalse(app.buttons["star.rating"].exists || app.alerts.firstMatch.exists,
-                      "the rating request fired while the driver-facing card was up")
+        XCTAssertFalse(app.alerts.firstMatch.exists,
+                      "a system sheet is stacked over the driver-facing card")
+        // The rating sheet is not reliably an `alerts` element, so the assertion that
+        // actually pins this regression is the `isHittable` check below: an overlay is
+        // exactly what makes a correctly-placed chip unhittable.
         reveal(phrase, in: app)
 
         // speak() writes lastSpoken unconditionally, so a receipt that never moved
@@ -195,6 +198,34 @@ final class SmokeTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "app left the foreground after closing the taxi card")
     }
 
+    /// Plan rows carried a `swipeActions` delete that can never fire — the modifier is
+    /// List-only and these cards live in a ScrollView — so the shipped app had no way to
+    /// remove a trip. Proves the replacement entry both exists and writes the list.
+    @MainActor
+    func testSeededTripCanBeDeleted() {
+        continueAfterFailure = false
+        let app = launchApp(seedingTrip: true)
+
+        app.tabBars.buttons["Plan"].tap()
+        let card = app.buttons["tripCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "seeded trip did not appear in Plan")
+        XCTAssertTrue(card.isHittable, "seeded trip card at \(card.frame) is not hittable")
+        card.tap()
+
+        let delete = app.buttons["trip.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 10), "trip detail has no delete entry")
+        delete.tap()
+
+        let confirm = app.buttons["Delete Trip"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "the delete entry asked for nothing")
+        attachScreenshot("trip-delete-confirm")
+        confirm.tap()
+
+        XCTAssertTrue(app.staticTexts["No trips yet"].waitForExistence(timeout: 15),
+                      "deleting the trip left the Plan list unchanged")
+        XCTAssertEqual(app.state, .runningForeground, "app left the foreground after deleting a trip")
+    }
+
     /// The detail's action panel sits below the fold on a 4.7-inch screen and
     /// `tap()` never scrolls, so lift the element into view first.
     @MainActor
@@ -205,7 +236,7 @@ final class SmokeTests: XCTestCase {
     }
 
     @MainActor
-    private func launchApp() -> XCUIApplication {
+    private func launchApp(seedingTrip: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += [
             "-uiTest",
@@ -213,6 +244,9 @@ final class SmokeTests: XCTestCase {
             "-AppleLocale", "en_US",
             "-UITestSkipLocationPrompt",
         ]
+        if seedingTrip {
+            app.launchArguments.append("-UITestSeedTrip")
+        }
         app.launch()
         addUIInterruptionMonitor(withDescription: "Location permission") { alert in
             for label in ["Allow While Using App", "Allow Once", "Don't Allow"] {

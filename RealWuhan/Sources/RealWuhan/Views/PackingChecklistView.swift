@@ -111,6 +111,9 @@ final class PackingChecklistViewModel: ObservableObject {
             return
         }
         categories[categoryIndex].items[itemIndex].isChecked.toggle()
+        // Every other mutator here persists; without this the row flips on screen and
+        // reverts on the next launch, which is the one thing a packing list must not do.
+        save()
     }
 
     func toggleCategory(_ category: ChecklistCategory) {

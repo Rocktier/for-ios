@@ -98,15 +98,17 @@ struct SurvivalView: View {
                 .padding(.top, DesignSystem.Space.sm)
                 .padding(.bottom, DesignSystem.Space.xxl + 56)
             }
-            .onChange(of: jumpToAnchor) { _, anchor in
-                guard let anchor else { return }
+            // `onChange` never fires for a value that was already set when the view was
+            // created, so the first onboarding jump into a Survival tab the user had never
+            // opened was silently dropped. `task(id:)` runs on appear and on every change.
+            .task(id: jumpToAnchor) {
+                guard let anchor = jumpToAnchor else { return }
                 // An onboarding jump must show the full page, not search results.
                 viewModel.searchQuery = ""
                 jumpToAnchor = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        proxy.scrollTo(anchor, anchor: .top)
-                    }
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(anchor, anchor: .top)
                 }
             }
             }
@@ -417,7 +419,7 @@ struct SurvivalView: View {
                 spacing: DesignSystem.Space.sm
             ) {
                 scenarioTile("Arrival & SIM", icon: "wifi", anchor: "internet", proxy: proxy)
-                scenarioTile("Pay & Money", icon: "creditcard", anchor: "internet", proxy: proxy)
+                scenarioTile("Pay & Money", icon: "creditcard", anchor: "currency", proxy: proxy)
                 scenarioTile("Metro & Taxi", icon: "tram.fill", anchor: "metro", proxy: proxy)
                 scenarioTile("Emergency & SOS", icon: "sos", anchor: "emergency", proxy: proxy)
             }

@@ -44,6 +44,7 @@ struct PlanTabView: View {
                         tripCard(trip)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("tripCard")
                 }
             }
             .padding(.horizontal, DesignSystem.Space.lg)
@@ -73,13 +74,6 @@ struct PlanTabView: View {
         }
         .padding(DesignSystem.Space.lg)
         .nothingCard()
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) {
-                viewModel.deleteTrip(trip.id)
-            } label: {
-                Label("Delete", systemImage: "trash")
-            }
-        }
     }
 
     private var emptyState: some View {

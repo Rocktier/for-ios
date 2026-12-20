@@ -4,9 +4,11 @@ import MapKit
 struct TripDetailView: View {
     @ObservedObject var viewModel: TripViewModel
     let tripId: String
+    @Environment(\.dismiss) private var dismiss
     @State private var editingName = false
     @State private var editedName = ""
     @State private var showingAddPlace = false
+    @State private var confirmingDelete = false
     @State private var selectedDayId: String?
     @StateObject private var placesVM = PlacesViewModel()
 
@@ -48,7 +50,27 @@ struct TripDetailView: View {
                     .tint(DesignSystem.accent)
                     .accessibilityLabel("Share itinerary")
                 }
+                // `swipeActions` on the Plan rows does nothing: those cards live in a
+                // ScrollView, not a List, so the app shipped without any way to remove a trip.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        confirmingDelete = true
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .accessibilityIdentifier("trip.delete")
+                    .accessibilityLabel("Delete trip")
+                }
             }
+        }
+        .confirmationDialog("Delete this trip?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete Trip", role: .destructive) {
+                viewModel.deleteTrip(tripId)
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes the itinerary and the places on it. It cannot be undone.")
         }
         .alert("Edit Trip Name", isPresented: $editingName) {
             TextField("Name", text: $editedName)
