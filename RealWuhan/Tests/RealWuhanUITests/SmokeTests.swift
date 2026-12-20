@@ -126,22 +126,19 @@ final class SmokeTests: XCTestCase {
         // speak() writes lastSpoken unconditionally, so a receipt that never moved
         // can only mean the tap missed. Name which half: an element that exists but
         // cannot be hit is the card's problem, a hit that writes nothing is wiring.
+        // The geometry goes into the assertion text too — a local reader has no
+        // xcresulttool, and XCUITest logs a dropped tap only as hit point {-1, -1}.
         let canvas = app.windows.firstMatch.frame.width
-        XCTAssertTrue(phrase.isHittable,
-                      "«请打表» exists at \(phrase.frame) on a \(Int(canvas))pt screen but is not hittable")
+        let chipFrame = phrase.frame
+        let chipHittable = phrase.isHittable
+        XCTAssertTrue(chipHittable,
+                      "«请打表» sits at \(chipFrame) on a \(Int(canvas))pt screen but is not hittable")
 
         let receipt = app.staticTexts["taxi.lastSpoken"]
         XCTAssertTrue(receipt.waitForExistence(timeout: 10),
                       "the taxi card opened without its speech receipt line")
         let before = receipt.label
 
-        // A tap XCUITest cannot place shows up as hit point {-1, -1} with no
-        // geometry attached, so record where the chip actually sits and what the
-        // card looked like at that instant — before the tap, so a failure keeps it.
-        attachMeasurement(name: "taxi-phrase-frame",
-                          text: "chip \(Int(phrase.frame.minX)),\(Int(phrase.frame.minY))–"
-                              + "\(Int(phrase.frame.maxX)),\(Int(phrase.frame.maxY)) in a "
-                              + "\(Int(canvas))pt-wide window, hittable=\(phrase.isHittable)")
         attachScreenshot("taxi-card-before-tap")
         phrase.tap()
 
@@ -155,7 +152,8 @@ final class SmokeTests: XCTestCase {
         // A failure here names only the receipt value: enumerating the card's whole
         // staticTexts query killed the test with a stale-snapshot error mid-sweep.
         XCTAssertTrue(after != before,
-                      "tapping «请打表» left the receipt at «\(before)» — the tap never reached the phrase chip")
+                      "tapping «请打表» left the receipt at «\(before)» — chip \(chipFrame) on a "
+                          + "\(Int(canvas))pt screen, hittable=\(chipHittable)")
         XCTAssertFalse(after.hasPrefix("Audio error"),
                        "the audio session refused to activate: \(after)")
         XCTAssertTrue(after.contains("请打表"),
