@@ -145,6 +145,7 @@ struct HomeView: View {
                                     .font(.caption2.weight(.semibold))
                                     .foregroundStyle(DesignSystem.textTertiary)
                             }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }

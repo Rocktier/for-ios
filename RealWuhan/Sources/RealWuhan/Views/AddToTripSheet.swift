@@ -45,6 +45,10 @@ struct AddToTripSheet: View {
                                             Image(systemName: "plus.circle")
                                                 .foregroundStyle(DesignSystem.accent)
                                         }
+                                        // A plain button in a List only hit-tests its drawn
+                                        // content; without this the gap between the label and
+                                        // the icon swallows taps across the middle of the row.
+                                        .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityIdentifier("addTrip.day")

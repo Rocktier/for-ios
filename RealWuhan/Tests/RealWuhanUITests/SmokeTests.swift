@@ -234,8 +234,11 @@ final class SmokeTests: XCTestCase {
         let beforeCount = Int(before.split(separator: " ").first.map(String.init) ?? "")
         XCTAssertNotNil(beforeCount, "day row did not start with a place count: «\(before)»")
         dayRow.tap()
-        XCTAssertFalse(sheetTitle.waitForExistence(timeout: 5),
-                       "the sheet stayed open after tapping \(dayRow.frame) with count «\(before)»")
+        if sheetTitle.waitForExistence(timeout: 5) {
+            let after = app.staticTexts["addTrip.dayCount"].firstMatch.label
+            XCTFail("the sheet stayed open after tapping \(dayRow.frame) — count «\(before)» → «\(after)»")
+            return
+        }
 
         addEntry.tap()
         XCTAssertTrue(sheetTitle.waitForExistence(timeout: 10),
