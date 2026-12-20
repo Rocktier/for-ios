@@ -61,10 +61,10 @@ struct InsightsView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(theme.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Honest evidence card")
+                    Text("Your full record")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text("Master receipt")
+                    Text("Every session on one card")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -89,7 +89,7 @@ struct InsightsView: View {
         let card = app.evidenceCard()
         SharePosterSheet(
             theme: theme,
-            title: String(localized: "Master receipt"),
+            title: String(localized: "Your full record"),
             hours: card.totalHours,
             targetHours: nil,
             focusLine: nil,
@@ -107,12 +107,9 @@ struct InsightsView: View {
         let activeDays = days.filter { $0.hours > 0 }.count
         if activeDays > 0 {
             VStack(alignment: .leading, spacing: 10) {
-                sectionHeader("Annual focus rings") {
-                    Button("Share") {
-                        showAnnualPoster = true
-                    }
-                    .font(.caption.weight(.medium))
-                }
+                // 标题栏不再放 Share：正下方整张年卡本身就是同一个动作，
+                // 两个相邻控件干同一件事只会让人怀疑点错了。
+                sectionHeader("Annual focus rings")
                 Button {
                     showAnnualPoster = true
                 } label: {
@@ -131,9 +128,11 @@ struct InsightsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                        // 卡片点下去是出海报，不是进详情页：用分享符号，
+                        // 不写 chevron（那代表「还有一层页面」，也正是刚才那个标题按钮的活）。
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(theme.accent)
                     }
                     .padding(14)
                     .background(
@@ -253,7 +252,8 @@ struct InsightsView: View {
             HeatmapView(
                 data: app.heatmap(days: showYear ? 365 : 30),
                 accent: theme.accent,
-                days: showYear ? 365 : 30,
+                days: app.isUnlocked ? (showYear ? 365 : 30) : 365,
+                lockedDays: app.lockedHeatmapDays,
                 animated: chartAnimated
             )
             .frame(height: 7 * 13)
@@ -261,10 +261,17 @@ struct InsightsView: View {
                 Button {
                     app.paywallContext = .fullHistory
                 } label: {
-                    Text("30-day window on the free plan — unlock for a full year.")
-                        .font(.caption2)
-                        .foregroundStyle(theme.accent)
-                        .multilineTextAlignment(.leading)
+                    HStack(spacing: 6) {
+                        Image(systemName: "lock.open")
+                            .font(.caption2)
+                        Text("30-day window on the free plan — unlock for a full year.")
+                            .font(.caption2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .foregroundStyle(theme.accent)
+                    // 这是整页唯一的付费入口，裸 caption2 只有 11pt 高，撑到整行 44。
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -277,7 +284,7 @@ struct InsightsView: View {
         Button(showYear ? LocalizedStringKey("30 days") : LocalizedStringKey("1 year")) {
             withAnimation { showYear.toggle() }
         }
-        .font(.caption.weight(.medium))
+        .buttonStyle(HeaderActionStyle(tint: theme.accent))
     }
 
     // MARK: ③ 本周趋势（Swift Charts）
@@ -297,7 +304,7 @@ struct InsightsView: View {
                 Button("Share month") {
                     showMonthlyPoster = true
                 }
-                .font(.caption.weight(.medium))
+                .buttonStyle(HeaderActionStyle(tint: theme.accent))
                 .accessibilityIdentifier("insights-share-month")
             }
             MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent, animated: chartAnimated)

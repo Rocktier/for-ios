@@ -17,6 +17,7 @@ struct TimerView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var focusText = ""
     @State private var showEndSheet = false
@@ -93,6 +94,7 @@ struct TimerView: View {
                 focusLine: data.focusLine,
                 dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine,
+                totalHours: data.totalHours,
                 evidence: app.evidenceCard()
             )
             .applyTheme(theme)
@@ -112,13 +114,28 @@ struct TimerView: View {
         let elapsed = TimerEngine.totalSeconds(of: session, at: app.now)
 
         GeometryReader { proxy in
-            if proxy.size.height >= 760 {
+            if dynamicTypeSize.isAccessibilitySize {
+                // AX 字号下控件栈比半屏还高：底部锚定必然顶进环区（实测 Today/Total 压在
+                // focus 输入框上）。改成流式 + 滚动，环与控件永不重叠。
+                VStack(spacing: 0) {
+                    topBar(project: project)
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack(spacing: 24) {
+                            ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
+                            controlsSection(session: session, project: project, isPaused: isPaused)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 72))
+                        .padding(.bottom, 24)
+                    }
+                    .keyboardDismissMode(.interactive)
+                }
+            } else if proxy.size.height >= 760 {
                 // Tall phones: pin the timer ring to the true screen center and
                 // anchor controls to the bottom, instead of letting controls lift the ring.
                 ZStack {
                     VStack(spacing: 0) {
                         Spacer(minLength: 0)
-                        ringSection(session: session, elapsed: elapsed, isPaused: isPaused)
+                        ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
                         Spacer(minLength: 0)
                     }
                     VStack(spacing: 0) {
@@ -131,7 +148,7 @@ struct TimerView: View {
                 VStack(spacing: 0) {
                     topBar(project: project)
                     Spacer(minLength: 24)
-                    ringSection(session: session, elapsed: elapsed, isPaused: isPaused)
+                    ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
                     Spacer(minLength: 16)
                     controlsSection(session: session, project: project, isPaused: isPaused)
                 }
@@ -170,7 +187,7 @@ struct TimerView: View {
         .padding(.top, 12)
     }
 
-    private func ringSection(session: PracticeSession, elapsed: TimeInterval, isPaused: Bool) -> some View {
+    private func ringSection(session: PracticeSession, project: Project?, elapsed: TimeInterval, isPaused: Bool) -> some View {
         VStack(spacing: 0) {
             ImmersiveRing(
                 accent: theme.accent,
@@ -198,7 +215,7 @@ struct TimerView: View {
             }
             .modifier(SessionRingMatch(namespace: ringNamespace, isSource: false))
 
-            Text("Today \(Format.naturalDuration(hours: app.todayHours())) · Total \(Format.naturalDuration(hours: app.projects.first { $0.id == session.projectId }.map { app.totalHours(of: $0) } ?? 0))")
+            Text("Today \(Format.naturalDuration(hours: app.todayHours(of: project))) · Total \(Format.naturalDuration(hours: project.map { app.totalHours(of: $0) } ?? 0))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 28)
@@ -293,10 +310,15 @@ struct AmbientSoundControl: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Sound-scene texture: metronome shows the escapement, rain the window, idle the desk.
-    private var ambientSceneName: String {
-        if !ambient.isPlaying { return "dl-scene-idle" }
-        return ambient.pulseEnabled ? "dl-scene-pulse" : "dl-scene-rain"
+    /// 环境音的「场景」：图只用来指认现在在放什么声音，不当背景纹理。
+    /// 9:16 原图铺进 ~300×110 横条会被裁成认不出主体的细条，所以走方形缩略图。
+    private var ambientScene: (asset: String, label: Text)? {
+        if !ambient.isPlaying {
+            return ("dl-scene-idle", Text("Desk at dusk"))
+        }
+        return ambient.pulseEnabled
+            ? ("dl-scene-pulse", Text("Watch escapement"))
+            : ("dl-scene-rain", Text("Rain on a window"))
     }
 
     /// 连续动画守卫：暂停 / Reduce Motion / UI 走查时波形一律静止。
@@ -306,7 +328,32 @@ struct AmbientSoundControl: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            ZStack {
+            HStack(spacing: 12) {
+                if let scene = ambientScene, let art = DeeplogArt.image(scene.asset) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        art
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 40, height: 40)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            // 四张板是暖铜色，Blue Hour 是冰蓝：压一点饱和再描边，
+                            // 让缩略图像主题里的元素，而不是贴进来的第三方照片。
+                            .saturation(0.78)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(theme.accent.opacity(0.28), lineWidth: 1)
+                            )
+                            .accessibilityHidden(true)
+                        scene.label
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .fixedSize()
+                }
+
+                ZStack {
                 SpectrumWaveform(
                     accent: theme.accent,
                     isPlaying: ambient.isPlaying,
@@ -342,9 +389,10 @@ struct AmbientSoundControl: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Ambient sound"))
+                }
+                .frame(height: 46)
+                .frame(maxWidth: .infinity)
             }
-            .frame(height: 46)
-            .frame(maxWidth: .infinity)
 
             HStack(spacing: 8) {
                 Button {
@@ -381,17 +429,14 @@ struct AmbientSoundControl: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background {
+            // 0.05 的填充离底色只有 0.6% 亮度差，面板本身就读不出边界；
+            // 加一条发丝描边，让控制区像一块实体面板。
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(theme.foreground.opacity(0.05))
-                .overlay {
-                    if let art = DeeplogArt.image(ambientSceneName) {
-                        art
-                            .resizable()
-                            .scaledToFill()
-                            .opacity(0.42)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(theme.foreground.opacity(0.09), lineWidth: 1)
+                )
         }
     }
 }
@@ -460,6 +505,8 @@ struct EndedPosterData: Identifiable {
     let focusLine: String?
     /// 本次恰好跨过里程碑时的一句话（否则 nil）。
     var milestoneLine: String? = nil
+    /// 该项目的累计小时（画进海报，让单场几十分钟有上下文）。
+    var totalHours: Double? = nil
 }
 
 /// End 确认 sheet（R1Q1）：时长回顾 + 反思备注 + Save / Discard（二次确认，R2Q2）。
@@ -552,7 +599,8 @@ struct EndSheetView: View {
                             projectTitle: project?.title ?? "",
                             hours: finalHours,
                             focusLine: focusLine,
-                            milestoneLine: app.justReachedMilestone?.line
+                            milestoneLine: app.justReachedMilestone?.line,
+                            totalHours: project.map { app.totalHours(of: $0) }
                         ))
                         dismiss()
                     }
@@ -566,14 +614,15 @@ struct EndSheetView: View {
                 .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
                 .padding(.horizontal, 24)
 
-                Button {
+                // 销毁走 role: .destructive：之前是强调色，跟上面「保存」同一个颜色，
+                // 看着像同族动作。满宽 + 44 高把这条文字链撑成能按的东西。
+                Button("Discard", role: .destructive) {
                     confirmDiscard = true
-                } label: {
-                    Text("Discard")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(theme.accent)
                 }
-                .padding(.top, 16)
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
 
                 Text("Discard removes this session entirely")
                     .font(.caption2)

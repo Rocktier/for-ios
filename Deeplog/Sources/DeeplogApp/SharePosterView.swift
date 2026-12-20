@@ -29,6 +29,10 @@ struct PosterView: View {
     let targetHours: Double?
     let focusLine: String?
     let dateText: String
+    /// 该项目累计时长（nil = 不画）。会话本身只是几十分钟，
+    /// 海报中间留白一大块只放一个数字，看不出这是长期里的一次；
+    /// 补上累计，这张图才自己讲得清「又攒了一次」。
+    var totalHours: Double? = nil
 
     /// 不足 1 小时按分钟显示。
     /// "0.4 h" 是把秒折算成小时再四舍五入的产物：数字很精确，意思很含糊——
@@ -84,6 +88,19 @@ struct PosterView: View {
                     // 海报是给人看的，不是给人量的：0.4% 的填充在这张图里只是
                     // 贴边的一条细线，和引文的字头还会撞在一起。留出呼吸。
                     .padding(.top, 10)
+                }
+                if let totalHours, totalHours > 0 {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Total")
+                            .font(.system(size: 20, weight: .medium))
+                            .kerning(3)
+                            .foregroundStyle(theme.foreground.opacity(0.5))
+                        Text(Format.naturalDuration(hours: totalHours))
+                            .font(.system(size: 40, weight: .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.foreground.opacity(0.85))
+                    }
+                    .padding(.top, 40)
                 }
                 if let focusLine, !focusLine.isEmpty {
                     Text("“\(focusLine)”")
@@ -142,11 +159,11 @@ struct EvidenceCardPoster: View {
                         .foregroundStyle(theme.foreground.opacity(0.55))
                 }
 
-                Text("Master receipt")
+                Text("Your full record")
                     .font(.system(size: 52, weight: .bold))
                     .foregroundStyle(theme.foreground)
                     .padding(.top, 16)
-                Text("Honest evidence card")
+                Text("Every session on one card")
                     .font(.system(size: 18, weight: .semibold))
                     .kerning(2.5)
                     .textCase(.uppercase)
@@ -272,6 +289,8 @@ struct SharePosterSheet: View {
     /// 只显示在 sheet 里、**不画进海报图片**——分享出去的是这次练习，
     /// 不是一张成就证书。
     var milestoneLine: String? = nil
+    /// 会话海报上的项目累计时长（nil = 不画）。
+    var totalHours: Double? = nil
     /// 年轮海报数据。nil 时只显示原有的会话/月度海报模板。
     let annual: AnnualPosterData?
     /// 诚实证据卡数据（Master Receipt）。nil 时不提供该模板。
@@ -297,6 +316,7 @@ struct SharePosterSheet: View {
         focusLine: String?,
         dateText: String,
         milestoneLine: String? = nil,
+        totalHours: Double? = nil,
         annual: AnnualPosterData? = nil,
         evidence: EvidenceCard? = nil,
         initialTemplate: PosterTemplate? = nil
@@ -308,6 +328,7 @@ struct SharePosterSheet: View {
         self.focusLine = focusLine
         self.dateText = dateText
         self.milestoneLine = milestoneLine
+        self.totalHours = totalHours
         self.annual = annual
         self.evidence = evidence
         let defaultTemplate: PosterTemplate = annual == nil ? .session : .annual
@@ -370,7 +391,7 @@ struct SharePosterSheet: View {
                                 template == .annual
                                     ? LocalizedStringKey("Annual focus rings")
                                     : template == .evidence
-                                        ? LocalizedStringKey("Honest evidence card")
+                                        ? LocalizedStringKey("Your full record")
                                         : LocalizedStringKey("Practice poster preview")
                             ))
 
@@ -381,7 +402,7 @@ struct SharePosterSheet: View {
                                     Text("Annual focus rings").tag(PosterTemplate.annual)
                                 }
                                 if evidence != nil {
-                                    Text("Honest evidence card").tag(PosterTemplate.evidence)
+                                    Text("Your full record").tag(PosterTemplate.evidence)
                                 }
                             }
                             .pickerStyle(.segmented)
@@ -478,7 +499,8 @@ struct SharePosterSheet: View {
                     hours: hours,
                     targetHours: targetHours,
                     focusLine: focusLine,
-                    dateText: dateText
+                    dateText: dateText,
+                    totalHours: totalHours
                 )
             )
             renderer.scale = 3

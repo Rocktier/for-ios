@@ -93,6 +93,7 @@
 "Ends" = "Fin";
 "Enter a positive number of hours." = "Introduce un número de horas positivo.";
 "Evening" = "por la noche";
+"Every session on one card" = "Todas las sesiones en una tarjeta";
 "Export CSV" = "Exportar CSV";
 "Export backup (JSON)" = "Exportar copia (JSON)";
 "Export failed: %@" = "Error al exportar: %@";
@@ -115,7 +116,6 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "Acceso guiado + modo profundo convierten tu iPhone en un dispositivo de una sola función: practicar.";
 "HEATMAP" = "MAPA DE CALOR";
 "Home" = "Inicio";
-"Honest evidence card" = "Tarjeta de evidencia honesta";
 "How much practice you have logged today." = "Cuánta práctica has registrado hoy.";
 "I want to play Chopin's Nocturnes" = "Quiero tocar los Nocturnos de Chopin";
 "I'll do it later" = "Lo haré después";
@@ -135,7 +135,6 @@
 "Light & dark switch with your iPhone" = "Claro y oscuro cambian con tu iPhone";
 "Longest session" = "Sesión más larga";
 "Make it yours" = "Hazlo tuyo";
-"Master receipt" = "Recibo maestro";
 "Milestones" = "Hitos";
 "Minutes" = "Minutos";
 "Morning" = "por la mañana";
@@ -274,6 +273,7 @@
 "Yest." = "Ayer";
 "Yesterday" = "Ayer";
 "You log most of your time in the %@." = "Registras la mayor parte de tu tiempo en %@.";
+"Your full record" = "Tu registro completo";
 "Your why — shown on Home" = "Tu motivo, visible en Inicio";
 "Your why — shown under the title on Home" = "Tu motivo, bajo el título en Inicio";
 "Your year in focus" = "Tu año en enfoque";

@@ -10,6 +10,11 @@ public struct HeatmapView: View {
     let data: [Date: TimeInterval]
     let accent: Color
     let days: Int
+    /// 窗口最旧的这几天画成锁格（免费版只放开最近 N 天）。0 = 全放开。
+    ///
+    /// 免费版以前是直接少画 335 格：6 列小块孤零零贴在左边，看着像加载失败，
+    /// 而不是「你的历史比这长」。格架画满、前面的锁起来，限制才读得出是限制。
+    var lockedDays: Int
     var cellSize: CGFloat
     var spacing: CGFloat
     /// 进场按列错落淡入（每列 0.015s）。UI 测试/ReduceMotion 时关掉，直接落位。
@@ -23,6 +28,7 @@ public struct HeatmapView: View {
         data: [Date: TimeInterval],
         accent: Color,
         days: Int = 30,
+        lockedDays: Int = 0,
         cellSize: CGFloat = 10,
         spacing: CGFloat = 3,
         animated: Bool = false,
@@ -31,6 +37,7 @@ public struct HeatmapView: View {
         self.data = data
         self.accent = accent
         self.days = days
+        self.lockedDays = lockedDays
         self.cellSize = cellSize
         self.spacing = spacing
         self.animated = animated
@@ -40,6 +47,23 @@ public struct HeatmapView: View {
     /// 强度：1 小时为满格。
     private func intensity(_ seconds: TimeInterval) -> Double {
         min(1, seconds / 3600)
+    }
+
+    /// 单日格。锁格是虚线空心：既区别于「没练」（实心最淡一档），也区别于「未来」（幽灵实心灰）。
+    @ViewBuilder
+    private func cell(day: Date, locked: Bool) -> some View {
+        if locked {
+            RoundedRectangle(cornerRadius: 2)
+                .strokeBorder(
+                    Color.primary.opacity(0.16),
+                    style: StrokeStyle(lineWidth: 1, dash: [2, 2])
+                )
+                .frame(width: cellSize, height: cellSize)
+        } else {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(accent.opacity(0.12 + 0.88 * intensity(data[day] ?? 0)))
+                .frame(width: cellSize, height: cellSize)
+        }
     }
 
     public var body: some View {
@@ -76,10 +100,8 @@ public struct HeatmapView: View {
                             .fill(.clear)
                             .frame(width: cellSize, height: cellSize)
                     } else if i < leadingBlanks + ordered.count {
-                        let day = ordered[i - leadingBlanks]
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(accent.opacity(0.12 + 0.88 * intensity(data[day] ?? 0)))
-                            .frame(width: cellSize, height: cellSize)
+                        let dayIndex = i - leadingBlanks
+                        cell(day: ordered[dayIndex], locked: dayIndex < lockedDays)
                             .opacity(revealed ? 1 : 0)
                             .animation(columnAnimation(i), value: revealed)
                     } else {
@@ -98,7 +120,7 @@ public struct HeatmapView: View {
                     .onChanged { value in
                         let index = cellIndex(at: value.location)
                         let dayIndex = index - leadingBlanks
-                        guard dayIndex >= 0, dayIndex < ordered.count else { return }
+                        guard dayIndex >= lockedDays, dayIndex < ordered.count else { return }
                         let day = ordered[dayIndex]
                         if day != selectedDay {
                             selectedDay = day
@@ -115,7 +137,8 @@ public struct HeatmapView: View {
         .onAppear { revealed = true }
         .accessibilityElement(children: .ignore)
         // 显式 Text 重载：字符串重载是原文直出，读屏不会查表
-        .accessibilityLabel(Text("Practice heatmap for the last \(days) days"))
+        // 读出来只报真看得见的天数：格架画满一年，锁着的那段不算在里面。
+        .accessibilityLabel(Text("Practice heatmap for the last \(days - lockedDays) days"))
         .accessibilityValue(Text(selectedDay.map { selectedValue(data[$0] ?? 0) } ?? ""))
     }
 

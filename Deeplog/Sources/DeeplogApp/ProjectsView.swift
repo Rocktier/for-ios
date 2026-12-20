@@ -91,7 +91,7 @@ struct ProjectsView: View {
                             withAnimation { editMode = .active }
                             Haptics.selectionTick()
                         }
-                        .font(.caption.weight(.medium))
+                        .buttonStyle(HeaderActionStyle(tint: theme.accent))
                         .textCase(nil)
                         .accessibilityIdentifier("projects-reorder-toggle")
                     }

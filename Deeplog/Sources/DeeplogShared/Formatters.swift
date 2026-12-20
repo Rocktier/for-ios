@@ -10,21 +10,11 @@ enum Format {
         return String(format: "%.0f", h)
     }
 
-    /// 自然时长："2h 12m" / "45m" / "2h" / "120h"（≥ 100h 省略分钟）。
+    /// 自然时长：全站唯一口径，走已译好的 `%lld min` / `%lld h %@ min`。
+    /// 曾经这里输出 "2h 15m"、`shortDuration` 输出 "1 h 35 min"，同屏两套语法；
+    /// 而短的那套压根没进译文目录。合并到被翻译的那一套，不新增 key。
     static func naturalDuration(hours h: Double) -> String {
-        let totalMinutes = max(0, Int((h * 60).rounded()))
-        let hrs = totalMinutes / 60
-        let mins = totalMinutes % 60
-        if hrs >= 100 {
-            return "\(hrs)h"
-        }
-        if hrs == 0 {
-            return "\(mins)m"
-        }
-        if mins == 0 {
-            return "\(hrs)h"
-        }
-        return "\(hrs)h \(mins)m"
+        shortDuration(h * 3600)
     }
 
     /// 计时显示：>= 1h 为 h:mm:ss，否则 mm:ss。

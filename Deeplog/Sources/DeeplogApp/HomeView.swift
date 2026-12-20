@@ -131,9 +131,9 @@ struct HomeView: View {
                 // StatsRow / StatBlock 的标签是 String 而不是 LocalizedStringKey，
                 // 不走 SwiftUI 的自动查表，这里必须显式取译文。
                 StatsRow(
-                    leftValue: Format.naturalDuration(hours: app.todayHours()),
+                    leftValue: Format.naturalDuration(hours: app.todayHours(of: project)),
                     leftLabel: String(localized: "Today"),
-                    rightValue: Format.naturalDuration(hours: app.weekHours()),
+                    rightValue: Format.naturalDuration(hours: app.weekHours(of: project)),
                     rightLabel: String(localized: "This week")
                 )
                 .padding(.top, 28)

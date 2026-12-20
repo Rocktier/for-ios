@@ -179,18 +179,19 @@ final class AppModel {
         Aggregation.totalHours(of: project.id, in: sessions, at: now)
     }
 
-    func todayHours() -> Double {
+    /// 今日投入。传 project 时只算该项目——Home 的环、标题、统计必须同一口径。
+    func todayHours(of project: Project? = nil) -> Double {
         let cal = Calendar.current
         let start = cal.startOfDay(for: now)
         let end = cal.date(byAdding: .day, value: 1, to: start)!
-        return Aggregation.hours(from: start, to: end, in: sessions, at: now)
+        return Aggregation.hours(from: start, to: end, of: project?.id, in: sessions, at: now)
     }
 
-    func weekHours() -> Double {
+    func weekHours(of project: Project? = nil) -> Double {
         let cal = Calendar.current
         let start = cal.dateInterval(of: .weekOfYear, for: now)?.start ?? cal.startOfDay(for: now)
         let end = cal.date(byAdding: .weekOfYear, value: 1, to: start)!
-        return Aggregation.hours(from: start, to: end, in: sessions, at: now)
+        return Aggregation.hours(from: start, to: end, of: project?.id, in: sessions, at: now)
     }
 
     /// 热力图数据。免费版窗口钳制为 30 天。
@@ -198,6 +199,13 @@ final class AppModel {
         let freeDays = PlanLimits.free.heatmapDays ?? days
         let window = isUnlocked ? days : min(days, freeDays)
         return Aggregation.heatmap(sessions: sessions, days: window, calendar: .current, now: now)
+    }
+
+    /// 免费版热力图被钳掉的格数（画成锁格用），付费为 0。
+    /// 数字跟上面那个闸门同源，免得两处各写一个 30。
+    var lockedHeatmapDays: Int {
+        guard !isUnlocked else { return 0 }
+        return max(0, 365 - (PlanLimits.free.heatmapDays ?? 365))
     }
 
     /// 项目时间占比。
@@ -1043,7 +1051,7 @@ final class AppModel {
             projectTitle: project.title,
             projectHours: totalHours(of: project),
             targetHours: project.targetHours,
-            todayHours: todayHours(),
+            todayHours: todayHours(of: project),
             isRunning: runningSession != nil,
             weekHours: weekHoursSeries(),
             recent: recentForWidget(),

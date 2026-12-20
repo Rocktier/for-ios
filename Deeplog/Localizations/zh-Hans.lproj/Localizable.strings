@@ -93,6 +93,7 @@
 "Ends" = "结束";
 "Enter a positive number of hours." = "请输入一个大于 0 的小时数。";
 "Evening" = "傍晚";
+"Every session on one card" = "每次记录，汇成一张";
 "Export CSV" = "导出 CSV";
 "Export backup (JSON)" = "导出备份（JSON）";
 "Export failed: %@" = "导出失败：%@";
@@ -115,7 +116,6 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "引导式访问 + 深度模式，把你的 iPhone 变成只做一件事的练习设备。";
 "HEATMAP" = "热力图";
 "Home" = "首页";
-"Honest evidence card" = "诚实证据卡";
 "How much practice you have logged today." = "你今天已经记录了多少练习。";
 "I want to play Chopin's Nocturnes" = "我想弹肖邦的夜曲";
 "I'll do it later" = "以后再说";
@@ -135,7 +135,6 @@
 "Light & dark switch with your iPhone" = "浅色与深色随 iPhone 切换";
 "Longest session" = "最长单次";
 "Make it yours" = "调成你的样子";
-"Master receipt" = "总账小票";
 "Milestones" = "里程碑";
 "Minutes" = "分钟";
 "Morning" = "早上";
@@ -274,6 +273,7 @@
 "Yest." = "昨天";
 "Yesterday" = "昨天";
 "You log most of your time in the %@." = "你的大部分时间记录在%@。";
+"Your full record" = "完整记录";
 "Your why — shown on Home" = "你的初衷 —— 显示在首页";
 "Your why — shown under the title on Home" = "你的初衷 —— 显示在首页标题下方";
 "Your year in focus" = "你的专注之年";

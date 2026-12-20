@@ -93,6 +93,7 @@
 "Ends" = "終了";
 "Enter a positive number of hours." = "0 より大きい時間を入力してください。";
 "Evening" = "夕方";
+"Every session on one card" = "すべてのセッションを1枚に";
 "Export CSV" = "CSV を書き出す";
 "Export backup (JSON)" = "バックアップを書き出す（JSON）";
 "Export failed: %@" = "書き出しに失敗しました：%@";
@@ -115,7 +116,6 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "アクセスガイドとディープモードで、iPhone は一つのことだけをする練習端末になります。";
 "HEATMAP" = "ヒートマップ";
 "Home" = "ホーム";
-"Honest evidence card" = "正直な証拠カード";
 "How much practice you have logged today." = "今日記録した練習時間。";
 "I want to play Chopin's Nocturnes" = "ショパンのノクターンを弾きたい";
 "I'll do it later" = "あとでやる";
@@ -135,7 +135,6 @@
 "Light & dark switch with your iPhone" = "ライトとダークは iPhone に合わせて切り替わります";
 "Longest session" = "最長セッション";
 "Make it yours" = "自分好みに";
-"Master receipt" = "マスター領収書";
 "Milestones" = "マイルストーン";
 "Minutes" = "分";
 "Morning" = "朝";
@@ -274,6 +273,7 @@
 "Yest." = "昨日";
 "Yesterday" = "昨日";
 "You log most of your time in the %@." = "記録時間の多くは%@に集中しています。";
+"Your full record" = "あなたの全記録";
 "Your why — shown on Home" = "あなたの理由 — ホームに表示";
 "Your why — shown under the title on Home" = "あなたの理由 — ホームのタイトルの下に表示";
 "Your year in focus" = "集中したあなたの一年";

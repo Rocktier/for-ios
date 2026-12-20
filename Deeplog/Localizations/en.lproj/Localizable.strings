@@ -93,6 +93,7 @@
 "Ends" = "Ends";
 "Enter a positive number of hours." = "Enter a positive number of hours.";
 "Evening" = "Evening";
+"Every session on one card" = "Every session on one card";
 "Export CSV" = "Export CSV";
 "Export backup (JSON)" = "Export backup (JSON)";
 "Export failed: %@" = "Export failed: %@";
@@ -115,7 +116,6 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device.";
 "HEATMAP" = "HEATMAP";
 "Home" = "Home";
-"Honest evidence card" = "Honest evidence card";
 "How much practice you have logged today." = "How much practice you have logged today.";
 "I want to play Chopin's Nocturnes" = "I want to play Chopin's Nocturnes";
 "I'll do it later" = "I'll do it later";
@@ -135,7 +135,6 @@
 "Light & dark switch with your iPhone" = "Light & dark switch with your iPhone";
 "Longest session" = "Longest session";
 "Make it yours" = "Make it yours";
-"Master receipt" = "Master receipt";
 "Milestones" = "Milestones";
 "Minutes" = "Minutes";
 "Morning" = "Morning";
@@ -274,6 +273,7 @@
 "Yest." = "Yest.";
 "Yesterday" = "Yesterday";
 "You log most of your time in the %@." = "You log most of your time in the %@.";
+"Your full record" = "Your full record";
 "Your why — shown on Home" = "Your why — shown on Home";
 "Your why — shown under the title on Home" = "Your why — shown under the title on Home";
 "Your year in focus" = "Your year in focus";

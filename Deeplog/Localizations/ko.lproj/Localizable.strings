@@ -93,6 +93,7 @@
 "Ends" = "종료";
 "Enter a positive number of hours." = "0보다 큰 시간을 입력하세요.";
 "Evening" = "저녁";
+"Every session on one card" = "모든 세션을 한 장에";
 "Export CSV" = "CSV 내보내기";
 "Export backup (JSON)" = "백업 내보내기 (JSON)";
 "Export failed: %@" = "내보내기 실패: %@";
@@ -115,7 +116,6 @@
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "안내 모드와 딥 모드를 함께 쓰면 iPhone이 한 가지 일만 하는 연습 기기가 돼요.";
 "HEATMAP" = "히트맵";
 "Home" = "홈";
-"Honest evidence card" = "정직한 증거 카드";
 "How much practice you have logged today." = "오늘 기록한 연습 시간.";
 "I want to play Chopin's Nocturnes" = "쇼팽의 녹턴을 치고 싶어요";
 "I'll do it later" = "나중에 할게요";
@@ -135,7 +135,6 @@
 "Light & dark switch with your iPhone" = "밝게/어둡게는 iPhone을 따라 전환돼요";
 "Longest session" = "가장 긴 세션";
 "Make it yours" = "내 것으로 만들기";
-"Master receipt" = "마스터 영수증";
 "Milestones" = "마일스톤";
 "Minutes" = "분";
 "Morning" = "아침";
@@ -274,6 +273,7 @@
 "Yest." = "어제";
 "Yesterday" = "어제";
 "You log most of your time in the %@." = "대부분의 시간을 %@에 기록하고 있어요.";
+"Your full record" = "전체 기록";
 "Your why — shown on Home" = "나의 이유 — 홈에 표시";
 "Your why — shown under the title on Home" = "나의 이유 — 홈 제목 아래에 표시";
 "Your year in focus" = "집중으로 채운 한 해";

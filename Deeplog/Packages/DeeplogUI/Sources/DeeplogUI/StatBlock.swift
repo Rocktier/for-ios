@@ -15,6 +15,10 @@ public struct StatBlock: View {
             Text(value)
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
+                // 时长统一成 "1 h 35 min" 后变长，三栏行里必须缩而不是折。
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -14,14 +14,17 @@ public enum Aggregation {
     }
 
     /// 区间小时数（按会话结束时刻落入 [start, end) 判定）。
+    /// `projectId` 为 nil 时统计全部项目；项目页必须传，否则「本月」会大于「累计」。
     public static func hours(
         from start: Date,
         to end: Date,
+        of projectId: UUID? = nil,
         in sessions: [PracticeSession],
         at now: Date
     ) -> Double {
         sessions.filter { s in
             guard let e = s.endedAt else { return false }
+            if let projectId, s.projectId != projectId { return false }
             return e >= start && e < end
         }
         .reduce(0) { $0 + TimerEngine.totalSeconds(of: $1, at: now) } / 3600

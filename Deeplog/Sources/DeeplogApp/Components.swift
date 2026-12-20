@@ -316,6 +316,30 @@ struct PressableBorderedStyle: ButtonStyle {
     }
 }
 
+/// 段落标题右侧的文本动作：胶囊底色 + 命中区补到 44pt。
+///
+/// 之前这些是裸 caption 文字，跟旁边同样 caption 的静态标题长一个样：既看不出能点，
+/// 可点高度也只有 12pt 行高（HIG 要 44）。底色给出「这是个控件」，
+/// frame 把空白也算进命中区，视觉行高不变。
+struct HeaderActionStyle: ButtonStyle {
+    let tint: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.caption.weight(.medium))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(tint.opacity(configuration.isPressed ? 0.20 : 0.11))
+            )
+            .frame(height: 44)
+            .contentShape(Rectangle())
+            .modifier(PressEffect(isPressed: configuration.isPressed))
+    }
+}
+
 /// `matchedGeometryEffect` 的可选版本。
 ///
 /// 调用方在 ReduceMotion 开启时传 `nil`：这里原样返回内容，转场降级成纯淡入淡出，
@@ -554,21 +578,31 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            ZStack {
-                if let art = DeeplogArt.image("dl-scene-empty") {
-                    art
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 120, height: 120)
-                        .clipShape(Circle())
+            // 空态的主角换成「天没亮的书桌」整张场景：9:16 原图裁进 120pt 圆里
+            // 只剩一团黑，主体（桌沿、冷掉的杯子）全丢。缺素材时回落到原来的环。
+            if let art = DeeplogArt.image("dl-scene-empty") {
+                art
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 180)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .saturation(0.78)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .stroke(theme.accent.opacity(0.22), lineWidth: 1)
+                    )
+                    .accessibilityHidden(true)
+            } else {
+                ZStack {
+                    Circle().stroke(Color.accentColor.opacity(0.25), lineWidth: 10)
+                    Circle()
+                        .trim(from: 0, to: 0.2)
+                        .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
                 }
-                Circle().stroke(Color.accentColor.opacity(0.25), lineWidth: 10)
-                Circle()
-                    .trim(from: 0, to: 0.2)
-                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                .frame(width: 120, height: 120)
             }
-            .frame(width: 120, height: 120)
             Text("See your practice compound.")
                 .font(.title3.weight(.semibold))
             Text("Create a project and start tracking\nthe hours behind what you're becoming.")

@@ -142,6 +142,16 @@ do {
         "区间小时数包含当天结束的全部会话"
     )
 
+    // 同一区间必须能收到项目级：项目详情页此前拿全局合计当「本月」，
+    // 于是出现「本月 20h > 累计 19h」这种不可能的数。
+    TestRunner.check(
+        TestRunner.almostEqual(
+            Aggregation.hours(from: dayStart, to: dayStart.addingTimeInterval(86400), of: pid, in: sessions, at: t0),
+            1.5
+        ),
+        "区间小时数按项目过滤 = 1.5 小时"
+    )
+
     // heatmap：按天分组，天数窗口固定
     let d1 = cal.date(byAdding: .day, value: -1, to: t0)!
     let heatSessions = [

@@ -240,6 +240,9 @@ struct DeepModeCompletionView: View {
                         .foregroundStyle(theme.accent.opacity(0.85))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
+                        // 印章压在 12pt 环 stroke 上时同色同区，字读不出来。
+                        // 先用页面底色把环「掏空」，再描边——才像盖在环上面。
+                        .background(theme.background, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 5, style: .continuous)
                                 .stroke(theme.accent.opacity(0.55), lineWidth: 1.2)
@@ -257,32 +260,37 @@ struct DeepModeCompletionView: View {
                 }
             }
 
-            Text("\(minutes) min invested")
-                .font(.title2.weight(.semibold))
-                .monospacedDigit()
-                .padding(.top, 28)
+            // 原来这五行是同权重小灰字竖排，读不出主次。分三层：
+            // 时长（主角）→ 这一场（项目 / focus / 是否中断）→ 累计背景。
+            VStack(spacing: 4) {
+                Text("\(minutes) min invested")
+                    .font(.title2.weight(.semibold))
+                    .monospacedDigit()
 
-            if let project {
-                Text(project.title)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 4)
-            }
+                if let project {
+                    Text(project.title)
+                        .font(.subheadline.weight(.medium))
+                        .padding(.top, 2)
+                }
 
-            if let focus = session.focus {
-                Text("Focus · \(focus)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .padding(.top, 10)
+                Group {
+                    if let focus = session.focus {
+                        Text("Focus · \(focus)")
+                    }
+                    if interrupted {
+                        Text("Interrupted · you left the app")
+                    }
+                    if let project {
+                        Text("Total \(Format.naturalDuration(hours: app.totalHours(of: project))) in this project")
+                            .padding(.top, 8)
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
-
-            if interrupted {
-                Text("Interrupted · you left the app")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 10)
-            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
+            .padding(.top, 28)
 
             if let milestone = app.justReachedMilestone {
                 Text(milestone.line)
@@ -296,12 +304,6 @@ struct DeepModeCompletionView: View {
 
             Spacer()
 
-            if let project {
-                Text("Total \(Format.naturalDuration(hours: app.totalHours(of: project))) in this project")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
             // 练完那一刻分享欲最强：入口放在这里，而不是只留在详情页工具栏。
             // 安静的次要按钮——Done 仍然是唯一的主行动。
             Button {
@@ -309,7 +311,8 @@ struct DeepModeCompletionView: View {
                     projectTitle: project?.title ?? "",
                     hours: Double(minutes) / 60,
                     focusLine: session.focus,
-                    milestoneLine: app.justReachedMilestone?.line
+                    milestoneLine: app.justReachedMilestone?.line,
+                    totalHours: project.map { app.totalHours(of: $0) }
                 )
             } label: {
                 Label("Share this session", systemImage: "square.and.arrow.up")
@@ -366,7 +369,8 @@ struct DeepModeCompletionView: View {
                 targetHours: nil,
                 focusLine: data.focusLine,
                 dateText: Format.posterStamp(Date()),
-                milestoneLine: data.milestoneLine
+                milestoneLine: data.milestoneLine,
+                totalHours: data.totalHours
             )
             .applyTheme(theme)
         }

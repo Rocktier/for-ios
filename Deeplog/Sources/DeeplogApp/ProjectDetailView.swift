@@ -236,7 +236,7 @@ struct ProjectDetailView: View {
         let cal = Calendar.current
         let start = cal.dateInterval(of: .month, for: app.now)?.start ?? cal.startOfDay(for: app.now)
         let end = cal.date(byAdding: .month, value: 1, to: start)!
-        return Aggregation.hours(from: start, to: end, in: app.sessions, at: app.now)
+        return Aggregation.hours(from: start, to: end, of: project.id, in: app.sessions, at: app.now)
     }
 
     private struct DayGroup {
