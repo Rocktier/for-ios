@@ -21,6 +21,9 @@ public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
 
+    /// 活体日均的持有天数，默认停在一年里最不起眼的那一档。
+    @State private var amortDays = 100.0
+
     private let product: Product?
     private let isUnlocked: Bool
     private let preview: PaywallPreview?
@@ -73,6 +76,8 @@ public struct PaywallView: View {
             Text(String(localized: "Keep the things you love. Watch them cost less every day."))
                 .font(.title2.weight(.semibold))
 
+            amortizationCard
+
             if !isUnlocked, let preview {
                 limitPreviewCard(preview)
             }
@@ -86,6 +91,42 @@ public struct PaywallView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+    }
+
+    /// 活体日均：把一次性买断按「你打算用它多少天」摊开，拖滑块看数字自己往下掉。
+    ///
+    /// 数字只用商品价做除法，不掺任何行情假设；格式化走 StoreKit 自带的
+    /// `priceFormatStyle`，这样日元/KRW 天然是 0 位小数，也不会把 App Store 的
+    /// 结算币种和用户自选的展示币种混进同一句话。
+    @ViewBuilder
+    private var amortizationCard: some View {
+        if !isUnlocked, let product {
+            let daily = product.price / Decimal(amortDays)
+            CardSurface {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionTitle(String(localized: "Estimated Cost Per Day"))
+                    Text(product.priceFormatStyle.format(daily))
+                        .font(.system(size: 30, weight: .bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: daily)
+                    Slider(value: $amortDays, in: 30...365, step: 5) {
+                        Text(String(localized: "Days held"))
+                    } minimumValueLabel: {
+                        Text("30")
+                    } maximumValueLabel: {
+                        Text("365")
+                    }
+                    .tint(theme.accent)
+                    .accessibilityIdentifier("paywall.amortDays")
+                    Text(String(format: String(localized: "%lld days of ownership"), Int(amortDays)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityIdentifier("paywall.amortization")
+        }
     }
 
     /// Entered item name + blurred Cost/day estimate; never saves the item.
