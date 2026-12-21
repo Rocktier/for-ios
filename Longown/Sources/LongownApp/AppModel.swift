@@ -34,7 +34,10 @@ final class AppModel {
     var photos: [UUID: Data] = [:]
     var filter: ItemsView.Filter = .active
     var currencyCode: String {
-        didSet { UserDefaults.standard.set(currencyCode, forKey: "longown.currency") }
+        didSet {
+            UserDefaults.standard.set(currencyCode, forKey: "longown.currency")
+            writeSnapshot()
+        }
     }
 
     var showingAdd = false
@@ -42,6 +45,7 @@ final class AppModel {
     var editingItem: OwnedItem?
     var selectedItem: OwnedItem?
     var shareTemplate: ShareTemplate?
+    var rootShareTemplate: ShareTemplate?
     var shareItemId: UUID?
     var shareResaleEstimate: Double?
     var limitPreview: LimitPreview?
@@ -55,8 +59,21 @@ final class AppModel {
         self.currencyCode = UserDefaults.standard.string(forKey: "longown.currency") ?? "USD"
     }
 
-    var summary: OwnershipSummary { OwnershipEngine.summary(of: items) }
+    /// Money totals stay inside the display currency; counts still cover every item.
+    var summary: OwnershipSummary {
+        let all = OwnershipEngine.summary(of: items)
+        let money = OwnershipEngine.summary(of: items.filter { $0.currencyCode == currencyCode })
+        return OwnershipSummary(
+            activeCount: all.activeCount,
+            totalHeld: money.totalHeld,
+            dailyBurn: money.dailyBurn,
+            avgDaysHeld: all.avgDaysHeld
+        )
+    }
     var activeCount: Int { items.filter { $0.status == .active }.count }
+    var otherCurrencyActiveCount: Int {
+        items.filter { $0.status == .active && $0.currencyCode != currencyCode }.count
+    }
 
     /// 额度判定专用：`Longown Pro` 是示例里的元商品，不该吃掉用户自己的 3 件名额。
     /// 可见计数仍走 `activeCount`，否则列表数量和卡片会对不上。
@@ -247,7 +264,8 @@ final class AppModel {
                 id: $0.id,
                 name: $0.name,
                 dailyCost: OwnershipEngine.effectiveCost(of: $0),
-                daysHeld: OwnershipEngine.daysHeld(of: $0)
+                daysHeld: OwnershipEngine.daysHeld(of: $0),
+                currencyCode: $0.currencyCode
             )
         }
         let snapshot = WidgetSnapshot(

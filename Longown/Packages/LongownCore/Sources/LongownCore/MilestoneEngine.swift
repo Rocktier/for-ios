@@ -21,8 +21,21 @@ public struct MilestoneProgress: Sendable, Equatable {
 }
 
 public enum MilestoneEngine {
-    /// Positive reinforcement ladder in the active currency unit.
+    /// Positive reinforcement ladder in the active currency unit (default USD scale).
     public static let thresholds: [Double] = [100, 50, 25, 10, 5, 2, 1, 0.5, 0.25, 0.1]
+    public static let ladderStages: [Double] = [100, 50, 25, 10, 5, 1]
+
+    public static func thresholds(for currencyCode: String) -> [Double] {
+        let scale = CurrencyFormat.milestoneScale(currencyCode)
+        let scaled = thresholds.prefix(7).map { $0 * scale }
+        let fractionals = scale == 1 ? Array(thresholds.dropFirst(7)) : []
+        return scaled + fractionals
+    }
+
+    public static func ladderStages(for currencyCode: String) -> [Double] {
+        let scale = CurrencyFormat.milestoneScale(currencyCode)
+        return ladderStages.map { $0 * scale }
+    }
 
     public static func progress(
         for item: OwnedItem,
@@ -30,6 +43,7 @@ public enum MilestoneEngine {
         calendar: Calendar = .current
     ) -> MilestoneProgress {
         let rate = OwnershipEngine.effectiveCost(of: item, at: now, calendar: calendar)
+        let thresholds = thresholds(for: item.currencyCode)
         let reached = thresholds.filter { rate <= $0 }
         // Thresholds descend: first element below current rate is the next goal.
         let next = thresholds.first { $0 < rate }

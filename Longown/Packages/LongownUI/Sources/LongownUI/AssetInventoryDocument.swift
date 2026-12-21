@@ -30,7 +30,7 @@ public struct AssetInventoryDocument: View {
                         .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.headline)
-                        Text("\(String(localized: "Days held")): \(OwnershipEngine.daysHeld(of: item)) · \(CurrencyFormat.string(item.price, code: currencyCode))")
+                        Text("\(String(localized: "Days held")): \(OwnershipEngine.daysHeld(of: item)) · \(CurrencyFormat.string(item.price, code: item.currencyCode))")
                             .font(.caption)
                         if let serial = item.serialNumber {
                             Text("\(String(localized: "Serial")): \(serial)").font(.caption2)

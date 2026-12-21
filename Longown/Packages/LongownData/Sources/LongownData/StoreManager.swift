@@ -122,19 +122,17 @@ public final class StoreManager {
         }
         if loadProduct {
             product = await fetchProduct()
-            productCurrencyCode = await Self.resolveCurrencyCode()
+            productCurrencyCode = Self.resolveCurrencyCode(product: product)
         }
     }
 
-    /// 扣款币种跟的是 App Store storefront，而不是设备区域设置——出国或改过区就会分叉，
-    /// 所以先问 `Storefront`，取不到才退回设备币种。
-    private static func resolveCurrencyCode() async -> String? {
-        let region = await Storefront.current?.countryCode
-        if let region,
-           let code = NSLocale(localeIdentifier: "en_\(region)").object(forKey: .currencyCode) as? String {
+    /// StoreKit 的 `priceFormatStyle` 已按 storefront 解析好币种，直接取它；
+    /// 商品加载失败才退回设备币种。
+    private static func resolveCurrencyCode(product: Product?) -> String? {
+        if let code = product?.priceFormatStyle.currencyCode, !code.isEmpty {
             return code
         }
-        return NSLocale(localeIdentifier: Locale.current.identifier).object(forKey: .currencyCode) as? String
+        return Locale.current.currency?.identifier
     }
 
     private func fetchProduct(timeoutSeconds: UInt64 = 10) async -> Product? {

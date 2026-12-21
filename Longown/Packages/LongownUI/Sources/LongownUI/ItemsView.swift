@@ -50,7 +50,11 @@ public struct ItemsView: View {
     }
 
     private var todayDrop: Double {
-        OwnershipEngine.dailyCostDrop(of: items)
+        OwnershipEngine.dailyCostDrop(of: items.filter { $0.currencyCode == currencyCode })
+    }
+
+    private var otherCurrencyCount: Int {
+        items.filter { $0.status == .active && $0.currencyCode != currencyCode }.count
     }
 
     public var body: some View {
@@ -91,6 +95,15 @@ public struct ItemsView: View {
                                 value: String(format: "%.0f", summary.avgDaysHeld),
                                 label: String(localized: "Avg Days")
                             )
+                        }
+                        if otherCurrencyCount > 0 {
+                            Text(String(
+                                format: String(localized: "Totals in %@ only. Other currencies are listed per item."),
+                                currencyCode
+                            ))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("items.currencyNote")
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,7 +153,6 @@ public struct ItemsView: View {
                             Button { onSelect(item) } label: {
                                 ItemRow(
                                     item: item,
-                                    currencyCode: currencyCode,
                                     photoData: photos[item.id]
                                 )
                             }
@@ -186,7 +198,7 @@ private struct ItemRow: View {
     @Environment(\.theme) private var theme
 
     let item: OwnedItem
-    let currencyCode: String
+    private var currencyCode: String { item.currencyCode }
     let photoData: Data?
 
     private var days: Int {
@@ -226,7 +238,7 @@ private struct ItemRow: View {
                 HStack(spacing: 6) {
                     MilestoneMiniRing(
                         progress: milestoneFraction,
-                        underOneDollar: daily < 1,
+                        underOneDollar: daily < CurrencyFormat.milestoneScale(item.currencyCode),
                         accent: theme.accent
                     )
                     VStack(alignment: .trailing, spacing: 2) {

@@ -54,39 +54,40 @@ public struct AddItemSheet: View {
     @State private var photoData: Data?
     @State private var pickerItem: PhotosPickerItem?
 
-    private static let currencies = [
-        "USD", "EUR", "GBP", "JPY", "KRW", "CNY", "HKD", "TWD", "SGD",
-        "AUD", "CAD", "VND", "THB", "MYR", "IDR", "BRL", "MXN", "AED",
-        "SAR", "CHF", "SEK", "NOK", "DKK", "PLN", "TRY", "ZAR",
-    ]
-
     private let canSave: Bool
     private let onSave: (OwnedItemDraft) -> Void
     private let onLimitReached: () -> Void
-    /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 可能不生效，由宿主清绑定。
+    /// 显式关闭回调。sheet / push 都由宿主清绑定。
     private let onClose: (() -> Void)?
+    private let isEditing: Bool
+    private let embedded: Bool
 
     public init(
         defaultCurrency: String = "USD",
         canSave: Bool,
         onSave: @escaping (OwnedItemDraft) -> Void,
         onLimitReached: @escaping () -> Void,
-        onClose: (() -> Void)? = nil
+        onClose: (() -> Void)? = nil,
+        embedded: Bool = false
     ) {
         _currencyCode = State(initialValue: defaultCurrency)
         self.canSave = canSave
         self.onSave = onSave
         self.onLimitReached = onLimitReached
         self.onClose = onClose
+        self.isEditing = false
+        self.embedded = embedded
     }
 
     /// Prefills every field from an existing item for the edit path.
     public init(
         editing item: OwnedItem,
+        initialPhotoData: Data? = nil,
         canSave: Bool,
         onSave: @escaping (OwnedItemDraft) -> Void,
         onLimitReached: @escaping () -> Void,
-        onClose: (() -> Void)? = nil
+        onClose: (() -> Void)? = nil,
+        embedded: Bool = false
     ) {
         _name = State(initialValue: item.name)
         _priceText = State(initialValue: String(item.price))
@@ -96,10 +97,13 @@ public struct AddItemSheet: View {
         _hasWarranty = State(initialValue: item.warrantyExpiresAt != nil)
         _warrantyDate = State(initialValue: item.warrantyExpiresAt ?? Date())
         _note = State(initialValue: item.note ?? "")
+        _photoData = State(initialValue: initialPhotoData)
         self.canSave = canSave
         self.onSave = onSave
         self.onLimitReached = onLimitReached
         self.onClose = onClose
+        self.isEditing = true
+        self.embedded = embedded
     }
 
     private var price: Double {
@@ -111,51 +115,60 @@ public struct AddItemSheet: View {
     }
 
     public var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    photoSection
-                    basicsSection
-                    categorySection
-                    warrantySection
-                    noteSection
-                    previewSection
-                }
-                .padding()
-            }
-            .background(theme.background.ignoresSafeArea())
-            #if os(iOS)
-            .scrollDismissesKeyboard(.interactively)
-            #endif
-            .navigationTitle(String(localized: "New Item"))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel")) {
-                        if let onClose { onClose() } else { dismiss() }
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save")) { save() }
-                        .disabled(!canSubmit)
-                        .accessibilityIdentifier("add.save")
-                }
-                #if os(iOS)
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button(String(localized: "Done")) {
-                        UIApplication.shared.sendAction(
-                            #selector(UIResponder.resignFirstResponder),
-                            to: nil, from: nil, for: nil
-                        )
-                    }
-                }
-                #endif
+        Group {
+            if embedded {
+                formBody
+            } else {
+                NavigationStack { formBody }
             }
         }
         .accessibilityIdentifier("add.item.sheet")
+    }
+
+    private var formBody: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                photoSection
+                basicsSection
+                categorySection
+                warrantySection
+                noteSection
+                previewSection
+            }
+            .padding()
+        }
+        .background(theme.background.ignoresSafeArea())
+        #if os(iOS)
+        .scrollDismissesKeyboard(.interactively)
+        #endif
+        .navigationTitle(String(localized: isEditing ? "Edit Item" : "New Item"))
+        .navigationBarBackButtonHidden(embedded)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(String(localized: "Cancel")) {
+                    if let onClose { onClose() } else { dismiss() }
+                }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(String(localized: "Save")) { save() }
+                    .disabled(!canSubmit)
+                    .accessibilityIdentifier("add.save")
+            }
+            #if os(iOS)
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(String(localized: "Done")) {
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.resignFirstResponder),
+                        to: nil, from: nil, for: nil
+                    )
+                }
+            }
+            #endif
+        }
     }
 
     private var photoSection: some View {
@@ -243,7 +256,7 @@ public struct AddItemSheet: View {
                     .textFieldStyle(.roundedBorder)
                     #endif
                 Picker(String(localized: "Currency"), selection: $currencyCode) {
-                    ForEach(Self.currencies, id: \.self) { Text($0).tag($0) }
+                    ForEach(CurrencyFormat.supportedCodes, id: \.self) { Text($0).tag($0) }
                 }
                 DatePicker(
                     String(localized: "Purchase Date"),
@@ -304,7 +317,7 @@ public struct AddItemSheet: View {
                 SectionTitle(String(localized: "Starting Rate"))
                 CostRateText(rate: price, currencyCode: currencyCode)
                 if !canSave {
-                    Text(String(localized: "Free plan holds 10 active items. Archive one to add more."))
+                    Text(String(localized: "Free plan holds 3 active items. Archive one or unlock Pro."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -329,6 +342,6 @@ public struct AddItemSheet: View {
             photoData: photoData,
             note: note.isEmpty ? nil : note
         ))
-        dismiss()
+        // 宿主在异步保存完成（或触发第 4 件付费墙）后再关闭，避免先 dismiss 丢掉弹窗。
     }
 }

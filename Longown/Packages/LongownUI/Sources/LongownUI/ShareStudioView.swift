@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import LongownCore
 import LongownData
 
-public enum ShareTemplate: String, CaseIterable, Sendable, Identifiable {
+public enum ShareTemplate: String, CaseIterable, Sendable, Hashable, Identifiable {
     case singleItem
     case milestoneJourney
     case collectionSnapshot
@@ -52,7 +52,7 @@ public struct ShareStudioView: View {
     private let onProTemplateLocked: (() -> Void)?
 
     public init(
-        isPro: Bool = true,
+        isPro: Bool,
         onProTemplateLocked: (() -> Void)? = nil,
         items: [OwnedItem],
         summary: OwnershipSummary,
@@ -91,9 +91,16 @@ public struct ShareStudioView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     Picker(String(localized: "Template"), selection: $template) {
-                        ForEach(ShareTemplate.allCases) { Text($0.title).tag($0) }
+                        ForEach(ShareTemplate.allCases) { item in
+                            if !isPro && item != .singleItem {
+                                Label(item.title, systemImage: "lock.fill").tag(item)
+                            } else {
+                                Text(item.title).tag(item)
+                            }
+                        }
                     }
                     .pickerStyle(.menu)
+                    .accessibilityIdentifier("share.template")
 
                     // 隐私开关与画幅放在预览之前：4.7" 屏幕上无需滚动就能看到。
                     Toggle(String(localized: "Hide purchase price"), isOn: $hidePrice)
@@ -178,10 +185,12 @@ public struct ShareStudioView: View {
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(String(localized: "Share Card"))
         .toolbar {
-            Button(String(localized: "Close")) {
-                if let onClose { onClose() } else { dismiss() }
+            ToolbarItem(placement: .primaryAction) {
+                Button(String(localized: "Close")) {
+                    if let onClose { onClose() } else { dismiss() }
+                }
+                .accessibilityIdentifier("share.close")
             }
-            .accessibilityIdentifier("share.close")
         }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -311,7 +320,7 @@ public struct ShareStudioView: View {
                 Text(item.name).font(.title3.weight(.semibold))
                 CostRateText(
                     rate: OwnershipEngine.effectiveCost(of: item),
-                    currencyCode: currencyCode,
+                    currencyCode: item.currencyCode,
                     style: .system(size: 38, weight: .bold)
                 )
                 Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
@@ -322,7 +331,7 @@ public struct ShareStudioView: View {
                     .foregroundStyle(.secondary)
             }
             if !hidePrice, let item = featured {
-                Text(CurrencyFormat.string(item.price, code: currencyCode))
+                Text(CurrencyFormat.string(item.price, code: item.currencyCode))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
@@ -344,8 +353,9 @@ public struct ShareStudioView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if let item = featured {
-                let first = CurrencyFormat.string(item.price, code: currencyCode)
-                let now = CurrencyFormat.string(OwnershipEngine.effectiveCost(of: item), code: currencyCode)
+                let unit = CurrencyFormat.milestoneScale(item.currencyCode)
+                let first = CurrencyFormat.string(item.price, code: item.currencyCode)
+                let now = CurrencyFormat.string(OwnershipEngine.effectiveCost(of: item), code: item.currencyCode)
                 if hidePrice {
                     Text(now).font(.largeTitle.weight(.bold)).monospacedDigit()
                 } else {
@@ -365,10 +375,10 @@ public struct ShareStudioView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.accent)
                 .monospacedDigit()
-                if OwnershipEngine.effectiveCost(of: item) < 1 {
+                if OwnershipEngine.effectiveCost(of: item) < unit {
                     Text(String(
                         format: NSLocalizedString("Under %@ / day", comment: ""),
-                        CurrencyFormat.string(1, code: currencyCode)
+                        CurrencyFormat.string(unit, code: item.currencyCode)
                     ))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -397,20 +407,22 @@ public struct ShareStudioView: View {
     }
 
     private var collectionPoster: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let currencyItems = items.filter { $0.currencyCode == currencyCode }
+        let bucket = OwnershipEngine.summary(of: currencyItems)
+        return VStack(alignment: .leading, spacing: 10) {
             SectionTitle(String(localized: "My Long Owners"))
-            Text(CurrencyFormat.string(summary.dailyBurn, code: currencyCode))
+            Text(CurrencyFormat.string(bucket.dailyBurn, code: currencyCode))
                 .font(.largeTitle.weight(.bold))
                 .monospacedDigit()
-            Text(String(format: NSLocalizedString("per day across %lld items", comment: ""), summary.activeCount))
+            Text(String(format: NSLocalizedString("per day across %lld items", comment: ""), bucket.activeCount))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Divider().opacity(0.3)
-            ForEach(items.filter { $0.status == .active }.prefix(3)) { item in
+            ForEach(currencyItems.filter { $0.status == .active }.prefix(3)) { item in
                 HStack {
                     Text(item.name).lineLimit(1)
                     Spacer()
-                    Text(CurrencyFormat.string(OwnershipEngine.effectiveCost(of: item), code: currencyCode))
+                    Text(CurrencyFormat.string(OwnershipEngine.effectiveCost(of: item), code: item.currencyCode))
                         .monospacedDigit()
                         .foregroundStyle(theme.accent)
                 }
@@ -428,7 +440,7 @@ public struct ShareStudioView: View {
     /// Side-by-side best (lowest effective cost/day) vs. worst (highest) active item.
     private var comparisonPoster: some View {
         let active = items
-            .filter { $0.status == .active }
+            .filter { $0.status == .active && $0.currencyCode == currencyCode }
             .sorted { OwnershipEngine.effectiveCost(of: $0) < OwnershipEngine.effectiveCost(of: $1) }
         return VStack(alignment: .leading, spacing: 10) {
             SectionTitle(String(localized: "Worth It vs. Dust Collector"))
@@ -586,7 +598,15 @@ public struct ShareStudioView: View {
 
     private func render() {
         let size = CGSize(width: 1080, height: tall ? 1920 : 1440)
-        let renderer = ImageRenderer(content: poster.frame(width: size.width, height: size.height))
+        let scheme: ColorScheme = theme.appearance == .dark ? .dark : .light
+        let direction: LayoutDirection = Locale.current.language.languageCode?.identifier == "ar"
+            ? .rightToLeft : .leftToRight
+        let renderer = ImageRenderer(content: poster
+            .frame(width: size.width, height: size.height)
+            .environment(\.colorScheme, scheme)
+            .environment(\.layoutDirection, direction)
+            .environment(\.theme, theme)
+        )
         guard let image = renderer.cgImage else { return }
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(

@@ -174,7 +174,8 @@ public enum CoffeeEquivalent {
         "USD": 4.00, "EUR": 3.20, "GBP": 3.00, "JPY": 420, "KRW": 4_500,
         "CNY": 20, "HKD": 30, "TWD": 60, "SGD": 5.50, "AUD": 5.00,
         "CAD": 4.50, "VND": 40_000, "THB": 70, "MYR": 8, "IDR": 18_000,
-        "BRL": 10, "AED": 15, "SAR": 12, "CHF": 5.00,
+        "BRL": 10, "MXN": 75, "AED": 15, "SAR": 12, "CHF": 5.00,
+        "SEK": 45, "NOK": 50, "DKK": 35, "PLN": 18, "TRY": 120, "ZAR": 70,
     ]
 
     public static func cupPrice(currencyCode: String) -> Double {

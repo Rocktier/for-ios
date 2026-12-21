@@ -1,4 +1,5 @@
 import SwiftUI
+import LongownCore
 
 public struct SettingsView: View {
     @Environment(\.theme) private var theme
@@ -12,13 +13,8 @@ public struct SettingsView: View {
     private let onExportJSON: () -> Void
     private let onExportPDF: () -> Void
     private let onPro: () -> Void
-    private let onProThemeLocked: (() -> Void)?
     @State private var showingThemePicker = false
-
-    private static let currencies = [
-        "USD", "EUR", "GBP", "JPY", "KRW", "CNY", "HKD", "TWD", "SGD",
-        "AUD", "CAD", "VND", "THB", "MYR", "IDR", "BRL", "AED", "SAR", "CHF",
-    ]
+    @State private var pendingProPaywall = false
 
     public init(
         themeID: String,
@@ -29,8 +25,7 @@ public struct SettingsView: View {
         onExportCSV: @escaping () -> Void,
         onExportJSON: @escaping () -> Void,
         onExportPDF: @escaping () -> Void,
-        onPro: @escaping () -> Void,
-        onProThemeLocked: (() -> Void)? = nil
+        onPro: @escaping () -> Void
     ) {
         self.themeID = themeID
         self.currencyCode = currencyCode
@@ -41,7 +36,6 @@ public struct SettingsView: View {
         self.onExportJSON = onExportJSON
         self.onExportPDF = onExportPDF
         self.onPro = onPro
-        self.onProThemeLocked = onProThemeLocked
     }
 
     public var body: some View {
@@ -62,7 +56,7 @@ public struct SettingsView: View {
                         get: { currencyCode },
                         set: { onCurrency($0) }
                     )) {
-                        ForEach(Self.currencies, id: \.self) { Text($0).tag($0) }
+                        ForEach(CurrencyFormat.supportedCodes, id: \.self) { Text($0).tag($0) }
                     }
                     #if os(iOS)
                     Button {
@@ -86,8 +80,15 @@ public struct SettingsView: View {
                 } header: {
                     SectionTitle(String(localized: "Appearance"))
                 }
-                .sheet(isPresented: $showingThemePicker) {
-                    ThemePickerSheet(selectedID: themeID, isPro: isPro, onLocked: onProThemeLocked) { id in
+                .sheet(isPresented: $showingThemePicker, onDismiss: {
+                    if pendingProPaywall {
+                        pendingProPaywall = false
+                        onPro()
+                    }
+                }) {
+                    ThemePickerSheet(selectedID: themeID, isPro: isPro, onLocked: {
+                        pendingProPaywall = true
+                    }) { id in
                         onTheme(id)
                     }
                     .applyTheme(theme)
@@ -161,10 +162,9 @@ private struct ThemePickerSheet: View {
             List(Theme.all) { item in
                 Button {
                     if item.isPro && !isPro {
-                        // 先收掉这层再报付费墙：付费墙挂在上一层 presenter 上，
-                        // 主题选择器还盖着的时候它是被静默丢弃的那一个。
-                        dismiss()
+                        // 先登记待弹付费墙再收起本页，由宿主的 onDismiss 触发，无硬睡眠竞态。
                         onLocked?()
+                        dismiss()
                         return
                     }
                     onSelect(item.id)

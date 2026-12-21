@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import LongownData
 import LongownUI
 
@@ -28,7 +29,13 @@ final class ThemeController {
     /// 那时降级会把合法 Pro 用户的选择抹掉，而且抹完不会再自动恢复。
     func syncEntitlement(with state: StoreManager.Entitlement) {
         guard state != .unknown else { return }
-        let clamped = Theme.clamp(themeID, pro: state == .purchased)
+        let pro = state == .purchased
+        let group = UserDefaults(suiteName: LongownAppGroup.id)
+        if group?.object(forKey: "longown.pro") as? Bool != pro {
+            group?.set(pro, forKey: "longown.pro")
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        let clamped = Theme.clamp(themeID, pro: pro)
         if clamped != themeID { themeID = clamped }
     }
 }

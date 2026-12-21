@@ -2,12 +2,13 @@ import SwiftUI
 import LongownCore
 import LongownData
 
-/// Widget reads only the theme id from App Group — no CloudKit container.
+/// Widget reads only the theme id + recent entitlement from App Group — no CloudKit container.
 public enum WidgetThemeStore {
     public static func current() -> Theme {
-        let key = UserDefaults(suiteName: LongownAppGroup.id)?
-            .string(forKey: "longown.theme.id") ?? "midnight"
-        return Theme.resolved(key)
+        let defaults = UserDefaults(suiteName: LongownAppGroup.id)
+        let key = defaults?.string(forKey: "longown.theme.id") ?? "midnight"
+        let isPro = defaults?.bool(forKey: "longown.pro") ?? false
+        return Theme.resolved(Theme.clamp(key, pro: isPro))
     }
 }
 
@@ -57,7 +58,7 @@ public struct WidgetMediumView: View {
                 HStack {
                     Text(item.name).lineLimit(1)
                     Spacer()
-                    Text(CurrencyFormat.string(item.dailyCost, code: snapshot.currencyCode))
+                    Text(CurrencyFormat.string(item.dailyCost, code: item.currencyCode ?? snapshot.currencyCode))
                         .monospacedDigit()
                         .foregroundStyle(theme.accent)
                 }
@@ -86,7 +87,7 @@ public struct WidgetLockView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(snapshot.topItems.first?.name ?? "Longown")
                     .font(.caption2)
-                Text(CurrencyFormat.string(snapshot.topItems.first?.dailyCost ?? 0, code: snapshot.currencyCode))
+                Text(CurrencyFormat.string(snapshot.topItems.first?.dailyCost ?? 0, code: snapshot.topItems.first?.currencyCode ?? snapshot.currencyCode))
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
             }

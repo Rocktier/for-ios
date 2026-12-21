@@ -28,7 +28,7 @@ public enum TrackingMode: String, Codable, Sendable, CaseIterable, Identifiable 
 }
 
 /// Raw string fields keep Codable decoding tolerant of future enum cases.
-public struct OwnedItem: Codable, Sendable, Equatable, Identifiable {
+public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var id: UUID
     public var name: String
     public var categoryRaw: String

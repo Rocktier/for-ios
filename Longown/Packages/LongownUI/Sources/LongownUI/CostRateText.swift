@@ -4,11 +4,12 @@ import LongownCore
 /// The one money surface. Always monospaced, zero-decimal aware, never a hand-built "$".
 public struct CostRateText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var scaleBase: CGFloat = 34
 
     let rate: Double
     let currencyCode: String
     let unit: String
-    var style: Font
+    var style: Font?
     /// 传入时启用金融级三级排版：小数位缩至 70% 且 75% 透明度。
     /// nil 保留旧版单行（调用方给的是 Font，取不出 size，比例无从推算）。
     var size: CGFloat?
@@ -17,7 +18,7 @@ public struct CostRateText: View {
         rate: Double,
         currencyCode: String,
         unit: String = String(localized: "day"),
-        style: Font = .system(size: 34, weight: .semibold),
+        style: Font? = nil,
         size: CGFloat? = nil
     ) {
         self.rate = rate
@@ -33,7 +34,7 @@ public struct CostRateText: View {
                 ladder(size)
             } else {
                 Text(CurrencyFormat.string(rate, code: currencyCode))
-                    .font(style)
+                    .font(style ?? .system(size: 34 * scaleBase / 34, weight: .semibold))
                     .monospacedDigit()
                     .contentTransition(.numericText(countsDown: true))
                     .minimumScaleFactor(0.6)
@@ -51,17 +52,18 @@ public struct CostRateText: View {
     /// 币符留在整数段，符号在前在后都读得通，10 种语言都不破版。
     @ViewBuilder
     private func ladder(_ size: CGFloat) -> some View {
+        let resolvedSize = size * scaleBase / 34
         let text = CurrencyFormat.string(rate, code: currencyCode)
         let separator = Locale.current.decimalSeparator ?? "."
         let split = text.range(of: separator, options: .backwards)
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(String(text[..<(split?.lowerBound ?? text.endIndex)]))
-                .font(.system(size: size, weight: .semibold))
+                .font(.system(size: resolvedSize, weight: .semibold))
                 .minimumScaleFactor(0.55)
                 .contentTransition(.numericText(countsDown: true))
             if let split {
                 Text(String(text[split.lowerBound...]))
-                    .font(.system(size: size * 0.7, weight: .semibold))
+                    .font(.system(size: resolvedSize * 0.7, weight: .semibold))
                     .opacity(0.75)
                     .minimumScaleFactor(0.55)
                     .contentTransition(.numericText(countsDown: true))

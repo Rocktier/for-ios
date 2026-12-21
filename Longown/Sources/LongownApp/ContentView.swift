@@ -11,7 +11,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var systemScheme
 
     @State private var sellItem: OwnedItem?
-    
+
     private var theme: Theme { themeController.resolve(for: systemScheme) }
 
     var body: some View {
@@ -19,115 +19,55 @@ struct ContentView: View {
         TabView {
             tabContent(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
         }
+        .applyTheme(theme)
+        // Pro 主题门控的另一半：光在选择器里画锁不够，已选中的状态也要跟着权益收敛。
+        .task { themeController.syncEntitlement(with: store.state) }
+        .onChange(of: store.state) { _, state in
+            themeController.syncEntitlement(with: state)
+        }
+        // 单一付费墙 presenter：普通路径全部走这里；Add sheet 与根部分享 sheet
+        // 被自身盖住时，由各自的内部 presenter 弹出。
+        .sheet(isPresented: $model.showingPaywall) {
+            paywallSheet(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
+                .applyTheme(theme)
+        }
+        .sheet(isPresented: $model.showingAdd) {
+            addSheetContent(
+                showingPaywall: $model.showingPaywall,
+                limitMessage: $model.limitMessage
+            )
             .applyTheme(theme)
-            // Pro 主题门控的另一半：光在选择器里画锁不够，已选中的状态也要跟着权益收敛。
-            .task { themeController.syncEntitlement(with: store.state) }
-            .onChange(of: store.state) { _, state in
-                themeController.syncEntitlement(with: state)
-            }
-            // 每个 sheet 只挂在一个 presenter 上：同一 presenter 同时只能存在一个 sheet，
-            // 叠放会被 iOS 静默丢弃。编辑/分享挂在详情 sheet 内，付费挂在 Settings 与 Add sheet 内。
-            .sheet(isPresented: $model.showingAdd) {
-                addSheetContent(
-                    editing: nil,
-                    showingPaywall: $model.showingPaywall,
-                    limitMessage: $model.limitMessage
+        }
+        .sheet(item: $model.rootShareTemplate) { template in
+            NavigationStack {
+                shareStudioView(
+                    template: template,
+                    initialItemId: model.shareItemId,
+                    onProTemplateLocked: {
+                        model.limitMessage = String(localized: "Pro unlocks every share template.")
+                        model.showingPaywall = true
+                    },
+                    onClose: {
+                        model.rootShareTemplate = nil
+                        model.shareItemId = nil
+                        model.shareResaleEstimate = nil
+                    }
                 )
-                .applyTheme(theme)
             }
-            .sheet(item: $model.selectedItem) { item in
-                NavigationStack { detailSheet(item) }
+            .applyTheme(theme)
+            .sheet(isPresented: $model.showingPaywall) {
+                paywallSheet(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
                     .applyTheme(theme)
-                    .sheet(item: $model.editingItem) { editing in
-                        addSheetContent(
-                            editing: editing,
-                            showingPaywall: $model.showingPaywall,
-                            limitMessage: $model.limitMessage
-                        )
-                        .applyTheme(theme)
-                    }
-                    .sheet(item: $model.shareTemplate) { template in
-                        NavigationStack {
-                            ShareStudioView(
-                                isPro: store.isUnlocked,
-                                onProTemplateLocked: {
-                                    model.limitMessage = String(localized: "Pro unlocks every share template.")
-                                    model.shareTemplate = nil
-                                    model.selectedItem = nil
-                                    Task {
-                                        try? await Task.sleep(nanoseconds: 400_000_000)
-                                        model.showingPaywall = true
-                                    }
-                                },
-                                items: model.items,
-                                summary: model.summary,
-                                currencyCode: model.currencyCode,
-                                photos: model.photos,
-                                initialTemplate: template,
-                                initialItemId: model.shareItemId ?? model.selectedItem?.id,
-                                resaleEstimate: model.shareResaleEstimate,
-                                onExport: { model.saveShareImage($0) },
-                                onClose: {
-                                    model.shareTemplate = nil
-                                    model.shareResaleEstimate = nil
-                                }
-                            )
-                        }
-                        .applyTheme(theme)
-                        .sheet(item: $model.shareFile) { file in
-                            #if os(iOS)
-                            ActivityShareSheet(items: [file.url])
-                                .ignoresSafeArea()
-                                .applyTheme(theme)
-                            #else
-                            NavigationStack {
-                                ShareLink(item: file.url)
-                                    .toolbar {
-                                        ToolbarItem(placement: .confirmationAction) {
-                                            Button(String(localized: "Close")) { model.shareFile = nil }
-                                        }
-                                    }
-                            }
-                            .applyTheme(theme)
-                            #endif
-                        }
-                    }
-                    .alert(String(localized: "Sold Price"), isPresented: Binding(
-                        get: { sellItem != nil },
-                        set: { if !$0 { sellItem = nil } }
-                    )) {
-                        TextField("0.00", text: $model.soldPriceInput)
-                            #if os(iOS)
-                            .keyboardType(.decimalPad)
-                            #endif
-                        Button(String(localized: "Confirm")) {
-                            if let item = sellItem { Task { await model.markSold(item) } }
-                            sellItem = nil
-                        }
-                        Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
-                    }
             }
-            .sheet(item: $model.exportFile) { file in
-                #if os(iOS)
-                ActivityShareSheet(items: [file.url])
-                    .ignoresSafeArea()
-                    .applyTheme(theme)
-                #else
-                NavigationStack {
-                    ShareLink(item: file.url)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button(String(localized: "Close")) { model.exportFile = nil }
-                            }
-                        }
-                }
-                .applyTheme(theme)
-                #endif
-            }
+        }
+        .sheet(item: $model.exportFile) { file in
+            exportSheet(file)
+        }
     }
 
     @ViewBuilder
     private func tabContent(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
+        @Bindable var model = model
         NavigationStack {
             ItemsView(
                 items: model.items,
@@ -140,14 +80,64 @@ struct ContentView: View {
                 onAdd: {
                     model.showingAdd = true
                 },
-                onSelect: { model.selectedItem = $0 },
+                onSelect: { item in
+                    if item.id == AppModel.proItemID {
+                        showingPaywall.wrappedValue = true
+                    } else {
+                        model.selectedItem = item
+                    }
+                },
                 onShare: { item in
                     model.shareItemId = item.id
                     model.shareResaleEstimate = nil
-                    model.shareTemplate = .singleItem
+                    model.rootShareTemplate = .singleItem
                 },
                 onLoadSamples: { Task { await model.loadSampleItems() } }
             )
+            .navigationDestination(item: $model.selectedItem) { item in
+                detailView(item)
+                    .navigationBarBackButtonHidden(true)
+                    .navigationDestination(item: $model.editingItem) { editing in
+                        AddItemSheet(
+                            editing: editing,
+                            initialPhotoData: model.photos[editing.id],
+                            canSave: true,
+                            onSave: { saveDraft($0, editing: editing) },
+                            onLimitReached: reachedLimit,
+                            onClose: { model.editingItem = nil },
+                            embedded: true
+                        )
+                    }
+                    .navigationDestination(item: $model.shareTemplate) { template in
+                        shareStudioView(
+                            template: template,
+                            initialItemId: model.shareItemId ?? model.selectedItem?.id,
+                            onProTemplateLocked: {
+                                model.limitMessage = String(localized: "Pro unlocks every share template.")
+                                model.showingPaywall = true
+                            },
+                            onClose: {
+                                model.shareTemplate = nil
+                                model.shareResaleEstimate = nil
+                            }
+                        )
+                        .navigationBarBackButtonHidden(true)
+                    }
+            }
+            .alert(String(localized: "Sold Price"), isPresented: Binding(
+                get: { sellItem != nil },
+                set: { if !$0 { sellItem = nil } }
+            )) {
+                TextField("0.00", text: $model.soldPriceInput)
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    #endif
+                Button(String(localized: "Confirm")) {
+                    if let item = sellItem { Task { await model.markSold(item) } }
+                    sellItem = nil
+                }
+                Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
+            }
         }
         .tabItem {
             Label(String(localized: "Items"), systemImage: "square.stack")
@@ -161,7 +151,7 @@ struct ContentView: View {
                 currencyCode: model.currencyCode,
                 onShare: {
                     model.shareResaleEstimate = nil
-                    model.shareTemplate = .collectionSnapshot
+                    model.rootShareTemplate = .collectionSnapshot
                 }
             )
         }
@@ -180,18 +170,8 @@ struct ContentView: View {
                 onExportCSV: { if store.isUnlocked { model.exportCSV() } else { showingPaywall.wrappedValue = true } },
                 onExportJSON: { if store.isUnlocked { model.exportJSON() } else { showingPaywall.wrappedValue = true } },
                 onExportPDF: { if store.isUnlocked { model.exportPDF() } else { showingPaywall.wrappedValue = true } },
-                onPro: { showingPaywall.wrappedValue = true },
-                onProThemeLocked: {
-                    Task {
-                        try? await Task.sleep(nanoseconds: 400_000_000)
-                        showingPaywall.wrappedValue = true
-                    }
-                }
+                onPro: { showingPaywall.wrappedValue = true }
             )
-        }
-        .sheet(isPresented: showingPaywall) {
-            paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
-                .applyTheme(theme)
         }
         .tabItem {
             Label(String(localized: "Settings"), systemImage: "gearshape")
@@ -201,29 +181,16 @@ struct ContentView: View {
 
     @ViewBuilder
     private func addSheetContent(
-        editing: OwnedItem?,
         showingPaywall: Binding<Bool>,
         limitMessage: Binding<String?>
     ) -> some View {
-        Group {
-            if let editing {
-                AddItemSheet(
-                    editing: editing,
-                    canSave: true,
-                    onSave: { saveDraft($0, editing: editing) },
-                    onLimitReached: reachedLimit,
-                    onClose: { model.editingItem = nil }
-                )
-            } else {
-                AddItemSheet(
-                    defaultCurrency: model.currencyCode,
-                    canSave: true,
-                    onSave: { saveDraft($0, editing: nil) },
-                    onLimitReached: reachedLimit,
-                    onClose: { model.showingAdd = false }
-                )
-            }
-        }
+        AddItemSheet(
+            defaultCurrency: model.currencyCode,
+            canSave: true,
+            onSave: { saveDraft($0, editing: nil) },
+            onLimitReached: reachedLimit,
+            onClose: { model.showingAdd = false }
+        )
         .sheet(isPresented: showingPaywall) {
             paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
                 .applyTheme(theme)
@@ -245,28 +212,28 @@ struct ContentView: View {
                 if let data = draft.photoData {
                     try? await model.setPhoto(data, for: updated.id)
                 }
-            } else {
-                if !store.isUnlocked && model.quotaCount >= 3 {
-                    // Fourth-item preview: don't save; show the entered item + blurred
-                    // Cost/day estimate above the paywall, then let the user decide.
-                    let draftItem = OwnedItem(
-                        name: draft.name,
-                        category: draft.category,
-                        price: draft.price,
-                        currencyCode: draft.currencyCode,
-                        purchasedAt: draft.purchasedAt
-                    )
-                    model.limitPreview = LimitPreview(
-                        name: draft.name,
-                        estimatedDailyCost: OwnershipEngine.dailyCost(of: draftItem),
-                        currencyCode: draft.currencyCode
-                    )
-                    model.showingPaywall = true
-                    return
-                }
-                await model.add(draft: draft)
+                model.editingItem = nil
+                return
             }
-            model.editingItem = nil
+            if !store.isUnlocked && model.quotaCount >= 3 {
+                // Fourth-item preview: don't save; show the entered item + blurred
+                // Cost/day estimate above the paywall, then let the user decide.
+                let draftItem = OwnedItem(
+                    name: draft.name,
+                    category: draft.category,
+                    price: draft.price,
+                    currencyCode: draft.currencyCode,
+                    purchasedAt: draft.purchasedAt
+                )
+                model.limitPreview = LimitPreview(
+                    name: draft.name,
+                    estimatedDailyCost: OwnershipEngine.dailyCost(of: draftItem),
+                    currencyCode: draft.currencyCode
+                )
+                model.showingPaywall = true
+                return
+            }
+            await model.add(draft: draft)
             model.showingAdd = false
         }
     }
@@ -286,10 +253,9 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func detailSheet(_ item: OwnedItem) -> some View {
+    private func detailView(_ item: OwnedItem) -> some View {
         ItemDetailView(
             item: item,
-            currencyCode: model.currencyCode,
             photoData: model.photos[item.id],
             onRetire: { Task { await model.markRetired(item) } },
             onSold: { sellItem = item },
@@ -309,6 +275,67 @@ struct ContentView: View {
             }
         )
     }
+
+    private func shareStudioView(
+        template: ShareTemplate,
+        initialItemId: UUID?,
+        onProTemplateLocked: @escaping () -> Void,
+        onClose: @escaping () -> Void
+    ) -> some View {
+        @Bindable var model = model
+        return ShareStudioView(
+            isPro: store.isUnlocked,
+            onProTemplateLocked: onProTemplateLocked,
+            items: model.items,
+            summary: model.summary,
+            currencyCode: model.currencyCode,
+            photos: model.photos,
+            initialTemplate: template,
+            initialItemId: initialItemId,
+            resaleEstimate: model.shareResaleEstimate,
+            onExport: { model.saveShareImage($0) },
+            onClose: onClose
+        )
+        .sheet(item: $model.shareFile) { file in
+            #if os(iOS)
+            ActivityShareSheet(items: [file.url])
+                .ignoresSafeArea()
+                .applyTheme(theme)
+            #else
+            NavigationStack {
+                ShareLink(item: file.url)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(String(localized: "Close")) { model.shareFile = nil }
+                        }
+                    }
+            }
+            .applyTheme(theme)
+            #endif
+        }
+    }
+
+    #if os(iOS)
+    @ViewBuilder
+    private func exportSheet(_ file: ShareFile) -> some View {
+        ActivityShareSheet(items: [file.url])
+            .ignoresSafeArea()
+            .applyTheme(theme)
+    }
+    #else
+    @ViewBuilder
+    private func exportSheet(_ file: ShareFile) -> some View {
+        NavigationStack {
+            ShareLink(item: file.url)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(String(localized: "Close")) { model.exportFile = nil }
+                    }
+                }
+        }
+        .applyTheme(theme)
+    }
+    #endif
 
     private func paywall(onClose: @escaping () -> Void) -> some View {
         PaywallView(

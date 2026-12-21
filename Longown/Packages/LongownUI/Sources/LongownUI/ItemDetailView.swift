@@ -6,9 +6,10 @@ public struct ItemDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 54
 
     private let item: OwnedItem
-    private let currencyCode: String
+    private var currencyCode: String { item.currencyCode }
     private let photoData: Data?
     private let onRetire: () -> Void
     private let onSold: () -> Void
@@ -27,7 +28,6 @@ public struct ItemDetailView: View {
 
     public init(
         item: OwnedItem,
-        currencyCode: String,
         photoData: Data? = nil,
         onRetire: @escaping () -> Void,
         onSold: @escaping () -> Void,
@@ -39,7 +39,6 @@ public struct ItemDetailView: View {
         onShareResale: ((Double) -> Void)? = nil
     ) {
         self.item = item
-        self.currencyCode = currencyCode
         self.photoData = photoData
         self.onRetire = onRetire
         self.onSold = onSold
@@ -267,7 +266,7 @@ public struct ItemDetailView: View {
                     endPoint: .bottomTrailing
                 )
                 Image(systemName: "shippingbox")
-                    .font(.system(size: 54, weight: .light))
+                    .font(.system(size: heroIconSize, weight: .light))
                     .foregroundStyle(theme.accent.opacity(0.5))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -378,22 +377,30 @@ public struct ItemDetailView: View {
         .accessibilityIdentifier("detail.coffeeEquivalent")
     }
 
-    /// Days until net cost ÷ days held falls to 1.00 / day (inclusive natural days).
+    /// Currency-scaled "one unit per day" target (scaled for JPY/KRW/VND).
+    private var perDayUnit: Double {
+        CurrencyFormat.milestoneScale(item.currencyCode)
+    }
+
+    /// Days until net cost ÷ days held falls to one unit / day (inclusive natural days).
     private var daysUntilOnePerDay: Int {
         let net = OwnershipEngine.netCost(of: item)
-        guard net > 1 else { return 0 }
-        let targetDays = Int(ceil(net))
+        let unit = perDayUnit
+        guard net > unit else { return 0 }
+        let targetDays = Int(ceil(net / unit))
         return max(0, targetDays - days)
     }
 
     private var isUnderOnePerDay: Bool {
-        rate <= 1 || OwnershipEngine.netCost(of: item) <= 1
+        let unit = perDayUnit
+        return rate <= unit || OwnershipEngine.netCost(of: item) <= unit
     }
 
     private var returnCountdownCard: some View {
-        let one = CurrencyFormat.string(1, code: item.currencyCode)
+        let unit = perDayUnit
+        let one = CurrencyFormat.string(unit, code: item.currencyCode)
         let net = OwnershipEngine.netCost(of: item)
-        let targetDays = max(1, Int(ceil(net)))
+        let targetDays = max(1, Int(ceil(net / unit)))
         let reached = isUnderOnePerDay
         let remaining = daysUntilOnePerDay
         let fraction = reached ? 1 : min(1, max(0, Double(days) / Double(targetDays)))

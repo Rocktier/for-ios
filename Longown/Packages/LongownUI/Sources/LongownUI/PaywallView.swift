@@ -20,6 +20,8 @@ public struct PaywallPreview: Sendable, Equatable {
 public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .largeTitle) private var markSize: CGFloat = 46
+    @ScaledMetric(relativeTo: .title) private var dailySize: CGFloat = 30
 
     /// 活体日均的持有天数，默认停在一年里最不起眼的那一档。
     @State private var amortDays = 100.0
@@ -70,7 +72,7 @@ public struct PaywallView: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 20) {
             Image(systemName: "infinity")
-                .font(.system(size: 46))
+                .font(.system(size: markSize))
                 .foregroundStyle(theme.accent)
 
             Text(String(localized: "Keep the things you love. Watch them cost less every day."))
@@ -106,7 +108,7 @@ public struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     SectionTitle(String(localized: "Estimated Cost Per Day"))
                     Text(product.priceFormatStyle.format(daily))
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: dailySize, weight: .bold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .animation(.snappy, value: daily)

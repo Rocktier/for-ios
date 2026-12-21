@@ -35,11 +35,11 @@ struct IncrementItemUseIntent: AppIntent {
 
         let all = try context.fetch(FetchDescriptor<OwnedItemEntity>()).map { $0.toModel() }
         let active = all.filter { $0.status == .active }
-        let summary = OwnershipEngine.summary(of: all)
         let currency = WidgetSnapshotStore.read()?.currencyCode ?? "USD"
+        let summary = OwnershipEngine.summary(of: all.filter { $0.currencyCode == currency })
 
         let snapshot = WidgetSnapshot(
-            activeCount: summary.activeCount,
+            activeCount: active.count,
             dailyBurn: summary.dailyBurn,
             totalHeld: summary.totalHeld,
             currencyCode: currency,
@@ -48,7 +48,8 @@ struct IncrementItemUseIntent: AppIntent {
                     id: $0.id,
                     name: $0.name,
                     dailyCost: OwnershipEngine.effectiveCost(of: $0),
-                    daysHeld: OwnershipEngine.daysHeld(of: $0)
+                    daysHeld: OwnershipEngine.daysHeld(of: $0),
+                    currencyCode: $0.currencyCode
                 )
             }
         )

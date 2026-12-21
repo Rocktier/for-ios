@@ -76,16 +76,29 @@ do {
         activeCount: 2,
         dailyBurn: 3.25,
         totalHeld: 1500,
+        currencyCode: "USD",
         topItems: [
-            WidgetItemSnapshot(id: first.id, name: "Laptop", dailyCost: 3, daysHeld: 400),
+            WidgetItemSnapshot(id: first.id, name: "Laptop", dailyCost: 3, daysHeld: 400, currencyCode: "USD"),
+            WidgetItemSnapshot(id: second.id, name: "旧相机", dailyCost: 150, daysHeld: 200, currencyCode: "JPY"),
         ]
     )
     do {
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
         TestRunner.check(decoded == snapshot, "WidgetSnapshot Codable round-trip")
         TestRunner.check(decoded.topItems.first?.name == "Laptop", "nested widget item preserved")
+        TestRunner.check(decoded.topItems.last?.currencyCode == "JPY", "nested widget item currency preserved")
     } catch {
         TestRunner.check(false, "WidgetSnapshot threw: \(error)")
+    }
+    let legacyJSON = """
+    {"schemaVersion": 1, "generatedAt": 0, "activeCount": 1, "dailyBurn": 2, "totalHeld": 100, "currencyCode": "EUR",
+     "topItems": [{"id": "\(first.id.uuidString)", "name": "Legacy", "dailyCost": 2, "daysHeld": 10}]}
+    """
+    do {
+        let legacy = try JSONDecoder().decode(WidgetSnapshot.self, from: Data(legacyJSON.utf8))
+        TestRunner.check(legacy.topItems.first?.currencyCode == nil, "legacy widget item without currency decodes")
+    } catch {
+        TestRunner.check(false, "legacy WidgetSnapshot threw: \(error)")
     }
 }
 

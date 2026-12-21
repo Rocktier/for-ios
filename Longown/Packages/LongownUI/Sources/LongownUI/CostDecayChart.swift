@@ -56,9 +56,8 @@ public struct CostDecayChart: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let scrubFraction {
-                let day = day(at: scrubFraction)
-                Text("\(String(localized: "Day")) \(Int(day.rounded())) · \(CurrencyFormat.string(rate(atDay: day), code: currencyCode))/\(String(localized: "day"))")
+            if scrubFraction != nil {
+                Text(scrubSummary)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(theme.accent)
                     .monospacedDigit()
@@ -105,7 +104,25 @@ public struct CostDecayChart: View {
                     .monospacedDigit()
             }
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("detail.costDecay")
+        .accessibilityLabel(Text("Depreciation curve"))
+        .accessibilityValue(Text(scrubSummary))
+        .accessibilityHint(Text("Adjust to explore past days"))
+        .accessibilityAdjustableAction { direction in
+            let current = scrubFraction ?? 1
+            switch direction {
+            case .increment: scrubFraction = min(1, current + 0.1)
+            case .decrement: scrubFraction = max(0, current - 0.1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private var scrubSummary: String {
+        let day = day(at: scrubFraction ?? 1)
+        let rateText = CurrencyFormat.string(rate(atDay: day), code: currencyCode)
+        return "\(String(localized: "Day")) \(Int(day.rounded())) · \(rateText)/\(String(localized: "day"))"
     }
 
     private func breathValue(at date: Date) -> Double {

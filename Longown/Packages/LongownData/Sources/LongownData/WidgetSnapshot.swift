@@ -7,12 +7,15 @@ public struct WidgetItemSnapshot: Codable, Sendable, Equatable, Identifiable {
     public var name: String
     public var dailyCost: Double
     public var daysHeld: Int
+    /// Optional so snapshots written before the per-item currency field still decode.
+    public var currencyCode: String?
 
-    public init(id: UUID, name: String, dailyCost: Double, daysHeld: Int) {
+    public init(id: UUID, name: String, dailyCost: Double, daysHeld: Int, currencyCode: String? = nil) {
         self.id = id
         self.name = name
         self.dailyCost = dailyCost
         self.daysHeld = daysHeld
+        self.currencyCode = currencyCode
     }
 }
 

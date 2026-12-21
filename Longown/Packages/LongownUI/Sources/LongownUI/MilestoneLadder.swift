@@ -9,7 +9,7 @@ public struct MilestoneLadder: View {
 
     private let progress: MilestoneProgress
     private let currencyCode: String
-    private let stages: [Double] = [100, 50, 25, 10, 5, 1]
+    private var stages: [Double] { MilestoneEngine.ladderStages(for: currencyCode) }
 
     public init(progress: MilestoneProgress, currencyCode: String) {
         self.progress = progress

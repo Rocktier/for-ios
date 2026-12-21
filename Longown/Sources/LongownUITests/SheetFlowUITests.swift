@@ -81,4 +81,38 @@ final class SheetFlowUITests: XCTestCase {
             return
         }
     }
+
+    func testLockedProThemeRoutesToPaywall() throws {
+        let settings = tabButton("tab.settings", fallbackIndex: 2)
+        guard wait(settings) else {
+            XCTFail("Settings tab missing")
+            return
+        }
+        settings.tap()
+
+        let themeButton = app.buttons["settings.theme"]
+        guard wait(themeButton) else {
+            XCTFail("Theme entry missing in settings")
+            return
+        }
+        themeButton.tap()
+
+        let proTheme = app.buttons["settings.theme.deepPurple"]
+        guard wait(proTheme) else {
+            XCTFail("Pro theme row missing")
+            return
+        }
+        proTheme.tap()
+
+        guard app.buttons["paywall.buy"].waitForExistence(timeout: 10) else {
+            XCTFail("Locked Pro theme did not open paywall")
+            return
+        }
+    }
+
+    private func tabButton(_ id: String, fallbackIndex: Int) -> XCUIElement {
+        let byID = app.buttons[id]
+        if byID.exists { return byID }
+        return app.tabBars.buttons.element(boundBy: fallbackIndex)
+    }
 }

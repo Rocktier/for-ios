@@ -200,6 +200,30 @@ do {
     TestRunner.check(CurrencyFormat.usesZeroDecimals("KRW"), "KRW flagged zero-decimal")
     let usd = CurrencyFormat.string(1_234.5, code: "USD")
     TestRunner.check(usd.contains("1,234") && usd.contains("50"), "USD grouped with 2 fractions: \(usd)")
+    TestRunner.check(Set(CurrencyFormat.supportedCodes).count == CurrencyFormat.supportedCodes.count, "supported currency codes unique")
+    TestRunner.check(CurrencyFormat.supportedCodes.count == 26, "26 supported currencies")
+    TestRunner.check(CurrencyFormat.supportedCodes.contains("JPY"), "JPY supported")
+}
+
+// MARK: - Currency-scaled milestones
+
+do {
+    print("[Milestones·Scaled]")
+    TestRunner.check(CurrencyFormat.milestoneScale("JPY") == 100, "JPY milestone scale")
+    TestRunner.check(CurrencyFormat.milestoneScale("KRW") == 1_000, "KRW milestone scale")
+    TestRunner.check(CurrencyFormat.milestoneScale("VND") == 10_000, "VND milestone scale")
+    TestRunner.check(CurrencyFormat.milestoneScale("USD") == 1, "USD milestone scale")
+    let jpyThresholds = MilestoneEngine.thresholds(for: "JPY")
+    TestRunner.check(jpyThresholds.first == 10_000, "JPY first threshold scaled to 10000")
+    TestRunner.check(jpyThresholds.last == 100, "JPY drops USD fractional thresholds")
+    TestRunner.check(MilestoneEngine.ladderStages(for: "JPY") == [10_000, 5_000, 2_500, 1_000, 500, 100], "JPY ladder stages")
+    TestRunner.check(MilestoneEngine.thresholds(for: "USD").contains(0.1), "USD keeps fractional thresholds")
+
+    let jpy = OwnedItem(name: "Laptop", price: 1_000_000, currencyCode: "JPY", purchasedAt: jan1)
+    let progress = MilestoneEngine.progress(for: jpy, at: daysLater(jan1, 99), calendar: utcCalendar)
+    TestRunner.check(TestRunner.almostEqual(progress.currentRate, 10_000), "JPY rate = 1,000,000 / 100")
+    TestRunner.check(progress.nextThreshold == 5_000, "JPY next threshold is 5000, not 0.5")
+    TestRunner.check(progress.daysToNext == 100, "JPY days to next = ceil(1e6/5000) - 100")
 }
 
 // MARK: - Daily cost drop

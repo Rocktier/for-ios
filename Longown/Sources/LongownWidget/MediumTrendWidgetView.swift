@@ -15,7 +15,7 @@ struct MediumUseWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Daily Burn")
+                Text(String(localized: "Daily Burn"))
                     .font(.caption2.weight(.semibold))
                     .tracking(1.2)
                     .foregroundStyle(theme.foreground.opacity(0.5))
@@ -28,7 +28,7 @@ struct MediumUseWidgetView: View {
                 HStack {
                     Text(item.name).lineLimit(1)
                     Spacer()
-                    Text(CurrencyFormat.string(item.dailyCost, code: snapshot.currencyCode))
+                    Text(CurrencyFormat.string(item.dailyCost, code: item.currencyCode ?? snapshot.currencyCode))
                         .monospacedDigit()
                         .foregroundStyle(theme.accent)
                     Button(intent: IncrementItemUseIntent(itemID: item.id)) {
