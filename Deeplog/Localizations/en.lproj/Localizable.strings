@@ -35,6 +35,7 @@
 "Add record" = "Add record";
 "Added %lld projects and %lld sessions." = "Added %lld projects and %lld sessions.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "Added %lld projects and %lld sessions. Skipped %lld that already existed.";
+"Adjust to explore each point" = "Adjust to explore each point";
 "Afternoon" = "Afternoon";
 "Ambient sound" = "Ambient sound";
 "Ambient volume" = "Ambient volume";
@@ -46,7 +47,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "Archived projects stay in your archive and don't count toward the free plan.";
 "Back" = "Back";
 "Backup" = "Backup";
-"CSV export" = "CSV export";
+"CSV export & import" = "CSV export & import";
 "CSV export and backups are part of Deeplog Pro." = "CSV export and backups are part of Deeplog Pro.";
 "Cancel" = "Cancel";
 "Checking…" = "Checking…";
@@ -75,6 +76,7 @@
 "Delete" = "Delete";
 "Delete session" = "Delete session";
 "Delete this session?" = "Delete this session?";
+"Desk at dusk" = "Desk at dusk";
 "Discard" = "Discard";
 "Discard removes this session entirely" = "Discard removes this session entirely";
 "Discard session" = "Discard session";
@@ -108,6 +110,7 @@
 "Free trial — 1 day left" = "Free trial — 1 day left";
 "Free: 1 active project" = "Free: 1 active project";
 "Free: 30-day heatmap · 14-day history" = "Free: 30-day heatmap · 14-day history";
+"Free: 30-day window" = "Free: 30-day window";
 "Free: —" = "Free: —";
 "Full heatmap & history" = "Full heatmap & history";
 "Goal (optional)" = "Goal (optional)";
@@ -125,6 +128,7 @@
 "Imported %lld sessions. Skipped %lld unreadable rows." = "Imported %lld sessions. Skipped %lld unreadable rows.";
 "Insights" = "Insights";
 "Interrupted · you left the app" = "Interrupted · you left the app";
+"JSON backup & restore" = "JSON backup & restore";
 "Keep timing" = "Keep timing";
 "LAST 12 MONTHS" = "LAST 12 MONTHS";
 "LIGHT" = "LIGHT";
@@ -181,6 +185,7 @@
 "RECENT" = "RECENT";
 "REFLECTION (OPTIONAL)" = "REFLECTION (OPTIONAL)";
 "RHYTHM" = "RHYTHM";
+"Rain on a window" = "Rain on a window";
 "Reached" = "Reached";
 "Ready when you are." = "Ready when you are.";
 "Reorder" = "Reorder";
@@ -264,6 +269,7 @@
 "Unlock for %@" = "Unlock for %@";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns.";
 "Version" = "Version";
+"Watch escapement" = "Watch escapement";
 "What did you work on?" = "What did you work on?";
 "What will you focus on in this session?" = "What will you focus on in this session?";
 "What's today's focus?" = "What's today's focus?";

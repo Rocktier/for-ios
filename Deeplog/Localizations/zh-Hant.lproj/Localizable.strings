@@ -35,6 +35,7 @@
 "Add record" = "補登紀錄";
 "Added %lld projects and %lld sessions." = "新增 %lld 個專案、%lld 條紀錄。";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "新增 %lld 個專案、%lld 條紀錄，略過 %lld 個已存在的。";
+"Adjust to explore each point" = "調整以查看每個資料點";
 "Afternoon" = "下午";
 "Ambient sound" = "環境音";
 "Ambient volume" = "環境音音量";
@@ -46,7 +47,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "封存的專案會留在封存區，不計入免費版的專案數。";
 "Back" = "返回";
 "Backup" = "備份";
-"CSV export" = "CSV 匯出";
+"CSV export & import" = "CSV 匯出與匯入";
 "CSV export and backups are part of Deeplog Pro." = "CSV 匯出與備份屬於 Deeplog Pro。";
 "Cancel" = "取消";
 "Checking…" = "檢查中…";
@@ -75,6 +76,7 @@
 "Delete" = "刪除";
 "Delete session" = "刪除這條工作階段";
 "Delete this session?" = "刪除這條工作階段？";
+"Desk at dusk" = "黃昏書桌";
 "Discard" = "捨棄";
 "Discard removes this session entirely" = "捨棄會徹底刪除這次紀錄";
 "Discard session" = "捨棄這次紀錄";
@@ -108,6 +110,7 @@
 "Free trial — 1 day left" = "免費試用 —— 還剩 1 天";
 "Free: 1 active project" = "免費版：1 個進行中專案";
 "Free: 30-day heatmap · 14-day history" = "免費版：30 天熱力圖 · 14 天歷史";
+"Free: 30-day window" = "免費版：30 天視窗";
 "Free: —" = "免費版：無";
 "Full heatmap & history" = "完整熱力圖與歷史";
 "Goal (optional)" = "目標（可選）";
@@ -125,6 +128,7 @@
 "Imported %lld sessions. Skipped %lld unreadable rows." = "匯入 %lld 條紀錄，略過 %lld 行無法讀取。";
 "Insights" = "洞察";
 "Interrupted · you left the app" = "已中斷 · 你離開了 App";
+"JSON backup & restore" = "JSON 備份與還原";
 "Keep timing" = "繼續計時";
 "LAST 12 MONTHS" = "近 12 個月";
 "LIGHT" = "淺色";
@@ -181,6 +185,7 @@
 "RECENT" = "最近";
 "REFLECTION (OPTIONAL)" = "反思（可選）";
 "RHYTHM" = "節律";
+"Rain on a window" = "窗邊雨聲";
 "Reached" = "已達成";
 "Ready when you are." = "隨時可以開始。";
 "Reorder" = "排序";
@@ -264,6 +269,7 @@
 "Unlock for %@" = "以 %@ 解鎖";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "無法辨識這些欄位。支援 Toggl 匯出，或 Date / Project / Duration 三欄。";
 "Version" = "版本";
+"Watch escapement" = "鐘錶滴答";
 "What did you work on?" = "這段時間在做什麼？";
 "What will you focus on in this session?" = "這次練習專注做什麼？";
 "What's today's focus?" = "今天專注做什麼？";

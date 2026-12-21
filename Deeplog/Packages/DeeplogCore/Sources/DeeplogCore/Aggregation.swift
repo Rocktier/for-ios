@@ -78,7 +78,35 @@ public enum Aggregation {
         }
     }
 
-    /// 最近 `days` 天里有多少个自然日真的有投入（≥ `minSeconds`）。
+    /// 最近 `days` 天窗口内的会话（含今天；`days == nil` 返回全量）。
+    /// 免费版 Insights 的总览 / 趋势 / 分布共用这个窗口，口径与热力图一致。
+    public static func windowedSessions(
+        forLast days: Int?,
+        from sessions: [PracticeSession],
+        calendar: Calendar,
+        now: Date
+    ) -> [PracticeSession] {
+        guard let days, days > 0 else { return sessions }
+        let today = calendar.startOfDay(for: now)
+        guard let cutoff = calendar.date(byAdding: .day, value: -(days - 1), to: today) else { return sessions }
+        return sessions.filter { session in
+            let day = calendar.startOfDay(for: session.endedAt ?? session.startedAt)
+            return day >= cutoff && day <= today
+        }
+    }
+
+    /// 活跃天数：全部会话覆盖的自然日数（≥ `minSeconds`）。
+    public static func activeDays(
+        sessions: [PracticeSession],
+        minSeconds: TimeInterval = 60,
+        calendar: Calendar,
+        now: Date
+    ) -> Int {
+        let counted = sessions.filter { TimerEngine.totalSeconds(of: $0, at: now) >= minSeconds }
+        return Set(counted.map { calendar.startOfDay(for: $0.endedAt ?? $0.startedAt) }).count
+    }
+
+    /// 最近 `days` 天里有投入的自然日数（账本口径：只数天数，不要求连续，不显示断签）。
     ///
     /// 这是「账本」口径，不是 streak：只数天数，不要求连续，也不显示断签。
     /// 窗口外与今天之后（时区/补录造成的未来日期）都不计入。

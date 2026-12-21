@@ -35,6 +35,7 @@
 "Add record" = "Ajouter une entrée";
 "Added %lld projects and %lld sessions." = "%lld projets et %lld sessions ajoutés.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "%lld projets et %lld sessions ajoutés. %lld déjà existants ignorés.";
+"Adjust to explore each point" = "Ajustez pour explorer chaque point";
 "Afternoon" = "l’après-midi";
 "Ambient sound" = "Son d'ambiance";
 "Ambient volume" = "Volume du son d'ambiance";
@@ -46,7 +47,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "Les projets archivés restent dans vos archives et ne comptent pas dans l’offre gratuite.";
 "Back" = "Retour";
 "Backup" = "Sauvegarde";
-"CSV export" = "Export CSV";
+"CSV export & import" = "Export et import CSV";
 "CSV export and backups are part of Deeplog Pro." = "L’export CSV et les sauvegardes font partie de Deeplog Pro.";
 "Cancel" = "Annuler";
 "Checking…" = "Vérification…";
@@ -75,6 +76,7 @@
 "Delete" = "Supprimer";
 "Delete session" = "Supprimer la séance";
 "Delete this session?" = "Supprimer cette séance ?";
+"Desk at dusk" = "Bureau au crépuscule";
 "Discard" = "Supprimer";
 "Discard removes this session entirely" = "Supprimer efface cette session entièrement";
 "Discard session" = "Supprimer la session";
@@ -108,6 +110,7 @@
 "Free trial — 1 day left" = "Essai gratuit — 1 jour restant";
 "Free: 1 active project" = "Gratuit : 1 projet actif";
 "Free: 30-day heatmap · 14-day history" = "Gratuit : heatmap 30 jours · historique 14 jours";
+"Free: 30-day window" = "Gratuit : fenêtre de 30 jours";
 "Free: —" = "Gratuit : —";
 "Full heatmap & history" = "Heatmap et historique complets";
 "Goal (optional)" = "Objectif (facultatif)";
@@ -125,6 +128,7 @@
 "Imported %lld sessions. Skipped %lld unreadable rows." = "%lld sessions importées. %lld lignes illisibles ignorées.";
 "Insights" = "Analyses";
 "Interrupted · you left the app" = "Interrompue · vous avez quitté l’app";
+"JSON backup & restore" = "Sauvegarde et restauration JSON";
 "Keep timing" = "Continuer le chrono";
 "LAST 12 MONTHS" = "12 DERNIERS MOIS";
 "LIGHT" = "CLAIR";
@@ -181,6 +185,7 @@
 "RECENT" = "RÉCENT";
 "REFLECTION (OPTIONAL)" = "RÉFLEXION (FACULTATIVE)";
 "RHYTHM" = "RYTHME";
+"Rain on a window" = "Pluie sur la fenêtre";
 "Reached" = "Atteint";
 "Ready when you are." = "Prêt quand vous le serez.";
 "Reorder" = "Réorganiser";
@@ -264,6 +269,7 @@
 "Unlock for %@" = "Débloquer pour %@";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "Colonnes CSV non reconnues. Prise en charge : export Toggl ou colonnes Date / Projet / Durée.";
 "Version" = "Version de l'app";
+"Watch escapement" = "Tic-tac du mécanisme";
 "What did you work on?" = "Sur quoi avez-vous travaillé ?";
 "What will you focus on in this session?" = "Sur quoi vous concentrer pendant cette session ?";
 "What's today's focus?" = "Quel est votre objectif du jour ?";

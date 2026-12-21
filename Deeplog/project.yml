@@ -123,6 +123,9 @@ targets:
       path: Sources/DeeplogWidget/Info.plist
       properties:
         CFBundleDisplayName: Deeplog Widget
+        # 扩展与宿主 App 版本一致（ITMS 校验 appex 版本匹配）；跟随 project.yml 顶部的 1.8。
+        CFBundleShortVersionString: "1.8"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # 扩展自己的中文查找同样依赖这一项（它读的是扩展 bundle，不是 App 的）
         CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr]
         NSExtension:

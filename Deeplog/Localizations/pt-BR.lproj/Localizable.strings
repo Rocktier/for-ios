@@ -35,6 +35,7 @@
 "Add record" = "Adicionar registro";
 "Added %lld projects and %lld sessions." = "Foram adicionados %lld projetos e %lld sessões.";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "Foram adicionados %lld projetos e %lld sessões. %lld já existentes foram ignorados.";
+"Adjust to explore each point" = "Ajuste para explorar cada ponto";
 "Afternoon" = "à tarde";
 "Ambient sound" = "Som ambiente";
 "Ambient volume" = "Volume do som ambiente";
@@ -46,7 +47,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "Projetos arquivados ficam no arquivo e não contam para o plano gratuito.";
 "Back" = "Voltar";
 "Backup" = "Cópia de segurança";
-"CSV export" = "Exportar CSV";
+"CSV export & import" = "Exportar e importar CSV";
 "CSV export and backups are part of Deeplog Pro." = "A exportação CSV e os backups fazem parte do Deeplog Pro.";
 "Cancel" = "Cancelar";
 "Checking…" = "Verificando…";
@@ -75,6 +76,7 @@
 "Delete" = "Excluir";
 "Delete session" = "Excluir a sessão";
 "Delete this session?" = "Excluir esta sessão?";
+"Desk at dusk" = "Mesa ao entardecer";
 "Discard" = "Descartar";
 "Discard removes this session entirely" = "Descartar remove esta sessão por completo";
 "Discard session" = "Descartar sessão";
@@ -108,6 +110,7 @@
 "Free trial — 1 day left" = "Teste grátis — resta 1 dia";
 "Free: 1 active project" = "Grátis: 1 projeto ativo";
 "Free: 30-day heatmap · 14-day history" = "Grátis: mapa de 30 dias · histórico de 14 dias";
+"Free: 30-day window" = "Grátis: janela de 30 dias";
 "Free: —" = "Grátis: —";
 "Full heatmap & history" = "Mapa completo e histórico";
 "Goal (optional)" = "Meta (opcional)";
@@ -125,6 +128,7 @@
 "Imported %lld sessions. Skipped %lld unreadable rows." = "Foram importadas %lld sessões. %lld linhas ilegíveis foram ignoradas.";
 "Insights" = "Análises";
 "Interrupted · you left the app" = "Interrompida · você saiu do app";
+"JSON backup & restore" = "Backup e restauração JSON";
 "Keep timing" = "Continuar cronometrando";
 "LAST 12 MONTHS" = "ÚLTIMOS 12 MESES";
 "LIGHT" = "CLARO";
@@ -181,6 +185,7 @@
 "RECENT" = "RECENTE";
 "REFLECTION (OPTIONAL)" = "REFLEXÃO (OPCIONAL)";
 "RHYTHM" = "RITMO";
+"Rain on a window" = "Chuva na janela";
 "Reached" = "Alcançado";
 "Ready when you are." = "Pronto quando você quiser.";
 "Reorder" = "Reordenar";
@@ -264,6 +269,7 @@
 "Unlock for %@" = "Desbloquear por %@";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "Colunas CSV não reconhecidas. Aceitos: exportação do Toggl ou colunas Data / Projeto / Duração.";
 "Version" = "Versão";
+"Watch escapement" = "Tique-taque do relógio";
 "What did you work on?" = "No que você trabalhou?";
 "What will you focus on in this session?" = "Em que você vai focar nesta sessão?";
 "What's today's focus?" = "Qual é o seu foco de hoje?";

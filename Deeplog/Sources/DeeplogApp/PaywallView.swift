@@ -47,7 +47,7 @@ struct PaywallView: View {
                 } else {
                     ZStack(alignment: .leading) {
                         HeatmapView(
-                            data: app.heatmap(days: 365),
+                            data: app.heatmapPreview(days: 365),
                             accent: theme.accent,
                             days: 365,
                             animated: false
@@ -93,8 +93,18 @@ struct PaywallView: View {
                     detail: "Free: 30-day heatmap · 14-day history"
                 )
                 benefitRow(
+                    icon: "circle.dashed",
+                    title: "Annual focus rings",
+                    detail: "Free: 30-day window"
+                )
+                benefitRow(
                     icon: "square.and.arrow.up",
-                    title: "CSV export",
+                    title: "CSV export & import",
+                    detail: "Free: —"
+                )
+                benefitRow(
+                    icon: "externaldrive",
+                    title: "JSON backup & restore",
                     detail: "Free: —"
                 )
             }

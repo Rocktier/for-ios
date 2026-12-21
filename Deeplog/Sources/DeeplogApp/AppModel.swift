@@ -201,6 +201,11 @@ final class AppModel {
         return Aggregation.heatmap(sessions: sessions, days: window, calendar: .current, now: now)
     }
 
+    /// 付费墙模糊预览专用：绕开免费 30 天钳制，展示解锁后能看到的自己全年数据。
+    func heatmapPreview(days: Int) -> [Date: TimeInterval] {
+        Aggregation.heatmap(sessions: sessions, days: days, calendar: .current, now: now)
+    }
+
     /// 免费版热力图被钳掉的格数（画成锁格用），付费为 0。
     /// 数字跟上面那个闸门同源，免得两处各写一个 30。
     var lockedHeatmapDays: Int {
@@ -208,9 +213,19 @@ final class AppModel {
         return max(0, 365 - (PlanLimits.free.heatmapDays ?? 365))
     }
 
-    /// 项目时间占比。
+    /// 免费版 Insights 的展示窗口：与热力图同源 30 天；付费为 nil = 全史。
+    var insightsWindowDays: Int? {
+        isUnlocked ? nil : (PlanLimits.free.heatmapDays ?? 30)
+    }
+
+    /// Insights 上所有数字共用的会话集（按权益窗口截取）。
+    var insightsSessions: [PracticeSession] {
+        Aggregation.windowedSessions(forLast: insightsWindowDays, from: sessions, calendar: .current, now: now)
+    }
+
+    /// 项目时间占比（按权益窗口）。
     func distribution() -> [UUID: Double] {
-        Aggregation.distribution(sessions: sessions, at: now)
+        Aggregation.distribution(sessions: insightsSessions, at: now)
     }
 
     /// 某项目最近的会话（新在前）。免费版历史窗口钳制。
@@ -229,14 +244,9 @@ final class AppModel {
         sessions.first { $0.endedAt != nil }
     }
 
-    /// 活跃天数：全部会话覆盖的自然日数（≥1 分钟）。
+    /// 活跃天数（按权益窗口）：与 Insights 的总览同口径。
     func activeDays() -> Int {
-        let cal = Calendar.current
-        return Set(
-            sessions
-                .filter { TimerEngine.totalSeconds(of: $0, at: now) >= 60 }
-                .map { cal.startOfDay(for: $0.endedAt ?? $0.startedAt) }
-        ).count
+        Aggregation.activeDays(sessions: insightsSessions, calendar: .current, now: now)
     }
 
     /// 最近 `days` 天里有投入的自然日数（账本口径：只数天数，不要求连续，不显示断签）。
@@ -249,9 +259,9 @@ final class AppModel {
         )
     }
 
-    /// 当月账本快照（月度回顾用）。
+    /// 当月账本快照（月度回顾用，按权益窗口）。
     func monthlyReview() -> MonthlyReview {
-        Aggregation.monthlyReview(sessions: sessions, calendar: .current, now: now)
+        Aggregation.monthlyReview(sessions: insightsSessions, calendar: .current, now: now)
     }
 
     /// 本月至今 vs 上月同期（同期 = 同样的已过去时长，不是同一天号）。
@@ -259,9 +269,9 @@ final class AppModel {
         Aggregation.monthToDate(sessions: sessions, calendar: .current, now: now)
     }
 
-    /// 各项目累计小时数，给分布行显示绝对值。
+    /// 各项目累计小时数，给分布行显示绝对值（按权益窗口）。
     func hoursByProject() -> [UUID: Double] {
-        Aggregation.hoursByProject(sessions: sessions, at: now)
+        Aggregation.hoursByProject(sessions: insightsSessions, at: now)
     }
 
     /// 节律画像的窗口：付费版看近 90 天（近期节律比一整年前的习惯有用），免费版跟着 30 天粒度走。

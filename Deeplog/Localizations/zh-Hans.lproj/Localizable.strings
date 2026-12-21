@@ -35,6 +35,7 @@
 "Add record" = "补录记录";
 "Added %lld projects and %lld sessions." = "新增 %lld 个项目、%lld 条记录。";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "新增 %lld 个项目、%lld 条记录，跳过 %lld 个已存在的。";
+"Adjust to explore each point" = "调整以查看每个数据点";
 "Afternoon" = "下午";
 "Ambient sound" = "环境音";
 "Ambient volume" = "环境音音量";
@@ -46,7 +47,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "归档的项目会留在归档里，不计入免费版的项目数。";
 "Back" = "返回";
 "Backup" = "备份";
-"CSV export" = "CSV 导出";
+"CSV export & import" = "CSV 导出与导入";
 "CSV export and backups are part of Deeplog Pro." = "CSV 导出与备份属于 Deeplog Pro。";
 "Cancel" = "取消";
 "Checking…" = "检查中…";
@@ -75,6 +76,7 @@
 "Delete" = "删除";
 "Delete session" = "删除这条会话";
 "Delete this session?" = "删除这条会话？";
+"Desk at dusk" = "黄昏书桌";
 "Discard" = "放弃";
 "Discard removes this session entirely" = "放弃会彻底删除这次记录";
 "Discard session" = "放弃这次记录";
@@ -108,6 +110,7 @@
 "Free trial — 1 day left" = "免费试用 —— 还剩 1 天";
 "Free: 1 active project" = "免费版：1 个进行中项目";
 "Free: 30-day heatmap · 14-day history" = "免费版：30 天热力图 · 14 天历史";
+"Free: 30-day window" = "免费版：30 天窗口";
 "Free: —" = "免费版：无";
 "Full heatmap & history" = "完整热力图与历史";
 "Goal (optional)" = "目标（可选）";
@@ -125,6 +128,7 @@
 "Imported %lld sessions. Skipped %lld unreadable rows." = "导入 %lld 条记录，跳过 %lld 行无法读取。";
 "Insights" = "洞察";
 "Interrupted · you left the app" = "已中断 · 你离开了 App";
+"JSON backup & restore" = "JSON 备份与恢复";
 "Keep timing" = "继续计时";
 "LAST 12 MONTHS" = "近 12 个月";
 "LIGHT" = "浅色";
@@ -181,6 +185,7 @@
 "RECENT" = "最近";
 "REFLECTION (OPTIONAL)" = "反思（可选）";
 "RHYTHM" = "节律";
+"Rain on a window" = "窗边雨声";
 "Reached" = "已达成";
 "Ready when you are." = "随时可以开始。";
 "Reorder" = "排序";
@@ -264,6 +269,7 @@
 "Unlock for %@" = "以 %@ 解锁";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "无法识别这些列。支持 Toggl 导出，或 Date / Project / Duration 三列。";
 "Version" = "版本";
+"Watch escapement" = "钟表滴答";
 "What did you work on?" = "这段时间在做什么？";
 "What will you focus on in this session?" = "这次练习专注做什么？";
 "What's today's focus?" = "今天专注做什么？";

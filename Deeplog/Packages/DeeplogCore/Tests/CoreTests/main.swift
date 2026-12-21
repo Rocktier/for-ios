@@ -892,4 +892,47 @@ do {
     TestRunner.check(depth[.afternoon]?.deepModeCommitment.ratio == nil, "无数据时段 ratio 为 nil")
 }
 
+// MARK: - Insights 权益窗口（1.8）
+
+do {
+    let cal = Calendar(identifier: .gregorian)
+    var utc = cal
+    utc.timeZone = TimeZone(secondsFromGMT: 0)!
+    let iso = ISO8601DateFormatter()
+    func parse(_ s: String) -> Date { iso.date(from: s)! }
+    let now = parse("2026-12-20T12:00:00Z")
+    let pid = UUID()
+    let mixed = [
+        PracticeSession(projectId: pid, startedAt: parse("2026-12-20T08:00:00Z"),
+                        endedAt: parse("2026-12-20T09:00:00Z"), accumulatedSeconds: 3600),
+        PracticeSession(projectId: pid, startedAt: parse("2026-11-25T08:00:00Z"),
+                        endedAt: parse("2026-11-25T09:00:00Z"), accumulatedSeconds: 3600),
+        PracticeSession(projectId: pid, startedAt: parse("2026-10-01T08:00:00Z"),
+                        endedAt: parse("2026-10-01T09:00:00Z"), accumulatedSeconds: 3600),
+    ]
+    let windowed = Aggregation.windowedSessions(forLast: 30, from: mixed, calendar: utc, now: now)
+    TestRunner.check(windowed.count == 2, "免费 30 天窗口只留 11-25 与 12-20 两段")
+    TestRunner.check(
+        Aggregation.windowedSessions(forLast: nil, from: mixed, calendar: utc, now: now).count == 3,
+        "付费 nil 窗口返回全量"
+    )
+    TestRunner.check(
+        Aggregation.windowedSessions(forLast: 30, from: mixed, calendar: utc, now: now)
+            .contains { $0.startedAt == parse("2026-10-01T08:00:00Z") } == false,
+        "窗外 10-01 被截掉"
+    )
+    TestRunner.check(
+        Aggregation.activeDays(sessions: mixed, calendar: utc, now: now) == 3,
+        "全量活跃天数 = 3"
+    )
+    TestRunner.check(
+        Aggregation.activeDays(sessions: windowed, calendar: utc, now: now) == 2,
+        "窗口内活跃天数 = 2"
+    )
+    TestRunner.check(
+        Aggregation.activeDays(sessions: [], calendar: utc, now: now) == 0,
+        "空会话活跃天数 = 0"
+    )
+}
+
 TestRunner.finish()

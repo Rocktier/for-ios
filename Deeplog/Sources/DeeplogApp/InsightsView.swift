@@ -356,6 +356,23 @@ struct InsightsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if !app.isUnlocked {
+                Button {
+                    app.paywallContext = .fullHistory
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "lock.open")
+                            .font(.caption2)
+                        Text("30-day window on the free plan — unlock for a full year.")
+                            .font(.caption2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .foregroundStyle(theme.accent)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -423,7 +440,8 @@ struct InsightsView: View {
     // MARK: - 数据
 
     private var totalAll: Double {
-        app.projects.reduce(0) { $0 + app.totalHours(of: $1) }
+        let scoped = app.insightsSessions
+        return app.projects.reduce(0) { $0 + Aggregation.totalHours(of: $1.id, in: scoped, at: app.now) }
     }
 
     private var weekBars: [(label: String, hours: Double)] {
@@ -435,7 +453,7 @@ struct InsightsView: View {
             let hours = Aggregation.hours(
                 from: day,
                 to: cal.date(byAdding: .day, value: 1, to: day)!,
-                in: app.sessions,
+                in: app.insightsSessions,
                 at: app.now
             )
             let label = day.formatted(.dateTime.weekday(.narrow))
@@ -446,7 +464,8 @@ struct InsightsView: View {
     private var segments: [(title: String, share: Double, hours: Double, color: Color)] {
         let dist = app.distribution()
         let hours = app.hoursByProject()
-        return app.activeProjects
+        // 含已归档项目：与总时长 totalAll 同一集合，分布百分比加起来才是 100%。
+        return app.projects
             .compactMap { project -> (title: String, share: Double, hours: Double, color: Color)? in
                 guard let share = dist[project.id], share > 0 else { return nil }
                 return (
@@ -469,7 +488,7 @@ struct InsightsView: View {
             let hours = Aggregation.hours(
                 from: start,
                 to: end,
-                in: app.sessions,
+                in: app.insightsSessions,
                 at: app.now
             )
             let label = start.formatted(.dateTime.month(.abbreviated))
@@ -563,9 +582,34 @@ struct SilkTrendChart: View {
             appearedAt = Date()
         }
         .accessibilityElement(children: .ignore)
+        .accessibilityValue(Text(verbatim: accessibilityValue))
+        .accessibilityHint(Text("Adjust to explore each point"))
+        .accessibilityAdjustableAction { direction in
+            guard !points.isEmpty else { return }
+            let current = selectedIndex ?? (points.count - 1)
+            switch direction {
+            case .increment:
+                selectedIndex = min(points.count - 1, current + 1)
+            case .decrement:
+                selectedIndex = max(0, current - 1)
+            @unknown default:
+                break
+            }
+        }
     }
 
-    // MARK: 交互
+    /// VoiceOver 读数：未选中时报峰值（无峰值报总和），步进后报当前点。
+    private var accessibilityValue: String {
+        if let index = selectedIndex, points.indices.contains(index) {
+            let row = points[index]
+            return "\(row.label) · \(String(format: "%.1f h", row.hours))"
+        }
+        if let peak = points.max(by: { $0.hours < $1.hours }), peak.hours > 0 {
+            return "\(peak.label) · \(String(format: "%.1f h", peak.hours))"
+        }
+        let total = points.reduce(0) { $0 + $1.hours }
+        return String(format: "%.1f h", total)
+    }
 
     private func select(at location: CGPoint, in size: CGSize) {
         guard !points.isEmpty else { return }

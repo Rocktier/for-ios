@@ -35,6 +35,7 @@
 "Add record" = "記録を追加";
 "Added %lld projects and %lld sessions." = "%lld 個のプロジェクトと %lld 件の記録を追加しました。";
 "Added %lld projects and %lld sessions. Skipped %lld that already existed." = "%lld 個のプロジェクトと %lld 件の記録を追加しました。既にあった %lld 件は飛ばしました。";
+"Adjust to explore each point" = "調整して各ポイントを確認";
 "Afternoon" = "午後";
 "Ambient sound" = "環境音";
 "Ambient volume" = "環境音の音量";
@@ -46,7 +47,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "アーカイブしたプロジェクトは保管されたままで、無料プランの数には含まれません。";
 "Back" = "戻る";
 "Backup" = "バックアップ";
-"CSV export" = "CSV 書き出し";
+"CSV export & import" = "CSV 書き出し・読み込み";
 "CSV export and backups are part of Deeplog Pro." = "CSV 書き出しとバックアップは Deeplog Pro の機能です。";
 "Cancel" = "キャンセル";
 "Checking…" = "確認中…";
@@ -75,6 +76,7 @@
 "Delete" = "削除";
 "Delete session" = "この記録を削除";
 "Delete this session?" = "この記録を削除しますか？";
+"Desk at dusk" = "夕暮れの机";
 "Discard" = "破棄";
 "Discard removes this session entirely" = "破棄するとこの記録は完全に削除されます";
 "Discard session" = "この記録を破棄";
@@ -108,6 +110,7 @@
 "Free trial — 1 day left" = "無料トライアル — 残り 1 日";
 "Free: 1 active project" = "無料版：進行中プロジェクト 1 件";
 "Free: 30-day heatmap · 14-day history" = "無料版：30 日ヒートマップ · 14 日の履歴";
+"Free: 30-day window" = "無料版：30 日ウィンドウ";
 "Free: —" = "無料版：なし";
 "Full heatmap & history" = "ヒートマップと履歴の全期間";
 "Goal (optional)" = "目標（任意）";
@@ -125,6 +128,7 @@
 "Imported %lld sessions. Skipped %lld unreadable rows." = "%lld 件の記録を取り込みました。読めない %lld 行は飛ばしました。";
 "Insights" = "インサイト";
 "Interrupted · you left the app" = "中断 · アプリを離れました";
+"JSON backup & restore" = "JSON バックアップと復元";
 "Keep timing" = "計測を続ける";
 "LAST 12 MONTHS" = "過去 12 か月";
 "LIGHT" = "ライト";
@@ -181,6 +185,7 @@
 "RECENT" = "最近";
 "REFLECTION (OPTIONAL)" = "振り返り（任意）";
 "RHYTHM" = "リズム";
+"Rain on a window" = "窓辺の雨";
 "Reached" = "達成";
 "Ready when you are." = "いつでもどうぞ。";
 "Reorder" = "並べ替え";
@@ -264,6 +269,7 @@
 "Unlock for %@" = "%@ で解除";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "CSV の列を認識できません。対応形式は Toggl の書き出し、または Date / Project / Duration の 3 列です。";
 "Version" = "バージョン";
+"Watch escapement" = "時計の脱進音";
 "What did you work on?" = "何をしましたか？";
 "What will you focus on in this session?" = "この練習では何に集中しますか？";
 "What's today's focus?" = "今日は何に集中しますか？";
