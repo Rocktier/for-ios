@@ -16,7 +16,7 @@ struct ShareCardView: View {
         case pureInk
         case tattoo
         var id: String { rawValue }
-        var title: String {
+        var title: LocalizedStringKey {
             switch self {
             case .illustrated: return "Illustrated"
             case .study: return "Study"
@@ -130,7 +130,6 @@ struct ShareCardView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
-        .environment(\.colorScheme, .light)
     }
 
     private var brandChip: some View {
@@ -164,7 +163,8 @@ struct ShareCardView: View {
                 lineWidth: 1.6,
                 fontName: fontName(for: .oracle),
                 fontText: glyph.fontText(for: .oracle),
-                preferFont: true
+                preferFont: true,
+                foreground: envTheme.ink
             )
             .padding(20)
         }
@@ -227,7 +227,6 @@ struct ShareCardView: View {
                 tattooGlyph(for: glyph)
                     .frame(width: 186, height: 186)
                     .scaleEffect(zoom)
-                    .environment(\.colorScheme, .light)
                 Spacer(minLength: 0)
                 HStack(spacing: 6) {
                     Text(glyph.hanzi)
@@ -285,7 +284,8 @@ struct ShareCardView: View {
             lineWidth: 2.0,
             fontName: fontName(for: tattooEra),
             fontText: glyph.fontText(for: tattooEra),
-            preferFont: true
+            preferFont: true,
+            foreground: envTheme.ink
         )
     }
 
@@ -320,7 +320,8 @@ struct ShareCardView: View {
                 fallback: glyph.hanzi,
                 fontName: fontName(for: .modern),
                 fontText: glyph.fontText(for: .modern),
-                preferFont: true
+                preferFont: true,
+                foreground: envTheme.ink
             )
                 .frame(maxWidth: 160, maxHeight: 160)
 
@@ -455,7 +456,8 @@ struct ShareCardView: View {
                         lineWidth: 1.0,
                         fontName: fontName(for: stage.era),
                         fontText: glyph.fontText(for: stage.era),
-                        preferFont: true
+                        preferFont: true,
+                        foreground: envTheme.ink
                     )
                     .frame(width: 30, height: 30)
                     Text(eraShort(stage.era))
@@ -508,7 +510,7 @@ struct ShareCardView: View {
         return renderer.uiImage ?? UIImage()
     }
 
-    private var exportCaption: String {
+    private var exportCaption: LocalizedStringKey {
         switch style {
         case .illustrated: return "High-resolution PNG · 1020 × 1530 (2:3)"
         case .tattoo: return "High-resolution PNG · 1080 × 1350 (4:5)"
@@ -517,7 +519,7 @@ struct ShareCardView: View {
         }
     }
 
-    private var shareTitle: String {
+    private var shareTitle: LocalizedStringKey {
         switch style {
         case .illustrated: return "Share illustrated card"
         case .tattoo: return "Share tattoo stencil"

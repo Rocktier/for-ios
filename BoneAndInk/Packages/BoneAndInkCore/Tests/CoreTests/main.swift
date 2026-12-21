@@ -48,6 +48,26 @@ check("different day may differ (deterministic per day)",
       GlyphAggregation.dailyGlyph(in: sample, on: later) != nil)
 check("empty catalog returns nil", GlyphAggregation.dailyGlyph(in: [], on: day) == nil)
 
+// ---- 2b. 本地历法日序（跨夏令时连续日不重复/不跳号）----
+
+print("Calendar day index")
+var laCalendar = Calendar(identifier: .gregorian)
+laCalendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+var laComponents = DateComponents()
+laComponents.year = 2026
+laComponents.month = 3
+laComponents.day = 7
+laComponents.hour = 12
+let beforeDST = laCalendar.date(from: laComponents)!
+laComponents.day = 8
+let afterDST = laCalendar.date(from: laComponents)!
+checkEqual("consecutive local days differ by 1 across DST",
+           GlyphAggregation.calendarDayIndex(for: afterDST, calendar: laCalendar)
+           - GlyphAggregation.calendarDayIndex(for: beforeDST, calendar: laCalendar), 1)
+check("same local day before/after noon shares index",
+      GlyphAggregation.calendarDayIndex(for: beforeDST, calendar: laCalendar)
+      == GlyphAggregation.calendarDayIndex(for: beforeDST.addingTimeInterval(-6 * 3600), calendar: laCalendar))
+
 // ---- 3. 类目计数 ----
 
 print("Category counts")

@@ -81,16 +81,30 @@ struct ContentView: View {
                 .applyTheme(theme)
         }
         .onOpenURL { url in
-            guard url.scheme == "boneandink", url.host == "glyph" else { return }
-            let id = url.lastPathComponent
-            guard let glyph = glyphs.first(where: { $0.id == id }) else { return }
-            tab = .explore
-            if limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
+            switch GlyphDeepLink.resolve(url, in: glyphs, proUnlocked: store.isUnlocked, limits: limits) {
+            case .open(let glyph):
+                tab = .explore
                 exploreGlyph = glyph
-            } else {
+            case .paywall:
+                tab = .explore
                 showingPaywall = true
+            case nil:
+                break
             }
         }
+    }
+}
+
+/// 深链 `boneandink://glyph/<id>` 的入口判定：未知字/错 host 忽略，付费字一律回落买断墙。
+enum GlyphDeepLink: Equatable {
+    case open(Glyph)
+    case paywall
+
+    static func resolve(_ url: URL, in glyphs: [Glyph], proUnlocked: Bool, limits: BnInkPlanLimits = BnInkPlanLimits()) -> GlyphDeepLink? {
+        guard url.scheme == "boneandink", url.host == "glyph" else { return nil }
+        let id = url.lastPathComponent
+        guard let glyph = glyphs.first(where: { $0.id == id }) else { return nil }
+        return limits.isUnlocked(glyph: glyph, proUnlocked: proUnlocked) ? .open(glyph) : .paywall
     }
 }
 
@@ -180,7 +194,7 @@ private struct SettingsView: View {
         }
     }
 
-    private func settingRow(_ title: String, _ detail: String) -> some View {
+    private func settingRow(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.subheadline.weight(.medium))
             Text(detail).font(.footnote).foregroundStyle(.secondary)

@@ -69,7 +69,7 @@ struct AboutView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func aboutRow(_ title: String, _ detail: String) -> some View {
+    private func aboutRow(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.subheadline.weight(.medium))
             Text(detail).font(.footnote).foregroundStyle(.secondary)
@@ -78,7 +78,7 @@ struct AboutView: View {
         .padding(.vertical, 2)
     }
 
-    private func rowLabel(_ title: String, _ detail: String) -> some View {
+    private func rowLabel(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
             Text(detail).font(.caption).foregroundStyle(.secondary)

@@ -292,7 +292,7 @@ struct FindYourGlyphView: View {
 
     // MARK: - 题目与计分
 
-    private struct QuizOption: Identifiable, Hashable {
+    struct QuizOption: Identifiable, Hashable {
         let id: String
         let title: String
         let detail: String
@@ -301,14 +301,14 @@ struct FindYourGlyphView: View {
         let category: GlyphCategory?
     }
 
-    private struct QuizQuestion: Identifiable {
+    struct QuizQuestion: Identifiable {
         let id: String
         let title: String
         let prompt: String
         let options: [QuizOption]
     }
 
-    private static let questions: [QuizQuestion] = [
+    static let questions: [QuizQuestion] = [
         QuizQuestion(
             id: "mood",
             title: "MOOD",
@@ -393,7 +393,7 @@ struct FindYourGlyphView: View {
     ]
 
     /// 单字得分：释义整词命中 +3、拼音（去声调）整音节命中 +3、类别命中 +2。
-    private static func score(_ glyph: Glyph, answers: [QuizOption]) -> Int {
+    static func score(_ glyph: Glyph, answers: [QuizOption]) -> Int {
         let words = Set(
             glyph.meaning
                 .lowercased()
@@ -417,7 +417,7 @@ struct FindYourGlyphView: View {
     }
 
     /// 最高分字；同分按 id 字典序取先者，保证结果确定。
-    private static func bestGlyph(in glyphs: [Glyph], answers: [QuizOption]) -> Glyph? {
+    static func bestGlyph(in glyphs: [Glyph], answers: [QuizOption]) -> Glyph? {
         var best: Glyph?
         var bestScore = -1
         for glyph in glyphs.sorted(by: { $0.id < $1.id }) {
@@ -430,7 +430,7 @@ struct FindYourGlyphView: View {
         return best
     }
 
-    private static func foldedPinyin(_ raw: String) -> String {
+    static func foldedPinyin(_ raw: String) -> String {
         raw.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .lowercased()
     }

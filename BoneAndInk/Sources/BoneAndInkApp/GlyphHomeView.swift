@@ -17,6 +17,8 @@ struct GlyphHomeView: View {
     @State private var pendingQuizGlyph: Glyph?
     /// reduceMotion 下冻结色温迁移所用的时刻快照（进入页面时取一次，避免每秒重算）。
     @State private var frozenHour: Double = 12
+    @ScaledMetric(relativeTo: .title2) private var brandTitleSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .largeTitle) private var heroGlyphSize: CGFloat = 44
 
     private let gridCategories: [GlyphCategory] = [.nature, .human, .craft, .seasons]
     private let featuredCategory: GlyphCategory = .philosophy
@@ -83,7 +85,7 @@ struct GlyphHomeView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 7))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Bone & Ink")
-                            .font(.system(size: 26, design: .serif))
+                            .font(.system(size: brandTitleSize, design: .serif))
                             .foregroundStyle(theme.ink)
                         Text(bnInkSlogan)
                             .font(.caption.weight(.medium))
@@ -94,7 +96,7 @@ struct GlyphHomeView: View {
             Spacer(minLength: 4)
             Button { showingSettings = true } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 16, weight: .regular))
+                    .font(.body)
                     .foregroundStyle(theme.inkSecondary)
                     .frame(width: 44, height: 44)
                     .background(theme.card, in: Circle())
@@ -152,7 +154,7 @@ struct GlyphHomeView: View {
                             HStack(alignment: .bottom, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(glyph.hanzi)
-                                        .font(.system(size: 44, weight: .light, design: .serif))
+                                        .font(.system(size: heroGlyphSize, weight: .light, design: .serif))
                                         .foregroundStyle(theme.ink)
                                     Text(glyph.meaning)
                                         .font(.subheadline)
@@ -196,9 +198,9 @@ struct GlyphHomeView: View {
         .allowsHitTesting(false)
     }
 
-    /// 昼夜色温迁移压在插画上：分钟级缓移、无高频闪烁；reduceMotion 时冻结在进入页面时的时段。
+    /// 昼夜色温迁移压在插画上：分钟级刷新（不是 1 秒重绘），reduceMotion 时冻结在进入页面时的时段。
     private var daylightTint: some View {
-        TimelineView(.animation(minimumInterval: 1.0, paused: reduceMotion)) { context in
+        TimelineView(.periodic(from: Date(timeIntervalSince1970: 0), by: 60)) { context in
             let hour = reduceMotion ? frozenHour : Self.hourOfDay(from: context.date)
             let golden = Self.goldenWeight(hour: hour)
             ZStack {
@@ -298,7 +300,7 @@ struct GlyphHomeView: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(category.displayName)
+                    Text(LocalizedStringKey(category.displayName))
                         .font(.headline)
                         .foregroundStyle(theme.ink)
                     HStack(spacing: 4) {

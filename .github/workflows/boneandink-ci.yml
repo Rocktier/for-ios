@@ -89,6 +89,18 @@ jobs:
         working-directory: BoneAndInk
         run: scripts/prepare-ci-simulator.sh latest ci-bone "iPhone 17 Pro Max" boot
 
+      - name: Run unit tests
+        working-directory: BoneAndInk
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project BoneAndInk.xcodeproj \
+            -scheme BoneAndInkApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath UnitResults.xcresult \
+            -only-testing:BoneAndInkTests/BoneAndInkTests \
+            2>&1 | tail -80
+
       - name: Run UI screenshot walkthrough
         working-directory: BoneAndInk
         run: |

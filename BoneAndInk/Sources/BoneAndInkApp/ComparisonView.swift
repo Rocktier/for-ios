@@ -13,6 +13,7 @@ struct ComparisonView: View {
     @Environment(StoreManager.self) private var store
     @State private var rootId = "mu"
     @State private var showingPaywall = false
+    @ScaledMetric(relativeTo: .title2) private var headingSize: CGFloat = 26
 
     private let limits = BnInkPlanLimits()
 
@@ -20,6 +21,8 @@ struct ComparisonView: View {
     @State private var selectedPartIndex: Int?
     @State private var dragIndex: Int?
     @State private var dragOffset: CGSize = .zero
+    @State private var dragLocation: CGPoint?
+    @State private var targetFrame: CGRect = .zero
     @State private var combinedPart: FormulaPart?
     @State private var inkProgress: CGFloat = 0
 
@@ -40,7 +43,7 @@ struct ComparisonView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Radicals")
-                        .font(.system(size: 26, design: .serif))
+                        .font(.system(size: headingSize, design: .serif))
                         .foregroundStyle(theme.ink)
                     Text("The parts inside a Chinese character — and the families they build")
                         .font(.caption.weight(.medium))
@@ -92,6 +95,7 @@ struct ComparisonView: View {
                 targetChip(root)
             }
             .coordinateSpace(name: "sandbox")
+            .onPreferenceChange(TargetFramePreferenceKey.self) { targetFrame = $0 }
 
             Text("\(root.hanzi) · \(root.meaning)")
                 .font(.subheadline)
@@ -119,7 +123,13 @@ struct ComparisonView: View {
     }
 
     private var isDraggingTowardTarget: Bool {
-        dragIndex != nil && dragOffset.width > 48 && abs(dragOffset.height) < 84
+        guard let dragLocation, !targetFrame.isEmpty else { return false }
+        return targetFrame.insetBy(dx: -10, dy: -10).contains(dragLocation)
+    }
+
+    private func isOverTarget(_ location: CGPoint) -> Bool {
+        guard !targetFrame.isEmpty else { return false }
+        return targetFrame.insetBy(dx: -10, dy: -10).contains(location)
     }
 
     private func partChip(_ part: FormulaPart, index: Int, root: Glyph) -> some View {
@@ -152,12 +162,13 @@ struct ComparisonView: View {
                     .onChanged { value in
                         dragIndex = index
                         dragOffset = value.translation
+                        dragLocation = value.location
                     }
                     .onEnded { value in
-                        let landed = (value.translation.width > 48 && abs(value.translation.height) < 84)
-                            || value.translation.width > 90
+                        let landed = isOverTarget(value.location)
                         dragIndex = nil
                         dragOffset = .zero
+                        dragLocation = nil
                         if landed {
                             combine(part, index: index)
                         } else {
@@ -195,6 +206,14 @@ struct ComparisonView: View {
                     .stroke(theme.cinnabar.opacity(isHighlighted ? 1 : 0.55), lineWidth: isCombined ? 1.6 : 1)
             )
             .scaleEffect(isCombined || isDraggingTowardTarget ? 1.06 : 1)
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: TargetFramePreferenceKey.self,
+                        value: geo.frame(in: .named("sandbox"))
+                    )
+                }
+            )
         }
         .buttonStyle(PressScaleButtonStyle())
         .accessibilityLabel("\(root.hanzi), \(root.meaning) — target")
@@ -296,6 +315,7 @@ struct ComparisonView: View {
             inkProgress = 0
             dragIndex = nil
             dragOffset = .zero
+            dragLocation = nil
         } else {
             withAnimation(.easeInOut(duration: 0.25)) {
                 selectedPartIndex = nil
@@ -303,6 +323,7 @@ struct ComparisonView: View {
                 inkProgress = 0
                 dragIndex = nil
                 dragOffset = .zero
+                dragLocation = nil
             }
         }
     }
@@ -331,7 +352,7 @@ struct ComparisonView: View {
                                     Text(glyph.hanzi)
                                         .font(.system(size: 24, weight: .light, design: .serif))
                                     Text(glyph.pinyin)
-                                        .font(.system(size: 8, weight: .medium))
+                                        .font(.caption2.weight(.medium))
                                 }
                                 .foregroundStyle(theme.celadon)
                                 .frame(width: 52, height: 52)
@@ -371,7 +392,7 @@ struct ComparisonView: View {
                             .overlay(alignment: .topTrailing) {
                                 if !limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
                                     Image(systemName: "lock.fill")
-                                        .font(.system(size: 8, weight: .semibold))
+                                        .font(.caption2.weight(.semibold))
                                         .foregroundStyle(theme.inkSecondary)
                                         .padding(6)
                                 }
@@ -388,6 +409,16 @@ struct ComparisonView: View {
     private func selectRoot(_ id: String) {
         guard id != rootId else { return }
         rootId = id
+        targetFrame = .zero
         resetCombine()
+    }
+}
+
+/// 目标字芯片在 `sandbox` 坐标空间里的真实 frame；拖放命中只认它，不靠写死的位移阈值。
+private struct TargetFramePreferenceKey: PreferenceKey {
+    static let defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        let next = nextValue()
+        if !next.isEmpty { value = next }
     }
 }

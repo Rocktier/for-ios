@@ -10,7 +10,6 @@ struct BoneAndInkApp: App {
     // 松烟夜必须活过下一次启动：`@State` 让它每次回宣纸昼，用户选的等于没选。
     @AppStorage("boneandink.theme.id") private var theme: BnInkTheme = .xuanPaper
     @State private var store = StoreManager()
-    @Environment(\.colorScheme) private var systemScheme
 
     init() {
         BoneFontRegistrar.register()

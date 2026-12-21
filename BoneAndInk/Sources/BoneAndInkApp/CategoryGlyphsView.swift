@@ -38,7 +38,7 @@ struct CategoryGlyphsView: View {
                 BnInkPaperGrain()
             }
         }
-        .navigationTitle(category.displayName)
+        .navigationTitle(LocalizedStringKey(category.displayName))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
     }
@@ -72,7 +72,7 @@ struct CategoryGlyphsView: View {
             .overlay(alignment: .topTrailing) {
                 if !unlocked {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(theme.inkSecondary)
                         .padding(7)
                 }

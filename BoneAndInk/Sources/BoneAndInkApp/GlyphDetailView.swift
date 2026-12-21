@@ -15,6 +15,7 @@ struct GlyphDetailView: View {
     @State private var tiltX: CGFloat = 0
     @State private var speech = AVSpeechSynthesizer()
     @State private var audioPlayer: AVAudioPlayer?
+    @State private var audioDelegate: GlyphAudioDelegate?
     @State private var isPlaying = false
     @State private var showArtwork = false
     @State private var exportMode: ExportMode?
@@ -28,7 +29,7 @@ struct GlyphDetailView: View {
     enum ExportMode: String, Identifiable {
         case card, wallpaper, tattoo
         var id: String { rawValue }
-        var title: String {
+        var title: LocalizedStringKey {
             switch self {
             case .card: return "Share Card"
             case .wallpaper: return "Pure Ink Wallpaper"
@@ -100,14 +101,6 @@ struct GlyphDetailView: View {
             .applyTheme(theme)
         }
         .onAppear { ReviewGate.recordGlyphViewed(glyph.id) }
-        .task { @MainActor in
-            // 轮询 AVAudioPlayer 播放状态，驱动 Listen 细墨线频谱的起停。
-            while !Task.isCancelled {
-                let playing = audioPlayer?.isPlaying ?? false
-                if playing != isPlaying { isPlaying = playing }
-                try? await Task.sleep(for: .milliseconds(150))
-            }
-        }
         .onChange(of: lowerIndex) { _, _ in
             runStageRitual()
         }
@@ -233,7 +226,7 @@ struct GlyphDetailView: View {
             // 甲骨阶段附一句白话意象，让字形自身的画意可读；其余时代不显示。
             if currentStage?.era == .oracle, let intent = glyph.intent, !showArtwork {
                 Text(intent)
-                    .font(.system(size: 11, weight: .medium, design: .serif))
+                    .font(.system(.caption, design: .serif, weight: .medium))
                     .italic()
                     .multilineTextAlignment(.center)
                     .foregroundStyle(theme.inkSecondary)
@@ -271,7 +264,7 @@ struct GlyphDetailView: View {
                     Button {
                         selectStage(index)
                     } label: {
-                        Text(stage.era.displayLabel)
+                        Text(LocalizedStringKey(stage.era.displayLabel))
                             .font(.caption2.weight(index == lowerIndex ? .semibold : .regular))
                             .monospacedDigit()
                             .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
@@ -381,24 +374,26 @@ struct GlyphDetailView: View {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? session.setActive(true)
-        if let url = Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a")
-            ?? Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a", subdirectory: "Audio"),
-           let player = try? AVAudioPlayer(contentsOf: url) {
+        let address = Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a")
+            ?? Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a", subdirectory: "Audio")
+        if let url = address, let player = try? AVAudioPlayer(contentsOf: url) {
             speech.stopSpeaking(at: .immediate)
+            audioPlayer?.delegate = nil
             audioPlayer?.stop()
+            let delegate = GlyphAudioDelegate {
+                self.isPlaying = false
+            }
+            player.delegate = delegate
+            audioDelegate = delegate
             audioPlayer = player
             player.prepareToPlay()
             player.play()
             isPlaying = player.isPlaying
-            let delay = max(player.duration, 0.2) + 0.05
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                if self.audioPlayer === player {
-                    self.isPlaying = false
-                }
-            }
             return
         }
         isPlaying = false
+        audioPlayer?.delegate = nil
+        audioPlayer?.stop()
         speech.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: glyph.hanzi)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
@@ -560,6 +555,26 @@ struct GlyphDetailView: View {
             @unknown default: break
             }
         }
+    }
+}
+
+// MARK: - Listen 音频 delegate（播完/解码失败回调主线程）
+
+/// 用 AVAudioPlayerDelegate 驱动 Listen 频谱起停，替代 150ms 轮询和 asyncAfter 竞态。
+@MainActor
+private final class GlyphAudioDelegate: NSObject, AVAudioPlayerDelegate {
+    private let onFinish: @MainActor () -> Void
+
+    init(onFinish: @escaping @MainActor () -> Void) {
+        self.onFinish = onFinish
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in self.onFinish() }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        Task { @MainActor in self.onFinish() }
     }
 }
 

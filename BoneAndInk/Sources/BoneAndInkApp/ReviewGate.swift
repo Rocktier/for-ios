@@ -5,8 +5,9 @@ import UIKit
 /// 本地计数索评：看过 5 个不同汉字并分享过 1 次后触发一次；不追踪、不上报。
 @MainActor
 enum ReviewGate {
-    private static let viewedKey = "boneandink.review.viewedGlyphs"
-    private static let shareKey = "boneandink.review.shareCount"
+    static let viewedKey = "boneandink.review.viewedGlyphs"
+    static let shareKey = "boneandink.review.shareCount"
+    static let requestedKey = "boneandink.review.requested"
 
     static func recordGlyphViewed(_ id: String) {
         guard !ProcessInfo.processInfo.arguments.contains("-uiTest") else { return }
@@ -27,8 +28,8 @@ enum ReviewGate {
     private static func requestIfReady(viewedCount: Int) {
         let shares = UserDefaults.standard.integer(forKey: shareKey)
         guard viewedCount >= 5, shares >= 1 else { return }
-        guard !UserDefaults.standard.bool(forKey: "boneandink.review.requested") else { return }
-        UserDefaults.standard.set(true, forKey: "boneandink.review.requested")
+        guard !UserDefaults.standard.bool(forKey: requestedKey) else { return }
+        UserDefaults.standard.set(true, forKey: requestedKey)
         guard let scene = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })
             .first(where: { $0.activationState == .foregroundActive })

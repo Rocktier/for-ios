@@ -1,124 +1,121 @@
 import WidgetKit
 import SwiftUI
-
-private struct GlyphInfo: Identifiable {
-    let id: String
-    let hanzi: String
-    let pinyin: String
-    let meaning: String
-}
-
-/// 与 app 的 `GlyphAggregation.dailyGlyph` 保持一致：按 id 排序后按 UTC 日序取模。
-private let freeGlyphs: [GlyphInfo] = [
-    .init(id: "chuan", hanzi: "川", pinyin: "chuān", meaning: "River · Stream"),
-    .init(id: "feng", hanzi: "风", pinyin: "fēng", meaning: "Wind"),
-    .init(id: "huo", hanzi: "火", pinyin: "huǒ", meaning: "Fire"),
-    .init(id: "lin", hanzi: "林", pinyin: "lín", meaning: "Forest · Grove"),
-    .init(id: "mu", hanzi: "木", pinyin: "mù", meaning: "Tree · Wood"),
-    .init(id: "ri", hanzi: "日", pinyin: "rì", meaning: "Sun · Day"),
-    .init(id: "sen", hanzi: "森", pinyin: "sēn", meaning: "Deep Forest"),
-    .init(id: "shan", hanzi: "山", pinyin: "shān", meaning: "Mountain"),
-    .init(id: "shi", hanzi: "石", pinyin: "shí", meaning: "Stone · Rock"),
-    .init(id: "shui", hanzi: "水", pinyin: "shuǐ", meaning: "Water"),
-    .init(id: "tu", hanzi: "土", pinyin: "tǔ", meaning: "Earth · Soil"),
-    .init(id: "xing", hanzi: "星", pinyin: "xīng", meaning: "Star"),
-    .init(id: "yu", hanzi: "雨", pinyin: "yǔ", meaning: "Rain"),
-    .init(id: "yue", hanzi: "月", pinyin: "yuè", meaning: "Moon · Month"),
-    .init(id: "yun", hanzi: "云", pinyin: "yún", meaning: "Cloud")
-]
-
-private func dailyGlyph(on date: Date) -> GlyphInfo {
-    let day = Int(Calendar.current.startOfDay(for: date).timeIntervalSince1970 / 86_400)
-    return freeGlyphs[abs(day) % freeGlyphs.count]
-}
+import BoneAndInkCore
+import BoneAndInkData
+import BoneAndInkUI
 
 private struct DailyEntry: TimelineEntry {
     let date: Date
-    let glyph: GlyphInfo
+    let glyph: Glyph?
 }
 
+/// 与 App 共用 `GlyphCatalog` 数据包与 `GlyphAggregation.dailyGlyph`，不再内嵌 15 字副本；
+/// 日期口径是本地历法自然日序（`Calendar.current`），两边同日同字。
 private struct Provider: TimelineProvider {
+    private static let catalog: [Glyph] = {
+        let loaded = (try? GlyphCatalog.load()) ?? []
+        return loaded.filter(\.free)
+    }()
+
     func placeholder(in context: Context) -> DailyEntry {
-        DailyEntry(date: Date(), glyph: freeGlyphs[5])
+        DailyEntry(date: Date(), glyph: Self.catalog.first)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyEntry) -> Void) {
-        completion(DailyEntry(date: Date(), glyph: dailyGlyph(on: Date())))
+        let now = Date()
+        completion(DailyEntry(date: now, glyph: GlyphAggregation.dailyGlyph(in: Self.catalog, on: now)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyEntry>) -> Void) {
         let now = Date()
         let calendar = Calendar.current
         let next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now.addingTimeInterval(86_400)
-        let entry = DailyEntry(date: now, glyph: dailyGlyph(on: now))
+        let entry = DailyEntry(date: now, glyph: GlyphAggregation.dailyGlyph(in: Self.catalog, on: now))
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 }
 
 private struct DailyGlyphWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var colorScheme
     let entry: DailyEntry
 
-    private let paper = Color(red: 0.969, green: 0.953, blue: 0.918)
-    private let ink = Color(red: 0.110, green: 0.106, blue: 0.094)
-    private let secondary = Color(red: 0.357, green: 0.341, blue: 0.310)
-    private let cinnabar = Color(red: 0.698, green: 0.227, blue: 0.165)
+    /// 随系统深浅模式在宣纸昼/松烟夜之间切换，与 App 的同一套主题色值对齐。
+    /// 用户在 App 内手动指定的主题（与系统相反时）需要 App Group 共享，留待能力开通后接入。
+    private var theme: BnInkTheme {
+        colorScheme == .dark ? .midnightInk : .xuanPaper
+    }
 
     var body: some View {
         Group {
-            if family == .systemMedium {
-                HStack(spacing: 16) {
-                    Text(entry.glyph.hanzi)
-                        .font(.system(size: 64, weight: .light, design: .serif))
-                        .foregroundStyle(ink)
+            if let glyph = entry.glyph {
+                if family == .systemMedium {
+                    HStack(spacing: 16) {
+                        Text(glyph.hanzi)
+                            .font(.custom("BnInkKai", size: 64))
+                            .foregroundStyle(theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        VStack(alignment: .leading, spacing: 4) {
+                            header
+                            Text(glyph.pinyin)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(theme.cinnabar)
+                            Text(glyph.meaning)
+                                .font(.caption)
+                                .foregroundStyle(theme.inkSecondary)
+                            Spacer(minLength: 0)
+                            Text("Tap to open")
+                                .font(.caption2)
+                                .foregroundStyle(theme.inkSecondary.opacity(0.8))
+                        }
+                        Spacer(minLength: 0)
+                    }
+                } else {
                     VStack(alignment: .leading, spacing: 4) {
                         header
-                        Text(entry.glyph.pinyin)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(cinnabar)
-                        Text(entry.glyph.meaning)
-                            .font(.caption)
-                            .foregroundStyle(secondary)
-                        Spacer(minLength: 0)
-                        Text("Tap to open")
+                        Spacer(minLength: 2)
+                        Text(glyph.hanzi)
+                            .font(.custom("BnInkKai", size: 52))
+                            .foregroundStyle(theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(glyph.pinyin)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(theme.cinnabar)
+                        Text(glyph.meaning)
                             .font(.caption2)
-                            .foregroundStyle(secondary.opacity(0.8))
+                            .foregroundStyle(theme.inkSecondary)
+                            .lineLimit(1)
                     }
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     header
                     Spacer(minLength: 2)
-                    Text(entry.glyph.hanzi)
-                        .font(.system(size: 52, weight: .light, design: .serif))
-                        .foregroundStyle(ink)
-                    Text(entry.glyph.pinyin)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(cinnabar)
-                    Text(entry.glyph.meaning)
-                        .font(.caption2)
-                        .foregroundStyle(secondary)
-                        .lineLimit(1)
+                    Text("Bone & Ink")
+                        .font(.headline)
+                        .foregroundStyle(theme.ink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .containerBackground(for: .widget) { paper }
-        .widgetURL(URL(string: "boneandink://glyph/\(entry.glyph.id)"))
+        .containerBackground(for: .widget) { theme.background }
+        .widgetURL(entry.glyph.flatMap { URL(string: "boneandink://glyph/\($0.id)") })
     }
 
     private var header: some View {
         HStack(spacing: 5) {
             Text("骨")
-                .font(.system(size: 10, weight: .semibold, design: .serif))
+                .font(.custom("BnInkKai", size: 12))
                 .foregroundStyle(.white)
                 .frame(width: 18, height: 18)
-                .background(cinnabar, in: RoundedRectangle(cornerRadius: 4))
+                .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 4))
             Text("BONE & INK")
                 .font(.system(size: 9, weight: .bold))
                 .tracking(1.0)
-                .foregroundStyle(ink)
+                .foregroundStyle(theme.ink)
         }
     }
 }

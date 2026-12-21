@@ -14,7 +14,7 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showAll = false
 
-    private let benefits = [
+    private let benefits: [LocalizedStringKey] = [
         "All 80 characters, three eras each",
         "An ink-wash illustration for every character",
         "Watermark-free full-screen iPhone wallpapers",

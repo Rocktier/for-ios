@@ -5,12 +5,21 @@ import Foundation
 public enum GlyphAggregation {
 
     /// 今日一字：对给定候选集做按天确定性轮转（同一自然日必得同一字；
-    /// Widget 与 App 在任何设备上同日同字）。天数为 UTC 天序，避免时区漂移。
+    /// Widget 与 App 在同一台设备上共用 `Calendar.current`，同日同字）。
+    /// 日序按本地历法的自然日差计算，不用 `timeIntervalSince1970 / 86_400`——
+    /// 夏令时 23/25 小时日会让整除结果重复或跳号。
     public static func dailyGlyph(in glyphs: [Glyph], on date: Date, calendar: Calendar = .current) -> Glyph? {
         guard !glyphs.isEmpty else { return nil }
-        let day = Int(calendar.startOfDay(for: date).timeIntervalSince1970 / 86_400)
+        let day = calendarDayIndex(for: date, calendar: calendar)
         let sorted = glyphs.sorted { $0.id < $1.id }   // 与输入顺序无关
         return sorted[abs(day) % sorted.count]
+    }
+
+    /// 本地历法自然日序号：以本地时区的 1970-01-01 为零点按公历日差计数。
+    public static func calendarDayIndex(for date: Date, calendar: Calendar = .current) -> Int {
+        let start = calendar.startOfDay(for: date)
+        let epoch = calendar.startOfDay(for: Date(timeIntervalSince1970: 0))
+        return calendar.dateComponents([.day], from: epoch, to: start).day ?? 0
     }
 
     /// 某主题的字数（Bento 卡右上角计数）。

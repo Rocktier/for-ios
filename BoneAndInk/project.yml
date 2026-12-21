@@ -25,6 +25,7 @@ schemes:
       config: Debug
       targets:
         - BoneAndInkUITests
+        - BoneAndInkTests
 
 targets:
   BoneAndInkApp:
@@ -42,6 +43,8 @@ targets:
         buildPhase: resources
       - path: Resources/THIRD_PARTY_NOTICES.md
         buildPhase: resources
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
       - path: Resources/Audio
         buildPhase: resources
     dependencies:
@@ -56,7 +59,7 @@ targets:
         CFBundleDisplayName: "Bone & Ink"
         CFBundleIdentifier: com.rocktier.boneandink
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en]
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
@@ -69,7 +72,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.rocktier.boneandink
             CFBundleURLSchemes: [boneandink]
-        CFBundleShortVersionString: "1.0"
+        CFBundleShortVersionString: "1.1"
         CFBundleVersion: "1"
     settings:
       base:
@@ -92,13 +95,24 @@ targets:
     platform: iOS
     sources:
       - path: Sources/BoneAndInkWidget
+      - path: Resources/BnInkKai.ttf
+        buildPhase: resources
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
+    dependencies:
+      - package: BoneAndInkCore
+      - package: BoneAndInkData
+      - package: BoneAndInkUI
     info:
       path: Sources/BoneAndInkWidget/Info.plist
       properties:
         CFBundleDisplayName: Bone & Ink Widget
         CFBundleIdentifier: com.rocktier.boneandink.widget
-        CFBundleShortVersionString: "1.0"
+        CFBundleShortVersionString: "1.1"
         CFBundleVersion: "1"
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja]
+        UIAppFonts:
+          - BnInkKai.ttf
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -129,3 +143,21 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.boneandink.uitests
         TEST_TARGET_NAME: BoneAndInkApp
         GENERATE_INFOPLIST_FILE: YES
+
+  BoneAndInkTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Sources/BoneAndInkTests
+    dependencies:
+      - target: BoneAndInkApp
+      - package: BoneAndInkCore
+      - package: BoneAndInkData
+      - package: BoneAndInkUI
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.boneandink.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BoneAndInkApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BoneAndInkApp"
+        BUNDLE_LOADER: "$(TEST_HOST)"
