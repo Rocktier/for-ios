@@ -89,13 +89,17 @@ struct EmergencyContactsView: View {
         }
     }
 
-    private func contactIconColor(_ id: String) -> Color {
+    static func contactIconColor(_ id: String) -> Color {
         switch id {
         case "police", "ambulance", "fire": return DesignSystem.warmRed
-        case _ where id.hasSuffix("hospital"): return DesignSystem.warmAmber
+        case "wuhan-central", "tongji", "zhongnan": return DesignSystem.warmAmber
+        case "pharmacy-chain": return .green
         case _ where id.hasSuffix("consulate"): return .blue
-        case _ where id.hasSuffix("pharmacy"): return .green
         default: return DesignSystem.accent
         }
+    }
+
+    private func contactIconColor(_ id: String) -> Color {
+        Self.contactIconColor(id)
     }
 }

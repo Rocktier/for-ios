@@ -61,12 +61,8 @@ struct ArticleDetailView: View {
         // 正文里的 markdown 链接由 AttributedString 直接变成可点区域，绕开
         // openExternal 那道闸门：飞行模式下点一下就是 Safari 报错页。
         // 在这里注入同一个守卫，Text 内的链接才会走离线提示。
-        .environment(\.openURL, OpenURLAction { url in
-            if network.isOffline {
-                showingOfflineAlert = true
-                return .handled
-            }
-            return .systemAction
+        .environment(\.openURL, FormattingHelpers.offlineOpenURLAction(isOffline: network.isOffline) {
+            showingOfflineAlert = true
         })
         .toolbarBackground(.ultraThinMaterial, for: .bottomBar)
         .modernListBackground()

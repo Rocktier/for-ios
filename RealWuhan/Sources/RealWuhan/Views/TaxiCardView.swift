@@ -12,6 +12,14 @@ struct TaxiCardView: View {
     @StateObject private var speaker = SpeechSpeaker()
     @State private var copied = false
     @State private var previousBrightness: CGFloat?
+    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .title2) private var romanisedNameSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title) private var addressSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .title) private var addressCompactSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .subheadline) private var hintSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .body) private var metroSize: CGFloat = 18
+    @ScaledMetric(relativeTo: .headline) private var phraseSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .footnote) private var receiptSize: CGFloat = 13
 
     private var chineseName: String { place.nameZh?.isEmpty == false ? place.nameZh! : place.name }
     /// 地址里有没有汉字：包里的 39 条 address 目前全是英文路名，这条决定
@@ -91,10 +99,10 @@ struct TaxiCardView: View {
         GeometryReader { canvas in
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
-                    // Deliberately fixed display sizes: the point of this screen is
-                    // to be legible from a metre away, not to reflow like body copy.
+                    // Display sizes stay far above body copy, but scale with
+                    // Dynamic Type so a metre-away readout also serves low vision.
                     Text(chineseName)
-                        .font(.system(size: 64, weight: .bold))
+                        .font(.system(size: nameSize, weight: .bold))
                         .foregroundStyle(.white)
                         .lineLimit(3)
                         .minimumScaleFactor(0.3)
@@ -102,7 +110,7 @@ struct TaxiCardView: View {
 
                     if place.nameZh?.isEmpty == false {
                         Text(place.name)
-                            .font(.system(size: 24, weight: .medium))
+                            .font(.system(size: romanisedNameSize, weight: .medium))
                             .foregroundStyle(.white.opacity(0.75))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -113,19 +121,19 @@ struct TaxiCardView: View {
                     // 有中文地址时这一行才是司机要看的；没有时英文照旧显示，但把话说明白，
                     // 别让旅客举着一行司机读不懂的路名以为已经传达清楚了。
                     Text(place.address)
-                        .font(.system(size: hasChineseAddress ? 34 : 26, weight: .semibold))
+                        .font(.system(size: hasChineseAddress ? addressSize : addressCompactSize, weight: .semibold))
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                     if !hasChineseAddress {
                         Text("This address is in English — for the driver, use the Chinese name above.")
-                            .font(.system(size: 15))
+                            .font(.system(size: hintSize))
                             .foregroundStyle(.white.opacity(0.6))
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if let metro = place.metro, !metro.isEmpty {
                         Text(metro)
-                            .font(.system(size: 18, weight: .regular))
+                            .font(.system(size: metroSize, weight: .regular))
                             .foregroundStyle(.white.opacity(0.6))
                     }
                 }
@@ -151,7 +159,7 @@ struct TaxiCardView: View {
                                 }
                                 Text(phrase)
                             }
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: phraseSize, weight: .semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .background(Capsule().fill(.white.opacity(spoken ? 0.32 : 0.12)))
@@ -168,7 +176,7 @@ struct TaxiCardView: View {
             // 这一行始终存在（没念过时是提示语），走查断言的是它的内容变化，
             // 而不是「某个元素是否出现」——后者分不清按钮没生效还是文案没渲染。
             Text(speechReceipt)
-                .font(.system(size: 13))
+                .font(.system(size: receiptSize))
                 .foregroundStyle(speaker.sessionError == nil ? Color.white.opacity(0.6) : Color.yellow)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("taxi.lastSpoken")

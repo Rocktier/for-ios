@@ -26,6 +26,22 @@ enum FormattingHelpers {
         return trimmed + "..."
     }
 
+    /// 统一的外链离线闸门：飞行模式下拦下 markdown/设置页外链并给提示，
+    /// 在线时交还系统处理。调用方通过 `.environment(\.openURL, ...)` 注入。
+    @MainActor
+    static func offlineOpenURLAction(
+        isOffline: Bool,
+        onBlocked: @escaping @MainActor () -> Void
+    ) -> OpenURLAction {
+        OpenURLAction { _ in
+            if isOffline {
+                onBlocked()
+                return .handled
+            }
+            return .systemAction
+        }
+    }
+
     static func renderedBodyText(_ markdown: String) -> Text {
         if let attributed = try? AttributedString(markdown: markdown) {
             return Text(attributed)

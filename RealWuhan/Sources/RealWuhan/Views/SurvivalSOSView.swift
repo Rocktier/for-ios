@@ -46,8 +46,9 @@ struct SOSPhrase: Identifiable, Equatable {
             spokenEnglish: "I will pay by Alipay or WeChat QR code.",
             icon: "qrcode"
         ),
-        // 下面四张是安全与求助类，不是点菜类：过敏那句要说得完整成句，
-        // 厨房听到的必须是「过敏」而不是「不要放」。
+        // 下面几张是安全与求助类，不是点菜类：过敏那句要说得完整成句，
+        // 厨房听到的必须是「过敏」而不是「不要放」。素食与清真分开，
+        // 清真要明确念出「清真」并排除猪肉与料酒，不能混在吃素里。
         SOSPhrase(
             id: "allergy-peanut",
             chinese: "我对花生过敏",
@@ -65,12 +66,20 @@ struct SOSPhrase: Identifiable, Equatable {
             icon: "fish.fill"
         ),
         SOSPhrase(
-            id: "diet",
-            chinese: "我吃素 / 清真",
-            english: "Vegetarian or halal",
-            spokenChinese: "我吃素，请不要放肉，谢谢",
-            spokenEnglish: "I do not eat meat. Please make it vegetarian.",
+            id: "vegetarian",
+            chinese: "我吃素",
+            english: "Vegetarian",
+            spokenChinese: "我吃素，请不要放肉和动物油，谢谢",
+            spokenEnglish: "I am vegetarian. Please do not use meat or animal fat.",
             icon: "leaf.circle.fill"
+        ),
+        SOSPhrase(
+            id: "halal",
+            chinese: "我只吃清真食品",
+            english: "Halal food only",
+            spokenChinese: "我只吃清真食品，请不要放猪肉和料酒，谢谢",
+            spokenEnglish: "I only eat halal food. Please do not use pork or cooking wine.",
+            icon: "fork.knife.circle.fill"
         ),
         SOSPhrase(
             id: "lost",
@@ -83,7 +92,7 @@ struct SOSPhrase: Identifiable, Equatable {
     ]
 }
 
-/// Full-screen救命卡: eight very large bilingual cards for the table, the
+/// Full-screen救命卡: nine very large bilingual cards for the table, the
 /// kitchen or the taxi. Brightness goes to maximum on open (same pattern as
 /// `TaxiCardView`) and is restored on close. No network, no tracking.
 struct SurvivalSOSView: View {
@@ -91,6 +100,10 @@ struct SurvivalSOSView: View {
     @StateObject private var speaker = SpeechSpeaker()
     @State private var previousBrightness: CGFloat?
     @State private var activeSpeechKey: String?
+    @ScaledMetric(relativeTo: .headline) private var headerIconSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .title3) private var headerTitleSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .caption) private var headerHintSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .headline) private var doneSize: CGFloat = 16
 
     var body: some View {
         ZStack {
@@ -136,17 +149,17 @@ struct SurvivalSOSView: View {
             ZStack {
                 Circle().fill(DesignSystem.emergencyRed)
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: headerIconSize, weight: .bold))
                     .foregroundStyle(.white)
             }
             .frame(width: 38, height: 38)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("SOS · 救命卡")
-                    .font(.system(size: 20, weight: .heavy))
+                    .font(.system(size: headerTitleSize, weight: .heavy))
                     .foregroundStyle(.white)
                 Text("Show this screen — tap 中文 or English to speak")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: headerHintSize, weight: .medium))
                     .foregroundStyle(.white.opacity(0.65))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -177,7 +190,7 @@ struct SurvivalSOSView: View {
             dismiss()
         } label: {
             Text("Done · 关闭")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: doneSize, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
@@ -220,6 +233,13 @@ private struct SOSPhraseCard: View {
     private let ink = Color(hex: "12161A")
     private let inkSecondary = Color(hex: "525A63")
     private let inactiveFill = Color(hex: "EFEAE1")
+    @ScaledMetric(relativeTo: .subheadline) private var cardIconSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .caption) private var cardLabelSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .largeTitle) private var zhShortSize: CGFloat = 48
+    @ScaledMetric(relativeTo: .largeTitle) private var zhLongSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .title3) private var englishSize: CGFloat = 23
+    @ScaledMetric(relativeTo: .subheadline) private var speakIconSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .headline) private var speakTitleSize: CGFloat = 16
 
     private var zhKey: String { "\(phrase.id)-zh" }
     private var enKey: String { "\(phrase.id)-en" }
@@ -228,10 +248,10 @@ private struct SOSPhraseCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: phrase.icon)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: cardIconSize, weight: .bold))
                     .foregroundStyle(DesignSystem.emergencyRed)
                 Text(phrase.english.uppercased())
-                    .font(.system(size: 12, weight: .heavy))
+                    .font(.system(size: cardLabelSize, weight: .heavy))
                     .tracking(1.1)
                     .foregroundStyle(inkSecondary)
                     .lineLimit(1)
@@ -240,7 +260,7 @@ private struct SOSPhraseCard: View {
             }
 
             Text(phrase.chinese)
-                .font(.system(size: phrase.chinese.count > 6 ? 36 : 48, weight: .heavy))
+                .font(.system(size: phrase.chinese.count > 6 ? zhLongSize : zhShortSize, weight: .heavy))
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -248,7 +268,7 @@ private struct SOSPhraseCard: View {
                 .accessibilityIdentifier("sos.card.\(phrase.id).zhText")
 
             Text(phrase.english)
-                .font(.system(size: 23, weight: .semibold))
+                .font(.system(size: englishSize, weight: .semibold))
                 .foregroundStyle(inkSecondary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
@@ -280,9 +300,9 @@ private struct SOSPhraseCard: View {
         return Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: isActive ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: speakIconSize, weight: .bold))
                 Text(title)
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: speakTitleSize, weight: .bold))
             }
             .foregroundStyle(isActive ? Color.white : ink)
             .frame(maxWidth: .infinity)

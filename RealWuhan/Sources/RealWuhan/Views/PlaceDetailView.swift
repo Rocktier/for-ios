@@ -8,6 +8,7 @@ import UIKit
 struct PlaceDetailView: View {
     let place: Place
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var network = NetworkStatus.shared
     @StateObject private var tripVM = TripViewModel()
     @StateObject private var coverResolver = PlaceCoverResolver.shared
@@ -281,19 +282,19 @@ struct PlaceDetailView: View {
         if passport.isVisited(place.id) {
             passport.removeVisited(place.id)
             Haptic.selection()
-            withAnimation(.easeOut(duration: 0.2)) { showingStampSeal = false }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showingStampSeal = false }
             return
         }
         passport.markVisited(place.id)
         // 先用 heavy 模拟实木印章落纸撞击，紧接 success 确认，手感更真实。
         Haptic.impact(.heavy)
         Haptic.success()
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.62)) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.62)) {
             showingStampSeal = true
         }
         Task {
             try? await Task.sleep(nanoseconds: 1_300_000_000)
-            withAnimation(.easeOut(duration: 0.3)) { showingStampSeal = false }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { showingStampSeal = false }
         }
     }
 
@@ -328,10 +329,10 @@ struct PlaceDetailView: View {
         UIPasteboard.general.string = text
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         #endif
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) { copiedAddress = true }
+        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84)) { copiedAddress = true }
         Task {
             try? await Task.sleep(nanoseconds: 1_600_000_000)
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) { copiedAddress = false }
+            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84)) { copiedAddress = false }
         }
     }
 

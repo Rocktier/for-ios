@@ -65,6 +65,8 @@ struct PlacesView: View {
     @StateObject private var locationService = LocationService.shared
     @StateObject private var coverResolver = PlaceCoverResolver.shared
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .title3) private var recenterIconSize: CGFloat = 18
 
     /// Debug-only screenshot hook. Compiled out of the App Store build.
     private static var initialMapState: Bool {
@@ -163,7 +165,7 @@ struct PlacesView: View {
                 userLocation: locationService.userLocation,
                 recenterRequest: recenterRequest
             ) { place in
-                withAnimation(.easeInOut(duration: 0.35)) { mapFocus = place }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { mapFocus = place }
                 carouselSelection = place.id
             }
 
@@ -175,7 +177,7 @@ struct PlacesView: View {
                             .foregroundStyle(DesignSystem.textPrimary)
                         Spacer()
                         Button {
-                            withAnimation(.easeOut(duration: 0.2)) {
+                            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
                                 mapFocus = nil
                                 carouselSelection = nil
                             }
@@ -248,7 +250,7 @@ struct PlacesView: View {
                               place.id != mapFocus?.id
                         else { return }
                         Haptic.selection()
-                        withAnimation(.easeInOut(duration: 0.35)) { mapFocus = place }
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { mapFocus = place }
                     }
                 }
                 .padding(.bottom, 8)
@@ -262,7 +264,7 @@ struct PlacesView: View {
                 }
             } label: {
                 Image(systemName: "location.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: recenterIconSize, weight: .semibold))
                     .foregroundStyle(DesignSystem.accent)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(DesignSystem.surface))
@@ -352,6 +354,10 @@ struct PlacesView: View {
             VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
                 if let cover = coverResolver.coverPath(for: place) {
                     BundledArticleImage(path: cover)
+                        .frame(height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
+                } else {
+                    PlaceCoverFallback(district: place.district, category: place.category)
                         .frame(height: 120)
                         .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
                 }

@@ -41,6 +41,7 @@ struct HomeView: View {
     @StateObject private var favStore = FavoritesStore.shared
     @StateObject private var favVM = FavoritesViewModel()
     @StateObject private var passport = PassportStore.shared
+    @ScaledMetric(relativeTo: .headline) private var sosIconSize: CGFloat = 18
     @Binding var tabSelection: ContentView.Tab
     @State private var results = SearchViewModel.SearchResults(articles: [], places: [], tips: [])
     @State private var selectedTip: Tip?
@@ -217,7 +218,7 @@ struct HomeView: View {
         } label: {
             HStack(spacing: DesignSystem.Space.sm) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 18, weight: .heavy))
+                    .font(.system(size: sosIconSize, weight: .heavy))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(.white.opacity(0.18)))
 

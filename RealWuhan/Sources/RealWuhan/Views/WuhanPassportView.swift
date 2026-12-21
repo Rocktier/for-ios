@@ -355,14 +355,19 @@ private struct PassportStampCard: View {
 /// oversized with a spring so the stamp appears to land on the card.
 private struct StampPressIn: ViewModifier {
     @State private var landed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(landed ? 1 : 1.55)
-            .opacity(landed ? 1 : 0)
+            .scaleEffect(reduceMotion ? 1 : (landed ? 1 : 1.55))
+            .opacity(reduceMotion ? 1 : (landed ? 1 : 0))
             .onAppear {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.62)) {
+                if reduceMotion {
                     landed = true
+                } else {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.62)) {
+                        landed = true
+                    }
                 }
             }
     }

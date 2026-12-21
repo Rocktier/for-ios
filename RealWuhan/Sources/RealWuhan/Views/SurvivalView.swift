@@ -68,6 +68,7 @@ struct SurvivalView: View {
     @StateObject private var foodVM = FoodGuideViewModel()
     @StateObject private var weatherVM = WeatherGuideViewModel()
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -107,7 +108,7 @@ struct SurvivalView: View {
                 viewModel.searchQuery = ""
                 jumpToAnchor = nil
                 try? await Task.sleep(nanoseconds: 150_000_000)
-                withAnimation(.easeInOut(duration: 0.3)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
                     proxy.scrollTo(anchor, anchor: .top)
                 }
             }
@@ -433,7 +434,7 @@ struct SurvivalView: View {
         proxy: ScrollViewProxy
     ) -> some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.25)) {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                 proxy.scrollTo(anchor, anchor: .top)
             }
         } label: {
@@ -1171,6 +1172,9 @@ private struct PhraseFullScreenCard: View {
     let phrase: Phrase
     let onSpeak: (Phrase) -> Void
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .largeTitle) private var phraseChineseSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .title2) private var phrasePinyinSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var phraseEnglishSize: CGFloat = 18
 
     var body: some View {
         ZStack {
@@ -1188,16 +1192,16 @@ private struct PhraseFullScreenCard: View {
                 }
                 Spacer()
                 Text(phrase.chinese)
-                    .font(.system(size: 64, weight: .bold))
+                    .font(.system(size: phraseChineseSize, weight: .bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.4)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(phrase.pinyin)
-                    .font(.system(size: 22, weight: .regular))
+                    .font(.system(size: phrasePinyinSize, weight: .regular))
                     .foregroundStyle(.white.opacity(0.65))
                 Text(phrase.english)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(.system(size: phraseEnglishSize, weight: .medium))
                     .foregroundStyle(.white.opacity(0.5))
                 Spacer()
                 Button {

@@ -2,6 +2,9 @@ import SwiftUI
 
 struct SettingsView: View {
     @StateObject private var viewModel = SettingsViewModel()
+    @State private var network = NetworkStatus.shared
+    @State private var showingOfflineAlert = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -17,6 +20,14 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .modernListBackground()
+            .environment(\.openURL, FormattingHelpers.offlineOpenURLAction(isOffline: network.isOffline) {
+                showingOfflineAlert = true
+            })
+            .alert("Offline", isPresented: $showingOfflineAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("This link needs the internet. Everything else in RealWuhan works offline.")
+            }
             .task { await viewModel.loadInitialVersions() }
         }
     }
@@ -75,7 +86,11 @@ struct SettingsView: View {
                     .foregroundStyle(DesignSystem.textSecondary)
 
                 Button(showingPhotoCredits ? "Hide credits" : "Show photo credits") {
-                    withAnimation(.snappy) { showingPhotoCredits.toggle() }
+                    if reduceMotion {
+                        showingPhotoCredits.toggle()
+                    } else {
+                        withAnimation(.snappy) { showingPhotoCredits.toggle() }
+                    }
                 }
                 .font(DesignSystem.Typeface.subheadline.weight(.medium))
                 .foregroundStyle(DesignSystem.accent)

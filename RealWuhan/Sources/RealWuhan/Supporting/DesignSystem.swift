@@ -379,10 +379,23 @@ public typealias UIColorCompat = NSColor
 public struct PressScaleButtonStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.9 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.76), value: configuration.isPressed)
+        PressScaleBody(configuration: configuration)
+    }
+
+    /// ButtonStyle 不是 View，读不到环境；内嵌一层 View 才能响应 reduceMotion。
+    private struct PressScaleBody: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            configuration.label
+                .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.97 : 1))
+                .opacity(configuration.isPressed ? 0.9 : 1)
+                .animation(
+                    reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76),
+                    value: configuration.isPressed
+                )
+        }
     }
 }
 
