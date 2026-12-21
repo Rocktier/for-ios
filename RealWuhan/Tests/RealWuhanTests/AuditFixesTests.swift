@@ -22,6 +22,7 @@ final class AuditFixesTests: XCTestCase {
         XCTAssertFalse(halal.spokenChinese.contains("素"))
     }
 
+    @MainActor
     func testEmergencyContactIconColorsMatchActualIDs() {
         for id in ["wuhan-central", "tongji", "zhongnan"] {
             XCTAssertEqual(EmergencyContactsView.contactIconColor(id), DesignSystem.warmAmber, id)
@@ -36,6 +37,7 @@ final class AuditFixesTests: XCTestCase {
         XCTAssertEqual(EmergencyContactsView.contactIconColor("traffic"), DesignSystem.accent)
     }
 
+    @MainActor
     func testEmergencyContactsResolveEveryIconFamily() {
         let ids = EmergencyContacts.map(\.id)
         XCTAssertFalse(ids.contains("diet-unknown"))
