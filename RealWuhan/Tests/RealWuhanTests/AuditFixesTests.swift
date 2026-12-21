@@ -48,26 +48,18 @@ final class AuditFixesTests: XCTestCase {
     }
 
     @MainActor
-    func testOfflineOpenURLActionBlocksAndReportsWhenOffline() throws {
-        let url = try XCTUnwrap(URL(string: "https://commons.wikimedia.org/wiki/File:Example.jpg"))
+    func testOfflineOpenURLDecisionBlocksAndReportsWhenOffline() {
         var blocked = false
-        let action = FormattingHelpers.offlineOpenURLAction(isOffline: true) { blocked = true }
-        let result = action(url)
+        let decision = FormattingHelpers.offlineOpenURLDecision(isOffline: true) { blocked = true }
         XCTAssertTrue(blocked)
-        if case .handled = result {} else {
-            XCTFail("offline action should handle the URL, got \(result)")
-        }
+        XCTAssertEqual(decision, .block)
     }
 
     @MainActor
-    func testOfflineOpenURLActionPassesThroughWhenOnline() throws {
-        let url = try XCTUnwrap(URL(string: "https://commons.wikimedia.org/wiki/File:Example.jpg"))
+    func testOfflineOpenURLDecisionPassesThroughWhenOnline() {
         var blocked = false
-        let action = FormattingHelpers.offlineOpenURLAction(isOffline: false) { blocked = true }
-        let result = action(url)
+        let decision = FormattingHelpers.offlineOpenURLDecision(isOffline: false) { blocked = true }
         XCTAssertFalse(blocked)
-        if case .systemAction = result {} else {
-            XCTFail("online action should pass to the system, got \(result)")
-        }
+        XCTAssertEqual(decision, .passThrough)
     }
 }

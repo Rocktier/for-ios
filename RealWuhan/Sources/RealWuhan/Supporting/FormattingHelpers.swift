@@ -28,17 +28,35 @@ enum FormattingHelpers {
 
     /// 统一的外链离线闸门：飞行模式下拦下 markdown/设置页外链并给提示，
     /// 在线时交还系统处理。调用方通过 `.environment(\.openURL, ...)` 注入。
+    enum OfflineOpenURLDecision: Equatable {
+        case block
+        case passThrough
+    }
+
+    @MainActor
+    static func offlineOpenURLDecision(
+        isOffline: Bool,
+        onBlocked: @MainActor () -> Void
+    ) -> OfflineOpenURLDecision {
+        if isOffline {
+            onBlocked()
+            return .block
+        }
+        return .passThrough
+    }
+
     @MainActor
     static func offlineOpenURLAction(
         isOffline: Bool,
         onBlocked: @escaping @MainActor () -> Void
     ) -> OpenURLAction {
         OpenURLAction { _ in
-            if isOffline {
-                onBlocked()
+            switch offlineOpenURLDecision(isOffline: isOffline, onBlocked: onBlocked) {
+            case .block:
                 return .handled
+            case .passThrough:
+                return .systemAction
             }
-            return .systemAction
         }
     }
 
