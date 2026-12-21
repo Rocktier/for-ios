@@ -6,6 +6,7 @@ import BoneAndInkData
 import BoneAndInkUI
 @testable import BoneAndInkApp
 
+@MainActor
 final class BoneAndInkTests: XCTestCase {
     private var catalog: [Glyph] = []
 
@@ -23,7 +24,6 @@ final class BoneAndInkTests: XCTestCase {
 
     // MARK: - 内购
 
-    @MainActor
     func testStoreManagerStartsWithLockedState() {
         XCTAssertEqual(StoreManager.productID, "com.rocktier.boneandink.pro")
         let store = StoreManager()
@@ -59,7 +59,6 @@ final class BoneAndInkTests: XCTestCase {
 
     // MARK: - 三题测试
 
-    @MainActor
     func testQuizShapeAndPinyinFolding() {
         XCTAssertEqual(FindYourGlyphView.questions.count, 3)
         for question in FindYourGlyphView.questions {
@@ -70,7 +69,6 @@ final class BoneAndInkTests: XCTestCase {
         XCTAssertEqual(FindYourGlyphView.foldedPinyin("ān"), "an")
     }
 
-    @MainActor
     func testQuizScoreCountsKeywordPinyinAndCategory() throws {
         let an = try XCTUnwrap(catalog.first(where: { $0.id == "an" }))
         let calm = try XCTUnwrap(FindYourGlyphView.questions.first?.options.first(where: { $0.id == "calm" }))
@@ -78,7 +76,6 @@ final class BoneAndInkTests: XCTestCase {
         XCTAssertEqual(FindYourGlyphView.score(an, answers: [calm]), 11)
     }
 
-    @MainActor
     func testQuizBestGlyphIsDeterministic() throws {
         let answers = FindYourGlyphView.questions.compactMap { $0.options.first }
         let forward = FindYourGlyphView.bestGlyph(in: catalog, answers: answers)
@@ -90,7 +87,6 @@ final class BoneAndInkTests: XCTestCase {
 
     // MARK: - 索评计数
 
-    @MainActor
     func testReviewGateCountsDeduplicatedViewsAndShare() throws {
         try XCTSkipIf(ProcessInfo.processInfo.arguments.contains("-uiTest"))
         let defaults = UserDefaults.standard
@@ -120,7 +116,6 @@ final class BoneAndInkTests: XCTestCase {
 
     // MARK: - 深色导出的前景色回归
 
-    @MainActor
     func testDarkThemeCanvasDrawsLightForeground() throws {
         let stage = try XCTUnwrap(catalog.first(where: { $0.id == "ri" })?.stage(for: .oracle))
         let theme = BnInkTheme.midnightInk
