@@ -59,6 +59,7 @@ final class BoneAndInkTests: XCTestCase {
 
     // MARK: - 三题测试
 
+    @MainActor
     func testQuizShapeAndPinyinFolding() {
         XCTAssertEqual(FindYourGlyphView.questions.count, 3)
         for question in FindYourGlyphView.questions {
@@ -69,6 +70,7 @@ final class BoneAndInkTests: XCTestCase {
         XCTAssertEqual(FindYourGlyphView.foldedPinyin("ān"), "an")
     }
 
+    @MainActor
     func testQuizScoreCountsKeywordPinyinAndCategory() throws {
         let an = try XCTUnwrap(catalog.first(where: { $0.id == "an" }))
         let calm = try XCTUnwrap(FindYourGlyphView.questions.first?.options.first(where: { $0.id == "calm" }))
@@ -76,6 +78,7 @@ final class BoneAndInkTests: XCTestCase {
         XCTAssertEqual(FindYourGlyphView.score(an, answers: [calm]), 11)
     }
 
+    @MainActor
     func testQuizBestGlyphIsDeterministic() throws {
         let answers = FindYourGlyphView.questions.compactMap { $0.options.first }
         let forward = FindYourGlyphView.bestGlyph(in: catalog, answers: answers)
