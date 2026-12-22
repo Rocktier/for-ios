@@ -142,7 +142,7 @@ def main():
     shots = [
         ("01-home", raw("home"),
          "OFFLINE CITY GUIDE", "Wuhan, fully loaded.\nNo signal needed.",
-         "101 stories, 40 places and the metro map — all inside the app.",
+         "101 stories, 39 places and the metro map — all inside the app.",
          [(1, "101 local stories", 470, 700, 760, 560),
           (2, "Search everything", 430, 240, 760, 150)]),
         ("02-stories", raw("stories"),
@@ -165,7 +165,7 @@ def main():
         ("06-plan", raw("plan"),
          "DAY PLANNER", "Build a trip.\nShare the plan.",
          "Group places by day, then send the whole itinerary as plain text.",
-         [(1, "Three days, planned", 470, 620, 760, 480)]),
+         [(1, "Route templates", 560, 800, 760, 660)]),
     ]
 
     for name, path, eyebrow, headline, caption, callouts in shots:

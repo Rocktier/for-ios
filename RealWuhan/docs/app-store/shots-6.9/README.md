@@ -11,7 +11,7 @@ changes while a version is `WAITING_FOR_REVIEW`:
 
 ```
 python3 scripts/upload_screenshots.py \
-  --dir docs/app-store/shots-6.9 --version 1.0 --delete-old
+  --dir docs/app-store/shots-6.9 --version 1.1 --delete-old
 ```
 
 `--delete-old` removes the older `APP_IPHONE_61` set, whose images are
