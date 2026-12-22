@@ -111,9 +111,16 @@ jobs:
         working-directory: RealWuhan
         run: |
           set -euo pipefail
+          MARKETING_VERSION=$(awk '/^[[:space:]]+MARKETING_VERSION:/ {gsub(/"/,"",$2); print $2; exit}' project.yml)
+          test -n "$MARKETING_VERSION"
           APP=build/dd/Build/Products/Release-iphoneos/RealWuhan.app
           test -f "$APP/Assets.car"
           test -f "$APP/AppIcon60x60@2x.png"
+          ACTUAL_VERSION=$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")
+          if [ "$ACTUAL_VERSION" != "$MARKETING_VERSION" ]; then
+            echo "ERROR: built app version $ACTUAL_VERSION does not match project.yml $MARKETING_VERSION" >&2
+            exit 1
+          fi
           rm -rf build/RealWuhan.xcarchive
           mkdir -p build/RealWuhan.xcarchive/Products/Applications
           ditto "$APP" build/RealWuhan.xcarchive/Products/Applications/RealWuhan.app
@@ -133,7 +140,7 @@ jobs:
               <key>CFBundleIdentifier</key>
               <string>app.realwuhan.offline</string>
               <key>CFBundleShortVersionString</key>
-              <string>1.0</string>
+              <string>${MARKETING_VERSION}</string>
               <key>CFBundleVersion</key>
               <string>${BUILD_NUMBER}</string>
               <key>CFBundleSupportedPlatforms</key>
@@ -155,12 +162,12 @@ jobs:
             echo "Release binary not found: $BIN" >&2
             exit 1
           fi
-          if LC_ALL=C grep -a -q -- '-UITest' "$BIN"; then
+          if LC_ALL=C grep -a -q -i -- 'uitest' "$BIN"; then
             echo "ERROR: debug test hooks found in release binary" >&2
-            LC_ALL=C grep -a -o -- '-UITest[A-Za-z]*' "$BIN" | sort -u >&2
+            LC_ALL=C grep -a -o -i -E -- '[A-Za-z0-9_-]*uitest[A-Za-z0-9_-]*' "$BIN" | sort -u | head -20 >&2
             exit 1
           fi
-          echo "Release binary contains no -UITest hooks"
+          echo "Release binary contains no UI test hooks"
 
       - name: Inspect archive
         working-directory: RealWuhan

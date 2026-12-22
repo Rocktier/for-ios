@@ -8,7 +8,9 @@ enum ReviewGate {
     private static let key = "realwuhan.review.taxiCard"
 
     static func recordTaxiCardUsed() {
+        #if DEBUG
         guard !ProcessInfo.processInfo.arguments.contains("-uiTest") else { return }
+        #endif
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
         guard let scene = UIApplication.shared.connectedScenes
