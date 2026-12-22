@@ -20,6 +20,18 @@ struct ContentView: View {
             tabContent(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
         }
         .applyTheme(theme)
+        // 根级提示：保存/更新/删除失败等非付费墙报错也要可见（付费墙 sheet 打开期间由 sheet 自己提示）。
+        .alert(
+            String(localized: "Notice"),
+            isPresented: Binding(
+                get: { model.limitMessage != nil && !model.showingPaywall },
+                set: { if !$0 { model.limitMessage = nil } }
+            )
+        ) {
+            Button(String(localized: "OK"), role: .cancel) { model.limitMessage = nil }
+        } message: {
+            Text(model.limitMessage ?? "")
+        }
         // Pro 主题门控的另一半：光在选择器里画锁不够，已选中的状态也要跟着权益收敛。
         .task { themeController.syncEntitlement(with: store.state) }
         .onChange(of: store.state) { _, state in

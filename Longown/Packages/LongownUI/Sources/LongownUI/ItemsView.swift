@@ -66,7 +66,6 @@ public struct ItemsView: View {
                         CostRateText(
                             rate: summary.dailyBurn,
                             currencyCode: currencyCode,
-                            style: .system(size: 36, weight: .semibold),
                             size: 36
                         )
                         if todayDrop > 0.005 {
@@ -79,22 +78,25 @@ public struct ItemsView: View {
                                 ))
                             }
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(theme.accentText)
                             .accessibilityIdentifier("items.todayDrop")
                         }
-                        HStack(spacing: 20) {
+                        HStack(alignment: .top, spacing: 12) {
                             StatBlock(
                                 value: CurrencyFormat.string(summary.totalHeld, code: currencyCode),
                                 label: String(localized: "Total Held")
                             )
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             StatBlock(
                                 value: "\(summary.activeCount)",
                                 label: String(localized: "Items Active")
                             )
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             StatBlock(
                                 value: String(format: "%.0f", summary.avgDaysHeld),
                                 label: String(localized: "Avg Days")
                             )
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if otherCurrencyCount > 0 {
                             Text(String(
@@ -140,7 +142,7 @@ public struct ItemsView: View {
                                 onLoadSamples()
                             }
                             .font(.subheadline.weight(.medium))
-                            .tint(theme.accent)
+                            .tint(theme.accentText)
                             .accessibilityIdentifier("items.samples")
                         }
                         .frame(maxWidth: .infinity)
@@ -156,7 +158,7 @@ public struct ItemsView: View {
                                     photoData: photos[item.id]
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressButtonStyle())
                             .contextMenu {
                                 Button {
                                     onShare(item)
@@ -223,7 +225,8 @@ private struct ItemRow: View {
                     data: photoData,
                     name: item.name,
                     accent: theme.accent,
-                    artworkName: "lo-cat-\(item.category.rawValue)"
+                    artworkName: "lo-cat-\(item.category.rawValue)",
+                    textColor: theme.accentText
                 )
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name)

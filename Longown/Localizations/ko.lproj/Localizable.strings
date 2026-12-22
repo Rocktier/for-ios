@@ -26,7 +26,7 @@
 "Basics" = "기본 정보";
 "Buy Once" = "한 번 구매";
 "By Category" = "카테고리별";
-"CSV and JSON export" = "CSV / JSON 내보내기";
+"CSV, JSON and PDF export" = "CSV, JSON 및 PDF 내보내기";
 "Cancel" = "취소";
 "Category" = "카테고리";
 "Close" = "닫기";
@@ -54,6 +54,8 @@
 "Edit" = "편집";
 "Edit Item" = "항목 편집";
 "English" = "영어";
+"Enter a name" = "이름을 입력하세요";
+"Enter a valid price" = "올바른 가격을 입력하세요";
 "Estimate · %@ per cup" = "추정 · 한 잔 %@";
 "Estimated Cost Per Day" = "예상 일일 비용";
 "Export CSV" = "CSV 내보내기";

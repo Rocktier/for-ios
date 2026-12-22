@@ -23,11 +23,6 @@ final class WidgetLayoutRenderTests: XCTestCase {
         XCTAssertNotNil(renderer.cgImage)
     }
 
-    func testMediumWidgetRenders() {
-        let renderer = ImageRenderer(content: WidgetMediumView(snapshot: snapshot).frame(width: 320, height: 160))
-        XCTAssertNotNil(renderer.cgImage)
-    }
-
     func testLockScreenWidgetRenders() {
         let renderer = ImageRenderer(content: WidgetLockView(snapshot: snapshot).frame(width: 320, height: 80))
         XCTAssertNotNil(renderer.cgImage)

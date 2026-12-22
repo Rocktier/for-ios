@@ -59,19 +59,18 @@ public struct CostDecayChart: View {
             if scrubFraction != nil {
                 Text(scrubSummary)
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     .monospacedDigit()
             }
             GeometryReader { proxy in
                 let size = proxy.size
                 let curve = curvePath(size: size)
-                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: ambientPaused)) { timeline in
+                TimelineView(.animation(minimumInterval: 1.0 / 12.0, paused: ambientPaused)) { timeline in
                     let breath = breathValue(at: timeline.date)
                     ZStack(alignment: .topLeading) {
                         baseline(size: size)
                         areaFill(curve: curve, size: size)
                         silkEnvelope(curve: curve, size: size)
-                        glowStroke(curve: curve, breath: breath)
                         thresholdLine(size: size)
                         mainCurve(curve: curve)
                         todayDot(size: size, breath: breath)
@@ -100,7 +99,7 @@ public struct CostDecayChart: View {
                 Spacer()
                 Text(String(format: NSLocalizedString("%@ down from Day 1", comment: ""), dropText))
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     .monospacedDigit()
             }
         }
@@ -232,21 +231,13 @@ public struct CostDecayChart: View {
             )
     }
 
-    private func glowStroke(curve: Path, breath: Double) -> some View {
-        curve
-            .trim(from: 0, to: trim)
-            .stroke(theme.accent.opacity(0.18 + 0.14 * breath), lineWidth: 8)
-            .blur(radius: 7 + 2 * breath)
-    }
-
     @ViewBuilder
     private func todayDot(size: CGSize, breath: Double) -> some View {
         if trim > 0.98 {
             let endY = y(for: max(todayRate, 0), height: size.height)
             Circle()
-                .fill(theme.accent.opacity(0.16 + 0.12 * breath))
+                .fill(theme.accent.opacity(0.14 + 0.10 * breath))
                 .frame(width: 18, height: 18)
-                .blur(radius: 5)
                 .position(x: size.width - 3, y: endY)
             Circle()
                 .fill(theme.accent)
@@ -262,13 +253,6 @@ public struct CostDecayChart: View {
         let x = fraction * size.width
         let anchorY = y(for: rate(atDay: day(at: fraction)), height: size.height)
         ZStack(alignment: .topLeading) {
-            Path { path in
-                path.move(to: CGPoint(x: x, y: 0))
-                path.addLine(to: CGPoint(x: x, y: size.height))
-            }
-            .stroke(theme.accent.opacity(0.30), lineWidth: 2.5)
-            .blur(radius: 2.5)
-
             Path { path in
                 path.move(to: CGPoint(x: x, y: 0))
                 path.addLine(to: CGPoint(x: x, y: size.height))

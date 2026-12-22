@@ -20,6 +20,7 @@ public struct PaywallPreview: Sendable, Equatable {
 public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var markSize: CGFloat = 46
     @ScaledMetric(relativeTo: .title) private var dailySize: CGFloat = 30
 
@@ -73,7 +74,7 @@ public struct PaywallView: View {
         VStack(alignment: .leading, spacing: 20) {
             Image(systemName: "infinity")
                 .font(.system(size: markSize))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.accentText)
 
             Text(String(localized: "Keep the things you love. Watch them cost less every day."))
                 .font(.title2.weight(.semibold))
@@ -111,7 +112,7 @@ public struct PaywallView: View {
                         .font(.system(size: dailySize, weight: .bold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                        .animation(.snappy, value: daily)
+                        .animation(reduceMotion ? nil : .snappy, value: daily)
                     Slider(value: $amortDays, in: 30...365, step: 5) {
                         Text(String(localized: "Days held"))
                     } minimumValueLabel: {
@@ -119,7 +120,7 @@ public struct PaywallView: View {
                     } maximumValueLabel: {
                         Text("365")
                     }
-                    .tint(theme.accent)
+                    .tint(theme.accentText)
                     .accessibilityIdentifier("paywall.amortDays")
                     Text(String(format: String(localized: "%lld days of ownership"), Int(amortDays)))
                         .font(.caption)
@@ -139,11 +140,10 @@ public struct PaywallView: View {
                 .lineLimit(1)
             ZStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionTitle(String(localized: "Estimated Cost Per Day"))
+                    SectionTitle(String(localized: "Starting Rate"))
                     CostRateText(
                         rate: preview.estimatedDailyCost,
                         currencyCode: preview.currencyCode,
-                        style: .system(size: 30, weight: .bold),
                         size: 30
                     )
                 }
@@ -152,7 +152,7 @@ public struct PaywallView: View {
                 .accessibilityHidden(true)
                 Image(systemName: "lock.fill")
                     .font(.title3)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
             }
             .padding(12)
             .background(
@@ -164,7 +164,7 @@ public struct PaywallView: View {
                     .stroke(theme.accent.opacity(0.28), lineWidth: 1)
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(String(localized: "Estimated Cost Per Day") + ": " + CurrencyFormat.string(preview.estimatedDailyCost, code: preview.currencyCode)))
+            .accessibilityLabel(Text(String(localized: "Starting Rate") + ": " + CurrencyFormat.string(preview.estimatedDailyCost, code: preview.currencyCode)))
             Text(String(localized: "Unlock Pro to save this item"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -176,7 +176,7 @@ public struct PaywallView: View {
     private var featureList: some View {
         VStack(alignment: .leading, spacing: 12) {
             feature(String(localized: "Unlimited active items"))
-            feature(String(localized: "CSV and JSON export"))
+            feature(String(localized: "CSV, JSON and PDF export"))
             feature(String(localized: "One-time purchase, no subscription"))
         }
     }
@@ -184,7 +184,7 @@ public struct PaywallView: View {
     private func feature(_ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "checkmark")
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.accentText)
             Text(text)
                 .font(.subheadline)
         }
@@ -194,7 +194,7 @@ public struct PaywallView: View {
     private var actionArea: some View {
         if isUnlocked {
             Label(String(localized: "Pro is already unlocked"), systemImage: "checkmark.circle.fill")
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.accentText)
         } else {
             VStack(spacing: 10) {
                 Button { onPurchase() } label: {
@@ -208,6 +208,8 @@ public struct PaywallView: View {
 
                 Button(String(localized: "Restore Purchase")) { onRestore() }
                     .font(.footnote)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
         }
     }

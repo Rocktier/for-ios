@@ -51,6 +51,7 @@ public struct SettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .listRowBackground(rowBackground)
                     .accessibilityIdentifier("settings.theme")
                     Picker(String(localized: "Default Currency"), selection: Binding(
                         get: { currencyCode },
@@ -58,6 +59,7 @@ public struct SettingsView: View {
                     )) {
                         ForEach(CurrencyFormat.supportedCodes, id: \.self) { Text($0).tag($0) }
                     }
+                    .listRowBackground(rowBackground)
                     #if os(iOS)
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -75,6 +77,7 @@ public struct SettingsView: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
+                    .listRowBackground(rowBackground)
                     .accessibilityIdentifier("settings.language")
                     #endif
                 } header: {
@@ -98,12 +101,15 @@ public struct SettingsView: View {
                     Button { onExportCSV() } label: {
                         Label(String(localized: "Export CSV"), systemImage: "square.and.arrow.up")
                     }
+                    .listRowBackground(rowBackground)
                     Button { onExportJSON() } label: {
                         Label(String(localized: "Export JSON Backup"), systemImage: "externaldrive")
                     }
+                    .listRowBackground(rowBackground)
                     Button { onExportPDF() } label: {
                         Label(String(localized: "Export PDF Inventory"), systemImage: "doc.text")
                     }
+                    .listRowBackground(rowBackground)
                     .accessibilityIdentifier("settings.export.pdf")
                 } header: {
                     SectionTitle(String(localized: "Data"))
@@ -114,11 +120,13 @@ public struct SettingsView: View {
                 Section {
                     if isPro {
                         Label(String(localized: "Pro unlocked"), systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(theme.accentText)
+                            .listRowBackground(rowBackground)
                     } else {
                         Button { onPro() } label: {
                             Label(String(localized: "Unlock Pro — one-time"), systemImage: "sparkles")
                         }
+                        .listRowBackground(rowBackground)
                         .accessibilityIdentifier("settings.pro")
                     }
                 } header: {
@@ -127,6 +135,10 @@ public struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(theme.background.ignoresSafeArea())
+    }
+
+    private var rowBackground: some View {
+        theme.background.overlay(theme.foreground.opacity(0.035))
     }
 }
 
@@ -184,12 +196,13 @@ private struct ThemePickerSheet: View {
                         } else if item.id == selectedID {
                             Image(systemName: "checkmark")
                                 .font(.body.weight(.semibold))
-                                .foregroundStyle(.tint)
+                                .foregroundStyle(theme.accentText)
                         }
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .listRowBackground(theme.background.overlay(theme.foreground.opacity(0.035)))
                 .accessibilityIdentifier("settings.theme.\(item.id)")
             }
             .scrollContentBackground(.hidden)

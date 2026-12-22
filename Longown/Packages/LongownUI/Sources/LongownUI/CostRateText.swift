@@ -9,7 +9,6 @@ public struct CostRateText: View {
     let rate: Double
     let currencyCode: String
     let unit: String
-    var style: Font?
     /// 传入时启用金融级三级排版：小数位缩至 70% 且 75% 透明度。
     /// nil 保留旧版单行（调用方给的是 Font，取不出 size，比例无从推算）。
     var size: CGFloat?
@@ -18,13 +17,11 @@ public struct CostRateText: View {
         rate: Double,
         currencyCode: String,
         unit: String = String(localized: "day"),
-        style: Font? = nil,
         size: CGFloat? = nil
     ) {
         self.rate = rate
         self.currencyCode = currencyCode
         self.unit = unit
-        self.style = style
         self.size = size
     }
 
@@ -34,7 +31,7 @@ public struct CostRateText: View {
                 ladder(size)
             } else {
                 Text(CurrencyFormat.string(rate, code: currencyCode))
-                    .font(style ?? .system(size: 34 * scaleBase / 34, weight: .semibold))
+                    .font(.system(size: scaleBase, weight: .semibold))
                     .monospacedDigit()
                     .contentTransition(.numericText(countsDown: true))
                     .minimumScaleFactor(0.6)

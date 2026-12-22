@@ -35,17 +35,6 @@ public struct MilestoneLadder: View {
                     path.move(to: CGPoint(x: 0, y: height * 0.42))
                     path.addLine(to: CGPoint(x: knob, y: height * 0.42))
                 }
-                .stroke(
-                    LinearGradient(
-                        colors: [theme.accent.opacity(0.35), theme.accent],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    ),
-                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
-                )
-                .blur(radius: 5)
-                .opacity(0.55)
-
                 Path { path in
                     path.move(to: CGPoint(x: 0, y: height * 0.42))
                     path.addLine(to: CGPoint(x: knob, y: height * 0.42))
@@ -66,7 +55,6 @@ public struct MilestoneLadder: View {
                         .fill(reached ? theme.accent : theme.foreground.opacity(0.16))
                         .frame(width: reached ? 7 : 5, height: reached ? 7 : 5)
                         .overlay(Circle().stroke(theme.background.opacity(0.9), lineWidth: 1.5))
-                        .shadow(color: reached ? theme.accent.opacity(0.55) : .clear, radius: 5)
                         .position(x: xs[index], y: height * 0.42)
 
                     // 克制精密的静态目标双环（去掉廉价无限扩散脉冲圈，契合 Dieter Rams 极简美学）。
@@ -79,14 +67,16 @@ public struct MilestoneLadder: View {
 
                     Text(compact(value))
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(reached ? theme.accent : theme.foreground.opacity(0.45))
+                        .foregroundStyle(reached ? theme.accentText : theme.foreground.opacity(0.45))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .frame(width: labelSlotWidth(totalWidth: width))
                         .position(x: xs[index], y: height - 10)
                 }
 
                 Circle()
-                    .fill(theme.accent.opacity(0.25))
+                    .fill(theme.accent.opacity(0.18))
                     .frame(width: 18, height: 18)
-                    .blur(radius: 5)
                     .position(x: knob, y: height * 0.42)
                 Circle()
                     .fill(theme.accent)
@@ -101,6 +91,10 @@ public struct MilestoneLadder: View {
             format: NSLocalizedString("Milestone ladder: %@ per day now", comment: ""),
             CurrencyFormat.string(progress.currentRate, code: currencyCode)
         )))
+    }
+
+    private func labelSlotWidth(totalWidth: CGFloat) -> CGFloat {
+        max(28, min(56, totalWidth / CGFloat(max(stages.count, 1))))
     }
 
     private func stageXPositions(width: CGFloat) -> [CGFloat] {

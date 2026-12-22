@@ -26,7 +26,7 @@
 "Basics" = "基本情報";
 "Buy Once" = "一度だけ購入";
 "By Category" = "カテゴリ別";
-"CSV and JSON export" = "CSV / JSON エクスポート";
+"CSV, JSON and PDF export" = "CSV・JSON・PDF エクスポート";
 "Cancel" = "キャンセル";
 "Category" = "カテゴリ";
 "Close" = "閉じる";
@@ -54,6 +54,8 @@
 "Edit" = "編集";
 "Edit Item" = "アイテムを編集";
 "English" = "英語";
+"Enter a name" = "名前を入力してください";
+"Enter a valid price" = "有効な価格を入力してください";
 "Estimate · %@ per cup" = "概算 · 1杯 %@";
 "Estimated Cost Per Day" = "推定1日あたりコスト";
 "Export CSV" = "CSV エクスポート";

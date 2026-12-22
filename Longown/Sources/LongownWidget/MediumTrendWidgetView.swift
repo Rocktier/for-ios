@@ -30,11 +30,13 @@ struct MediumUseWidgetView: View {
                     Spacer()
                     Text(CurrencyFormat.string(item.dailyCost, code: item.currencyCode ?? snapshot.currencyCode))
                         .monospacedDigit()
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(theme.accentText)
                     Button(intent: IncrementItemUseIntent(itemID: item.id)) {
                         Image(systemName: "plus.circle")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(theme.accentText)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }

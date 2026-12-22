@@ -26,7 +26,7 @@
 "Basics" = "基本資訊";
 "Buy Once" = "一次買斷";
 "By Category" = "按分類";
-"CSV and JSON export" = "CSV 與 JSON 匯出";
+"CSV, JSON and PDF export" = "CSV、JSON 與 PDF 匯出";
 "Cancel" = "取消";
 "Category" = "分類";
 "Close" = "關閉";
@@ -54,6 +54,8 @@
 "Edit" = "編輯";
 "Edit Item" = "編輯物品";
 "English" = "英語";
+"Enter a name" = "請輸入名稱";
+"Enter a valid price" = "請輸入有效價格";
 "Estimate · %@ per cup" = "估算 · 每杯 %@";
 "Estimated Cost Per Day" = "預估日均成本";
 "Export CSV" = "匯出 CSV";

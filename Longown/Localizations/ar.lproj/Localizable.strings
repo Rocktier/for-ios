@@ -26,7 +26,7 @@
 "Basics" = "Basics";
 "Buy Once" = "شراء لمرة واحدة";
 "By Category" = "By Category";
-"CSV and JSON export" = "CSV and JSON export";
+"CSV, JSON and PDF export" = "تصدير CSV وJSON وPDF";
 "Cancel" = "إلغاء";
 "Category" = "الفئة";
 "Close" = "Close";
@@ -54,6 +54,8 @@
 "Edit" = "تعديل";
 "Edit Item" = "تعديل العنصر";
 "English" = "الإنجليزية";
+"Enter a name" = "أدخل اسمًا";
+"Enter a valid price" = "أدخل سعرًا صالحًا";
 "Estimate · %@ per cup" = "تقدير · %@ لكل كوب";
 "Estimated Cost Per Day" = "التكلفة اليومية المقدرة";
 "Export CSV" = "تصدير CSV";

@@ -36,8 +36,8 @@ public struct CardSurface<Content: View>: View {
                 shape.fill(
                     LinearGradient(
                         colors: isDark
-                            ? [Color.white.opacity(0.068), Color.white.opacity(0.048)]
-                            : [Color.black.opacity(0.036), Color.black.opacity(0.048)],
+                            ? [theme.foreground.opacity(0.068), theme.foreground.opacity(0.048)]
+                            : [theme.foreground.opacity(0.036), theme.foreground.opacity(0.048)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -65,7 +65,7 @@ public struct CardSurface<Content: View>: View {
                 .allowsHitTesting(false)
             )
             .shadow(
-                color: isDark ? .clear : Color.black.opacity(0.038),
+                color: isDark ? .clear : theme.foreground.opacity(0.05),
                 radius: 10,
                 x: 0,
                 y: 4
@@ -93,12 +93,14 @@ public struct ItemThumb: View {
     private let name: String
     private let accent: Color
     private let artworkName: String?
+    private let textColor: Color?
 
-    public init(data: Data?, name: String, accent: Color, artworkName: String? = nil) {
+    public init(data: Data?, name: String, accent: Color, artworkName: String? = nil, textColor: Color? = nil) {
         self.data = data
         self.name = name
         self.accent = accent
         self.artworkName = artworkName
+        self.textColor = textColor
     }
 
     private var cgImage: CGImage? {
@@ -120,7 +122,7 @@ public struct ItemThumb: View {
                     accent.opacity(0.22)
                     Text(String(name.prefix(1)).uppercased())
                         .font(.title2.weight(.bold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(textColor ?? accent)
                 }
             }
         }
@@ -150,14 +152,10 @@ public struct MilestoneMiniRing: View {
                 .stroke(accent.opacity(0.18), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: clamped)
-                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .stroke(accent, style: StrokeStyle(lineWidth: underOneDollar ? 3 : 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: 18, height: 18)
-        .shadow(
-            color: underOneDollar ? Color(red: 0.62, green: 0.83, blue: 0.95).opacity(0.7) : .clear,
-            radius: 4
-        )
         .accessibilityHidden(true)
     }
 }
@@ -224,5 +222,27 @@ public struct ReceiptShape: Shape {
         path.addLine(to: CGPoint(x: rect.minX, y: baseline))
         path.closeSubpath()
         return path
+    }
+}
+
+
+/// Scale/opacity press feedback for custom card-row buttons (replaces bare `.plain`).
+public struct TactilePressButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        TactilePressBody(configuration: configuration)
+    }
+
+    private struct TactilePressBody: View {
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        let configuration: Configuration
+
+        var body: some View {
+            configuration.label
+                .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+                .opacity(configuration.isPressed ? 0.9 : 1)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+        }
     }
 }

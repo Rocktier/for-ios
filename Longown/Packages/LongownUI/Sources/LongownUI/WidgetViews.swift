@@ -24,46 +24,11 @@ public struct WidgetSmallView: View {
             CostRateText(
                 rate: snapshot.dailyBurn,
                 currencyCode: snapshot.currencyCode,
-                style: .title2.weight(.semibold)
+                size: 22
             )
             Text("\(snapshot.activeCount) \(String(localized: "active items"))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(theme.background)
-        .foregroundStyle(theme.foreground)
-        .environment(\.theme, theme)
-    }
-}
-
-public struct WidgetMediumView: View {
-    private let snapshot: WidgetSnapshot
-
-    public init(snapshot: WidgetSnapshot) { self.snapshot = snapshot }
-
-    public var body: some View {
-        let theme = WidgetThemeStore.current()
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                SectionTitle(String(localized: "Daily Burn"))
-                Spacer()
-                Text(CurrencyFormat.string(snapshot.dailyBurn, code: snapshot.currencyCode))
-                    .font(.title3.weight(.semibold))
-                    .monospacedDigit()
-            }
-            ForEach(snapshot.topItems.prefix(3)) { item in
-                HStack {
-                    Text(item.name).lineLimit(1)
-                    Spacer()
-                    Text(CurrencyFormat.string(item.dailyCost, code: item.currencyCode ?? snapshot.currencyCode))
-                        .monospacedDigit()
-                        .foregroundStyle(theme.accent)
-                }
-                .font(.caption)
-            }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,7 +48,7 @@ public struct WidgetLockView: View {
         let theme = WidgetThemeStore.current()
         HStack(spacing: 8) {
             Image(systemName: "hourglass")
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.accentText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(snapshot.topItems.first?.name ?? "Longown")
                     .font(.caption2)

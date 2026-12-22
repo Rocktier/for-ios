@@ -283,7 +283,6 @@ public struct ShareStudioView: View {
                 CostRateText(
                     rate: OwnershipEngine.effectiveCost(of: item),
                     currencyCode: item.currencyCode,
-                    style: .system(size: 38, weight: .bold),
                     size: 38
                 )
                 Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
@@ -314,14 +313,15 @@ public struct ShareStudioView: View {
                 ItemThumb(
                     data: photos[item.id],
                     name: item.name,
-                    accent: theme.accent
+                    accent: theme.accent,
+                    textColor: theme.accentText
                 )
                 .frame(width: 64, height: 64)
                 Text(item.name).font(.title3.weight(.semibold))
                 CostRateText(
                     rate: OwnershipEngine.effectiveCost(of: item),
                     currencyCode: item.currencyCode,
-                    style: .system(size: 38, weight: .bold)
+                    size: 38
                 )
                 Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
                     .font(.caption)
@@ -373,7 +373,7 @@ public struct ShareStudioView: View {
                     Self.percentText(1 - OwnershipEngine.effectiveCost(of: item) / max(item.price, 1e-9))
                 ))
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.accentText)
                 .monospacedDigit()
                 if OwnershipEngine.effectiveCost(of: item) < unit {
                     Text(String(
@@ -424,7 +424,7 @@ public struct ShareStudioView: View {
                     Spacer()
                     Text(CurrencyFormat.string(OwnershipEngine.effectiveCost(of: item), code: item.currencyCode))
                         .monospacedDigit()
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(theme.accentText)
                 }
                 .font(.subheadline)
             }
@@ -478,10 +478,10 @@ public struct ShareStudioView: View {
                 .font(.caption2.weight(.bold))
                 .textCase(.uppercase)
                 .kerning(0.8)
-                .foregroundStyle(emphasized ? theme.accent : .secondary)
+                .foregroundStyle(emphasized ? theme.accentText : .secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent)
+            ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent, textColor: theme.accentText)
                 .frame(width: 44, height: 44)
             Text(item.name)
                 .font(.subheadline.weight(.semibold))
@@ -490,7 +490,6 @@ public struct ShareStudioView: View {
             CostRateText(
                 rate: OwnershipEngine.effectiveCost(of: item),
                 currencyCode: item.currencyCode,
-                style: .system(size: 20, weight: .bold),
                 size: 20
             )
             Text(String(format: NSLocalizedString("%lld days held", comment: ""), OwnershipEngine.daysHeld(of: item)))
@@ -527,7 +526,7 @@ public struct ShareStudioView: View {
                 Text(CurrencyFormat.string(net, code: item.currencyCode))
                     .font(.system(size: 38, weight: .bold))
                     .monospacedDigit()
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if estimate > 0 {

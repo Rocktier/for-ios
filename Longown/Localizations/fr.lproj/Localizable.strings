@@ -26,7 +26,7 @@
 "Basics" = "Informations de base";
 "Buy Once" = "Achat unique";
 "By Category" = "Par catégorie";
-"CSV and JSON export" = "Export CSV et JSON";
+"CSV, JSON and PDF export" = "Export CSV, JSON et PDF";
 "Cancel" = "Annuler";
 "Category" = "Catégorie";
 "Close" = "Fermer";
@@ -54,6 +54,8 @@
 "Edit" = "Modifier";
 "Edit Item" = "Modifier l’article";
 "English" = "Anglais";
+"Enter a name" = "Saisissez un nom";
+"Enter a valid price" = "Saisissez un prix valide";
 "Estimate · %@ per cup" = "Estimation · %@ par tasse";
 "Estimated Cost Per Day" = "Coût estimé par jour";
 "Export CSV" = "Exporter CSV";

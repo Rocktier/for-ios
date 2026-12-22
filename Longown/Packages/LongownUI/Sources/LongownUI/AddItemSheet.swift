@@ -53,6 +53,8 @@ public struct AddItemSheet: View {
     @State private var note = ""
     @State private var photoData: Data?
     @State private var pickerItem: PhotosPickerItem?
+    @State private var nameEdited = false
+    @State private var priceEdited = false
 
     private let canSave: Bool
     private let onSave: (OwnedItemDraft) -> Void
@@ -218,7 +220,7 @@ public struct AddItemSheet: View {
             VStack(spacing: 8) {
                 Image(systemName: "photo.badge.plus")
                     .font(.system(size: 30, weight: .light))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                 Text(String(localized: "Add a photo"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
@@ -236,25 +238,55 @@ public struct AddItemSheet: View {
             )
         }
         #else
-        ItemThumb(data: photoData, name: name.isEmpty ? "?" : name, accent: theme.accent)
+        ItemThumb(data: photoData, name: name.isEmpty ? "?" : name, accent: theme.accent, textColor: theme.accentText)
         #endif
+    }
+
+    private var nameInvalid: Bool {
+        nameEdited && name.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private var priceInvalid: Bool {
+        priceEdited && price <= 0
     }
 
     private var basicsSection: some View {
         CardSurface {
             VStack(alignment: .leading, spacing: 10) {
                 SectionTitle(String(localized: "Basics"))
-                TextField(String(localized: "Name"), text: $name)
-                    .accessibilityIdentifier("add.name")
-                    #if os(iOS)
-                    .textFieldStyle(.roundedBorder)
-                    #endif
-                TextField(String(localized: "Price"), text: $priceText)
-                    .accessibilityIdentifier("add.price")
-                    #if os(iOS)
-                    .keyboardType(.decimalPad)
-                    .textFieldStyle(.roundedBorder)
-                    #endif
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "Name"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    TextField(String(localized: "Name"), text: $name)
+                        .accessibilityIdentifier("add.name")
+                        #if os(iOS)
+                        .textFieldStyle(.roundedBorder)
+                        #endif
+                    if nameInvalid {
+                        Text(String(localized: "Enter a name"))
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .accessibilityIdentifier("add.name.error")
+                    }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "Price"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    TextField(String(localized: "Price"), text: $priceText)
+                        .accessibilityIdentifier("add.price")
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        .textFieldStyle(.roundedBorder)
+                        #endif
+                    if priceInvalid {
+                        Text(String(localized: "Enter a valid price"))
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .accessibilityIdentifier("add.price.error")
+                    }
+                }
                 Picker(String(localized: "Currency"), selection: $currencyCode) {
                     ForEach(CurrencyFormat.supportedCodes, id: \.self) { Text($0).tag($0) }
                 }
@@ -265,6 +297,8 @@ public struct AddItemSheet: View {
                 )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .onChange(of: name) { _, _ in nameEdited = true }
+            .onChange(of: priceText) { _, _ in priceEdited = true }
         }
     }
 

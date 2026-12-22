@@ -26,7 +26,7 @@ public struct AssetInventoryDocument: View {
             Divider()
             ForEach(items.prefix(12)) { item in
                 HStack(alignment: .top, spacing: 12) {
-                    ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent)
+                    ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent, textColor: theme.accentText)
                         .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.headline)
@@ -48,7 +48,7 @@ public struct AssetInventoryDocument: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(32)
         .background(Color.white)
-        .foregroundColor(.black)
+        .foregroundColor(Color(red: 0.1, green: 0.1, blue: 0.1))
         .environment(\.theme, .green)
     }
 }

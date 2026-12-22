@@ -18,12 +18,12 @@ public struct ProgressBar: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { geo in
+            GeometryReader { _ in
                 ZStack(alignment: .leading) {
                     Capsule().fill(theme.accent.opacity(0.18))
                     Capsule()
                         .fill(theme.accent)
-                        .frame(width: clamped * geo.size.width)
+                        .scaleEffect(x: CGFloat(clamped), y: 1, anchor: .leading)
                 }
             }
             .frame(height: height)

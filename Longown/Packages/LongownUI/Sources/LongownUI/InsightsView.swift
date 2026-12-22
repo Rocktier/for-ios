@@ -24,6 +24,10 @@ public struct InsightsView: View {
 
     private var archivedCount: Int { items.filter { $0.status != .active }.count }
 
+    private var otherCurrencyActiveCount: Int {
+        items.filter { $0.status == .active && $0.currencyCode != currencyCode }.count
+    }
+
     private var recoveredValue: Double {
         items.filter { $0.status == .sold && $0.currencyCode == currencyCode }
             .reduce(0) { $0 + max(0, $1.soldPrice ?? 0) }
@@ -43,6 +47,15 @@ public struct InsightsView: View {
                         Text(String(format: NSLocalizedString("%lld active items", comment: ""), summary.activeCount))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        if otherCurrencyActiveCount > 0 {
+                            Text(String(
+                                format: String(localized: "Totals in %@ only. Other currencies are listed per item."),
+                                currencyCode
+                            ))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("insights.currencyNote")
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -89,7 +102,7 @@ public struct InsightsView: View {
                             ForEach(milestoneWall) { item in
                                 HStack {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(theme.accent)
+                                        .foregroundStyle(theme.accentText)
                                     Text(item.name).lineLimit(1)
                                     Spacer()
                                     Text("\(OwnershipEngine.daysHeld(of: item)) \(String(localized: "days"))")

@@ -19,6 +19,18 @@ public struct Theme: Identifiable, Sendable, Equatable {
     public let foreground: Color
     public var buttonText: Color { Color(red: 0.08, green: 0.08, blue: 0.08) }
 
+    /// Darkened accent for foreground text/icons on light themes (>= 6:1 on theme background).
+    /// Fills, graphs and decorative strokes keep using `accent`.
+    public var accentText: Color {
+        switch id {
+        case "green":      return Color(red: 0.247, green: 0.380, blue: 0.247) // #3F613F
+        case "sierraBlue": return Color(red: 0.208, green: 0.373, blue: 0.518) // #355F84
+        case "starlight":  return Color(red: 0.431, green: 0.353, blue: 0.192) // #6E5A31
+        case "pink":       return Color(red: 0.557, green: 0.310, blue: 0.267) // #8E4F44
+        default:           return accent
+        }
+    }
+
     public init(
         id: String,
         name: String,
@@ -138,7 +150,7 @@ public extension View {
     func applyTheme(_ theme: Theme, followSystem: Bool = false) -> some View {
         let scheme: ColorScheme = theme.appearance == .dark ? .dark : .light
         return self
-            .tint(theme.accent)
+            .tint(theme.accentText)
             .environment(\.theme, theme)
             .environment(\.colorScheme, scheme)
             .preferredColorScheme(followSystem ? nil : scheme)

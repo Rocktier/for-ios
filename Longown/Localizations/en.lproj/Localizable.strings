@@ -26,7 +26,7 @@
 "Basics" = "Basics";
 "Buy Once" = "Buy Once";
 "By Category" = "By Category";
-"CSV and JSON export" = "CSV and JSON export";
+"CSV, JSON and PDF export" = "CSV, JSON and PDF export";
 "Cancel" = "Cancel";
 "Category" = "Category";
 "Close" = "Close";
@@ -54,6 +54,8 @@
 "Edit" = "Edit";
 "Edit Item" = "Edit Item";
 "English" = "English";
+"Enter a name" = "Enter a name";
+"Enter a valid price" = "Enter a valid price";
 "Estimate · %@ per cup" = "Estimate · %@ per cup";
 "Estimated Cost Per Day" = "Estimated Cost Per Day";
 "Export CSV" = "Export CSV";

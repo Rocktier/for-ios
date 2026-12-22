@@ -72,7 +72,7 @@ public struct ItemDetailView: View {
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
                         CostRateText(rate: rate, currencyCode: item.currencyCode, unit: unitLabel, size: 34)
-                        HStack(spacing: 20) {
+                        HStack(spacing: 12) {
                             StatBlock(
                                 value: "\(days)",
                                 label: String(localized: "Days Held")
@@ -82,12 +82,25 @@ public struct ItemDetailView: View {
                                 label: String(localized: "Net Cost")
                             )
                         }
+                        if item.trackingMode == .perDay {
+                            Divider().opacity(0.3)
+                            VStack(alignment: .leading, spacing: 2) {
+                                SectionTitle(String(localized: "Coffee Equivalent"))
+                                Text(CoffeeEquivalent.text(dailyCost: rate, currencyCode: currencyCode))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(theme.foreground)
+                                    .monospacedDigit()
+                                Text(String(
+                                    format: String(localized: "Estimate · %@ per cup"),
+                                    CurrencyFormat.string(CoffeeEquivalent.cupPrice(currencyCode: currencyCode), code: currencyCode)
+                                ))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                            .accessibilityIdentifier("detail.coffeeEquivalent")
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                if item.trackingMode == .perDay {
-                    coffeeEquivalentCard
                 }
 
                 if item.trackingMode == .perDay {
@@ -118,7 +131,7 @@ public struct ItemDetailView: View {
                             HStack(alignment: .center, spacing: 8) {
                                 Image(systemName: "chart.line.downtrend.xyaxis")
                                     .font(.caption)
-                                    .foregroundStyle(theme.accent)
+                                    .foregroundStyle(theme.accentText)
                                 Text(String(
                                     format: NSLocalizedString("Now costs less per day than %@", comment: ""),
                                     comparisonItem.name
@@ -127,12 +140,12 @@ public struct ItemDetailView: View {
                                 .foregroundStyle(.secondary)
                             }
                         }
+                        if item.trackingMode == .perDay {
+                            Divider().opacity(0.3)
+                            returnCountdownContent
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                if item.trackingMode == .perDay {
-                    returnCountdownCard
                 }
 
                 // 保修与转卖模拟是「偶尔看一眼」的明细，原来各占一张卡，
@@ -148,7 +161,7 @@ public struct ItemDetailView: View {
                                     HStack(alignment: .center, spacing: 8) {
                                         Image(systemName: "checkmark.shield")
                                             .font(.caption)
-                                            .foregroundStyle(theme.accent)
+                                            .foregroundStyle(theme.accentText)
                                         Text(warrantyLabel)
                                             .font(.caption)
                                             .foregroundStyle(warranty.status == .expired ? .secondary : theme.foreground)
@@ -160,7 +173,7 @@ public struct ItemDetailView: View {
                         } label: {
                             SectionTitle(String(localized: "Details"))
                         }
-                        .tint(theme.accent)
+                        .tint(theme.accentText)
                     }
                     .accessibilityIdentifier("detail.details")
                 }
@@ -223,13 +236,15 @@ public struct ItemDetailView: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { onShare(.singleItem) } label: {
                     Image(systemName: "square.and.arrow.up")
-                        .frame(width: 24, height: 24)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Share"))
                 .accessibilityIdentifier("detail.shareButton")
 
                 Button(String(localized: "Edit")) { onEdit() }
-                    .frame(minHeight: 24)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                     .accessibilityIdentifier("detail.edit")
             }
         }
@@ -285,7 +300,6 @@ public struct ItemDetailView: View {
                     rate: rate,
                     currencyCode: currencyCode,
                     unit: unitLabel,
-                    style: .system(size: 34, weight: .bold),
                     size: 34
                 )
             }
@@ -308,7 +322,7 @@ public struct ItemDetailView: View {
         Text("\(item.status.rawValue.uppercased()) · DAY \(days)")
             .font(.caption.weight(.bold))
             .tracking(2)
-            .foregroundStyle(theme.accent.opacity(0.9))
+            .foregroundStyle(theme.accentText)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .overlay(
@@ -356,27 +370,6 @@ public struct ItemDetailView: View {
         }
     }
 
-    /// Read-only estimate: daily cost expressed in local coffee cups.
-    private var coffeeEquivalentCard: some View {
-        CardSurface {
-            VStack(alignment: .leading, spacing: 6) {
-                SectionTitle(String(localized: "Coffee Equivalent"))
-                Text(CoffeeEquivalent.text(dailyCost: rate, currencyCode: currencyCode))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.foreground)
-                    .monospacedDigit()
-                Text(String(
-                    format: String(localized: "Estimate · %@ per cup"),
-                    CurrencyFormat.string(CoffeeEquivalent.cupPrice(currencyCode: currencyCode), code: currencyCode)
-                ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityIdentifier("detail.coffeeEquivalent")
-    }
-
     /// Currency-scaled "one unit per day" target (scaled for JPY/KRW/VND).
     private var perDayUnit: Double {
         CurrencyFormat.milestoneScale(item.currencyCode)
@@ -396,7 +389,8 @@ public struct ItemDetailView: View {
         return rate <= unit || OwnershipEngine.netCost(of: item) <= unit
     }
 
-    private var returnCountdownCard: some View {
+    @ViewBuilder
+    private var returnCountdownContent: some View {
         let unit = perDayUnit
         let one = CurrencyFormat.string(unit, code: item.currencyCode)
         let net = OwnershipEngine.netCost(of: item)
@@ -404,35 +398,32 @@ public struct ItemDetailView: View {
         let reached = isUnderOnePerDay
         let remaining = daysUntilOnePerDay
         let fraction = reached ? 1 : min(1, max(0, Double(days) / Double(targetDays)))
-        return CardSurface {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    SectionTitle(String(format: NSLocalizedString("Days to %@ / day", comment: ""), one))
-                    Spacer(minLength: 4)
-                    MilestoneMiniRing(
-                        progress: fraction,
-                        underOneDollar: reached,
-                        accent: theme.accent
-                    )
-                }
-                if reached {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark.circle.fill")
-                        Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), one))
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accent)
-                    .shadow(color: theme.accent.opacity(0.35), radius: 5)
-                } else {
-                    Text(String(format: NSLocalizedString("%lld more days to %@ / day", comment: ""), remaining, one))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.foreground)
-                        .monospacedDigit()
-                    ProgressBar(progress: fraction, height: 5)
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                SectionTitle(String(format: NSLocalizedString("Days to %@ / day", comment: ""), one))
+                Spacer(minLength: 4)
+                MilestoneMiniRing(
+                    progress: fraction,
+                    underOneDollar: reached,
+                    accent: theme.accent
+                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if reached {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill")
+                    Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), one))
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(theme.accentText)
+            } else {
+                Text(String(format: NSLocalizedString("%lld more days to %@ / day", comment: ""), remaining, one))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.foreground)
+                    .monospacedDigit()
+                ProgressBar(progress: fraction, height: 5)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("detail.returnCountdown")
     }
 
@@ -442,7 +433,7 @@ public struct ItemDetailView: View {
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
-        .tint(theme.accent)
+        .tint(theme.accentText)
         .accessibilityIdentifier("detail.retire")
     }
 
@@ -452,7 +443,7 @@ public struct ItemDetailView: View {
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
-        .tint(theme.accent)
+        .tint(theme.accentText)
         .accessibilityIdentifier("detail.sold")
     }
 
@@ -469,7 +460,7 @@ public struct ItemDetailView: View {
                     .monospacedDigit()
             }
             Slider(value: $simulatedResale, in: 0...max(1, item.price))
-                .tint(theme.accent)
+                .tint(theme.accentText)
             HStack {
                 CostRateText(rate: simulatedRate, currencyCode: item.currencyCode, unit: unitLabel, size: 24)
                 Spacer()
@@ -486,7 +477,7 @@ public struct ItemDetailView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(theme.accentText)
                 .accessibilityIdentifier("detail.shareResale")
             }
         }
