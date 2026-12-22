@@ -31,8 +31,8 @@ struct PaywallView: View {
                 glyphGrid
 
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(benefits, id: \.self) { benefit in
-                        Label(benefit, systemImage: "checkmark")
+                    ForEach(benefits.indices, id: \.self) { index in
+                        Label(benefits[index], systemImage: "checkmark")
                             .font(.subheadline)
                             .foregroundStyle(theme.ink)
                     }
