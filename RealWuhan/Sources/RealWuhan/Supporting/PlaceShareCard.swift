@@ -236,12 +236,12 @@ struct PlacePostcardCard: View {
     private var postageStamp: some View {
         VStack(spacing: 1) {
             Text("WUHAN")
-                .font(.system(size: 7, weight: .heavy))
+                .font(.system(size: 9, weight: .heavy))
                 .tracking(0.8)
             Text(region.zhName)
                 .font(.system(size: 16, weight: .bold, design: .serif))
             Text("武汉")
-                .font(.system(size: 8, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
         }
         .foregroundStyle(region.color)
         .frame(width: 54, height: 64)
@@ -254,7 +254,7 @@ struct PlacePostcardCard: View {
                 .strokeBorder(region.color.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
         )
         .rotationEffect(.degrees(4))
-        .shadow(color: Color.black.opacity(0.18), radius: 4, x: 0, y: 2)
+        .shadow(color: Color(hex: "3A2E24").opacity(0.18), radius: 4, x: 0, y: 2)
     }
 }
 

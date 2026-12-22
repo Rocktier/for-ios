@@ -170,7 +170,7 @@ struct ArticleDetailView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .tint(DesignSystem.textTertiary)
                 .padding(.top, DesignSystem.Space.md)
             }
@@ -210,7 +210,7 @@ struct ArticleDetailView: View {
                     .padding(DesignSystem.Space.md)
                     .nothingCard(cornerRadius: DesignSystem.Radius.md)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
         .padding(.top, DesignSystem.Space.xs)
@@ -379,15 +379,8 @@ struct ArticleDetailView: View {
     // MARK: - States
 
     private var loadingView: some View {
-        VStack(spacing: DesignSystem.Space.sm) {
-            ProgressView()
-                .tint(DesignSystem.accent)
-            Text("Loading article…")
-                .font(DesignSystem.Typeface.subheadline)
-                .foregroundStyle(DesignSystem.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignSystem.Space.xxl)
+        LoadingSkeleton(rows: 5)
+            .padding(.vertical, DesignSystem.Space.sm)
     }
 
     private func errorView(error: String) -> some View {
@@ -411,7 +404,7 @@ struct ArticleDetailView: View {
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
         .padding(DesignSystem.Space.lg)

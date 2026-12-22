@@ -50,7 +50,7 @@ struct AddToTripSheet: View {
                                         // the icon swallows taps across the middle of the row.
                                         .contentShape(Rectangle())
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(PressScaleButtonStyle())
                                     .accessibilityIdentifier("addTrip.day")
                                 }
                             }

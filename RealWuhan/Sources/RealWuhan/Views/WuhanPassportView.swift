@@ -11,6 +11,7 @@ struct WuhanPassportView: View {
     @State private var places: [Place] = []
     @State private var isLoading = true
     @State private var shareImage: UIImage?
+    @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 44
 
     private let columns = [
         GridItem(.flexible(), spacing: DesignSystem.Space.sm),
@@ -30,9 +31,8 @@ struct WuhanPassportView: View {
                 passportHeader
 
                 if isLoading && places.isEmpty {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, DesignSystem.Space.xl)
+                    LoadingSkeleton(rows: 4)
+                        .padding(.top, DesignSystem.Space.sm)
                 } else {
                     ForEach(WuhanRegion.allCases) { region in
                         regionSectionIfAny(region)
@@ -92,10 +92,12 @@ struct WuhanPassportView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
                 Text("\(visitedPlaces.count)")
-                    .font(.system(size: 44, weight: .bold, design: .serif))
+                    .font(.system(size: countSize, weight: .bold, design: .serif))
+                    .monospacedDigit()
                     .foregroundStyle(DesignSystem.textPrimary)
                 Text("/ \(places.count) places")
                     .font(DesignSystem.Typeface.subheadline)
+                    .monospacedDigit()
                     .foregroundStyle(DesignSystem.textSecondary)
                 Spacer()
             }
@@ -169,6 +171,7 @@ struct WuhanPassportView: View {
                 Spacer()
                 Text("\(stamped) / \(places.count)")
                     .font(DesignSystem.Typeface.caption.weight(.semibold))
+                    .monospacedDigit()
                     .foregroundStyle(DesignSystem.textSecondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -191,7 +194,7 @@ struct WuhanPassportView: View {
                             stampDate: store.stampDate(for: place.id)
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                 }
             }
         }
@@ -232,32 +235,41 @@ struct StampSealView: View {
     let region: WuhanRegion
     var diameter: CGFloat = 92
     var rotationDegrees: Double = -8
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    private var scaledDiameter: CGFloat {
+        min(diameter * scale, diameter * 1.45)
+    }
 
     var body: some View {
+        let d = scaledDiameter
         ZStack {
             Circle()
                 .fill(region.color.opacity(0.08))
             Circle()
-                .strokeBorder(region.color.opacity(0.9), lineWidth: max(1.5, diameter * 0.035))
+                .strokeBorder(region.color.opacity(0.9), lineWidth: max(1.5, d * 0.035))
             Circle()
-                .strokeBorder(region.color.opacity(0.55), lineWidth: max(0.75, diameter * 0.012))
-                .padding(diameter * 0.075)
-            VStack(spacing: diameter * 0.02) {
+                .strokeBorder(region.color.opacity(0.55), lineWidth: max(0.75, d * 0.012))
+                .padding(d * 0.075)
+            VStack(spacing: d * 0.02) {
                 Text("WUHAN")
-                    .font(.system(size: diameter * 0.1, weight: .heavy))
-                    .tracking(diameter * 0.015)
+                    .font(.system(size: d * 0.1, weight: .heavy))
+                    .tracking(d * 0.015)
+                    .monospacedDigit()
                 Text(text)
-                    .font(.system(size: diameter * 0.17, weight: .heavy, design: .serif))
+                    .font(.system(size: d * 0.17, weight: .heavy, design: .serif))
+                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.45)
-                    .padding(.horizontal, diameter * 0.16)
+                    .padding(.horizontal, d * 0.16)
                 Text(region.zhName)
-                    .font(.system(size: diameter * 0.11, weight: .semibold))
+                    .font(.system(size: d * 0.11, weight: .semibold))
+                    .monospacedDigit()
             }
             .foregroundStyle(region.color)
             .multilineTextAlignment(.center)
         }
-        .frame(width: diameter, height: diameter)
+        .frame(width: d, height: d)
         .rotationEffect(.degrees(rotationDegrees))
         .accessibilityHidden(true)
     }

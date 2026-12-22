@@ -43,7 +43,7 @@ struct PlanTabView: View {
                     NavigationLink(destination: TripDetailView(viewModel: viewModel, tripId: trip.id)) {
                         tripCard(trip)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                     .accessibilityIdentifier("tripCard")
                 }
             }
@@ -103,7 +103,7 @@ struct PlanTabView: View {
                         )
                         .foregroundStyle(DesignSystem.textOnAccent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .padding(.top, DesignSystem.Space.sm)
                 passportLink
                     .padding(.horizontal, DesignSystem.Space.lg)
@@ -146,7 +146,7 @@ struct PlanTabView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .nothingCard(cornerRadius: DesignSystem.Radius.md)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("plan.passport")
         .accessibilityHint("Opens your Wuhan Passport stamps")
     }
@@ -185,7 +185,7 @@ struct PlanTabView: View {
                     .padding(DesignSystem.Space.md)
                     .nothingCard(cornerRadius: DesignSystem.Radius.md)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .accessibilityIdentifier("plan.template")
                 .accessibilityHint("Creates this itinerary")
             }

@@ -124,7 +124,7 @@ struct PlaceDetailView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .tint(DesignSystem.textTertiary)
                 .background(
                     RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
@@ -220,7 +220,7 @@ struct PlaceDetailView: View {
                     )
                     .foregroundStyle(DesignSystem.textOnAccent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .accessibilityIdentifier("place.showToDriver")
             .accessibilityHint("Opens a full-screen card with the Chinese name and address")
 
@@ -316,7 +316,7 @@ struct PlaceDetailView: View {
             )
             .foregroundStyle(DesignSystem.textSecondary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier(testId)
     }
 

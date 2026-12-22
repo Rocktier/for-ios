@@ -32,7 +32,7 @@ struct TipDetailView: View {
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                     .accessibilityLabel(favStore.isSaved(tip.id) ? "Remove bookmark" : "Bookmark tip")
                 }
 

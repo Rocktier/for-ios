@@ -60,7 +60,7 @@ struct OnboardingChecklistView: View {
                             } label: {
                                 checkRow(item, tappable: true)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressScaleButtonStyle())
                         } else {
                             checkRow(item, tappable: false)
                         }
@@ -80,7 +80,7 @@ struct OnboardingChecklistView: View {
                             )
                             .foregroundStyle(DesignSystem.textOnAccent)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                     .padding(.top, DesignSystem.Space.sm)
                 }
                 .padding(DesignSystem.Space.lg)

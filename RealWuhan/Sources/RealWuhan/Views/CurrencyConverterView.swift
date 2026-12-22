@@ -99,7 +99,7 @@ struct CurrencyConverterView: View {
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
                 .padding(.horizontal, 2)

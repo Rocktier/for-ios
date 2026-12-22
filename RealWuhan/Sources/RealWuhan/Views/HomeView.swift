@@ -148,7 +148,7 @@ struct HomeView: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
             }
@@ -245,7 +245,6 @@ struct HomeView: View {
                 RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
                     .fill(DesignSystem.emergencyRed)
             )
-            .shadow(color: DesignSystem.emergencyRed.opacity(0.28), radius: 8, x: 0, y: 3)
         }
         .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("sosButton")
@@ -262,7 +261,7 @@ struct HomeView: View {
         } label: {
             featuredCardContent(article)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("featuredCard")
     }
 
@@ -356,7 +355,15 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             DesignSystem.sectionLabel("Explore")
 
-            HStack(spacing: DesignSystem.Space.sm) {
+            // 2×2 横向图文卡：SE 2 上每张约 158.5pt，标题与副标题完整显示，
+            // 不再把四张竖卡硬塞进一行。
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: DesignSystem.Space.sm),
+                    GridItem(.flexible(), spacing: DesignSystem.Space.sm),
+                ],
+                spacing: DesignSystem.Space.sm
+            ) {
                 quickTile(icon: "book", title: "Stories", subtitle: "City guides", tab: .stories)
                 quickTile(icon: "mappin.and.ellipse", title: "Places", subtitle: "Landmarks", tab: .places)
                 quickTile(icon: "cross.case", title: "Survival", subtitle: "Arrival tips", tab: .survival)
@@ -365,7 +372,7 @@ struct HomeView: View {
                 } label: {
                     quickTileLabel(icon: "seal", title: "Passport", subtitle: passportSubtitle)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .accessibilityIdentifier("home.passport")
             }
         }
@@ -382,31 +389,31 @@ struct HomeView: View {
         } label: {
             quickTileLabel(icon: icon, title: title, subtitle: subtitle)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private func quickTileLabel(icon: String, title: String, subtitle: String) -> some View {
-        VStack(spacing: DesignSystem.Space.sm) {
+        HStack(spacing: DesignSystem.Space.sm) {
             Image(systemName: icon)
                 .font(.headline)
                 .foregroundStyle(DesignSystem.accent)
-                .frame(width: 42, height: 42)
+                .frame(width: 40, height: 40)
                 .background(Circle().fill(DesignSystem.accentLight))
-            Text(title)
-                .font(DesignSystem.Typeface.subheadline.weight(.semibold))
-                .foregroundStyle(DesignSystem.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Text(subtitle)
-                .font(DesignSystem.Typeface.caption2)
-                .foregroundStyle(DesignSystem.textTertiary)
-                .multilineTextAlignment(.center)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                    .foregroundStyle(DesignSystem.textPrimary)
+                    .lineLimit(1)
+                Text(subtitle)
+                    .font(DesignSystem.Typeface.caption2)
+                    .foregroundStyle(DesignSystem.textTertiary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignSystem.Space.md)
-        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .nothingCard(cornerRadius: DesignSystem.Radius.md)
     }
 
@@ -444,10 +451,10 @@ struct HomeView: View {
                                 Image(systemName: "xmark")
                                     .font(.caption2)
                                     .foregroundStyle(DesignSystem.textTertiary)
-                                    .frame(width: 36, height: 36)
+                                    .frame(width: 44, height: 44)
                                     .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressScaleButtonStyle())
                             .accessibilityLabel("Remove bookmark")
                         }
                     }
@@ -478,21 +485,21 @@ struct HomeView: View {
             } label: {
                 bookmarkLabel(item)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
         } else if let place = favVM.place(for: item) {
             NavigationLink {
                 PlaceDetailView(place: place)
             } label: {
                 bookmarkLabel(item)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
         } else if let tip = favVM.tip(for: item) {
             NavigationLink {
                 TipDetailView(tip: tip)
             } label: {
                 bookmarkLabel(item)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
         } else {
             bookmarkLabel(item)
         }

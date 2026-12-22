@@ -126,8 +126,8 @@ struct YangtzeSunsetModel: Equatable {
         }
     }
 
-    /// Seasonal river-breeze baseline in m/s. Deliberately constant so the
-    /// wind reading never moves while the glow breathes.
+    /// Typical seasonal river-breeze baseline in m/s (not a live reading).
+    /// Deliberately constant so the figure never moves while the glow breathes.
     static func windMetersPerSecond(forSeasonID id: String) -> Double {
         switch id {
         case "spring": return 2.8
@@ -209,7 +209,7 @@ private struct YangtzeSunsetCardBody: View {
                 .padding(.top, DesignSystem.Space.xs)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("江滩日落与江风呼吸 · \(model.seasonName) air")
+            Text("江滩日落与江风呼吸 · \(model.seasonName) averages")
                 .font(DesignSystem.Typeface.caption)
                 .foregroundStyle(DesignSystem.textSecondary)
                 .padding(.top, 2)
@@ -273,12 +273,12 @@ private struct YangtzeSunsetCardBody: View {
             metric(
                 value: "\(model.temperatureC)",
                 unit: "°C",
-                label: "Riverbank air"
+                label: "Avg seasonal air"
             )
             metric(
                 value: YangtzeSunsetModel.windString(model.windMetersPerSecond),
                 unit: "m/s",
-                label: "River breeze"
+                label: "Typical breeze"
             )
             Spacer(minLength: 0)
         }
@@ -302,7 +302,7 @@ private struct YangtzeSunsetCardBody: View {
                 .foregroundStyle(DesignSystem.textTertiary)
         }
         // 横向必须是 false：`horizontal: true` 让这一段按理想宽度排版，
-        // 320pt 的 SE 上「RIVERBANK AIR」这类带字距的标签会直接画出卡片边界。
+        // 320pt 的 SE 上「AVG SEASONAL AIR」这类带字距的标签会直接画出卡片边界。
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -331,8 +331,8 @@ private struct YangtzeSunsetCardBody: View {
         let wind = YangtzeSunsetModel.windString(model.windMetersPerSecond)
         let sunset = YangtzeSunsetModel.clockString(for: model.sunset)
         return "Yangtze sunset and river breeze. 江滩日落与江风呼吸. "
-            + "\(stageText). Air \(model.temperatureC) degrees Celsius, "
-            + "river breeze \(wind) metres per second. Sunset \(sunset)."
+            + "\(stageText). Average seasonal air \(model.temperatureC) degrees Celsius, "
+            + "typical river breeze \(wind) metres per second. Sunset \(sunset)."
     }
 }
 
@@ -373,8 +373,8 @@ private struct YangtzeRGB {
 }
 
 private enum YangtzeTone {
-    /// Warm Golden Hour amber.
-    static let golden = YangtzeRGB(r: 0.937, g: 0.616, b: 0.302)
+    /// Warm Golden Hour amber (#DF9C58), held near 68% saturation.
+    static let golden = YangtzeRGB(r: 0.875, g: 0.612, b: 0.345)
     /// The rose transition between the two hours.
     static let rose = YangtzeRGB(r: 0.827, g: 0.478, b: 0.396)
     /// Deep Blue Hour indigo.
@@ -478,10 +478,17 @@ private struct YangtzeSilkStrip: View {
 
     var body: some View {
         let paused = reduceMotion || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { context in
-            let breath = YangtzeBreath.value(at: context.date, reduceMotion: paused)
+        ZStack {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { context in
+                let breath = YangtzeBreath.value(at: context.date, reduceMotion: paused)
+                Canvas { canvasContext, size in
+                    drawSilk(in: &canvasContext, size: size, breath: breath)
+                }
+            }
+            // Static ruler stays outside the animation timeline: it never
+            // breathes, so it does not need to redraw at 30fps.
             Canvas { canvasContext, size in
-                draw(in: &canvasContext, size: size, breath: breath)
+                drawRuler(in: &canvasContext, size: size, isDark: colorScheme == .dark)
             }
         }
         .frame(maxWidth: .infinity)
@@ -489,7 +496,7 @@ private struct YangtzeSilkStrip: View {
         .accessibilityHidden(true)
     }
 
-    private func draw(in context: inout GraphicsContext, size: CGSize, breath: Double) {
+    private func drawSilk(in context: inout GraphicsContext, size: CGSize, breath: Double) {
         guard size.width > 0, size.height > 0 else { return }
         let isDark = colorScheme == .dark
         let tone = YangtzeTone.line(phase: phase)
@@ -512,8 +519,6 @@ private struct YangtzeSilkStrip: View {
                 style: StrokeStyle(lineWidth: 0.5, lineCap: .round)
             )
         }
-
-        drawRuler(in: &context, size: size, isDark: isDark)
     }
 
     /// One main wind curve with nine parallel 0.5pt echoes below it.
@@ -543,7 +548,7 @@ private struct YangtzeSilkStrip: View {
     /// every fifth tick taller. Static, never breathes.
     private func drawRuler(in context: inout GraphicsContext, size: CGSize, isDark: Bool) {
         let rulerY = size.height - 6.0
-        let ink = isDark ? Color.white : Color.black
+        let ink = DesignSystem.textPrimary
 
         var baseline = Path()
         baseline.move(to: CGPoint(x: 0, y: rulerY))

@@ -107,7 +107,7 @@ struct SurvivalSOSView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color(hex: "0F1216").ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -176,7 +176,7 @@ struct SurvivalSOSView: View {
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(.white.opacity(0.14)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel("Close SOS card")
             .accessibilityIdentifier("sos.close")
         }
@@ -196,7 +196,7 @@ struct SurvivalSOSView: View {
                 .padding(.vertical, 14)
                 .background(Capsule().stroke(.white.opacity(0.35), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("sos.done")
         .padding(.horizontal, 16)
         .padding(.top, 4)
@@ -230,8 +230,8 @@ private struct SOSPhraseCard: View {
     let activeSpeechKey: String?
     let onSpeak: (Bool) -> Void
 
-    private let ink = Color(hex: "12161A")
-    private let inkSecondary = Color(hex: "525A63")
+    private let ink = Color(hex: "1E1B18")
+    private let inkSecondary = Color(hex: "5C554E")
     private let inactiveFill = Color(hex: "EFEAE1")
     @ScaledMetric(relativeTo: .subheadline) private var cardIconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var cardLabelSize: CGFloat = 12

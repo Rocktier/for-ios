@@ -185,7 +185,7 @@ struct PlacesView: View {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(DesignSystem.textTertiary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                         .accessibilityLabel("Close map cards")
                     }
                     .padding(.horizontal, 12)
@@ -235,7 +235,7 @@ struct PlacesView: View {
                                                     lineWidth: place.id == focus.id ? 1.5 : 1)
                                     )
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(PressScaleButtonStyle())
                                 .id(place.id)
                             }
                         }
@@ -269,9 +269,9 @@ struct PlacesView: View {
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(DesignSystem.surface))
                     .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 1))
-                    .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+                    .shadow(color: Color(hex: "3A2E24").opacity(0.14), radius: 6, y: 2)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .padding(.trailing, DesignSystem.Space.md)
             .padding(.bottom, mapFocus == nil ? DesignSystem.Space.md : 116)
             .accessibilityLabel("Recenter on my location")
@@ -340,7 +340,7 @@ struct PlacesView: View {
                 .font(DesignSystem.Typeface.caption.weight(.semibold))
                 .dsChip(selected: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
@@ -389,7 +389,7 @@ struct PlacesView: View {
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
@@ -423,7 +423,7 @@ struct PlacesView: View {
             .padding(DesignSystem.Space.lg)
             .nothingCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("placeCard")
     }
 
@@ -464,15 +464,7 @@ struct PlacesView: View {
     // MARK: - States
 
     private var loadingView: some View {
-        VStack(spacing: DesignSystem.Space.sm) {
-            ProgressView()
-                .tint(DesignSystem.accent)
-            Text("Loading places…")
-                .font(DesignSystem.Typeface.subheadline)
-                .foregroundStyle(DesignSystem.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignSystem.Space.xxl)
+        LoadingSkeleton(rows: 4)
     }
 
     private func errorView(error: String) -> some View {

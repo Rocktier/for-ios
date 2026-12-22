@@ -83,7 +83,7 @@ struct EmergencyContactsView: View {
                         .background(DesignSystem.surfaceMuted)
                         .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                 }
             }
         }
@@ -93,7 +93,7 @@ struct EmergencyContactsView: View {
         switch id {
         case "police", "ambulance", "fire": return DesignSystem.warmRed
         case "wuhan-central", "tongji", "zhongnan": return DesignSystem.warmAmber
-        case "pharmacy-chain": return .green
+        case "pharmacy-chain": return DesignSystem.warmGreen
         case _ where id.hasSuffix("consulate"): return .blue
         default: return DesignSystem.accent
         }

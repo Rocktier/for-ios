@@ -62,7 +62,7 @@ struct ArticleListView: View {
                             } label: {
                                 articleCard(article)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressScaleButtonStyle())
                             .accessibilityIdentifier("articleCard")
                         }
                     }
@@ -121,7 +121,7 @@ struct ArticleListView: View {
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                     .accessibilityLabel(favStore.isSaved(article.id) ? "Remove bookmark" : "Bookmark story")
                 }
 
@@ -152,15 +152,7 @@ struct ArticleListView: View {
     // MARK: - States
 
     private var loadingView: some View {
-        VStack(spacing: DesignSystem.Space.sm) {
-            ProgressView()
-                .tint(DesignSystem.accent)
-            Text("Loading stories…")
-                .font(DesignSystem.Typeface.subheadline)
-                .foregroundStyle(DesignSystem.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignSystem.Space.xxl)
+        LoadingSkeleton(rows: 3)
     }
 
     private func errorView(error: String) -> some View {

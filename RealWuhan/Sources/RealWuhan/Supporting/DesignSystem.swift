@@ -14,9 +14,9 @@ import AppKit
 /// hero photography; the river teal is reserved for "verified / open" states.
 ///
 /// Contrast (WCAG 2.1, normal text):
-/// - primary on canvas: 16.6:1 light / 17.1:1 dark
-/// - secondary on canvas: 6.4:1 light / 9.3:1 dark
-/// - tertiary on surface: 5.3:1 light / 5.7:1 dark
+/// - primary on canvas: 15.6:1 light / 17.1:1 dark
+/// - secondary on canvas: 6.7:1 light / 9.3:1 dark
+/// - tertiary on card: 5.6:1 light / 5.7:1 dark
 /// - accent on canvas: 5.8:1 light / 6.3:1 dark
 /// - text on accent fill: 6.4:1 light / 6.3:1 dark
 public struct DesignSystem {
@@ -45,8 +45,10 @@ public struct DesignSystem {
 
         // Status
         static let success      = Tone(light: "1B7F4B", dark: "4CD08A")
-        static let danger       = Tone(light: "B3261E", dark: "FF7A6E")
-        static let warning      = Tone(light: "9A6100", dark: "FFB84D")
+        // Status hues stay under ~75% HSL saturation so warnings read as warm
+        // paper ink instead of neon on the dark canvas.
+        static let danger       = Tone(light: "B3261E", dark: "E08278")
+        static let warning      = Tone(light: "8A641F", dark: "D9A45C")
         // Solid red fill for the Survival SOS entry and救命卡 header. Kept dark
         // in both appearances so white text clears 4.5:1 on either scheme.
         static let emergency    = Tone(light: "C62828", dark: "D32F2F")
@@ -59,10 +61,10 @@ public struct DesignSystem {
         static let surfaceRaised = Tone(light: "FFFFFF", dark: "20262D")
         static let hairline     = Tone(light: "E4DED3", dark: "2C343D")
 
-        // Text
-        static let ink          = Tone(light: "12161A", dark: "F3F4F6")
-        static let inkSecondary = Tone(light: "525A63", dark: "AFB7C1")
-        static let inkTertiary  = Tone(light: "646D76", dark: "8E98A3")
+        // Text — warm neutral inks shared with the light paper canvas's hue.
+        static let ink          = Tone(light: "1E1B18", dark: "F3F4F6")
+        static let inkSecondary = Tone(light: "5C554E", dark: "AFB7C1")
+        static let inkTertiary  = Tone(light: "6F675E", dark: "8E98A3")
     }
 
     // MARK: - Brand
@@ -82,6 +84,17 @@ public struct DesignSystem {
     public static let warmGreen = color(Palette.success)
     public static let warmRed = color(Palette.danger)
     public static let warmAmber = color(Palette.warning)
+    /// Seasonal accent used by the weather guide and packing presets instead
+    /// of the system's raw green/orange/brown/cyan hues.
+    public static func seasonColor(_ id: String) -> Color {
+        switch id.lowercased() {
+        case "spring": return warmGreen
+        case "summer": return warmAmber
+        case "autumn": return accent
+        case "winter": return river
+        default: return accent
+        }
+    }
     /// Solid SOS red reserved for the救命卡 entry points.
     public static let emergencyRed = color(Palette.emergency)
     public static let textOnEmergency = color(Palette.onEmergency)
@@ -104,11 +117,12 @@ public struct DesignSystem {
     public static let textSecondary = color(Palette.inkSecondary)
     public static let textTertiary = color(Palette.inkTertiary)
 
-    /// Soft card lift. Invisible on dark surfaces by design.
+    /// Soft card lift tinted with the warm paper ink. Invisible on dark
+    /// surfaces by design.
     public static let cardShadow = Color(uiColorCompat: { style in
         style == .dark
             ? UIColorCompat.clear
-            : UIColorCompat.black.withAlphaComponent(0.07)
+            : UIColorCompat(hex: "3A2E24").withAlphaComponent(0.08)
     })
 
     // MARK: - UIKit chrome
@@ -250,20 +264,6 @@ extension View {
         modifier(CardSurface(cornerRadius: cornerRadius, padding: nil))
     }
 
-    /// Kept for source compatibility with earlier call sites; now resolves to
-    /// the same solid surface instead of a light-mode material that washed out.
-    func glassCard(cornerRadius: CGFloat = DesignSystem.Radius.lg) -> some View {
-        modifier(CardSurface(cornerRadius: cornerRadius, padding: nil))
-    }
-
-    /// Quieter inset surface for search-like rows and secondary chips.
-    func glassThin(cornerRadius: CGFloat = DesignSystem.Radius.md) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(DesignSystem.surfaceMuted)
-        )
-    }
-
     /// Small capsule chip (filters, payment methods, metadata).
     func dsChip(selected: Bool = false) -> some View {
         self
@@ -399,6 +399,98 @@ public struct PressScaleButtonStyle: ButtonStyle {
     }
 }
 
+/// Redacted loading skeleton used instead of a bare spinner while bundled
+/// lists resolve. Placeholder text is hidden from VoiceOver and replaced by a
+/// single "Loading" label.
+public struct LoadingSkeleton: View {
+    public let rows: Int
+    public let showsCard: Bool
+
+    public init(rows: Int = 3, showsCard: Bool = true) {
+        self.rows = rows
+        self.showsCard = showsCard
+    }
+
+    private var skeletonRows: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            ForEach(0..<rows, id: \.self) { index in
+                HStack(alignment: .center, spacing: DesignSystem.Space.sm) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Loading row title placeholder")
+                            .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                            .foregroundStyle(DesignSystem.textPrimary)
+                            .lineLimit(1)
+                        Text(index.isMultiple(of: 2)
+                             ? "Loading row summary placeholder text"
+                             : "Loading row detail placeholder")
+                            .font(DesignSystem.Typeface.caption)
+                            .foregroundStyle(DesignSystem.textSecondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 8)
+            }
+        }
+    }
+
+    public var body: some View {
+        Group {
+            if showsCard {
+                skeletonRows
+                    .padding(DesignSystem.Space.lg)
+                    .nothingCard()
+            } else {
+                skeletonRows
+            }
+        }
+        .redacted(reason: .placeholder)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Loading")
+    }
+}
+
+/// Shared inline error card with a retry action for section loaders.
+public struct ErrorRetryView: View {
+    public let message: String
+    public let retryTitle: String
+    public let onRetry: () -> Void
+
+    public init(
+        message: String,
+        retryTitle: String = "Retry",
+        onRetry: @escaping () -> Void
+    ) {
+        self.message = message
+        self.retryTitle = retryTitle
+        self.onRetry = onRetry
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundStyle(DesignSystem.warmRed)
+                Text(message)
+                    .font(DesignSystem.Typeface.subheadline)
+                    .foregroundStyle(DesignSystem.warmRed)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button(action: onRetry) {
+                Label(retryTitle, systemImage: "arrow.clockwise")
+                    .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                    .foregroundStyle(DesignSystem.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DesignSystem.Space.lg)
+        .nothingCard()
+    }
+}
+
 /// Semantic haptics; no-ops on platforms without UIKit.
 public enum Haptic {
     public static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
@@ -419,9 +511,4 @@ public enum Haptic {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         #endif
     }
-}
-
-extension Font {
-    /// Editorial serif display face used for headlines and large numerals.
-    public static var editorialSerif: Font { .system(.title, design: .serif) }
 }

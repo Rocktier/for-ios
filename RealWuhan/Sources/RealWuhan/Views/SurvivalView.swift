@@ -300,7 +300,7 @@ struct SurvivalView: View {
                                     }
                                     .padding(.vertical, DesignSystem.Space.sm)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(PressScaleButtonStyle())
                             }
                         }
                         .padding(.horizontal, DesignSystem.Space.lg)
@@ -456,7 +456,7 @@ struct SurvivalView: View {
             .padding(.vertical, DesignSystem.Space.sm)
             .nothingCard(cornerRadius: DesignSystem.Radius.md)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleButtonStyle())
         .accessibilityHint("Jumps to this section")
     }
 
@@ -470,18 +470,11 @@ struct SurvivalView: View {
 
 
             if metroVM.isLoading {
-                HStack {
-                    ProgressView().tint(DesignSystem.accent)
-                    Text("Loading metro…")
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textSecondary)
-                }
-                .padding(.vertical, DesignSystem.Space.sm)
+                LoadingSkeleton(rows: 3)
             } else if let error = metroVM.errorMessage {
-                Text(error)
-                    .font(DesignSystem.Typeface.caption)
-                    .foregroundStyle(DesignSystem.warmRed)
-                    .padding(.vertical, DesignSystem.Space.sm)
+                ErrorRetryView(message: error) {
+                    metroVM.load()
+                }
             } else {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
                     ForEach(metroVM.lines) { line in
@@ -508,7 +501,7 @@ struct SurvivalView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
                 .padding(DesignSystem.Space.lg)
@@ -563,18 +556,11 @@ struct SurvivalView: View {
             DesignSystem.sectionLabel("Phrasebook")
 
             if phraseVM.isLoading {
-                HStack {
-                    ProgressView().tint(DesignSystem.accent)
-                    Text("Loading phrases…")
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textSecondary)
-                }
-                .padding(.vertical, DesignSystem.Space.sm)
+                LoadingSkeleton(rows: 3)
             } else if let error = phraseVM.errorMessage {
-                Text(error)
-                    .font(DesignSystem.Typeface.caption)
-                    .foregroundStyle(DesignSystem.warmRed)
-                    .padding(.vertical, DesignSystem.Space.sm)
+                ErrorRetryView(message: error) {
+                    phraseVM.load()
+                }
             } else {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
                     ForEach(phraseVM.categories) { category in
@@ -600,7 +586,7 @@ struct SurvivalView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
                 .padding(DesignSystem.Space.lg)
@@ -635,7 +621,7 @@ struct SurvivalView: View {
                         Image(systemName: "speaker.wave.2.fill")
                             .frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                     .foregroundStyle(DesignSystem.accent)
                     .accessibilityLabel("Speak")
                     Button {
@@ -644,7 +630,7 @@ struct SurvivalView: View {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
                             .frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                     .foregroundStyle(DesignSystem.textSecondary)
                     .accessibilityLabel("Show full screen")
                 }
@@ -668,18 +654,11 @@ struct SurvivalView: View {
 
 
             if internetVM.isLoading {
-                HStack {
-                    ProgressView().tint(DesignSystem.accent)
-                    Text("Loading guide…")
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textSecondary)
-                }
-                .padding(.vertical, DesignSystem.Space.sm)
+                LoadingSkeleton(rows: 3)
             } else if let error = internetVM.errorMessage {
-                Text(error)
-                    .font(DesignSystem.Typeface.caption)
-                    .foregroundStyle(DesignSystem.warmRed)
-                    .padding(.vertical, DesignSystem.Space.sm)
+                ErrorRetryView(message: error) {
+                    internetVM.load()
+                }
             } else {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
                     ForEach(internetVM.sections) { section in
@@ -705,7 +684,7 @@ struct SurvivalView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
                 .padding(DesignSystem.Space.lg)
@@ -771,18 +750,11 @@ struct SurvivalView: View {
 
 
             if foodVM.isLoading {
-                HStack {
-                    ProgressView().tint(DesignSystem.accent)
-                    Text("Loading food guide…")
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textSecondary)
-                }
-                .padding(.vertical, DesignSystem.Space.sm)
+                LoadingSkeleton(rows: 3)
             } else if let error = foodVM.errorMessage {
-                Text(error)
-                    .font(DesignSystem.Typeface.caption)
-                    .foregroundStyle(DesignSystem.warmRed)
-                    .padding(.vertical, DesignSystem.Space.sm)
+                ErrorRetryView(message: error) {
+                    foodVM.load()
+                }
             } else {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
                     ForEach(foodVM.sections) { section in
@@ -808,7 +780,7 @@ struct SurvivalView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
                 .padding(DesignSystem.Space.lg)
@@ -983,7 +955,7 @@ struct SurvivalView: View {
                         .font(.caption)
                         .foregroundStyle(favStore.isSaved(tip.id) ? DesignSystem.warmAmber : DesignSystem.textTertiary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 priorityBadge(tip.priority)
             }
 
@@ -1037,7 +1009,7 @@ struct SurvivalView: View {
                             .foregroundStyle(DesignSystem.warmRed)
                             .clipShape(Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
             }
@@ -1093,34 +1065,14 @@ struct SurvivalView: View {
     // MARK: - States
 
     private var loadingView: some View {
-        VStack(spacing: DesignSystem.Space.sm) {
-            ProgressView()
-                .tint(DesignSystem.accent)
-            Text("Loading survival tips…")
-                .font(DesignSystem.Typeface.subheadline)
-                .foregroundStyle(DesignSystem.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignSystem.Space.xxl)
+        LoadingSkeleton(rows: 3)
+            .padding(.vertical, DesignSystem.Space.sm)
     }
 
     private func errorView(error: String) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            HStack(spacing: DesignSystem.Space.xs) {
-                Image(systemName: "exclamationmark.triangle")
-                    .foregroundStyle(DesignSystem.warmRed)
-                Text(error)
-                    .font(DesignSystem.Typeface.subheadline)
-                    .foregroundStyle(DesignSystem.warmRed)
-            }
-            Button("Show bundled") {
-                Task { await viewModel.loadBundled() }
-            }
-            .font(DesignSystem.Typeface.subheadline.weight(.medium))
-            .tint(DesignSystem.textTertiary)
+        ErrorRetryView(message: error, retryTitle: "Show bundled") {
+            Task { await viewModel.loadBundled() }
         }
-        .padding(DesignSystem.Space.lg)
-        .nothingCard()
     }
 
     private var emptyState: some View {
@@ -1157,10 +1109,10 @@ struct SurvivalView: View {
 
     private func spiceColor(_ level: String) -> Color {
         switch level {
-        case "None": return .gray
+        case "None": return DesignSystem.textTertiary
         case "Mild": return DesignSystem.warmAmber
         case "Medium": return DesignSystem.warmRed
-        case "Spicy": return .red
+        case "Spicy": return DesignSystem.emergencyRed
         default: return DesignSystem.textSecondary
         }
     }
@@ -1178,7 +1130,7 @@ private struct PhraseFullScreenCard: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color(hex: "0F1216").ignoresSafeArea()
             VStack(spacing: 24) {
                 HStack {
                     Spacer()
@@ -1188,7 +1140,7 @@ private struct PhraseFullScreenCard: View {
                             .foregroundStyle(.white.opacity(0.7))
                             .frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                 }
                 Spacer()
                 Text(phrase.chinese)
@@ -1212,9 +1164,9 @@ private struct PhraseFullScreenCard: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(Capsule().fill(.white))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Color(hex: "12161A"))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
             .padding(24)
         }

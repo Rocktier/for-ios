@@ -45,7 +45,7 @@ struct TaxiCardView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color(hex: "0F1216").ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -85,7 +85,7 @@ struct TaxiCardView: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .frame(width: 44, height: 44)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel("Close")
         }
         .padding(.horizontal, DesignSystem.Space.lg)
@@ -165,7 +165,7 @@ struct TaxiCardView: View {
                             .background(Capsule().fill(.white.opacity(spoken ? 0.32 : 0.12)))
                             .foregroundStyle(.white)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                         .accessibilityIdentifier("taxi.phrase.\(phrase)")
                     }
                 }
@@ -177,7 +177,7 @@ struct TaxiCardView: View {
             // 而不是「某个元素是否出现」——后者分不清按钮没生效还是文案没渲染。
             Text(speechReceipt)
                 .font(.system(size: receiptSize))
-                .foregroundStyle(speaker.sessionError == nil ? Color.white.opacity(0.6) : Color.yellow)
+                .foregroundStyle(speaker.sessionError == nil ? Color.white.opacity(0.6) : Color(hex: "D9A45C"))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("taxi.lastSpoken")
 
@@ -197,9 +197,9 @@ struct TaxiCardView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(Capsule().fill(.white))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Color(hex: "12161A"))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
                 .accessibilityIdentifier("taxi.speak")
 
                 Button {
@@ -213,14 +213,14 @@ struct TaxiCardView: View {
                         copied = false
                     }
                 } label: {
-                    Label(copied ? "Copied ✓" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
                         .font(DesignSystem.Typeface.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(Capsule().stroke(.white.opacity(0.4), lineWidth: 1))
                         .foregroundStyle(.white)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
         }
         .padding(.horizontal, DesignSystem.Space.lg)

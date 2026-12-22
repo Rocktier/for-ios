@@ -219,7 +219,7 @@ struct PackingChecklistView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
             .tint(DesignSystem.warmRed)
             .background(
                 RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
@@ -243,23 +243,27 @@ struct PackingChecklistView: View {
                 .foregroundStyle(DesignSystem.textSecondary)
 
             HStack(spacing: DesignSystem.Space.sm) {
-                seasonButton("Spring", color: .green)
-                seasonButton("Summer", color: .orange)
-                seasonButton("Autumn", color: .brown)
-                seasonButton("Winter", color: .cyan)
+                seasonButton("Spring", color: DesignSystem.seasonColor("spring"))
+                seasonButton("Summer", color: DesignSystem.seasonColor("summer"))
+                seasonButton("Autumn", color: DesignSystem.seasonColor("autumn"))
+                seasonButton("Winter", color: DesignSystem.seasonColor("winter"))
             }
         }
     }
 
     private func seasonButton(_ season: String, color: Color) -> some View {
-        Button(season) { vm.seasonPreset(season) }
-            .buttonStyle(.plain)
-            .font(DesignSystem.Typeface.caption.weight(.medium))
-            .foregroundStyle(color)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(color.opacity(0.15))
-            .clipShape(Capsule())
+        Button {
+            vm.seasonPreset(season)
+        } label: {
+            Text(season)
+                .font(DesignSystem.Typeface.caption.weight(.medium))
+                .foregroundStyle(color)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(color.opacity(0.15))
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     @ViewBuilder
@@ -277,7 +281,7 @@ struct PackingChecklistView: View {
                         .font(DesignSystem.Typeface.caption2)
                         .foregroundStyle(DesignSystem.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
             }
 
             VStack(alignment: .leading, spacing: 2) {

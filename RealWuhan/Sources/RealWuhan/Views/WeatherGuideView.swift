@@ -8,18 +8,11 @@ struct WeatherGuideView: View {
             DesignSystem.sectionLabel("Weather Guide")
 
             if viewModel.isLoading {
-                HStack {
-                    ProgressView().tint(DesignSystem.accent)
-                    Text("Loading weather guide…")
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textSecondary)
-                }
-                .padding(.vertical, DesignSystem.Space.sm)
+                LoadingSkeleton(rows: 3)
             } else if let error = viewModel.errorMessage {
-                Text(error)
-                    .font(DesignSystem.Typeface.caption)
-                    .foregroundStyle(DesignSystem.warmRed)
-                    .padding(.vertical, DesignSystem.Space.sm)
+                ErrorRetryView(message: error) {
+                    viewModel.load()
+                }
             } else {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
                     ForEach(viewModel.seasons) { season in
@@ -50,7 +43,7 @@ struct WeatherGuideView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleButtonStyle())
                     }
 
                     if !viewModel.generalTips.isEmpty {
@@ -189,12 +182,6 @@ struct WeatherGuideView: View {
     }
 
     private func seasonIconColor(_ id: String) -> Color {
-        switch id {
-        case "spring": return .green
-        case "summer": return .orange
-        case "autumn": return .brown
-        case "winter": return .cyan
-        default: return DesignSystem.accent
-        }
+        DesignSystem.seasonColor(id)
     }
 }

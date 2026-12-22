@@ -179,7 +179,7 @@ struct TripDetailView: View {
                 .foregroundStyle(DesignSystem.accent)
                 .padding(.leading, DesignSystem.Space.lg)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
         }
         .padding(.vertical, DesignSystem.Space.sm)
     }
@@ -202,7 +202,7 @@ struct TripDetailView: View {
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
         }
         .padding(.horizontal, DesignSystem.Space.lg)
         .padding(.vertical, 8)
