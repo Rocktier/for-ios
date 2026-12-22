@@ -50,7 +50,7 @@ struct PaywallView: View {
                     }
                 } label: {
                     HStack(spacing: 10) {
-                        if purchasing { ProgressView().tint(.white) }
+                        if purchasing { ProgressView().tint(theme.cinnabarButtonForeground) }
                         Text("\(store.product?.displayPrice ?? "$7.99") — Buy Once")
                             .font(.headline)
                     }
@@ -60,8 +60,8 @@ struct PaywallView: View {
                 .buttonStyle(PressScaleButtonStyle())
                 .disabled(purchasing)
                 .opacity(purchasing ? 0.75 : 1)
-                .foregroundStyle(.white)
-                .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(theme.cinnabarButtonForeground)
+                .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
 
                 Button("Restore Purchase") {
                     Task {
@@ -72,10 +72,14 @@ struct PaywallView: View {
                 }
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(theme.cinnabar)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
 
                 Button("Maybe later") { dismiss() }
                     .font(.footnote)
                     .foregroundStyle(theme.inkSecondary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
 
                 Text("80 curated characters at launch · expanding free with future updates")
                     .font(.caption2)
@@ -100,16 +104,17 @@ struct PaywallView: View {
     }
 
     private var glyphGrid: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 10)
+        // SE 2 上 10 列只有 ~25.7pt/列；8 列给到 ~33pt/字，未解锁字保留 0.6 不透明度仍可辨认。
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 8)
         return VStack(spacing: 6) {
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(glyphs, id: \.id) { glyph in
                     Text(glyph.hanzi)
                         .font(.system(size: 16, weight: .light, design: .serif))
-                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .frame(maxWidth: .infinity, minHeight: 30)
                         .background(glyph.free || showAll ? theme.card : theme.background)
-                        .foregroundStyle(glyph.free || showAll ? theme.ink : theme.inkSecondary.opacity(0.25))
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .foregroundStyle(glyph.free || showAll ? theme.ink : theme.inkSecondary.opacity(0.6))
+                        .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.chip))
                 }
             }
             Button(showAll ? "Show locked preview" : "Show full 80 preview") { showAll.toggle() }
@@ -119,6 +124,6 @@ struct PaywallView: View {
                 .contentShape(Rectangle())
         }
         .padding(12)
-        .background(theme.card.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .background(theme.card.opacity(0.4), in: RoundedRectangle(cornerRadius: BnInkRadius.card))
     }
 }

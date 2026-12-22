@@ -42,6 +42,12 @@ public struct BnInkTheme: Identifiable, Sendable, Equatable, Hashable {
         hasher.combine(id)
         hasher.combine(appearance.rawValue)
     }
+
+    /// 朱砂实心按钮上的前景：宣纸昼用白字（5.95:1）；松烟夜 #E06B58 对白仅 3.27:1，
+    /// 改用底色深字（5.67:1），`#E06B58` 只用于文字/图标。
+    public var cinnabarButtonForeground: Color {
+        appearance == .dark ? background : .white
+    }
 }
 
 public extension BnInkTheme {
@@ -58,12 +64,12 @@ public extension BnInkTheme {
         celadon: Color(hex: 0x2E6B62)
     )
 
-    /// 松烟夜。
+    /// 松烟夜：橄榄绿灰的底色收暖到与月白文字同色相（H≈35°），避免冷暖对冲。
     static let midnightInk = BnInkTheme(
         id: "midnightInk", name: "Midnight Ink", appearance: .dark,
-        background: Color(hex: 0x111210),
-        card: Color(hex: 0x1B1C19),
-        hairline: Color(hex: 0x2A2B26),
+        background: Color(hex: 0x15130F),
+        card: Color(hex: 0x211D18),
+        hairline: Color(hex: 0x302A22),
         ink: Color(hex: 0xF2EFE9),
         inkSecondary: Color(hex: 0xA7A298),
         cinnabar: Color(hex: 0xE06B58),
@@ -139,6 +145,14 @@ public enum BnInkMotion {
     public static var ritual: Animation { .spring(response: 0.46, dampingFraction: 0.78) }
 }
 
+// MARK: - 统一圆角三档（chip / card / hero）
+
+public enum BnInkRadius {
+    public static let chip: CGFloat = 10
+    public static let card: CGFloat = 14
+    public static let hero: CGFloat = 20
+}
+
 // MARK: - 宣纸微肌理与卡片实体光影
 
 /// 程序化极淡宣纸纤维肌理（2% 透明度，静态确定性网格，零外部资源与帧率开销）。
@@ -172,7 +186,7 @@ public struct BnInkPaperGrain: View {
 
 public extension View {
     /// 实体卡片表面：浅色带极淡暖弥散影，深色带顶部 0.5pt 微高光描边。
-    func bnInkCardSurface(_ theme: BnInkTheme, cornerRadius: CGFloat = 14) -> some View {
+    func bnInkCardSurface(_ theme: BnInkTheme, cornerRadius: CGFloat = BnInkRadius.card) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return self
             .background(theme.card, in: shape)
@@ -232,7 +246,7 @@ public struct PressScaleButtonStyle: ButtonStyle {
             configuration.label
                 .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? scale : 1))
                 .animation(
-                    reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7),
+                    reduceMotion ? nil : BnInkMotion.snappy,
                     value: configuration.isPressed
                 )
         }
@@ -242,6 +256,7 @@ public struct PressScaleButtonStyle: ButtonStyle {
 // MARK: - 米字格衬底（Glyph Stage / Hero 淡影用，0.08 透明度虚线）
 
 public struct MiGridOverlay: View {
+    @Environment(\.bnInkTheme) private var theme
     public var opacity: Double = 0.08
 
     public init(opacity: Double = 0.08) { self.opacity = opacity }
@@ -259,8 +274,45 @@ public struct MiGridOverlay: View {
                 p.move(to: CGPoint(x: s.width, y: 0))
                 p.addLine(to: CGPoint(x: 0, y: s.height))
             }
-            .stroke(Color.primary.opacity(opacity), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            .stroke(theme.ink.opacity(opacity), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
         }
         .allowsHitTesting(false)
+    }
+}
+
+// MARK: - 空态构图提示（米字格 + 淡墨字 + 说明）
+
+public struct BnInkEmptyHint: View {
+    public let glyph: String
+    public let message: LocalizedStringKey
+    @Environment(\.bnInkTheme) private var theme
+
+    public init(glyph: String, message: LocalizedStringKey) {
+        self.glyph = glyph
+        self.message = message
+    }
+
+    public var body: some View {
+        VStack(spacing: 14) {
+            ZStack {
+                MiGridOverlay(opacity: 0.12)
+                Text(glyph)
+                    .font(.system(size: 52, weight: .light, design: .serif))
+                    .foregroundStyle(theme.ink.opacity(0.26))
+            }
+            .frame(width: 92, height: 92)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+            .overlay(
+                RoundedRectangle(cornerRadius: BnInkRadius.card)
+                    .stroke(theme.hairline, lineWidth: 0.5)
+            )
+            .accessibilityHidden(true)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(theme.inkSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
     }
 }

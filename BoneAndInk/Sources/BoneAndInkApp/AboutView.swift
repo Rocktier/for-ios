@@ -18,7 +18,7 @@ struct AboutView: View {
                         .resizable()
                         .interpolation(.high)
                         .frame(width: 58, height: 58)
-                        .clipShape(RoundedRectangle(cornerRadius: 13))
+                        .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.card))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Bone & Ink").font(.title3.weight(.semibold))
                         Text("Chinese characters, decoded").font(.footnote).foregroundStyle(.secondary)

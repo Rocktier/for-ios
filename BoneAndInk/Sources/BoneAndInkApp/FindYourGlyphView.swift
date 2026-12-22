@@ -25,9 +25,7 @@ struct FindYourGlyphView: View {
                         resultCard(result)
                             .transition(reduceMotion ? .identity : .opacity.combined(with: .scale(scale: 0.96)))
                     } else {
-                        Text("No characters available right now.")
-                            .font(.footnote)
-                            .foregroundStyle(theme.inkSecondary)
+                        BnInkEmptyHint(glyph: "字", message: "No characters available right now.")
                     }
                 } else {
                     questionCard(Self.questions[step], index: step)
@@ -119,8 +117,8 @@ struct FindYourGlyphView: View {
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(theme.card, in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.hairline, lineWidth: 0.5))
+                        .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+                        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.hairline, lineWidth: 0.5))
                     }
                     .buttonStyle(PressScaleButtonStyle())
                 }
@@ -195,8 +193,8 @@ struct FindYourGlyphView: View {
                     .padding(.vertical, 14)
             }
             .buttonStyle(PressScaleButtonStyle())
-            .foregroundStyle(.white)
-            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(theme.cinnabarButtonForeground)
+            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
 
             HStack(spacing: 12) {
                 Button {
@@ -205,8 +203,7 @@ struct FindYourGlyphView: View {
                     Text("Start over")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.celadon)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(PressScaleButtonStyle())
 
@@ -216,17 +213,16 @@ struct FindYourGlyphView: View {
                     Text("Done")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.ink)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(theme.background, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(theme.background, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+                        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
                 }
                 .buttonStyle(PressScaleButtonStyle())
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .bnInkCardSurface(theme, cornerRadius: 18)
+        .bnInkCardSurface(theme, cornerRadius: BnInkRadius.hero)
     }
 
     // MARK: - 流程

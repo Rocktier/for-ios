@@ -13,10 +13,11 @@ struct GlyphPathCanvas: View {
     var fontName: String? = nil
     var fontText: String? = nil
     var preferFont: Bool = false
-    /// 显式前景色：导出卡在深色主题下底色本身是深松烟墨，
-    /// 只靠继承 colorScheme 的 `.primary` 会被强制 `.light` 覆盖成黑字压黑底。
-    /// 默认 `.primary` 保留普通页面随主题自适应的行为。
-    var foreground: Color = .primary
+    /// 显式前景色优先；未指定时取当前主题的 `ink`，不再落到会随 colorScheme 变成纯黑的 `.primary`。
+    var foreground: Color? = nil
+    @Environment(\.bnInkTheme) private var theme
+
+    private var resolvedForeground: Color { foreground ?? theme.ink }
 
     var body: some View {
         GeometryReader { geo in
@@ -29,15 +30,15 @@ struct GlyphPathCanvas: View {
                     Text(glyphText)
                         .font(.custom(fontName, size: min(geo.size.width, geo.size.height) * 0.74))
                         .minimumScaleFactor(0.6)
-                        .foregroundStyle(foreground)
+                        .foregroundStyle(resolvedForeground)
                 } else if let pathString = stage?.svgPath {
                     GlyphPathRenderer.build(pathString)
-                        .stroke(foreground, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                        .stroke(resolvedForeground, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                         .scaleEffect(x: sx, y: sy, anchor: .topLeading)
                 } else if !fallback.isEmpty {
                     Text(fallback)
                         .font(.system(size: min(geo.size.width, geo.size.height) * 0.62))
-                        .foregroundStyle(foreground)
+                        .foregroundStyle(resolvedForeground)
                 }
             }
         }

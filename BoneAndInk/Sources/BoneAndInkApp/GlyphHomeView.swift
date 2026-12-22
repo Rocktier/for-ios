@@ -82,7 +82,7 @@ struct GlyphHomeView: View {
                         .resizable()
                         .interpolation(.high)
                         .frame(width: 30, height: 30)
-                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                        .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.chip))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Bone & Ink")
                             .font(.system(size: brandTitleSize, design: .serif))
@@ -127,8 +127,7 @@ struct GlyphHomeView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .bnInkCardSurface(theme, cornerRadius: 14)
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(theme.cinnabar.opacity(0.32), lineWidth: 0.5))
+            .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
         }
         .buttonStyle(PressScaleButtonStyle())
     }
@@ -141,7 +140,7 @@ struct GlyphHomeView: View {
                     openDetail(glyph)
                 } label: {
                     ZStack(alignment: .bottomLeading) {
-                        RoundedRectangle(cornerRadius: 20).fill(theme.card)
+                        RoundedRectangle(cornerRadius: BnInkRadius.hero).fill(theme.card)
                         artworkLayer(for: glyph)
                         daylightTint
                         legibilityFade
@@ -169,8 +168,8 @@ struct GlyphHomeView: View {
                         .padding(18)
                     }
                     .frame(height: 236)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.hairline, lineWidth: 0.5))
+                    .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.hero))
+                    .overlay(RoundedRectangle(cornerRadius: BnInkRadius.hero).stroke(theme.hairline, lineWidth: 0.5))
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .accessibilityLabel("Glyph of the day: \(glyph.hanzi), \(glyph.meaning). Open evolution.")
@@ -265,10 +264,10 @@ struct GlyphHomeView: View {
                 Image(systemName: "lock.open.fill")
                     .font(.title3)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(theme.cinnabarButtonForeground)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 14))
+            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
         }
         .buttonStyle(PressScaleButtonStyle())
     }
@@ -316,7 +315,7 @@ struct GlyphHomeView: View {
                 .padding(14)
             }
             .clipped()
-            .bnInkCardSurface(theme, cornerRadius: 14)
+            .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))

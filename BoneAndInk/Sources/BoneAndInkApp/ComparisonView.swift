@@ -80,19 +80,23 @@ struct ComparisonView: View {
                 .tracking(1.4)
                 .foregroundStyle(theme.inkSecondary)
 
-            HStack(spacing: 8) {
+            // 森/众 等三部件字在 SE 2（内容宽 303pt）会顶出卡面：>=3 件时缩到 46pt、间距 4pt。
+            let compact = root.formula.count >= 3
+            let chipSize: CGFloat = compact ? 46 : 56
+            let chipFont: CGFloat = compact ? 26 : 32
+            HStack(spacing: compact ? 4 : 8) {
                 ForEach(Array(root.formula.enumerated()), id: \.offset) { index, part in
                     if index > 0 {
                         Text("+")
-                            .font(.caption.weight(.semibold))
+                            .font((compact ? Font.caption2 : Font.caption).weight(.semibold))
                             .foregroundStyle(theme.inkSecondary)
                     }
-                    partChip(part, index: index, root: root)
+                    partChip(part, index: index, root: root, size: chipSize, fontSize: chipFont)
                 }
                 Image(systemName: "arrow.right")
-                    .font(.footnote.weight(.semibold))
+                    .font((compact ? Font.caption : Font.footnote).weight(.semibold))
                     .foregroundStyle(theme.cinnabar)
-                targetChip(root)
+                targetChip(root, size: chipSize, fontSize: chipFont)
             }
             .coordinateSpace(name: "sandbox")
             .onPreferenceChange(TargetFramePreferenceKey.self) { targetFrame = $0 }
@@ -117,7 +121,7 @@ struct ComparisonView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(16)
-        .bnInkCardSurface(theme, cornerRadius: 16)
+        .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
         .animation(reduceMotion ? nil : BnInkMotion.snappy, value: combinedPart)
         .animation(reduceMotion ? nil : BnInkMotion.snappy, value: selectedPartIndex)
     }
@@ -132,16 +136,16 @@ struct ComparisonView: View {
         return targetFrame.insetBy(dx: -10, dy: -10).contains(location)
     }
 
-    private func partChip(_ part: FormulaPart, index: Int, root: Glyph) -> some View {
+    private func partChip(_ part: FormulaPart, index: Int, root: Glyph, size: CGFloat, fontSize: CGFloat) -> some View {
         let isDragging = dragIndex == index
         let isSelected = selectedPartIndex == index
         return Text(part.hanzi)
-            .font(.system(size: 32, weight: .light, design: .serif))
+            .font(.system(size: fontSize, weight: .light, design: .serif))
             .foregroundStyle(isSelected || isDragging ? theme.cinnabar : theme.ink)
-            .frame(width: 56, height: 56)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+            .frame(width: size, height: size)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: BnInkRadius.chip)
                     .stroke(isSelected ? theme.cinnabar : theme.hairline, lineWidth: isSelected ? 1 : 0.5)
             )
             .scaleEffect(isDragging ? 1.09 : 1)
@@ -153,7 +157,7 @@ struct ComparisonView: View {
             )
             .offset(isDragging ? dragOffset : .zero)
             .zIndex(isDragging ? 2 : 0)
-            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .contentShape(RoundedRectangle(cornerRadius: BnInkRadius.chip))
             .onTapGesture {
                 select(index)
             }
@@ -185,7 +189,7 @@ struct ComparisonView: View {
             }
     }
 
-    private func targetChip(_ root: Glyph) -> some View {
+    private func targetChip(_ root: Glyph, size: CGFloat, fontSize: CGFloat) -> some View {
         let isCombined = combinedPart != nil
         let isHighlighted = isCombined || isDraggingTowardTarget || selectedPartIndex != nil
         return Button {
@@ -196,13 +200,13 @@ struct ComparisonView: View {
             ZStack {
                 inkSpread
                 Text(root.hanzi)
-                    .font(.system(size: 32, weight: .light, design: .serif))
+                    .font(.system(size: fontSize, weight: .light, design: .serif))
                     .foregroundStyle(isCombined ? theme.cinnabar : theme.ink)
             }
-            .frame(width: 56, height: 56)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
+            .frame(width: size, height: size)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: BnInkRadius.chip)
                     .stroke(theme.cinnabar.opacity(isHighlighted ? 1 : 0.55), lineWidth: isCombined ? 1.6 : 1)
             )
             .scaleEffect(isCombined || isDraggingTowardTarget ? 1.06 : 1)
@@ -229,12 +233,10 @@ struct ComparisonView: View {
                     .fill(theme.cinnabar.opacity(0.42 * (1 - inkProgress)))
                     .frame(width: 44, height: 44)
                     .scaleEffect(0.5 + inkProgress * 1.9)
-                    .blur(radius: 2 + inkProgress * 6)
                 Circle()
                     .fill(theme.ink.opacity(0.22 * (1 - inkProgress)))
                     .frame(width: 30, height: 30)
                     .scaleEffect(0.6 + inkProgress * 1.4)
-                    .blur(radius: 1 + inkProgress * 4)
             }
             .allowsHitTesting(false)
         }
@@ -282,8 +284,8 @@ struct ComparisonView: View {
                 .foregroundStyle(unlocked ? theme.celadon : theme.inkSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(theme.card, in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.hairline, lineWidth: 0.5))
+                .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+                .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.hairline, lineWidth: 0.5))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle())
@@ -338,9 +340,7 @@ struct ComparisonView: View {
                     .tracking(1.4)
                     .foregroundStyle(theme.inkSecondary)
                 if family.isEmpty {
-                    Text("No derived characters indexed yet.")
-                        .font(.footnote)
-                        .foregroundStyle(theme.inkSecondary)
+                    BnInkEmptyHint(glyph: root.hanzi, message: "No derived characters indexed yet.")
                 } else {
                     // 原来这行只是朱砂色文字，看着能点、点了没反应；改成真正的芯片网格。
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], alignment: .leading, spacing: 8) {
@@ -356,8 +356,8 @@ struct ComparisonView: View {
                                 }
                                 .foregroundStyle(theme.celadon)
                                 .frame(width: 52, height: 52)
-                                .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
+                                .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+                                .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(PressScaleButtonStyle())
@@ -387,8 +387,8 @@ struct ComparisonView: View {
                             .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
-                            .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.hairline, lineWidth: 0.5))
+                            .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+                            .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
                             .overlay(alignment: .topTrailing) {
                                 if !limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
                                     Image(systemName: "lock.fill")

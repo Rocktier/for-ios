@@ -19,10 +19,9 @@ struct GlyphDetailView: View {
     @State private var isPlaying = false
     @State private var showArtwork = false
     @State private var exportMode: ExportMode?
-    // 换幕仪式：墨洗过场（淡入淡出 + 模糊 + 缩放），状态全在本地。
+    // 换幕仪式：墨洗过场（淡入淡出 + 缩放），状态全在本地。
     @State private var stageOpacity: Double = 1
     @State private var stageScale: CGFloat = 1
-    @State private var stageBlur: CGFloat = 0
     @State private var washProgress: CGFloat = 1
 
     /// 详情页直达的三种导出物（见 HANDOFF §20：分享是看到某字后的瞬时下游动作）。
@@ -110,20 +109,18 @@ struct GlyphDetailView: View {
         .toolbar(.visible, for: .navigationBar)
     }
 
-    /// 墨洗换幕：旧形随淡出+轻模糊收拢，新形自淡墨中舒展显现，并伴一声轻棘轮。
+    /// 墨洗换幕：旧形随淡出收拢，新形自淡墨中舒展显现，并伴一声轻棘轮。
     private func runStageRitual() {
         guard !reduceMotion else { return }
         GlyphHaptics.shared.ratchet()
         withAnimation(.easeIn(duration: 0.14)) {
             stageOpacity = 0
             stageScale = 0.94
-            stageBlur = 6
             washProgress = 0
         } completion: {
             withAnimation(.easeOut(duration: 0.45)) {
                 stageOpacity = 1
                 stageScale = 1
-                stageBlur = 0
                 washProgress = 1
             }
         }
@@ -144,10 +141,9 @@ struct GlyphDetailView: View {
                 .fill(theme.cinnabar.opacity(0.22))
                 .frame(width: 60, height: 60)
                 .scaleEffect(0.4 + washProgress * 2.2)
-                .blur(radius: 6 + washProgress * 14)
                 .opacity(1 - washProgress)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.card))
         .allowsHitTesting(false)
     }
 
@@ -181,8 +177,7 @@ struct GlyphDetailView: View {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(isOn ? theme.background : theme.inkSecondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(isOn ? theme.ink : Color.clear, in: Capsule())
         }
         .buttonStyle(PressScaleButtonStyle())
@@ -217,7 +212,6 @@ struct GlyphDetailView: View {
             .aspectRatio(1, contentMode: .fit)
             .opacity(stageOpacity)
             .scaleEffect(stageScale)
-            .blur(radius: stageBlur)
 
             stageWash
                 .frame(maxWidth: 290)
@@ -240,7 +234,7 @@ struct GlyphDetailView: View {
             }
         }
         .padding(16)
-        .bnInkCardSurface(theme, cornerRadius: 18)
+        .bnInkCardSurface(theme, cornerRadius: BnInkRadius.hero)
         .rotation3DEffect(.degrees(reduceMotion ? 0 : tiltX / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         .gesture(
             // 只认横向主导的拖动：纵向必须留给 ScrollView，否则滚页面会把整块舞台带歪。
@@ -250,7 +244,7 @@ struct GlyphDetailView: View {
                     tiltX = max(-90, min(90, value.translation.width))
                 }
                 .onEnded { _ in
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72)) {
+                    withAnimation(reduceMotion ? nil : BnInkMotion.ritual) {
                         tiltX = 0
                     }
                 }
@@ -268,10 +262,10 @@ struct GlyphDetailView: View {
                             .font(.caption2.weight(index == lowerIndex ? .semibold : .regular))
                             .monospacedDigit()
                             .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
-                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleButtonStyle())
                 }
             }
             precisionRuler
@@ -306,8 +300,8 @@ struct GlyphDetailView: View {
                 .font(.caption.weight(.semibold))
                 .tracking(1.4)
                 .foregroundStyle(theme.inkSecondary)
-            HStack(spacing: 8) {
-                ForEach(glyph.formula, id: \.hanzi) { part in
+            FlowLayout(spacing: 8) {
+                ForEach(Array(glyph.formula.enumerated()), id: \.offset) { _, part in
                     Text("\(part.hanzi) · \(part.meaning)")
                         .font(.subheadline)
                         .padding(.horizontal, 10)
@@ -436,8 +430,8 @@ struct GlyphDetailView: View {
                 .padding(.vertical, 14)
             }
             .buttonStyle(PressScaleButtonStyle())
-            .foregroundStyle(.white)
-            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(theme.cinnabarButtonForeground)
+            .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
 
             HStack(spacing: 10) {
                 ForEach([ExportMode.wallpaper, .tattoo]) { mode in
@@ -455,8 +449,8 @@ struct GlyphDetailView: View {
                     }
                     .buttonStyle(PressScaleButtonStyle())
                     .foregroundStyle(theme.ink)
-                    .background(theme.card, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.hairline, lineWidth: 0.5))
+                    .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+                    .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.hairline, lineWidth: 0.5))
                 }
             }
         }
@@ -663,5 +657,49 @@ private struct ListenSpectrum: View {
         .frame(height: 22)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+
+// MARK: - 胶囊流式换行（说文部件胶囊按宽度折行，重复部件仍按索引唯一）
+
+private struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: min(widest, maxWidth), height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > bounds.width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
     }
 }

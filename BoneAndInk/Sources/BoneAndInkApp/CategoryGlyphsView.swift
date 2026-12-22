@@ -68,7 +68,7 @@ struct CategoryGlyphsView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 96)
             .padding(10)
-            .bnInkCardSurface(theme, cornerRadius: 12)
+            .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
             .overlay(alignment: .topTrailing) {
                 if !unlocked {
                     Image(systemName: "lock.fill")

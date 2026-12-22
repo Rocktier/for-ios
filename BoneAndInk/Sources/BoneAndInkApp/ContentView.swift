@@ -134,10 +134,10 @@ private struct SettingsView: View {
                             Image(systemName: "arrow.right")
                         }
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.cinnabarButtonForeground)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 14))
+                    .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .listRowInsets(EdgeInsets())
@@ -171,10 +171,10 @@ private struct SettingsView: View {
                             ThemeSwatch(theme: option)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(option.name)
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(theme.ink)
                                 Text(option.appearance == .dark ? "Dark" : "Light")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(theme.inkSecondary)
                             }
                             Spacer()
                             if theme == option {
@@ -217,7 +217,7 @@ private struct ThemeSwatch: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(theme.background)
+            RoundedRectangle(cornerRadius: BnInkRadius.chip).fill(theme.background)
             HStack(spacing: 4) {
                 Circle().fill(theme.ink).frame(width: 10, height: 10)
                 Circle().fill(theme.cinnabar).frame(width: 8, height: 8)
@@ -225,6 +225,6 @@ private struct ThemeSwatch: View {
             }
         }
         .frame(width: 44, height: 44)
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.hairline, lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
     }
 }

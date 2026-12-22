@@ -109,12 +109,12 @@ private struct DailyGlyphWidgetView: View {
         HStack(spacing: 5) {
             Text("骨")
                 .font(.custom("BnInkKai", size: 12))
-                .foregroundStyle(.white)
+                .foregroundStyle(theme.cinnabarButtonForeground)
                 .frame(width: 18, height: 18)
-                .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: 4))
+                .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
             Text("BONE & INK")
-                .font(.system(size: 9, weight: .bold))
-                .tracking(1.0)
+                .font(.system(size: 11, weight: .bold))
+                .tracking(0.8)
                 .foregroundStyle(theme.ink)
         }
     }

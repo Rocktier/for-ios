@@ -128,8 +128,8 @@ struct ShareCardView: View {
             }
             .padding(16)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
     }
 
     private var brandChip: some View {
@@ -138,7 +138,7 @@ struct ShareCardView: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: 14, height: 14)
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous))
             Text("BONE & INK")
                 .font(.system(size: 8, weight: .bold))
                 .tracking(1.3)
@@ -204,8 +204,8 @@ struct ShareCardView: View {
             evolutionStrip(for: glyph)
         }
         .padding(14)
-        .background(envTheme.card.opacity(0.94), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
+        .background(envTheme.card.opacity(0.94), in: RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
     }
 
     // MARK: - 纹身模板稿（Tattoo & Seal Studio）
@@ -231,9 +231,9 @@ struct ShareCardView: View {
                 HStack(spacing: 6) {
                     Text(glyph.hanzi)
                         .font(.system(size: 10, weight: .semibold, design: .serif))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(envTheme.cinnabarButtonForeground)
                         .frame(width: 20, height: 20)
-                        .background(envTheme.cinnabar, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .background(envTheme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous))
                     Text("\(glyph.pinyin) · \(glyph.meaning)")
                         .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(envTheme.inkSecondary)
@@ -349,7 +349,7 @@ struct ShareCardView: View {
                 HStack(alignment: .top, spacing: 6) {
                     Text(sw.liushuGloss)
                         .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(envTheme.cinnabarButtonForeground)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(envTheme.cinnabar, in: Capsule())
@@ -365,8 +365,8 @@ struct ShareCardView: View {
             Spacer(minLength: 4)
         }
         .padding(20)
-        .background(envTheme.card, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(envTheme.hairline, lineWidth: 0.5))
+        .background(envTheme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(envTheme.hairline, lineWidth: 0.5))
     }
 
     private func pureInkWallpaper(for glyph: Glyph) -> some View {
@@ -398,7 +398,7 @@ struct ShareCardView: View {
                             .resizable()
                             .scaledToFill()
                             .frame(width: 16, height: 16)
-                            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous))
                         Text("BONE & INK")
                             .font(.system(size: 8, weight: .bold))
                             .tracking(1.4)
@@ -423,8 +423,8 @@ struct ShareCardView: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: 28, height: 28)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
+                .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip, style: .continuous).stroke(envTheme.hairline, lineWidth: 0.5))
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("BONE & INK")
@@ -573,8 +573,8 @@ struct ShareCardView: View {
                 .padding(.vertical, 14)
             }
             .buttonStyle(PressScaleButtonStyle())
-            .foregroundStyle(.white)
-            .background(envTheme.cinnabar, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(envTheme.cinnabarButtonForeground)
+            .background(envTheme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
 
             Text(exportCaption)
                 .font(.caption2)
