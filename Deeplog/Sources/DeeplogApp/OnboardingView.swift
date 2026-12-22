@@ -14,7 +14,6 @@ struct OnboardingView: View {
     @State private var pickedTheme: Theme = .midnight
     @State private var title = ""
     @State private var goal = ""
-    @State private var targetText = ""
     @State private var accentKey = "sage"
 
     private var totalSteps = 4
@@ -28,9 +27,11 @@ struct OnboardingView: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .padding(.horizontal, 24)
-            .padding(.top, 16)
+            .padding(.top, 4)
 
             ProgressView(value: Double(step + 1), total: Double(totalSteps))
                 .tint(theme.accent)
@@ -85,8 +86,7 @@ struct OnboardingView: View {
                     .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             .padding(.horizontal, 28)
             .padding(.bottom, 32)
         }
@@ -116,8 +116,7 @@ struct OnboardingView: View {
                     .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             .padding(.horizontal, 28)
             .padding(.bottom, 32)
         }
@@ -172,7 +171,7 @@ struct OnboardingView: View {
                         let created = await app.createProject(
                             title: title.trimmingCharacters(in: .whitespaces),
                             goal: goal,
-                            targetHours: Double(targetText),
+                            targetHours: nil,
                             accentKey: accentKey
                         )
                         if created {
@@ -185,8 +184,7 @@ struct OnboardingView: View {
                         .foregroundStyle(theme.buttonText)
                         .frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
                 .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding(28)
@@ -218,8 +216,7 @@ struct OnboardingView: View {
                     .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             .padding(.horizontal, 28)
 
             Button("I'll do it later") {
@@ -227,7 +224,9 @@ struct OnboardingView: View {
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            .padding(.bottom, 32)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .padding(.bottom, 24)
         }
     }
 

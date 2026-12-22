@@ -58,7 +58,7 @@ struct PosterView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(dateText.uppercased())
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     .kerning(3)
                 Spacer(minLength: 60)
                 Text(title)
@@ -185,7 +185,7 @@ struct EvidenceCardPoster: View {
                     .font(.system(size: 18, weight: .semibold))
                     .kerning(2.5)
                     .textCase(.uppercase)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     .padding(.top, 4)
 
                 dashedDivider
@@ -257,7 +257,7 @@ struct EvidenceCardPoster: View {
             Text(verbatim: value)
                 .font(.system(size: emphasized ? 32 : 22, weight: .semibold, design: .monospaced))
                 .monospacedDigit()
-                .foregroundStyle(emphasized ? theme.accent : theme.foreground)
+                .foregroundStyle(emphasized ? theme.accentText : theme.foreground)
                 .lineLimit(1)
         }
     }
@@ -272,7 +272,7 @@ struct EvidenceCardPoster: View {
                 if reached {
                     Text("Reached")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(theme.accentText)
                 } else {
                     Text(verbatim: "\(Format.hours(remaining)) h")
                         .font(.system(size: 18, weight: .semibold, design: .monospaced))
@@ -389,7 +389,7 @@ struct SharePosterSheet: View {
                                 axis: (x: 1, y: 0, z: 0),
                                 perspective: 0.5
                             )
-                            .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+                            .shadow(color: Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.25), radius: 18, y: 8)
                             .gesture(
                                 DragGesture()
                                     .onChanged { value in
@@ -448,18 +448,16 @@ struct SharePosterSheet: View {
                                     preview: SharePreview("Deeplog — \(title)", image: Image(uiImage: image))
                                 ) {
                                     Label("Share", systemImage: "square.and.arrow.up")
-                                        .frame(maxWidth: .infinity)
+                                        .frame(maxWidth: .infinity, minHeight: 44)
                                 }
-                                .buttonStyle(.borderedProminent)
-                                .tint(theme.accent)
+                                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
                                 Button {
                                     saveToPhotos(image)
                                 } label: {
                                     Label(saveState == .saved ? LocalizedStringKey("Saved") : LocalizedStringKey("Save"), systemImage: saveState == .saved ? "checkmark" : "square.and.arrow.down")
-                                        .frame(maxWidth: .infinity)
+                                        .frame(maxWidth: .infinity, minHeight: 44)
                                 }
-                                .buttonStyle(.bordered)
-                                .tint(theme.accent)
+                                .buttonStyle(PressableBorderedStyle(tint: theme.accentText))
                                 .disabled(saveState == .saving)
                             }
                         }

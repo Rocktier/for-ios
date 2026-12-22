@@ -54,15 +54,12 @@ struct ProjectDetailView: View {
                 .accessibilityLabel(Text("Add manual session"))
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showShare = true
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel(Text("Share poster"))
-            }
-            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button {
+                        showShare = true
+                    } label: {
+                        Label("Share poster", systemImage: "square.and.arrow.up")
+                    }
                     Button("Edit project") { showEdit = true }
                     // 三元两支显式标 LocalizedStringKey（同上：避免与 Button(String) 重载撞歧义）
                     Button(

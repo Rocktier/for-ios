@@ -145,13 +145,17 @@ struct TimerView: View {
                     }
                 }
             } else {
-                VStack(spacing: 0) {
-                    topBar(project: project)
-                    Spacer(minLength: 24)
-                    ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
-                    Spacer(minLength: 16)
-                    controlsSection(session: session, project: project, isPaused: isPaused)
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        topBar(project: project)
+                        Spacer(minLength: 24)
+                        ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
+                        Spacer(minLength: 16)
+                        controlsSection(session: session, project: project, isPaused: isPaused)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
@@ -241,7 +245,7 @@ struct TimerView: View {
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(PressableBorderedStyle(tint: theme.accent))
+                .buttonStyle(PressableBorderedStyle(tint: theme.accentText))
 
                 Button {
                     feedbackTick += 1
@@ -291,11 +295,13 @@ struct TimerView: View {
             } label: {
                 Text("Deep Mode ›")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier("deepmode-entry")
-            .padding(.top, 16)
-            .padding(.bottom, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
         }
     }
 }
@@ -349,8 +355,9 @@ struct AmbientSoundControl: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
+                            .frame(maxWidth: 68, alignment: .leading)
                     }
-                    .fixedSize()
+                    .frame(width: 68, alignment: .leading)
                 }
 
                 ZStack {
@@ -368,7 +375,7 @@ struct AmbientSoundControl: View {
                 } label: {
                     Image(systemName: ambient.isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(ambient.isPlaying ? theme.buttonText : theme.accent)
+                        .foregroundStyle(ambient.isPlaying ? theme.buttonText : theme.accentText)
                         .frame(width: 34, height: 34)
                         .background(
                             Circle().fill(ambient.isPlaying ? theme.accent : theme.background)
@@ -380,8 +387,8 @@ struct AmbientSoundControl: View {
                             )
                         )
                         .shadow(
-                            color: theme.accent.opacity(ambient.isPlaying && !reduceMotion ? 0.55 : 0),
-                            radius: ambient.isPlaying && !reduceMotion ? 10 : 0
+                            color: theme.accent.opacity(ambient.isPlaying && !reduceMotion ? 0.18 : 0),
+                            radius: ambient.isPlaying && !reduceMotion ? 6 : 0
                         )
                         // 视觉直径 34pt，命中区补到 44pt。
                         .frame(width: 44, height: 44)
@@ -402,7 +409,7 @@ struct AmbientSoundControl: View {
                         .font(.caption2.weight(.medium))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                        .foregroundStyle(ambient.pulseEnabled ? theme.accent : .secondary)
+                        .foregroundStyle(ambient.pulseEnabled ? theme.accentText : .secondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .background(
@@ -410,6 +417,8 @@ struct AmbientSoundControl: View {
                         )
                 }
                 .buttonStyle(.plain)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
                 .accessibilityLabel(Text("Soft pulse"))
 
                 Image(systemName: "speaker.wave.1")

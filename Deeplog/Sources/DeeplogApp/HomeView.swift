@@ -169,7 +169,7 @@ struct HomeView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(PressableBorderedStyle(tint: theme.accent))
+                .buttonStyle(PressableBorderedStyle(tint: theme.accentText))
 
                 Button {
                     presentTimer()

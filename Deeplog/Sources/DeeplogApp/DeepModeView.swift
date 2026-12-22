@@ -68,6 +68,8 @@ struct DeepModeView: View {
                                 .foregroundStyle(theme.accent)
                         }
                         .buttonStyle(PressScaleButtonStyle())
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                         .padding(.bottom, 12)
 
                         Text("Leaving the app marks this session interrupted")
@@ -79,6 +81,8 @@ struct DeepModeView: View {
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .background(deepModeBackdrop)
+            .environment(\.colorScheme, .dark)
+            .foregroundStyle(Color(red: 0.96, green: 0.96, blue: 0.96))
             .opacity(appeared ? 1 : 0)
             .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
             .onAppear {
@@ -341,7 +345,7 @@ struct DeepModeCompletionView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .tint(theme.accentText)
             .controlSize(.large)
             .padding(.horizontal, 36)
             .padding(.top, 14)
@@ -495,8 +499,7 @@ struct DeepModeSheet: View {
                     .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             .padding(.horizontal, 24)
             .disabled(minutes == -1 || minutes <= 0)
 
@@ -525,7 +528,7 @@ struct DeepModeSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 36)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(
                     Capsule()
                         .fill((minutes == m) ? theme.accent : theme.foreground.opacity(0.06))

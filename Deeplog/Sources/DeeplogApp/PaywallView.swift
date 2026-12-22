@@ -53,10 +53,11 @@ struct PaywallView: View {
                             animated: false
                         )
                         .frame(height: 7 * 9)
+                        .drawingGroup()
                         .blur(radius: 3.5)
                         .mask(
                             LinearGradient(
-                                colors: [.clear, .black.opacity(0.6), .black],
+                                colors: [.clear, Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.6), Color(red: 0.08, green: 0.08, blue: 0.08)],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -122,8 +123,8 @@ struct PaywallView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .buttonStyle(PressableBorderedStyle(tint: theme.accentText))
+                .padding(.horizontal, 28)
                 .padding(.bottom, 10)
             }
 
@@ -150,8 +151,8 @@ struct PaywallView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+            .padding(.horizontal, 28)
             .disabled(purchasing)
             // 文案随 product 加载与否在 "Unlock for ¥x" / "Unlock Deeplog Pro"
             // 之间跳，UI 测试只能靠 id 定位（PaywallTapUITests）
@@ -167,6 +168,8 @@ struct PaywallView: View {
                 }
             }
             .font(.subheadline.weight(.medium))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
             .padding(.top, 12)
 
             // 试用中：一行小字告知剩余天数（决策点上的相关事实，不打断）
@@ -221,7 +224,7 @@ struct PaywallView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.body)
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(theme.accentText)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

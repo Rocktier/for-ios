@@ -42,6 +42,7 @@ struct ProjectsView: View {
         }
         .sheet(isPresented: $showNewProject) {
             NewProjectSheet()
+                .applyTheme(theme)
         }
     }
 
@@ -91,7 +92,7 @@ struct ProjectsView: View {
                             withAnimation { editMode = .active }
                             Haptics.selectionTick()
                         }
-                        .buttonStyle(HeaderActionStyle(tint: theme.accent))
+                        .buttonStyle(HeaderActionStyle(tint: theme.accentText))
                         .textCase(nil)
                         .accessibilityIdentifier("projects-reorder-toggle")
                     }
@@ -114,6 +115,7 @@ struct ProjectsView: View {
                                 }
                                 .font(.caption)
                                 .buttonStyle(.bordered)
+                                .tint(theme.accentText)
                             }
                         }
                     }

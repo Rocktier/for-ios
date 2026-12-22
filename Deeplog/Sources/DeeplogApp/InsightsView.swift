@@ -59,7 +59,7 @@ struct InsightsView: View {
             HStack(spacing: 10) {
                 Image(systemName: "doc.plaintext")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your full record")
                         .font(.subheadline.weight(.semibold))
@@ -162,7 +162,7 @@ struct InsightsView: View {
                         // 免费版换成锁：它点开的本来就是 Paywall，不是海报。
                         Image(systemName: app.isUnlocked ? "square.and.arrow.up" : "lock.open")
                             .font(.footnote.weight(.medium))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(theme.accentText)
                     }
                     .padding(14)
                     .background(
@@ -311,7 +311,7 @@ struct InsightsView: View {
                             .font(.caption2)
                             .multilineTextAlignment(.leading)
                     }
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     // 这是整页唯一的付费入口，裸 caption2 只有 11pt 高，撑到整行 44。
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
@@ -327,7 +327,7 @@ struct InsightsView: View {
         Button(showYear ? LocalizedStringKey("30 days") : LocalizedStringKey("1 year")) {
             withAnimation { showYear.toggle() }
         }
-        .buttonStyle(HeaderActionStyle(tint: theme.accent))
+        .buttonStyle(HeaderActionStyle(tint: theme.accentText))
     }
 
     // MARK: ③ 本周趋势（Swift Charts）
@@ -347,7 +347,7 @@ struct InsightsView: View {
                 Button("Share month") {
                     showMonthlyPoster = true
                 }
-                .buttonStyle(HeaderActionStyle(tint: theme.accent))
+                .buttonStyle(HeaderActionStyle(tint: theme.accentText))
                 .accessibilityIdentifier("insights-share-month")
             }
             MonthlyTrendChart(monthly: monthlyBars, accent: theme.accent, animated: chartAnimated)
@@ -367,7 +367,7 @@ struct InsightsView: View {
                             .font(.caption2)
                             .multilineTextAlignment(.leading)
                     }
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accentText)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
@@ -551,7 +551,7 @@ struct SilkTrendChart: View {
 
     var body: some View {
         GeometryReader { geo in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !breathes)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 12.0, paused: !breathes)) { timeline in
                 Canvas { context, size in
                     draw(in: &context, size: size, date: timeline.date)
                 }
@@ -732,7 +732,7 @@ struct SilkTrendChart: View {
         anchor: UnitPoint
     ) {
         var label = context.resolve(
-            Text(verbatim: string).font(.system(size: 9).monospacedDigit())
+            Text(verbatim: string).font(.system(size: 11).monospacedDigit())
         )
         label.shading = .color(.secondary)
         context.draw(label, at: point, anchor: anchor)

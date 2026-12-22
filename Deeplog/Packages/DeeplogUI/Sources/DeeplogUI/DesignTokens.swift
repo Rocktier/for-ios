@@ -22,6 +22,16 @@ public struct Theme: Identifiable, Sendable, Equatable {
     public let foreground: Color
     /// 强调色底按钮上的文字颜色（当前目录全部近黑）。
     public var buttonText: Color { Color(red: 0.08, green: 0.08, blue: 0.08) }
+    /// 作为文字/图标前景的强调色：浅色主题用压深版保证相对 background ≥ 5.8:1，深色主题沿用 accent。
+    public var accentText: Color {
+        switch id {
+        case "starlight":   return Color(red: 0.44, green: 0.35, blue: 0.19)
+        case "pink":        return Color(red: 0.55, green: 0.29, blue: 0.25)
+        case "green":       return Color(red: 0.26, green: 0.40, blue: 0.26)
+        case "sierraBlue":  return Color(red: 0.18, green: 0.34, blue: 0.48)
+        default:            return accent
+        }
+    }
 
     public init(
         id: String,
@@ -137,7 +147,7 @@ public extension View {
     func applyTheme(_ theme: Theme, followSystem: Bool = false) -> some View {
         let scheme: ColorScheme = theme.appearance == .dark ? .dark : .light
         return self
-            .tint(theme.accent)
+            .tint(theme.accentText)
             .environment(\.theme, theme)
             .environment(\.colorScheme, scheme)
             .preferredColorScheme(followSystem ? nil : scheme)

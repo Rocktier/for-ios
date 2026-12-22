@@ -413,7 +413,7 @@ struct SessionRow: View {
                 if session.deepMode {
                     Image(systemName: "lock.fill")
                         .font(.caption2)
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(theme.accentText)
                 }
             }
             if let focus = session.focus {
@@ -493,7 +493,7 @@ struct ThemeChip: View {
                 }
                 .frame(width: 34, height: 34)
                 Text(theme.name)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(theme.foreground.opacity(0.85))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -631,7 +631,7 @@ struct EmptyStateView: View {
                     .foregroundStyle(theme.buttonText)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         }
         .padding(24)
     }

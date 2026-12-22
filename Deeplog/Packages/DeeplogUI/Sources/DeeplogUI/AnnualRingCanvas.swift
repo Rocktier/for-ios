@@ -109,7 +109,7 @@ public struct AnnualRingPoster: View {
                     .tracking(2)
                     .foregroundStyle(.secondary)
                 Text("Your year in focus")
-                    .font(.system(size: 30, weight: .semibold, design: .serif))
+                    .font(.system(size: 30, weight: .semibold, design: .default))
                     .foregroundStyle(.primary)
             }
 
