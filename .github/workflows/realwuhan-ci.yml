@@ -301,7 +301,7 @@ jobs:
             for target in home stories places places-map survival plan; do
               case "$target" in
                 places-map) launch_args=(-UITestTab places -UITestMap) ;;
-                plan) launch_args=(-UITestTab plan -UITestSeedTrip) ;;
+                plan) launch_args=(-UITestTab plan) ;;
                 *) launch_args=(-UITestTab "$target") ;;
               esac
               xcrun simctl terminate "$SIM_ID" app.realwuhan.offline >/dev/null 2>&1 || true

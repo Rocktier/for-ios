@@ -22,9 +22,9 @@ identify.
    app.
 3. **The map shows the provider logo and OpenStreetMap attribution.** Nothing
    in the map view hides those elements.
-4. **Screenshots match the shipping app.** They show the same five-tab UI with
-   no pre-seeded private state. A trip shown on the Plan tab is created in the
-   app.
+4. **Screenshots match the shipping app.** They show the same five-tab UI and
+   the default Plan screen (empty trip list with route templates) as seen on a
+   fresh launch, with no pre-seeded private state.
 5. **No environment-based differences and no hidden monetisation.** Behaviour
    is identical across regions and supported devices. There is no in-app
    purchase, subscription, promo code, account or gated content.
