@@ -73,7 +73,7 @@ targets:
           - CFBundleURLName: com.rocktier.boneandink
             CFBundleURLSchemes: [boneandink]
         CFBundleShortVersionString: "1.1"
-        CFBundleVersion: "1"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     settings:
       base:
         SWIFT_VERSION: 6.0
@@ -109,7 +109,7 @@ targets:
         CFBundleDisplayName: Bone & Ink Widget
         CFBundleIdentifier: com.rocktier.boneandink.widget
         CFBundleShortVersionString: "1.1"
-        CFBundleVersion: "1"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja]
         UIAppFonts:
           - BnInkKai.ttf
