@@ -108,7 +108,7 @@ final class BoneAndInkTests: XCTestCase {
         // 仅 1 个不同字：还没到 5 字门槛
         XCTAssertFalse(defaults.bool(forKey: ReviewGate.requestedKey))
 
-        for id in ["shan", "shui", "mu", "huo"] {
+        for id in ["shan", "shui", "mu"] {
             ReviewGate.recordGlyphViewed(id)
         }
         XCTAssertFalse(defaults.bool(forKey: ReviewGate.requestedKey), "4 viewed glyphs must not trigger review")
