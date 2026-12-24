@@ -75,15 +75,16 @@ final class StoreKitLiveTests: XCTestCase {
         XCTAssertEqual(fresh.state, .purchased, "重装后靠 StoreKit 记录恢复解锁")
     }
 
-    /// 首次唤醒 storekitd 后交易入列在冷启动时可能需 60–75 秒，用 180 秒总窗轮询兜底。
+    /// 首次唤醒 storekitd 后交易入列在冷启动时可能需 60–75 秒，用 300 秒总窗轮询兜底。
     ///
     /// 为什么从 90 秒提到 180 秒：2026-12-07 CI 实测，`testClearedTransactionsStopUnlocking`
     /// 恰好是套件里第一个跑的用例，要为整个 storekitd 付冷启动账（configure 15s + 买 3s），
     /// 冷态下 90 秒窗口仍拿不到交付，用例被 120 秒 allowance 掐在断言上；
     /// 同一用例在热态（后面 `testLivePurchaseUnlocks` 只花 2.5 秒）说明不是产品问题。
-    /// 窗口放宽到 180 秒并把 CI 的 allowance 提到 240 秒，冷启动就有真实余量。
+    /// 2026-12-24 CI 复测冷启动 188 秒仍未交付（上一轮绿跑也贴着 180.8 秒），180 秒窗过紧；
+    /// 再放宽到 300 秒并把 CI 的 allowance 提到 360 秒，冷启动就有真实余量。
     private func refreshUntilPurchased(_ manager: StoreManager,
-                                      timeout: TimeInterval = 180) async {
+                                      timeout: TimeInterval = 300) async {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             await manager.refreshEntitlement()

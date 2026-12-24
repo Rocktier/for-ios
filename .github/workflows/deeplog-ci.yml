@@ -320,8 +320,8 @@ jobs:
             -only-testing:DeeplogTests/StoreKitLiveTests \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 240 \
-            -maximum-test-execution-time-allowance 300 \
+            -default-test-execution-time-allowance 360 \
+            -maximum-test-execution-time-allowance 420 \
             -resultBundlePath StoreKitLive.xcresult \
             2>&1 | tee live-storekit.log
 
