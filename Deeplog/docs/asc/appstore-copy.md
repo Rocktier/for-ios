@@ -1,30 +1,38 @@
-# Deeplog — App Store 文案终稿（Grok 定稿版，2026-11-29）
+# Deeplog — App Store 文案终稿（1.9 定稿，2026-12-25）
 
-> ASC 版本 1.0 各字段照抄本文件。红线自查：无一万小时叙事 ✓ 无 streak/徽章 ✓ 试用机制已备注 ✓
+> ASC 版本 1.9 各字段照抄本文件；其余 10 语见 `appstore-copy-i18n.md`。
+> 红线自查：无一万小时叙事 ✓ 无 streak/徽章/排行榜/彩带 ✓ 商店文案不写试用天数 ✓
+> 校验：`python3 tools/check_aso.py Deeplog/docs/asc/appstore-copy.md Deeplog/docs/asc/appstore-copy-i18n.md`
 
 ---
 
-## App Name（30 内）
+## App Name（29/30）
 ```
-Deeplog - Practice Timer
-```
-
-## Subtitle（30/30）
-```
-Willpower. Practice. Progress.
+Deeplog: Deep Work & Practice
 ```
 
-## Promotional Text（≈131/170）
+## Subtitle（27/30）
 ```
-A quiet timer for deliberate practice. Now on your Home Screen — see today's hours and start a session without opening the app.
+Focus Timer & Ambient Noise
+```
+
+## Promotional Text（139/170）
+```
+Deep work timer with built-in offline rain, brown noise & 5-track DSP mixer. Locks screen without cutting audio. Buy once, no subscription.
 ```
 
 ## Description
 
 ```
+Stop pasting noise into your deep work. Deeplog is a quiet focus timer with offline rain, brown noise and a 5-track mixer built in.
+
 The point was never 10,000 hours. It’s what you do with the next one.
 
-Deeplog is a quiet timer for deliberate practice — piano, language, writing, coding, or anything you return to. It does one thing well: makes long-term effort visible.
+Deeplog is a quiet timer for deliberate practice — piano, language, writing, coding, or anything you return to. It keeps long-term effort visible, and the sound stays out of your way.
+
+SOUND, BUILT IN
+
+Five offline ambient tracks: rain, brown noise, wind, fireplace and a soft pulse. Layer up to three at once, each with its own volume, or start from four scene presets. A gentle binaural beat is there for long deep-work sessions. Everything is synthesized on your device; it keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session. Free includes Rain and Brown. Pro unlocks every track, three-track mixing, all scenes and the binaural beat.
 
 NO HYPE, JUST THE RECORD
 
@@ -36,7 +44,7 @@ No account. No setup ritual. Name what you’re working on, tap Start, put the p
 
 DEEP MODE
 
-One commitment, no pause button. Leave the app and the session is marked interrupted — recorded exactly as it happened. Not punished. Not celebrated. Just true.
+One commitment, no pause button. Leave the app and the session is marked interrupted — recorded exactly as it happened. Not punished. Not celebrated. Just true. A compact sound bar stays in Deep Mode, so you can change or stop the sound without leaving the session.
 
 SEE THE COMPOUND
 
@@ -46,13 +54,16 @@ FREE
 • 1 project
 • 30-day heatmap, 14-day history
 • Background timing & Deep Mode
+• Rain and Brown noise included
 • iCloud sync (your own account)
 
-DEEPLOG PRO — $6.99 ONCE
+DEEPLOG PRO — ONE-TIME PURCHASE
 • Unlimited projects
 • Full-year heatmap & complete history
-• CSV export
-• 3-day free trial. No subscription. No renewal.
+• Annual focus rings
+• CSV export & import, JSON backup & restore
+• Full soundscape: all 5 tracks, 3-track mixing, every scene and the binaural beat
+• No subscription. No renewal.
 
 DESIGNED WITH RESTRAINT
 
@@ -60,17 +71,32 @@ No streaks. No badges. No leaderboards. No confetti. Your practice belongs to yo
 
 PRIVACY
 
-Sessions live on your device and in your private iCloud. We collect nothing: no account, no analytics, no tracking.
+Sessions live on your device and in your private iCloud. No account, no analytics, no tracking. Sound is synthesized offline, and your recordings never leave your phone — there are none.
 ```
 
-## Keywords（92/100）
+## Keywords（98/100）
 ```
-practice,timer,willpower,discipline,focus,habits,tracker,deliberate,consistency,mastery
+deliberate,skill,study,piano,coding,writing,habit,tracker,offline,brown,rain,white,sound,mixer,log
 ```
 
 ## What's New
 
-### 1.6（待发布）
+### 1.9（待发布）
+
+**en-US**
+```
+Sound, built in.
+• Five offline ambient tracks — rain, brown noise, wind, fireplace and soft pulse. Mix up to three at once, each with its own volume.
+• Four scene presets and a gentle binaural beat for deep work.
+• Keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session.
+Free includes Rain and Brown. Pro unlocks every track, three-track mixing, all scenes and the binaural beat.
+Deep Mode has a compact sound bar now, so you can change or stop the sound without leaving the session.
+```
+
+> 其余 10 语（zh-Hans / zh-Hant / ja / ko / de / es-ES / es-MX / pt-BR / fr-FR / pl）见
+> `appstore-copy-i18n.md` 的 `## What's New — 1.9`。
+
+### 1.6（已发布）
 
 **en-US**
 ```

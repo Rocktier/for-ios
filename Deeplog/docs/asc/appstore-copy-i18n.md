@@ -1,15 +1,16 @@
-# Deeplog — ASC 多语言商店文案（1.4 提交用，1.5 扩语追加中）
+# Deeplog — ASC 多语言商店文案（1.9 提交用 · 白噪音声景改版）
 
-> 用途：ASC 里各语言字段照抄本文件。英文基线见 `appstore-copy.md`，本文补
-> `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de`（1.4），并从 1.5 起追加
-> `es-ES` / `es-MX` / `pt-BR` / `fr-FR`。
+> 用途：ASC 里各语言字段照抄本文件。英文基线见 `appstore-copy.md`；覆盖 11 语：
+> `en-US` / `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de` / `es-ES` / `es-MX` / `pt-BR` / `fr-FR` / `pl`（线上回写）。
 >
 > 红线：无一万小时叙事 ✓ 无 streak / 徽章 / 排行榜 / 彩带 ✓ 无「限时」「最后一次」类催促 ✓
-> 不承诺「锁住手机」（iOS 做不到，文案里明说是「标记中断」）✓
+> 商店文案不写试用天数（App 内试用机制不上商店描述）✓ 不承诺「锁住手机」✓
 >
 > 字符上限（ASC 硬限制）：App Name ≤30 · Subtitle ≤30 · Promotional Text ≤170 ·
-> Keywords ≤100 · Description ≤4000。文末「字符数校验」是本地实测值，改文案后重跑
-> `python3` 片段即可（片段见文末）。
+> Keywords ≤100 · Description ≤4000。校验一律跑 `python3 tools/check_aso.py`（在 `for-ios` 根目录）。
+>
+> 1.9 ASO 改动：Title/Subtitle/Keywords 全面换词，打开 ambient noise / brown noise / rain sounds 搜索池；
+> 9 语逐语去重；`es-MX` 用 US 双索引英文副槽（标题副标题仍为墨区西语）；回写线上 `pl`。
 
 ---
 
@@ -17,16 +18,17 @@
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `Deeplog - Practice Timer` |
-| zh-Hans | `Deeplog - 专注计时` |
-| zh-Hant | `Deeplog - 專注計時` |
-| ja | `Deeplog - 練習タイマー` |
-| ko | `Deeplog - 연습 타이머` |
-| de | `Deeplog - Übungstimer` |
-| es-ES | `Deeplog - Temporizador` |
-| es-MX | `Deeplog - Temporizador` |
-| pt-BR | `Deeplog - Cronômetro` |
-| fr-FR | `Deeplog - Chrono` |
+| en-US（基线） | `Deeplog: Deep Work & Practice` |
+| zh-Hans | `Deeplog：深度工作与刻意练习` |
+| zh-Hant | `Deeplog：深度工作與刻意練習` |
+| ja | `Deeplog：深い集中と反復練習` |
+| ko | `Deeplog: 딥 워크와 연습 기록` |
+| de | `Deeplog: Fokus & Übungstimer` |
+| es-ES | `Deeplog: Enfoque y Práctica` |
+| es-MX | `Deeplog: Enfoque y Constancia` |
+| pt-BR | `Deeplog: Foco e Prática` |
+| fr-FR | `Deeplog: Concentration` |
+| pl | `Deeplog: Praca głęboka` |
 
 命名口径：品牌名 `Deeplog` 一律前置不译，「- 」后面只放品类词。品类词不写 Pomodoro /
 番茄钟——这个 App 不是番茄工作法，写错会招来错误预期的差评，也踩了「不夸大」的红线。
@@ -35,46 +37,49 @@
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `Willpower. Practice. Progress.` |
-| zh-Hans | `意志。练习。进度。` |
-| zh-Hant | `意志。練習。進度。` |
-| ja | `意志、練習、積み上げ。` |
-| ko | `의지. 연습. 진전.` |
-| de | `Wille. Praxis. Fortschritt.` |
-| es-ES | `Voluntad. Práctica. Progreso.` |
-| es-MX | `Voluntad. Práctica. Progreso.` |
-| pt-BR | `Vontade. Prática. Progresso.` |
-| fr-FR | `Volonté. Pratique. Progrès.` |
+| en-US（基线） | `Focus Timer & Ambient Noise` |
+| zh-Hans | `白噪音专注计时与离线混音` |
+| zh-Hant | `白噪音專注計時與離線混音` |
+| ja | `集中タイマー＆オフライン環境音` |
+| ko | `집중 타이머와 오프라인 사운드` |
+| de | `Offline-Rauschen & Fokusmodus` |
+| es-ES | `Temporizador con ruido blanco` |
+| es-MX | `Cronómetro y sonidos ambiente` |
+| pt-BR | `Timer com ruído branco offline` |
+| fr-FR | `Minuteur & bruit blanc` |
+| pl | `Timer z białym szumem` |
 
 ## Promotional Text（≤170，可随版本改、不用重新提审）
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `A quiet timer for deliberate practice. Now on your Home Screen — see today's hours and start a session without opening the app.` |
-| zh-Hans | `为刻意练习准备的安静计时器。现在也能放在桌面 —— 看今日时长，不打开 App 就能开始一次练习。` |
-| zh-Hant | `為刻意練習準備的安靜計時器。現在也能放在桌面 —— 看今日時長，不打開 App 就能開始一次練習。` |
-| ja | `意図的な練習のための、静かなタイマー。ホーム画面から今日の時間が見え、アプリを開かずに練習を始められます。` |
-| ko | `의도된 연습을 위한 조용한 타이머. 홈 화면에서 오늘의 시간을 보고, 앱을 열지 않고 바로 연습을 시작하세요.` |
-| de | `Ein leiser Timer für bewusste Praxis. Jetzt auf dem Home-Bildschirm – heutige Stunden sehen und ohne die App zu öffnen starten.` |
-| es-ES | `Un temporizador silencioso para la práctica deliberada. Ahora en tu pantalla de inicio: ve las horas de hoy e inicia una sesión sin abrir la app.` |
-| es-MX | `Un temporizador silencioso para la práctica deliberada. Ahora en tu pantalla de inicio: ve las horas de hoy e inicia una sesión sin abrir la app.` |
-| pt-BR | `Um cronômetro silencioso para a prática deliberada. Agora na sua tela inicial: veja as horas de hoje e inicie uma sessão sem abrir o app.` |
-| fr-FR | `Un chrono silencieux pour la pratique délibérée. Désormais sur votre écran d’accueil : voyez les heures du jour et démarrez sans ouvrir l’app.` |
+| en-US（基线） | `Deep work timer with built-in offline rain, brown noise & 5-track DSP mixer. Locks screen without cutting audio. Buy once, no subscription.` |
+| zh-Hans | `内置离线雨声、褐噪音与 5 轨 DSP 混音的白噪音深度工作计时器。锁屏不断声，一次买断，无订阅。` |
+| zh-Hant | `內建離線雨聲、褐噪音與 5 軌 DSP 混音的深度工作計時器。鎖屏不斷聲，一次買斷，無訂閱。` |
+| ja | `オフラインの雨音・ブラウンノイズと5トラックDSPミキサーを内蔵した集中タイマー。ロック画面でも再生継続。買い切り、サブスクなし。` |
+| ko | `오프라인 빗소리·브라운 노이즈와 5트랙 DSP 믹서를 내장한 딥 워크 타이머. 화면을 잠가도 소리가 이어지고, 한 번 구매로 구독이 없어요.` |
+| de | `Fokus-Timer mit offline Regen, braunem Rauschen und 5-Spur-DSP-Mixer. Läuft bei gesperrtem Bildschirm weiter. Einmal kaufen, kein Abo.` |
+| es-ES | `Temporizador de trabajo profundo con lluvia offline, ruido marrón y mezclador DSP de 5 pistas. Sigue sonando con la pantalla bloqueada. Compra única, sin suscripción.` |
+| es-MX | `Cronómetro de trabajo profundo con lluvia sin conexión, ruido marrón y mezclador DSP de 5 pistas. Sigue sonando con la pantalla apagada. Un solo pago, sin suscripción.` |
+| pt-BR | `Timer de trabalho profundo com chuva offline, ruído marrom e mixer DSP de 5 faixas. Continua tocando com a tela bloqueada. Compra única, sem assinatura.` |
+| fr-FR | `Minuteur de travail profond avec pluie hors ligne, bruit brun et mixeur DSP à 5 pistes. Continue avec l'écran verrouillé. Achat unique, sans abonnement.` |
+| pl | `Timer pracy głębokiej z deszczem offline, brązowym szumem i 5-kanałowym mikserem DSP. Gra dalej przy zablokowanym ekranie. Jednorazowy zakup, bez subskrypcji.` |
 
 ## Keywords（≤100，逗号分隔，不重复 App 名里的词）
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | 见 `appstore-copy.md`（92/100） |
-| zh-Hans | `练习,计时,专注,自律,习惯,时间管理,刻意练习,记录,复盘,意志力` |
-| zh-Hant | `練習,計時,專注,自律,習慣,時間管理,刻意練習,記錄,回顧,意志力` |
-| ja | `練習,タイマー,集中,習慣,記録,自律,時間管理,継続,振り返り,意志` |
-| ko | `연습,타이머,집중,습관,기록,자기관리,시간관리,회고,의지` |
-| de | `praxis,timer,fokus,disziplin,gewohnheit,zeitmanagement,üben,lernen,konzentration` |
-| es-ES | `práctica,temporizador,concentración,hábito,disciplina,gestión del tiempo,ejercicio,aprender` |
-| es-MX | `práctica,temporizador,concentración,hábito,disciplina,gestión del tiempo,ejercicio,aprender` |
-| pt-BR | `prática,cronômetro,foco,hábito,disciplina,gestão do tempo,treino,aprender` |
-| fr-FR | `pratique,chrono,concentration,habitude,discipline,gestion du temps,exercice,apprendre` |
+| en-US（基线） | `见 `appstore-copy.md`` |
+| zh-Hans | `褐噪音,雨声,环境音,时间管理,习惯,记录,复盘,买断,自律,钢琴,写作,编程,学习` |
+| zh-Hant | `褐噪音,雨聲,環境音,時間管理,習慣,記錄,回顧,買斷,自律,鋼琴,寫作,程式設計,學習` |
+| ja | `ホワイトノイズ,ブラウンノイズ,雨音,ミキサー,勉強,習慣,記録,振り返り,買い切り,ピアノ,プログラミング,作業用BGM,暗記` |
+| ko | `백색소음,브라운노이즈,빗소리,믹서,습관,루틴,회고,자기관리,시간관리,피아노,코딩,공부,집중력` |
+| de | `braun,weiß,regen,mix,gewohnheit,tagebuch,zeitmanagement,lernen,klavier,konzentration,disziplin` |
+| es-ES | `marrón,lluvia,sonido,mezclador,hábito,registro,disciplina,estudio,piano,productividad,concentración` |
+| es-MX | `binaural,fireplace,waves,wind,alpha,discipline,music,instrument,session,goal,minimal,calm,clock` |
+| pt-BR | `marrom,chuva,som,mixer,hábito,registro,disciplina,estudo,piano,produtividade,concentração,constância` |
+| fr-FR | `brun,pluie,son,mixeur,habitude,journal,discipline,étude,piano,productivité,apprentissage,constance` |
+| pl | `brązowy,deszcz,dźwięk,mikser,nawyk,dziennik,dyscyplina,nauka,pianino,skupienie,produktywność,offline` |
 
 ASO 口径：每门语言都留了「练习 / 专注 / 习惯 / 时间管理」这一组核心词，因为 Deeplog 的
 搜索入口就是这几类；`deeplog` 本身不写进 keywords（App 名已含，重复浪费字符）。
@@ -110,17 +115,23 @@ Deeplog，让记录替你说话。
 每个坚持的手艺都有自己的进度环，热力图一天一天被填满。本周、本月、全部时间。
 看曲线弯下去，是最温和的动机 —— 因为那是你自己的。
 
+声音也是工具
+
+内置白噪音与褐噪音，另有雨声、风声、壁炉与柔脉冲共 5 轨，可同时叠加 3 轨并分别调节音量，还有 4 个场景预设与双耳节拍。全程离线合成，锁屏与切后台都不断声，会话末尾 30 秒自然渐弱。
+
 免费版
 • 1 个项目
 • 30 天热力图、14 天历史
 • 后台计时与深度模式
+• 内置雨声与褐噪音
 • iCloud 同步（用你自己的账号）
 
 Deeplog Pro —— 一次买断
 • 无限项目
 • 整年热力图与完整历史
 • CSV 导出
-• 3 天免费试用。不是订阅，不会自动续费。
+• 完整声景：全部 5 轨、3 轨混音、场景预设与双耳节拍
+• 一次买断，不是订阅，不会自动续费。
 
 克制的设计
 
@@ -159,17 +170,23 @@ Deeplog，讓記錄替你說話。
 每個堅持的手藝都有自己的進度環，熱力圖一天一天被填滿。本週、本月、全部時間。
 看曲線彎下去，是最溫和的動機 —— 因為那是你自己的。
 
+聲音也是工具
+
+內建白噪音與褐噪音，另有雨聲、風聲、壁爐與柔脈衝共 5 軌，可同時疊加 3 軌並分別調節音量，還有 4 個場景預設與雙耳節拍。全程離線合成，鎖屏與切背景都不斷聲，工作階段末尾 30 秒自然漸弱。
+
 免費版
 • 1 個專案
 • 30 天熱力圖、14 天歷史
 • 背景計時與深度模式
+• 內建雨聲與褐噪音
 • iCloud 同步（用你自己的帳號）
 
 Deeplog Pro —— 一次買斷
 • 無限專案
 • 整年熱力圖與完整歷史
 • CSV 匯出
-• 3 天免費試用。不是訂閱，不會自動續費。
+• 完整聲景：全部 5 軌、3 軌混音、場景預設與雙耳節拍
+• 一次買斷，不是訂閱，不會自動續費。
 
 克制的設計
 
@@ -209,17 +226,23 @@ Deeplog は意図的な練習のための、静かなタイマーです。ピア
 続けているものにはそれぞれ進捗リングがあり、ヒートマップは一日ずつ埋まっていく。
 今週、今月、全期間。曲線が動くのを見るのは、いちばん穏やかな動機です。それがあなたのものだから。
 
+音も道具になります
+
+雨音・ブラウンノイズに加え、風、暖炉、やわらかいパルスの全5トラックを内蔵。最大3トラックを重ねて個別に音量を調整でき、4つのシーンプリセットとバイノーラルビートも使えます。すべてオフラインで合成し、ロック画面やアプリ切り替え中も途切れず、セッション終了前の30秒で静かにフェードアウトします。
+
 無料
 • プロジェクト 1 件
 • 30 日のヒートマップ、14 日の履歴
 • バックグラウンド計測とディープモード
+• 雨音とブラウンノイズを内蔵
 • iCloud 同期（ご自分のアカウント）
 
 Deeplog Pro — 買い切り
 • プロジェクト無制限
 • 1 年分のヒートマップと完全な履歴
 • CSV 書き出し
-• 3 日間の無料トライアル。サブスクリプションではなく、自動更新もありません。
+• フル音景：全5トラック、3トラックミックス、シーンプリセット、バイノーラルビート
+• 買い切り。サブスクリプションではなく、自動更新もありません。
 
 控えめな設計
 
@@ -261,17 +284,23 @@ Deeplog는 의도된 연습을 위한 조용한 타이머예요. 피아노, 외�
 이어가는 일마다 진행 링이 있고, 히트맵은 하루씩 채워져요. 이번 주, 이번 달, 전체 기간.
 곡선이 움직이는 걸 보는 것이 가장 부드러운 동기예요. 그것이 당신의 것이니까.
 
+소리도 도구가 됩니다
+
+빗소리와 브라운 노이즈에 더해 바람, 벽난로, 부드러운 펄스까지 5개 트랙을 내장했습니다. 최대 3개 트랙을 겹치고 각각 볼륨을 조절하며, 장면 프리셋 4개와 바이노럴 비트도 쓸 수 있어요. 전부 오프라인으로 합성하고 화면 잠금이나 앱 전환 중에도 끊기지 않으며, 세션 마지막 30초에 부드럽게 사라집니다.
+
 무료
 • 프로젝트 1개
 • 30일 히트맵, 14일 기록
 • 백그라운드 측정과 딥 모드
+• 빗소리와 브라운 노이즈 내장
 • iCloud 동기화 (본인 계정)
 
 Deeplog Pro — 일회 구매
 • 프로젝트 무제한
 • 1년치 히트맵과 전체 기록
 • CSV 내보내기
-• 3일 무료 체험. 구독이 아니고, 자동 갱신도 없어요.
+• 전체 사운드스케이프: 5개 트랙, 3트랙 믹스, 장면 프리셋, 바이노럴 비트
+• 일회 구매. 구독이 아니고, 자동 갱신도 없어요.
 
 절제된 디자인
 
@@ -314,17 +343,23 @@ Ein Fortschrittsring für jedes Können, das Sie halten. Eine Heatmap, die Tag f
 Diese Woche, diesen Monat, alle Zeit. Der Kurve beim Biegen zuzusehen ist die sanfteste Motivation,
 die es gibt – weil sie Ihre ist.
 
+KLANG ALS WERKZEUG
+
+Regen und braunes Rauschen sind eingebaut, dazu Wind, Kamin und ein sanfter Puls – fünf Spuren, bis zu drei gleichzeitig mischbar, jede mit eigener Lautstärke. Dazu vier Szenen-Presets und ein sanfter Binaural-Beat. Alles wird offline erzeugt, läuft bei gesperrtem Bildschirm und im App-Wechsel weiter und blendet in den letzten 30 Sekunden einer Session weich aus.
+
 GRATIS
 • 1 Projekt
 • 30-Tage-Heatmap, 14-Tage-Verlauf
 • Timing im Hintergrund & Tiefenmodus
+• Regen und braunes Rauschen inklusive
 • iCloud-Sync (Ihr eigenes Konto)
 
 DEEPLOG PRO – EINMAL ZAHLEN
 • Unbegrenzte Projekte
 • Heatmap fürs ganze Jahr & vollständiger Verlauf
 • CSV-Export
-• 3 Tage gratis testen. Kein Abo. Keine Verlängerung.
+• Vollständige Klangwelt: alle 5 Spuren, 3-Spur-Mix, Szenen-Presets, Binaural-Beat
+• Einmal kaufen. Kein Abo. Keine Verlängerung.
 
 MIT ZURÜCKHALTUNG GESTALTET
 
@@ -367,17 +402,23 @@ Un anillo de progreso para cada habilidad que mantienes, un mapa de calor que se
 día a día. Esta semana, este mes, todo el tiempo. Ver curvarse la gráfica es la motivación
 más suave, porque es tuya.
 
+EL SONIDO TAMBIÉN ES UNA HERRAMIENTA
+
+Lluvia y ruido marrón incluidos, más viento, chimenea y pulso suave: cinco pistas que puedes mezclar hasta tres a la vez, cada una con su volumen. Cuatro escenas predefinidas y un latido binaural suave. Todo se sintetiza sin conexión, sigue sonando con la pantalla bloqueada o al cambiar de app y se desvanece en los últimos 30 segundos de cada sesión.
+
 GRATIS
 • 1 proyecto
 • Mapa de 30 días e historial de 14 días
 • Temporización en segundo plano y modo profundo
+• Lluvia y ruido marrón incluidos
 • Sincronización iCloud (tu propia cuenta)
 
 DEEPLOG PRO — PAGO ÚNICO
 • Proyectos ilimitados
 • Mapa de calor de todo el año e historial completo
 • Exportación CSV
-• 3 días de prueba gratis. Sin suscripción, sin renovación.
+• Paisaje sonoro completo: 5 pistas, mezcla de 3, escenas predefinidas, latido binaural
+• Pago único. Sin suscripción, sin renovación.
 
 DISEÑO CONTENIDO
 
@@ -420,17 +461,23 @@ Un anillo de progreso para cada habilidad que mantienes, un mapa de calor que se
 día con día. Esta semana, este mes, todo el tiempo. Ver curvarse la gráfica es la motivación
 más suave, porque es tuya.
 
+EL SONIDO TAMBIÉN ES UNA HERRAMIENTA
+
+Lluvia y ruido marrón incluidos, además de viento, chimenea y pulso suave: cinco pistas que puedes mezclar hasta tres a la vez, cada una con su volumen. Cuatro escenas predefinidas y un latido binaural suave. Todo se sintetiza sin conexión, sigue sonando con la pantalla apagada o al cambiar de app y se desvanece en los últimos 30 segundos de cada sesión.
+
 GRATIS
 • 1 proyecto
 • Mapa de 30 días e historial de 14 días
 • Temporización en segundo plano y modo profundo
+• Lluvia y ruido marrón incluidos
 • Sincronización iCloud (tu propia cuenta)
 
 DEEPLOG PRO — PAGO ÚNICO
 • Proyectos ilimitados
 • Mapa de calor de todo el año e historial completo
 • Exportación CSV
-• 3 días de prueba gratis. Sin suscripción, sin renovación.
+• Paisaje sonoro completo: 5 pistas, mezcla de 3, escenas predefinidas, latido binaural
+• Pago único. Sin suscripción, sin renovación.
 
 DISEÑO CONTENIDO
 
@@ -473,17 +520,23 @@ Um anel de progresso para cada habilidade que você mantém, um mapa de calor qu
 dia a dia. Esta semana, este mês, todo o tempo. Ver a curva se mexer é a motivação
 mais suave, porque é sua.
 
+O SOM TAMBÉM É FERRAMENTA
+
+Chuva e ruído marrom incluídos, além de vento, lareira e pulso suave: cinco faixas que você pode misturar até três ao mesmo tempo, cada uma com seu volume. Quatro cenas predefinidas e uma batida binaural suave. Tudo é sintetizado offline, continua tocando com a tela bloqueada ou ao trocar de app e se desvanece nos últimos 30 segundos de cada sessão.
+
 GRÁTIS
 • 1 projeto
 • Mapa de 30 dias e histórico de 14 dias
 • Cronometragem em segundo plano e modo profundo
+• Chuva e ruído marrom incluídos
 • Sincronização iCloud (sua própria conta)
 
 DEEPLOG PRO — PAGAMENTO ÚNICO
 • Projetos ilimitados
 • Mapa de calor do ano inteiro e histórico completo
 • Exportação CSV
-• 3 dias de teste grátis. Sem assinatura, sem renovação.
+• Paisagem sonora completa: 5 faixas, mixagem de 3, cenas predefinidas, batida binaural
+• Pagamento único. Sem assinatura, sem renovação.
 
 DESIGN CONTIDO
 
@@ -526,17 +579,23 @@ Un anneau de progression pour chaque compétence que vous entretenez, une carte 
 qui se remplit jour après jour. Cette semaine, ce mois, toute la période. Voir la courbe
 bouger est la motivation la plus douce, parce qu'elle est la vôtre.
 
+LE SON AUSSI EST UN OUTIL
+
+Pluie et bruit brun inclus, plus vent, cheminée et pulsation douce : cinq pistes que vous pouvez mixer jusqu'à trois en même temps, chacune avec son volume. Quatre scènes prédéfinies et un léger battement binaural. Tout est synthétisé hors ligne, continue avec l'écran verrouillé ou en changeant d'app, et s'estompe sur les 30 dernières secondes de chaque session.
+
 GRATUIT
 • 1 projet
 • Carte de 30 jours et historique de 14 jours
 • Chronométrage en arrière-plan et mode profond
+• Pluie et bruit brun inclus
 • Synchronisation iCloud (votre propre compte)
 
 DEEPLOG PRO — ACHAT UNIQUE
 • Projets illimités
 • Carte de chaleur sur un an et historique complet
 • Export CSV
-• 3 jours d'essai gratuit. Pas d'abonnement, pas de renouvellement.
+• Paysage sonore complet : 5 pistes, mixage de 3, scènes prédéfinies, battement binaural
+• Achat unique. Pas d'abonnement, pas de renouvellement.
 
 DESIGN DISCRET
 
@@ -1068,6 +1127,121 @@ Pusty ekran pokazuje biurko przed świtem zamiast nagiego pierścienia.
 Twoje sesje i pierścienie pozostają bez zmian — ta wersja to tylko klimat.
 ```
 
+## What's New — 1.9
+
+> 1.9 只带一样东西：内置离线白噪音声景（纯 DSP 合成，零音频资源体积增长）。
+> 文案与 `appstore-copy.md` 的 en-US 一致。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+Sound, built in.
+• Five offline ambient tracks — rain, brown noise, wind, fireplace and soft pulse. Mix up to three at once, each with its own volume.
+• Four scene presets and a gentle binaural beat for deep work.
+• Keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session.
+Free includes Rain and Brown. Pro unlocks every track, three-track mixing, all scenes and the binaural beat.
+Deep Mode has a compact sound bar now, so you can change or stop the sound without leaving the session.
+```
+
+### zh-Hans
+
+```
+声音，现在也在里面。
+• 五条离线环境音轨——雨声、褐噪音、风声、壁炉与柔脉冲，可同时叠加三条并分别调节音量。
+• 四个场景预设，另有一道温和的双耳节拍，陪你把深度工作做完。
+• 锁屏、切后台都不断声；一次会话的最后 30 秒会自然渐弱。
+免费版含雨声与褐噪音；Pro 解锁全部音轨、三轨混音、所有场景与双耳节拍。
+深度模式新增紧凑声音条，不用离开会话就能换声音或关掉它。
+```
+
+### zh-Hant
+
+```
+聲音，現在也在裡面。
+• 五條離線環境音軌——雨聲、褐噪音、風聲、壁爐與柔脈衝，可同時疊加三條並分別調節音量。
+• 四個場景預設，另有一道溫和的雙耳節拍，陪你把深度工作做完。
+• 鎖屏、切背景都不斷聲；一次工作階段的最後 30 秒會自然漸弱。
+免費版含雨聲與褐噪音；Pro 解鎖全部音軌、三軌混音、所有場景與雙耳節拍。
+深度模式新增緊湊聲音條，不用離開工作階段就能換聲音或關掉它。
+```
+
+### ja
+
+```
+音を、内蔵しました。
+• オフラインの環境音トラックを5つ——雨音、ブラウンノイズ、風、暖炉、やわらかいパルス。最大3つを重ね、それぞれ音量を調整できます。
+• シーンプリセット4つと、深い集中のための穏やかなバイノーラルビート。
+• ロック画面やアプリ切り替え中も再生が続き、セッション最後の30秒で静かにフェードアウトします。
+無料版は雨音とブラウンノイズを含みます。Proで全トラック、3トラックミックス、全シーン、バイノーラルビートが解放されます。
+ディープモードにはコンパクトなサウンドバーを追加。セッションを離れずに音を変えたり止めたりできます。
+```
+
+### ko
+
+```
+소리도 이제 안에 있습니다.
+• 오프라인 환경음 트랙 다섯 가지 — 빗소리, 브라운 노이즈, 바람, 벽난로, 부드러운 펄스. 최대 세 개를 겹치고 각각 볼륨을 조절할 수 있어요.
+• 장면 프리셋 네 가지와 깊은 몰입을 위한 은은한 바이노럴 비트.
+• 화면을 잠그거나 앱을 바꿔도 소리가 이어지고, 세션 마지막 30초 동안 부드럽게 사라집니다.
+무료에는 빗소리와 브라운 노이즈가 포함됩니다. Pro에서 모든 트랙, 3트랙 믹스, 모든 장면, 바이노럴 비트가 열립니다.
+딥 모드에는 간결한 사운드 바가 생겨 세션을 떠나지 않고도 소리를 바꾸거나 끌 수 있어요.
+```
+
+### de
+
+```
+Klang, jetzt eingebaut.
+• Fünf Offline-Umgebungsspuren – Regen, braunes Rauschen, Wind, Kamin und ein sanfter Puls. Bis zu drei gleichzeitig mischen, jede mit eigener Lautstärke.
+• Vier Szenen-Presets und ein sanfter Binaural-Beat für tiefe Arbeit.
+• Läuft bei gesperrtem Bildschirm und im App-Wechsel weiter und blendet in den letzten 30 Sekunden einer Session weich aus.
+Gratis enthält Regen und braunes Rauschen. Pro schaltet alle Spuren, den 3-Spur-Mix, alle Szenen und den Binaural-Beat frei.
+Der Tiefenmodus hat jetzt eine kompakte Klangleiste – Klang wechseln oder stoppen, ohne die Session zu verlassen.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+El sonido, ahora integrado.
+• Cinco pistas ambientales sin conexión: lluvia, ruido marrón, viento, chimenea y pulso suave. Mezcla hasta tres a la vez, cada una con su volumen.
+• Cuatro escenas predefinidas y un latido binaural suave para el trabajo profundo.
+• Sigue sonando con la pantalla bloqueada o al cambiar de app, y se desvanece en los últimos 30 segundos de cada sesión.
+Gratis incluye lluvia y ruido marrón. Pro desbloquea todas las pistas, la mezcla de tres, todas las escenas y el latido binaural.
+El modo profundo tiene ahora una barra de sonido compacta para cambiarlo o detenerlo sin salir de la sesión.
+```
+
+### pt-BR
+
+```
+O som, agora integrado.
+• Cinco faixas ambientes offline — chuva, ruído marrom, vento, lareira e pulso suave. Misture até três ao mesmo tempo, cada uma com seu volume.
+• Quatro cenas predefinidas e uma batida binaural suave para o trabalho profundo.
+• Continua tocando com a tela bloqueada ou ao trocar de app e se desvanece nos últimos 30 segundos de cada sessão.
+Grátis inclui chuva e ruído marrom. Pro desbloqueia todas as faixas, a mixagem de três, todas as cenas e a batida binaural.
+O modo profundo ganhou uma barra de som compacta para trocar ou parar o som sem sair da sessão.
+```
+
+### fr-FR
+
+```
+Le son, désormais intégré.
+• Cinq pistes ambiantes hors ligne — pluie, bruit brun, vent, cheminée et pulsation douce. Mixez-en jusqu'à trois à la fois, chacune avec son volume.
+• Quatre scènes prédéfinies et un léger battement binaural pour le travail profond.
+• Continue avec l'écran verrouillé ou en changeant d'app, et s'estompe sur les 30 dernières secondes de chaque session.
+Gratuit inclut la pluie et le bruit brun. Pro débloque toutes les pistes, le mixage de trois, toutes les scènes et le battement binaural.
+Le mode profond dispose d'une barre de son compacte pour changer ou couper le son sans quitter la session.
+```
+
+### pl
+
+```
+Dźwięk, teraz w środku.
+• Pięć offline'owych ścieżek tła — deszcz, brązowy szum, wiatr, kominek i miękki puls. Miksuj do trzech naraz, każdą z własną głośnością.
+• Cztery presety scen i delikatny rytm binauralny do głębokiej pracy.
+• Gra dalej przy zablokowanym ekranie i po przełączeniu aplikacji, a w ostatnich 30 sekundach sesji łagodnie wygasa.
+W wersji darmowej deszcz i brązowy szum. Pro odblokowuje wszystkie ścieżki, miks trzech, wszystkie sceny i rytm binauralny.
+Tryb głęboki ma teraz kompaktowy pasek dźwięku — zmienisz lub wyłączysz dźwięk bez wychodzenia z sesji.
+```
+
 ## 提交顺序与坑
 
 1. **代码先进包，商店文案后填。** 语言支持没进构建就填了日语元数据，审核和用户都会撞见
@@ -1083,27 +1257,11 @@ Twoje sesje i pierścienie pozostają bez zmian — ta wersja to tylko klimat.
 
 ## 字符数校验
 
-改完文案跑这段，任何一项超限会直接列出来：
+改完文案统一跑跨应用校验脚本（在 `for-ios` 根目录）：
 
-```python
-python3 - <<'PY'
-import re
-text = open("docs/asc/appstore-copy-i18n.md", encoding="utf-8").read()
-limits = {"App Name": 30, "Subtitle": 30, "Promotional Text": 170, "Keywords": 100}
-for block in ["App Name", "Subtitle", "Promotional Text", "Keywords"]:
-    section = text.split(f"## {block}")[1].split("\n## ")[0]
-    for line in section.splitlines():
-        if not line.startswith("| ") or line.startswith("| locale") or line.startswith("|---"):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) < 2:
-            continue
-        locale, value = cells[0], cells[1].strip("`")
-        if value.startswith("见 "):  # 指向另一份文档的引用，不参与校验
-            continue
-        limit = limits[block]
-        if len(value) > limit:
-            print(f"超限 {block} / {locale}: {len(value)} > {limit}")
-print("检查完成")
-PY
+```bash
+python3 tools/check_aso.py Deeplog/docs/asc/appstore-copy.md Deeplog/docs/asc/appstore-copy-i18n.md
 ```
+
+硬校验：Name ≤30 / Subtitle ≤30 / Keywords ≤100 / Promo ≤170；Keywords 无逗号后空格、
+无重复词/单复数重复、不重复 Name/Subtitle 已有词、无停用词、无第三方商标词；文案禁试用天数。
