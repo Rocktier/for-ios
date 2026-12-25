@@ -1,0 +1,343 @@
+{
+  "app": "Bone & Ink (com.rocktier.boneandink)",
+  "asc_app_id": "6847166748",
+  "version": "1.1",
+  "version_id": "88e34b05-c6b2-489c-840a-c4ab0f145755",
+  "state": "READY_FOR_SALE",
+  "captured_at": "2026-12-25",
+  "note": "Read-only ASC snapshot of live 1.1 metadata (source of truth for 1.1). Do not edit for ASC; 1.2 changes live in appstore-copy-i18n.md.",
+  "appInfoLocalizations": [
+    {
+      "type": "appInfoLocalizations",
+      "id": "6e5f33b0-d686-4278-aac4-4161aaf39104",
+      "attributes": {
+        "locale": "pt-BR",
+        "name": "Bone & Ink",
+        "subtitle": "A origem dos caracteres",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/6e5f33b0-d686-4278-aac4-4161aaf39104"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "b6a7930c-be0e-4ba6-973f-90e2cf146e5f",
+      "attributes": {
+        "locale": "ko",
+        "name": "Bone & Ink",
+        "subtitle": "한자의 기원을 보다",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/b6a7930c-be0e-4ba6-973f-90e2cf146e5f"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "b666db2c-8cf3-43e8-a9cf-420a5e872615",
+      "attributes": {
+        "locale": "zh-Hans",
+        "name": "Bone & Ink",
+        "subtitle": "汉字源流，看得见的演化",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/b666db2c-8cf3-43e8-a9cf-420a5e872615"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "fefe087d-27d6-46fb-a04d-e0b6ca837a34",
+      "attributes": {
+        "locale": "zh-Hant",
+        "name": "Bone & Ink",
+        "subtitle": "漢字源流，看得見的演化",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/fefe087d-27d6-46fb-a04d-e0b6ca837a34"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "77d64e44-1663-48b4-895c-b36c0c038685",
+      "attributes": {
+        "locale": "ar-SA",
+        "name": "Bone & Ink",
+        "subtitle": "أصول الحروف الصينية",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/77d64e44-1663-48b4-895c-b36c0c038685"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "bf9f2283-aadb-42dd-9877-720b4e61c19b",
+      "attributes": {
+        "locale": "en-US",
+        "name": "Bone & Ink",
+        "subtitle": "Chinese characters, decoded",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/bf9f2283-aadb-42dd-9877-720b4e61c19b"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "f7442928-531b-41f0-a2f8-d67b01cac0a5",
+      "attributes": {
+        "locale": "es-MX",
+        "name": "Bone & Ink",
+        "subtitle": "Hanzi: de oráculo a hoy",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/f7442928-531b-41f0-a2f8-d67b01cac0a5"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "c90a08f3-215a-4966-aa82-15bda030c3c4",
+      "attributes": {
+        "locale": "es-ES",
+        "name": "Bone & Ink",
+        "subtitle": "El origen de los hanzi",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/c90a08f3-215a-4966-aa82-15bda030c3c4"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "2d8a626c-1cba-48d7-812c-1f9cfedba910",
+      "attributes": {
+        "locale": "de-DE",
+        "name": "Bone & Ink",
+        "subtitle": "Woher Hanzi kommen",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/2d8a626c-1cba-48d7-812c-1f9cfedba910"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "a8729dd2-a6b4-4868-8e1c-349dbdb5d2cb",
+      "attributes": {
+        "locale": "fr-FR",
+        "name": "Bone & Ink",
+        "subtitle": "L'origine des sinogrammes",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/a8729dd2-a6b4-4868-8e1c-349dbdb5d2cb"
+      }
+    },
+    {
+      "type": "appInfoLocalizations",
+      "id": "bad4c4f1-2f0c-41ea-bcc5-9e5fede82137",
+      "attributes": {
+        "locale": "ja",
+        "name": "Bone & Ink",
+        "subtitle": "漢字の起源をたどる",
+        "privacyPolicyUrl": "https://rocktier.com/privacy/boneandink",
+        "privacyChoicesUrl": null
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appInfoLocalizations/bad4c4f1-2f0c-41ea-bcc5-9e5fede82137"
+      }
+    }
+  ],
+  "versionLocalizations": [
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "e4035aed-3032-4c32-851f-5a1e1f004d25",
+      "attributes": {
+        "description": "すべての漢字は、もともと絵でした。\n\nBone & Ink は 80 の漢字を選び、甲骨文字から小篆、そして今の字形へ至る三段の変化を静かに見せてくれます。タイムラインをドラッグして三千年をわたり、部首に分解された成り立ちを開き、その漢字にあわせた詩の断片に耳を傾けてください。\n\n• 80 字、それぞれ 3 つの段階\n• 甲骨文字と小篆はオープンソースの古文字フォントで表示\n• 部首の分解と同じ系統のつながり\n• 意味・ピンイン・文字ごとの音声\n• 3:4 と 9:16 の共有カード、タトゥーの下絵も\n• オフライン動作。アカウントも広告もありません\n\n最初の 15 字は永久に無料。買い切りで 80 字すべて解放、サブスクはありません。\n\n語学が好きな人、デザイナー、書を学ぶ人、漢字の由来が気になるすべての人へ。",
+        "locale": "ja",
+        "keywords": "漢字,説文解字,甲骨文字,小篆,成り立ち,部首,書道,中国語,ピンイン,漢検,字源,金文,象形文字,中国語学習,漢字辞典,音訓",
+        "marketingUrl": null,
+        "promotionalText": "最初の15字は永久に無料。買い切りで80字をすべて解放。",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "今回のアップデートでは、簡体字中国語・繁体字中国語・日本語のUIに対応し、ダークモードのコントラスト、アニメーション、ウィジェット、アクセシビリティを改善しました。"
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/e4035aed-3032-4c32-851f-5a1e1f004d25"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "ed8eb304-99df-43b2-829a-37cb0391d503",
+      "attributes": {
+        "description": "كل حرف صيني بدأ رسمة.\n\nيتابع Bone & Ink ثمانين حرفًا مختارًا من نقش عظم العراف إلى ختم صغير ثم الشكل الحديث. اسحب الشريط الزمني عبر ثلاثة آلاف عام، وافتح تفكيك الجذور، واقرأ البيت الذي يرافق كل حرف.\n\n• 80 حرفًا، ثلاث مراحل لكل حرف\n• أشكال العراف والختم من خطوط مفتوحة المصدر\n• تفكيك الجذور وربط عائلات الحروف\n• المعنى والبينيون والصوت لكل حرف\n• بطاقات 3:4 و9:16 ونماذج وشوم\n• يعمل بلا إنترنت — بلا حساب ولا إعلانات\n\nأول 15 حرفًا مجانية دائمًا، وشراء واحد يفتح الثمانين بلا اشتراك.\n\nلمن يحب اللغات، وللمصممين والخطاطين ومن يهتم بأصول الصينية.",
+        "locale": "ar-SA",
+        "keywords": "أصول الحروف, عظم العراف, تعلم الصينية, الخط الصيني, علم الأصل, الجذور, الهانزي, كتابة صينية",
+        "marketingUrl": null,
+        "promotionalText": "15 حرفًا مجانية دائمًا — شراء واحد يفتح الثمانين.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "يحسّن هذا التحديث التجربة بأكملها: واجهة مترجمة إلى الصينية المبسطة والتقليدية واليابانية، وتباين أفضل في الوضع الداكن، وحركات أكثر سلاسة، وتحسينات في الودجة وإمكانية الوصول."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/ed8eb304-99df-43b2-829a-37cb0391d503"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "4b3f1dad-33a0-42fa-95f6-f20928c42e7d",
+      "attributes": {
+        "description": "모든 한자는 원래 그림이었습니다.\n\nBone & Ink는 뜻이 분명한 한자 80자를 골라 갑골문에서 소전, 오늘의 글자로 바뀌는 세 단계를 보여줍니다. 타임라인을 끌어 삼천년을 지나고, 부수로 나뉜 구성을 열고, 그 글자와 짝을 이룬 시구를 들어 보세요.\n\n• 80자, 자마다 세 단계 자형\n• 갑골문과 소전은 오픈소스 고문자 글꼴로 표시\n• 부수 분해와 같은 계열 글자 연결\n• 뜻, 병음, 글자별 음성\n• 3:4·9:16 공유 카드와 타투 밑그림\n• 오프라인 동작 — 계정도 광고도 없음\n\n첫 15자는 영원히 무료입니다. 한 번 구매로 80자 전체가 열리고, 구독은 없습니다.\n\n언어를 좋아하는 사람, 디자이너, 서예를 연습하는 사람, 한자의 유래가 궁금한 모두를 위해.",
+        "locale": "ko",
+        "keywords": "한자,갑골문,소전,한자 어원,부수,서예,중국어,병음,한자 진화,상형문자,중문 학습,한자 급수,한자 사전,서체",
+        "marketingUrl": null,
+        "promotionalText": "첫 15자 영원히 무료, 한 번 구매로 80자 전체 해제.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "이번 업데이트는 전체 경험을 다듬었습니다. 중국어 간체·번체 및 일본어 인터페이스, 다크 모드 대비 개선, 더 부드러운 애니메이션, 위젯 및 손쉬운 사용 개선을 포함합니다."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/4b3f1dad-33a0-42fa-95f6-f20928c42e7d"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "26bbf1a0-ed8b-4091-b8b3-c08ea143a877",
+      "attributes": {
+        "description": "Cada carácter chino comenzó como un dibujo.\n\nBone & Ink recorre 80 caracteres elegidos, del hueso de oráculo a la escritura sello y al trazo que usamos hoy. Mueve la línea de tiempo a través de tres mil años, abre la descomposición en radicales y escucha el verso ligado a cada carácter.\n\n• 80 caracteres, tres etapas cada uno\n• Formas oráculo y sello con fuentes libres\n• Descomposición en radicales y familias\n• Significado, pinyin y audio por carácter\n• Tarjetas 3:4 y 9:16, además de plantillas de tatuaje\n• Funciona sin conexión, sin cuenta y sin anuncios\n\nLos primeros 15 caracteres siguen gratis para siempre. Una sola compra abre los 80, sin suscripciones.\n\nPara estudiantes de chino, diseñadores, calígrafos y curiosos.",
+        "locale": "es-MX",
+        "keywords": "origen hanzi, hueso de oráculo, aprender chino, caligrafía china, etimología, radicales, pinyin",
+        "marketingUrl": null,
+        "promotionalText": "Primeros 15 caracteres gratis; una compra abre los 80.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "Esta actualización mejora toda la experiencia: interfaz localizada en chino simplificado, chino tradicional y japonés, mejor contraste en modo oscuro, animaciones más fluidas y mejoras en el widget y la accesibilidad."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/26bbf1a0-ed8b-4091-b8b3-c08ea143a877"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "f31a9c79-d373-410c-9640-b895b1ae79c4",
+      "attributes": {
+        "description": "Jedes chinesische Zeichen begann als Bild.\n\nBone & Ink folgt 80 sorgfältig gewählten Zeichen vom Orakelknochen über die kleine Siegelschrift bis zur heutigen Form. Zieh die Zeitleiste durch dreitausend Jahre, öffne die Zerlegung in Radikale und lies den Vers, der zu jedem Zeichen gehört.\n\n• 80 Zeichen, jeweils drei Stufen\n• Orakel- und Siegelschrift aus freien Schriften\n• Zerlegung in Radikale und Zeichenfamilien\n• Bedeutung, Pinyin und Audio pro Zeichen\n• Karten in 3:4 und 9:16, dazu Tattoo-Vorlagen\n• Komplett offline — kein Konto, keine Werbung\n\nDie ersten 15 Zeichen bleiben dauerhaft frei. Ein Kauf schaltet alle 80 frei, ohne Abo.\n\nFür Sprachbegeisterte, Gestaltende, Kalligraphinnen — und alle, die wissen wollen, woher Hanzi kommen.",
+        "locale": "de-DE",
+        "keywords": "herkunft hanzi, oracle-knochen, chinesisch lernen, kalligrafie, etymologie, radikale, pinyin",
+        "marketingUrl": null,
+        "promotionalText": "Die ersten 15 Zeichen frei — ein Kauf schaltet alle 80 frei.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "Dieses Update verbessert die gesamte App: lokalisierte Oberfläche für Chinesisch (vereinfacht und traditionell) und Japanisch, besserer Kontrast im dunklen Modus, flüssigere Animationen sowie Verbesserungen an Widget und Bedienungshilfen."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/f31a9c79-d373-410c-9640-b895b1ae79c4"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "17ae6059-0429-48e1-a76d-febf4cdf74b0",
+      "attributes": {
+        "description": "每个汉字，最初都是一幅画。\n\nBone & Ink 精选 80 个汉字，带你看它们从甲骨刻辞走到小篆，再成为今天的写法。拖动时间轴穿过三千年，拆开字形看部件与部首，读一句同源的诗。\n\n• 80 字，每字三段字形\n• 甲骨文与小篆采用开源古文字字体\n• 字形拆解，同部首的字彼此串联\n• 释义、拼音与逐字发音\n• 3:4 与 9:16 分享卡，另有纹身模板稿\n• 完全离线：无账号、无广告\n\n前 15 字永久免费，一次买断解锁全部 80 字，没有订阅。\n\n写给语言爱好者、设计师、书法练习者，和所有想知道汉字怎么来的人。",
+        "locale": "zh-Hans",
+        "keywords": "汉字,甲骨文,小篆,字源,说文解字,部首,书法,学中文,汉字演变,金文,象形文字,篆书,汉字故事,中文入门,六书,偏旁",
+        "marketingUrl": null,
+        "promotionalText": "15 字永久免费，一次买断解锁 80 字的三段字形。",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "本次更新优化了整体体验：新增简体中文、繁体中文与日文界面；提升深色模式对比度与动效流畅度；改进小组件与无障碍体验。"
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/17ae6059-0429-48e1-a76d-febf4cdf74b0"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "dbbda7cc-7442-4d94-8f9a-18a245dbe43a",
+      "attributes": {
+        "description": "每個漢字，最初都是一幅畫。\n\nBone & Ink 精選 80 個漢字，帶你看它們從甲骨刻辭走到小篆，再成為今天的寫法。拖動時間軸穿過三千年，拆開字形看部件與部首，讀一句同源的詩。\n\n• 80 字，每字三段字形\n• 甲骨文與小篆採用開源古文字字型\n• 字型拆解，同部首的字彼此串連\n• 釋義、拼音與逐字發音\n• 3:4 與 9:16 分享卡，另有紋身模板稿\n• 完全離線：無帳號、無廣告\n\n前 15 字永久免費，一次買斷解鎖全部 80 字，沒有訂閱。\n\n寫給語言愛好者、設計師、書法練習者，和所有想知道漢字怎麼來的人。",
+        "locale": "zh-Hant",
+        "keywords": "漢字,甲骨文,小篆,字源,說文解字,部首,書法,學中文,漢字演變,金文,象形文字,篆書,漢字故事,中文入門,六書,偏旁",
+        "marketingUrl": null,
+        "promotionalText": "15 字永久免費，一次買斷解鎖 80 字的三段字形。",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "本次更新優化了整體體驗：新增簡體中文、繁體中文與日文介面；提升深色模式對比度與動效流暢度；改進小工具與無障礙體驗。"
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/dbbda7cc-7442-4d94-8f9a-18a245dbe43a"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "b45f1cad-03c3-4e75-a2de-d8d92f67612c",
+      "attributes": {
+        "description": "Todo caractere chinês começou como um desenho.\n\nBone & Ink acompanha 80 caracteres escolhidos, do osso oráculo ao selo pequeno e à forma moderna. Arraste a linha do tempo por três mil anos, abra a decomposição em radicais e leia o verso ligado a cada caractere.\n\n• 80 caracteres, três etapas cada um\n• Formas oráculo e selo com fontes livres\n• Decomposição em radicais e famílias de sinais\n• Significado, pinyin e áudio de cada caractere\n• Cartões 3:4 e 9:16, além de moldes de tatuagem\n• Funciona offline — sem conta, sem anúncios\n\nOs 15 primeiros caracteres são gratuitos para sempre. Uma compra libera os 80, sem assinatura.\n\nPara quem ama idiomas, designers, calígrafos e curiosos sobre o chinês.",
+        "locale": "pt-BR",
+        "keywords": "origem dos hanzi, osso de oráculo, aprender chinês, caligrafia, etimologia, radicais, pinyin",
+        "marketingUrl": null,
+        "promotionalText": "Os 15 primeiros caracteres são grátis; uma compra libera os 80.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "Esta atualização aprimora toda a experiência: interface localizada em chinês simplificado, chinês tradicional e japonês, melhor contraste no modo escuro, animações mais fluidas e melhorias no widget e na acessibilidade."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/b45f1cad-03c3-4e75-a2de-d8d92f67612c"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "574d645a-624e-4766-9794-55595b7e4736",
+      "attributes": {
+        "description": "Cada carácter chino empezó siendo un dibujo.\n\nBone & Ink sigue 80 caracteres escogidos desde los huesos de oráculo hasta la escritura sello pequeña y la forma actual. Arrastra la línea de tiempo por tres mil años, abre la descomposición en radicales y lee el verso que acompaña a cada carácter.\n\n• 80 caracteres, tres etapas cada uno\n• Formas oráculo y sello con tipografías libres\n• Descomposición en radicales y familias\n• Significado, pinyin y audio de cada carácter\n• Tarjetas 3:4 y 9:16, más plantillas de tatuaje\n• Totalmente sin conexión: sin cuenta ni anuncios\n\nLos 15 primeros caracteres son gratis para siempre. Una compra desbloquea los 80, sin suscripción.\n\nPara quien ama los idiomas, diseñadores, calígrafos y curiosos del chino.",
+        "locale": "es-ES",
+        "keywords": "origen hanzi, hueso de oráculo, aprender chino, caligrafía, etimología, radicales, pinyin",
+        "marketingUrl": null,
+        "promotionalText": "Los 15 primeros caracteres son gratis: una compra abre los 80.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "Esta actualización mejora toda la experiencia: interfaz localizada en chino simplificado, chino tradicional y japonés, mejor contraste en modo oscuro, animaciones más fluidas y mejoras en el widget y la accesibilidad."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/574d645a-624e-4766-9794-55595b7e4736"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "76526a9c-643b-4e7f-b6cd-074f0f3eff95",
+      "attributes": {
+        "description": "Every Chinese character began as a picture.\n\nBone & Ink takes 80 carefully chosen characters and lets you watch them move from oracle-bone scratch to small seal script and the modern form. Scrub through three thousand years, open the seal to see the story inside the character, and follow the radicals that tie a family of words together.\n\n• 80 characters, three stages each\n• Oracle-bone and small-seal forms from open script fonts\n• Character decomposition and radical families\n• Poem fragments, meaning, and pronunciation\n• Museum-quality 3:4 and 9:16 share cards\n• Fully offline — no account, no ads\n\nThe first 15 characters are free forever. One purchase unlocks all 80. No subscription.\n\nMade for language lovers, designers, calligraphers, and anyone curious about how Chinese works.",
+        "locale": "en-US",
+        "keywords": "chinese characters,hanzi,etymology,oracle bone,seal script,mandarin,calligraphy,learn chinese,kanji",
+        "marketingUrl": null,
+        "promotionalText": "80 characters. Oracle bone to modern. Three thousand years — free to start, one purchase to unlock everything.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "This update polishes the whole experience: localized interface for Simplified Chinese, Traditional Chinese, and Japanese; sharper dark-mode contrast; smoother motion; and improved widget and accessibility support."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/76526a9c-643b-4e7f-b6cd-074f0f3eff95"
+      }
+    },
+    {
+      "type": "appStoreVersionLocalizations",
+      "id": "a88a10b8-6760-4e20-ab6b-80e4dd8cef77",
+      "attributes": {
+        "description": "Chaque sinogramme a commencé comme un dessin.\n\nBone & Ink suit 80 caractères bien choisis, de l'inscription sur os oracle au petit sceau puis à la forme moderne. Fais glisser la frise à travers trois mille ans, ouvre la décomposition en radicaux et lis le vers associé à chaque caractère.\n\n• 80 caractères, trois états chacun\n• Formes oracle et sceau issues de polices libres\n• Décomposition en radicaux et familles de signes\n• Sens, pinyin et audio pour chaque caractère\n• Cartes 3:4 et 9:16, gabarits de tatouage\n• 100 % hors ligne — sans compte ni publicité\n\nLes 15 premiers caractères restent gratuits. Un achat unique débloque les 80, sans abonnement.\n\nPour les amoureux des langues, les designers, les calligraphes et les curieux du chinois.",
+        "locale": "fr-FR",
+        "keywords": "origine sinogramme, os oracle, apprendre le chinois, calligraphie, étymologie, radical, pinyin",
+        "marketingUrl": null,
+        "promotionalText": "15 caractères gratuits — un achat unique débloque les 80.",
+        "supportUrl": "https://www.rocktier.com",
+        "whatsNew": "Cette mise à jour peaufine l'ensemble de l'expérience : interface localisée en chinois simplifié, chinois traditionnel et japonais, meilleur contraste en mode sombre, animations plus fluides et améliorations du widget et de l'accessibilité."
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/a88a10b8-6760-4e20-ab6b-80e4dd8cef77"
+      }
+    }
+  ]
+}

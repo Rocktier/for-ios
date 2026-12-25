@@ -1,10 +1,12 @@
-# Longown — ASC 多语言商店文案（1.0）
+# Longown — ASC 多语言商店文案（1.3 提交用 · 本地化 Title & Keywords 改版）
 
 > 用途：ASC 里各语言字段照抄本文件；`scripts/asc_release.py` 直接解析本文件。
 > 红线：无订阅、无账号、无第三方追踪；分享卡默认可隐藏原价；一次性买断。
+> 1.3 改动：11 语 Title 本地化、Keywords 去空格去重换长尾、`es-MX` 修正 `coste→costo`；
+> 等 `1.2 (14)` 过审后再随 `1.3` 提交（`1.2` 在审禁碰）。
 >
 > 字符上限（ASC 硬限制）：App Name ≤30 · Subtitle ≤30 · Promotional Text ≤170 ·
-> Keywords ≤100 · Description ≤4000。
+> Keywords ≤100 · Description ≤4000。校验跑 `python3 tools/check_aso.py`。
 
 ---
 
@@ -12,46 +14,46 @@
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `Longown - Cost Per Day Tracker` |
-| zh-Hans | `Longown - Cost Per Day Tracker` |
-| zh-Hant | `Longown - Cost Per Day Tracker` |
-| ja | `Longown - Cost Per Day Tracker` |
-| ko | `Longown - Cost Per Day Tracker` |
-| de | `Longown - Cost Per Day Tracker` |
-| es-ES | `Longown - Cost Per Day Tracker` |
-| es-MX | `Longown - Cost Per Day Tracker` |
-| pt-BR | `Longown - Cost Per Day Tracker` |
-| fr-FR | `Longown - Cost Per Day Tracker` |
-| ar-SA | `Longown - Cost Per Day Tracker` |
+| en-US（基线） | `Longown: Cost Per Day Tracker` |
+| zh-Hans | `Longown - 日均成本与持有记账` |
+| zh-Hant | `Longown - 日均成本與持有記帳` |
+| ja | `Longown - 日割コスト・所有記録` |
+| ko | `Longown - 일일 비용・소유 기록` |
+| de | `Longown - Kosten pro Tag` |
+| es-ES | `Longown - Coste por día` |
+| es-MX | `Longown - Costo por día` |
+| pt-BR | `Longown - Custo por dia` |
+| fr-FR | `Longown - Coût par jour` |
+| ar-SA | `Longown - تكلفة اليوم` |
 
 ## Subtitle（≤30）
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `Cost per day, kept for life` |
-| zh-Hans | `按天看成本，长久持有` |
-| zh-Hant | `按天看成本，長久持有` |
-| ja | `1日あたりのコストを、ずっと` |
-| ko | `하루 비용으로 오래 소유` |
-| de | `Kosten pro Tag, dauerhaft` |
-| es-ES | `Coste por día, para siempre` |
-| es-MX | `Coste por día, para siempre` |
-| pt-BR | `Custo por dia, para sempre` |
-| fr-FR | `Coût par jour, durablement` |
-| ar-SA | `تكلفة يومية، لمدى طويل` |
+| en-US（基线） | `Wear Value & Ownership Ledger` |
+| zh-Hans | `残值、保修与断舍离清单` |
+| zh-Hant | `殘值、保固與斷捨離清單` |
+| ja | `残価・保証・手放し台帳` |
+| ko | `잔존 가치·보증·정리 장부` |
+| de | `Abnutzungswert & Besitz-Ledger` |
+| es-ES | `Valor de uso y propiedad` |
+| es-MX | `Valor de uso y registro` |
+| pt-BR | `Valor de uso e posse` |
+| fr-FR | `Valeur d'usage et possession` |
+| ar-SA | `قيمة الاستخدام وسجل الملكية` |
 
 ## Promotional Text（≤170，可随版本改、不用重新提审）
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `A calm tracker for everything you own. Log an item in ten seconds, watch the cost per day fall, and share clean cards that hide the price.` |
+| en-US（基线） | `Bought something expensive and wondering if it paid off? Track cost-per-day, wear value & resale net cost offline. Hide prices when sharing. One-time purchase.` |
 | zh-Hans | `把持有变成安静的长期故事。10 秒建档，日均成本随天数下降；分享卡片默认隐藏原价，只讲你与物品的故事。` |
 | zh-Hant | `把持有變成安靜的長期故事。10 秒建檔，日均成本隨天數下降；分享卡片預設隱藏原價，只講你與物品的故事。` |
 | ja | `持ち物を静かな長期の物語に。10秒で記録し、1日あたりのコストが下がるのを見守る。共有カードは購入価格を隠せます。` |
 | ko | `소유물을 조용한 장기 이야기로. 10초 만에 기록하고 하루 비용이 내려가는 걸 지켜보세요. 공유 카드는 구매가를 숨깁니다.` |
 | de | `Ein ruhiger Tracker für alles, was Sie besitzen. In zehn Sekunden erfassen, sinkende Tageskosten beobachten, saubere Karten ohne Kaufpreis teilen.` |
-| es-ES | `Un registro sereno de todo lo que tienes. Añade en diez segundos, mira bajar el coste por día y comparte tarjetas sin el precio de compra.` |
-| es-MX | `Un registro sereno de todo lo que tienes. Añade en diez segundos, mira bajar el coste por día y comparte tarjetas sin el precio de compra.` |
+| es-ES | `¿Compraste algo caro y dudas si ha valido la pena? Sigue el coste por día, el valor de uso y el neto de reventa sin conexión. Oculta el precio al compartir. Pago único.` |
+| es-MX | `¿Compraste algo caro y no sabes si ya se pagó? Sigue el costo por día, el valor de uso y el neto de reventa sin conexión. Oculta el precio al compartir. Un solo pago.` |
 | pt-BR | `Um registro tranquilo de tudo o que você tem. Adicione em dez segundos, veja o custo por dia cair e compartilhe cartões sem o preço pago.` |
 | fr-FR | `Un suivi serein de tout ce que vous possédez. Ajoutez en dix secondes, regardez le coût par jour baisser et partagez des cartes sans le prix d'achat.` |
 | ar-SA | `تتبّع هادئ لكل ما تملك. أضف العنصر في عشر ثوانٍ، راقب انخفاض التكلفة اليومية، وشارك بطاقات دون إظهار سعر الشراء.` |
@@ -60,17 +62,20 @@
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `cost per day, tracker, ownership, BIFL, inventory, expenses, budget, minimalist` |
-| zh-Hans | `日均成本,持有追踪,耐用品,长期主义,断舍离,资产清单,记账,极简` |
-| zh-Hant | `日均成本,持有追蹤,耐用品,長期主義,斷捨離,資產清單,記帳,極簡` |
-| ja | `コスパ,1日あたり,所有,長期保有,断捨離,資産リスト,家計簿,ミニマル` |
-| ko | `일일 비용,소유 기록,장기 소유,미니멀,자산 목록,가계부,정리,가성비` |
-| de | `kosten pro tag, besitz, langfristig, BIFL, inventar, ausgaben, budget, minimal` |
-| es-ES | `coste por día, propiedad, larga duración, BIFL, inventario, gastos, presupuesto, minimalismo` |
-| es-MX | `coste por día, propiedad, larga duración, BIFL, inventario, gastos, presupuesto, minimalismo` |
-| pt-BR | `custo por dia, posse, longa duração, BIFL, inventário, despesas, orçamento, minimalismo` |
-| fr-FR | `coût par jour, possession, longue durée, BIFL, inventaire, dépenses, budget, minimalisme` |
-| ar-SA | `تكلفة يومية, ممتلكات, طول العمر, BIFL, جرد, مصروفات, ميزانية, بساطة` |
+| en-US（基线） | `bifl,purchase,warranty,resale,depreciation,inventory,declutter,capsule,minimal,spend,gear,asset,use` |
+| zh-Hans | `耐用品,长期主义,保值,转卖,折旧,收纳,极简,资产,消费,回本,买断,用品` |
+| zh-Hant | `耐用品,長期主義,保值,轉賣,折舊,收納,極簡,資產,消費,回本,買斷,用品` |
+| ja | `家計簿,ミニマル,断捨離,長く使う,買い替え,売却,減価償却,耐久性,コスパ,節約,持ち物,管理,買い切り` |
+| ko | `가계부,미니멀,장기사용,중고판매,감가상각,내구성,가성비,절약,소장,환급,구매기록,재테크` |
+| de | `anschaffung,garantie,wiederverkauf,inventar,minimalismus,ausgaben,gebraucht,eigentum,lebensdauer` |
+| es-ES | `garantía,reventa,depreciación,inventario,minimalismo,ahorro,gastos,duradero,colección,bifl,compra` |
+| es-MX | `garantía,reventa,depreciación,inventario,minimalismo,ahorro,gastos,duradero,colección,bifl,compra` |
+| pt-BR | `garantia,revenda,depreciação,inventário,minimalismo,economia,gastos,durável,itens,coleção,compra` |
+| fr-FR | `garantie,revente,dépréciation,inventaire,minimalisme,économies,dépenses,durable,collection,bifl` |
+| ar-SA | `ضمان,إعادة البيع,إهلاك,جرد,ممتلكات,بساطة,ادخار,مصروفات,متانة,أصول,شراء,قطع` |
+
+ASO 口径：每语 Keywords 均无逗号后空格、已剔除与各自 Title/Subtitle 重复的词（如 `cost per day`、
+`tracker`、`propiedad`），补入保修 / 转卖 / 折旧 / 断舍离 / 极简长尾。`es-MX` 用墨区拼法 `costo`。
 
 ## Description（≤4000）
 
@@ -134,12 +139,22 @@ Ausgedient oder verkauft? Die Endkosten bleiben ehrlich. Meilensteine zeigen den
 Kein Konto. Kein Abo. Ihre Daten bleiben auf dem Gerät und in Ihrer privaten iCloud. Eine einmalige Zahlung hebt das Limit aktiver Gegenstände auf. iCloud-Sync und CSV-/JSON-Export stehen allen Nutzern zur Verfügung.
 ```
 
-### es-ES / es-MX（同一份）
+### es-ES
 
 ```
 Longown convierte lo que tienes en una historia tranquila y duradera. Registra en diez segundos: foto, precio y fecha. Cuanto más lo guardes, más baja el coste por día.
 
 Al retirar o vender un artículo, el coste final sigue siendo honesto. Los hitos muestran el camino desde el primer día hasta unos céntimos. Las tarjetas pueden ocultar el precio de compra.
+
+Sin cuenta. Sin suscripción. Tus datos quedan en el dispositivo y en tu iCloud privado. Un pago único elimina el límite de artículos activos. La sincronización iCloud y la exportación CSV / JSON están disponibles para todos.
+```
+
+### es-MX
+
+```
+Longown convierte lo que tienes en una historia tranquila y duradera. Registra en diez segundos: foto, precio y fecha. Cuanto más lo guardes, más baja el costo por día.
+
+Al retirar o vender un artículo, el costo final sigue siendo honesto. Los hitos muestran el camino desde el primer día hasta unos centavos. Las tarjetas pueden ocultar el precio de compra.
 
 Sin cuenta. Sin suscripción. Tus datos quedan en el dispositivo y en tu iCloud privado. Un pago único elimina el límite de artículos activos. La sincronización iCloud y la exportación CSV / JSON están disponibles para todos.
 ```
