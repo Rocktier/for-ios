@@ -2,55 +2,229 @@ import AVFoundation
 import Foundation
 import Observation
 
-/// 本地环境音景（Ambient Soundscape）：不打包任何音频文件，全部由 `AVAudioEngine`
-/// 现场合成——粉红噪声经低通滤波做「软雨」底噪，另可叠加一条 60 BPM 的柔和脉冲。
+/// 五条可混音的合成音轨。全部由 `AVAudioEngine` 现场 DSP 合成，不打包任何音频文件。
+enum SoundTrack: String, CaseIterable, Identifiable, Sendable {
+    case rain
+    case brown
+    case wind
+    case fireplace
+    case pulse
+
+    var id: String { rawValue }
+
+    /// 免费只开放雨声与褐噪声；其余轨属于 Deeplog Pro。
+    var isPro: Bool { self != .rain && self != .brown }
+
+    /// 用户点开某轨时的默认音量。
+    var defaultLevel: Double {
+        switch self {
+        case .rain: return 0.55
+        case .brown: return 0.35
+        case .wind: return 0.30
+        case .fireplace: return 0.30
+        case .pulse: return 0.28
+        }
+    }
+
+    /// 同时最多混合的轨数：免费 2 轨（雨+褐噪），Pro 3 轨。
+    static let freeMixLimit = 2
+    static let proMixLimit = 3
+}
+
+/// 场景预设：一组混音快照，复用 4 张 `dl-scene-*` 插画。
+struct SoundScenePreset: Identifiable, Equatable, Sendable {
+    let id: String
+    let artName: String
+    let mix: [SoundTrack: Double]
+
+    static let all: [SoundScenePreset] = [
+        SoundScenePreset(
+            id: "rain-window",
+            artName: "dl-scene-rain",
+            mix: [.rain: 0.60, .wind: 0.22, .brown: 0.14]
+        ),
+        SoundScenePreset(
+            id: "watch-escapement",
+            artName: "dl-scene-pulse",
+            mix: [.pulse: 0.38, .fireplace: 0.32, .wind: 0.12]
+        ),
+        SoundScenePreset(
+            id: "desk-dusk",
+            artName: "dl-scene-idle",
+            mix: [.wind: 0.40, .brown: 0.30, .rain: 0.18]
+        ),
+        SoundScenePreset(
+            id: "quiet-room",
+            artName: "dl-scene-empty",
+            mix: [.brown: 0.42, .fireplace: 0.28, .wind: 0.15]
+        ),
+    ]
+}
+
+/// 纯逻辑的音频会话策略：把 Notification 的原始值翻译成可测试的事件。
+/// 单元测试不需要真的制造来电或拔耳机，只验证映射与判定。
+enum SoundSessionPolicy {
+    enum InterruptionEvent: Equatable {
+        case began
+        case ended(shouldResume: Bool)
+    }
+
+    static func interruptionEvent(typeRaw: UInt?, optionsRaw: UInt?) -> InterruptionEvent? {
+        guard let typeRaw,
+              let type = AVAudioSession.InterruptionType(rawValue: typeRaw) else { return nil }
+        switch type {
+        case .began:
+            return .began
+        case .ended:
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionsRaw ?? 0)
+            return .ended(shouldResume: options.contains(.shouldResume))
+        @unknown default:
+            return nil
+        }
+    }
+
+    /// 拔耳机（oldDeviceUnavailable）必须立刻停声，避免从扬声器突然外放。
+    static func shouldStopForRouteChange(reasonRaw: UInt?) -> Bool {
+        guard let reasonRaw,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: reasonRaw) else { return false }
+        return reason == .oldDeviceUnavailable
+    }
+}
+
+/// 单一 `AVAudioEngine` 的声音引擎：环境音景（5 轨可混音）+ 到点提示音共用一套引擎与会话。
 ///
 /// 行为约定：
-/// - 会话类别 `.ambient` + `.mixWithOthers`：跟随静音键、不与用户自己的音乐抢声道。
-/// - 不主动 `setActive(false)`：同一 App 里的完成提示音（CompletionChime）共用会话，
-///   停掉引擎即可静音，不把会话整个关掉。
-/// - 离开 App / 离开计时页立即停止（见 `DeeplogApp` 的 scenePhase 与 `TimerView.onDisappear`）。
-/// - 开启 Reduce Motion 时关闭 60 BPM 脉冲（只留平稳底噪），减少节律性刺激。
-/// - 引擎与节点由单例强持有；准备一次、循环 buffer 常驻，避免反复 start 时重建。
+/// - 会话类别 `.playback` + `.mixWithOthers`：锁屏/切走后继续播（Info.plist 声明 audio 后台模式），
+///   同时不抢用户自己的音乐；静音键不再静默（`.ambient` → `.playback` 的取舍）。
+/// - 后台不硬停：只在会话结束 / 暂停 / 手动关声 / 最后 30s 渐弱结束时停。
+/// - 来电/闹钟打断：`.began` 暂停，`.ended(.shouldResume)` 自动恢复。
+/// - 拔耳机：`oldDeviceUnavailable` 立即停声。
+/// - Reduce Motion 打开时静音 Soft Pulse（保留混音设置，不删配置）。
 @MainActor
 @Observable
 final class AmbientSoundEngine {
     static let shared = AmbientSoundEngine()
 
     enum DefaultsKey {
-        static let volume = "ambientSoundVolume"
-        static let pulse = "ambientPulseEnabled"
+        static let volume = "ambientSoundVolume" // 1.8 旧单旋钮，仅用于迁移
+        static let pulse = "ambientPulseEnabled" // 1.8 旧脉冲开关，仅用于迁移
+        static let completionChime = "completionChime"
+        static let binaural = "soundPulseBinaural"
+        static let activePreset = "soundScenePreset"
+        static func track(_ track: SoundTrack) -> String { "soundMix.\(track.rawValue)" }
     }
 
-    /// 合成采样率：与 CompletionChime 一致。
     nonisolated static let sampleRate = 44_100.0
-    /// 60 BPM：一拍 1 秒，buffer 里放两拍，循环即 60 次/分钟。
     nonisolated static let pulseBPM = 60.0
-    /// 底噪总增益（主人声压在 0.8 以下，保证是「背景」而不是「主角」）。
+    nonisolated static let pulseCarrierHz = 100.0
+    nonisolated static let binauralBeatHz = 10.0
+    nonisolated static let fadeDurationSeconds: TimeInterval = 30
     private static let masterGain: Float = 0.8
+    private static let chimeGain: Float = 0.6
 
-    private let engine = AVAudioEngine()
-    private let noisePlayer = AVAudioPlayerNode()
-    private let pulsePlayer = AVAudioPlayerNode()
-    private var prepared = false
-    private var sessionConfigured = false
-    private var noiseBuffer: AVAudioPCMBuffer?
-    private var pulseBuffer: AVAudioPCMBuffer?
-    private var pulseScheduled = false
+    static var isCompletionChimeEnabled: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.completionChime)
+    }
+
+    @ObservationIgnored private let engine = AVAudioEngine()
+    @ObservationIgnored private var players: [SoundTrack: AVAudioPlayerNode] = [:]
+    @ObservationIgnored private let chimePlayer = AVAudioPlayerNode()
+    @ObservationIgnored private var prepared = false
+    @ObservationIgnored private var sessionConfigured = false
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var buffers: [SoundTrack: AVAudioPCMBuffer] = [:]
+    @ObservationIgnored private var scheduledTracks: Set<SoundTrack> = []
+    @ObservationIgnored private var chimeScheduled = false
+    @ObservationIgnored private var chimeCleanupTask: Task<Void, Never>?
+    @ObservationIgnored private var fadeTask: Task<Void, Never>?
+    @ObservationIgnored private var fadeLevel: Double = 1
+    @ObservationIgnored private var interruptedWhilePlaying = false
 
     private(set) var isPlaying = false
-    private(set) var volume: Double
-    private(set) var pulseEnabled: Bool
+    private(set) var trackVolumes: [SoundTrack: Double]
+    private(set) var activePresetID: String?
+    private(set) var binauralEnabled: Bool
     private(set) var reduceMotion = false
+    private(set) var isProUnlocked = true
 
     private init() {
         let defaults = UserDefaults.standard
-        if defaults.object(forKey: DefaultsKey.volume) == nil {
-            volume = 0.55
+        var volumes: [SoundTrack: Double] = [:]
+        let hasMix = SoundTrack.allCases.contains { defaults.object(forKey: DefaultsKey.track($0)) != nil }
+        if hasMix {
+            for track in SoundTrack.allCases {
+                volumes[track] = min(1, max(0, defaults.double(forKey: DefaultsKey.track(track))))
+            }
         } else {
-            volume = min(1, max(0, defaults.double(forKey: DefaultsKey.volume)))
+            // 1.8 旧偏好迁移：单音量旋钮 = 雨声；旧脉冲开关 = Soft Pulse 默认音量。
+            let legacyVolume = defaults.object(forKey: DefaultsKey.volume) == nil
+                ? 0.55
+                : min(1, max(0, defaults.double(forKey: DefaultsKey.volume)))
+            volumes[.rain] = legacyVolume
+            volumes[.brown] = 0
+            volumes[.wind] = 0
+            volumes[.fireplace] = 0
+            volumes[.pulse] = defaults.bool(forKey: DefaultsKey.pulse) ? SoundTrack.pulse.defaultLevel : 0
         }
-        pulseEnabled = defaults.bool(forKey: DefaultsKey.pulse)
+        trackVolumes = volumes
+        binauralEnabled = defaults.bool(forKey: DefaultsKey.binaural)
+        let savedPreset = defaults.string(forKey: DefaultsKey.activePreset)
+        activePresetID = savedPreset.flatMap { id in
+            SoundScenePreset.all.contains { $0.id == id } ? id : nil
+        }
+        installObserversIfNeeded()
+        normalizeForEntitlement()
+    }
+
+    // MARK: - 派生状态
+
+    var activeTracks: [SoundTrack] {
+        SoundTrack.allCases.filter { (trackVolumes[$0] ?? 0) > 0.001 }
+    }
+
+    var activeTrackCount: Int { activeTracks.count }
+
+    var mixLimit: Int {
+        isProUnlocked ? SoundTrack.proMixLimit : SoundTrack.freeMixLimit
+    }
+
+    /// 0...1 的混音能量：驱动频谱振幅与主场景判断。
+    var mixEnergy: Double {
+        var total = 0.0
+        for track in activeTracks {
+            if reduceMotion && track == .pulse { continue }
+            let volume = trackVolumes[track] ?? 0
+            let weight: Double
+            switch track {
+            case .rain: weight = 1.00
+            case .brown: weight = 0.78
+            case .wind: weight = 0.90
+            case .fireplace: weight = 0.85
+            case .pulse: weight = 0.70
+            }
+            total += volume * weight
+        }
+        return min(1, total / 1.1)
+    }
+
+    var activePreset: SoundScenePreset? {
+        guard let activePresetID else { return nil }
+        return SoundScenePreset.all.first { $0.id == activePresetID }
+    }
+
+    func volume(for track: SoundTrack) -> Double {
+        trackVolumes[track] ?? 0
+    }
+
+    func isTrackActive(_ track: SoundTrack) -> Bool {
+        volume(for: track) > 0.001
+    }
+
+    /// 点某一轨之前调用：已激活可关；未激活需要有空位且已解锁。
+    func canActivate(_ track: SoundTrack) -> Bool {
+        if track.isPro && !isProUnlocked { return false }
+        if isTrackActive(track) { return true }
+        return activeTrackCount < mixLimit
     }
 
     // MARK: - 控制
@@ -65,130 +239,454 @@ final class AmbientSoundEngine {
 
     func start() {
         guard !isPlaying else { return }
+        ensureDefaultMixIfNeeded()
         do {
-            try configureIfNeeded()
-            if noiseBuffer == nil {
-                noiseBuffer = Self.makeRainBuffer(sampleRate: Self.sampleRate, duration: 4.0)
+            try configureSessionIfNeeded()
+            try configureGraphIfNeeded()
+            fadeTask?.cancel()
+            fadeTask = nil
+            fadeLevel = 1
+            try ensureEngineRunning()
+            for track in activeTracks where shouldPlay(track) {
+                startPlayer(for: track)
             }
-            if let buffer = noiseBuffer {
-                noisePlayer.stop()
-                noisePlayer.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
-            }
-            if !engine.isRunning {
-                engine.prepare()
-                try engine.start()
-            }
-            applyVolume()
-            noisePlayer.play()
+            applyVolumes()
             isPlaying = true
-            if pulseEnabled && !reduceMotion {
-                startPulseIfNeeded()
-            }
         } catch {
             // 环境音是增强，不是依赖：音频会话被占用/路由异常时静默失败，不打断计时。
-            stop()
+            isPlaying = false
         }
     }
 
     func stop() {
-        noisePlayer.stop()
-        pulsePlayer.stop()
-        pulseScheduled = false
-        if engine.isRunning {
-            engine.stop()
+        fadeTask?.cancel()
+        fadeTask = nil
+        fadeLevel = 1
+        for track in SoundTrack.allCases {
+            stopPlayer(for: track)
         }
         isPlaying = false
+        interruptedWhilePlaying = false
+        applyVolumes()
+        stopEngineIfIdle()
     }
 
-    func setVolume(_ value: Double) {
-        let clamped = min(1, max(0, value))
-        volume = clamped
-        UserDefaults.standard.set(clamped, forKey: DefaultsKey.volume)
-        applyVolume()
-    }
-
-    func setPulseEnabled(_ on: Bool) {
-        pulseEnabled = on
-        UserDefaults.standard.set(on, forKey: DefaultsKey.pulse)
+    /// 最后 30s 渐弱：linear fade 到 0 后停声；不阻塞主线程。
+    func fadeOutAndStop(over duration: TimeInterval = AmbientSoundEngine.fadeDurationSeconds) {
         guard isPlaying else { return }
-        if on && !reduceMotion {
-            startPulseIfNeeded()
-        } else {
-            pulsePlayer.stop()
-            pulseScheduled = false
+        fadeTask?.cancel()
+        guard duration > 0 else {
+            stop()
+            return
+        }
+        let steps = max(1, Int(duration.rounded(.up)))
+        let stepDuration = duration / Double(steps)
+        fadeTask = Task { @MainActor [weak self] in
+            for step in 1...steps {
+                try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
+                guard let self, !Task.isCancelled else { return }
+                self.fadeLevel = max(0, 1 - Double(step) / Double(steps))
+                self.applyVolumes()
+            }
+            guard let self, !Task.isCancelled else { return }
+            self.stop()
         }
     }
 
-    func togglePulse() {
-        setPulseEnabled(!pulseEnabled)
+    func setProUnlocked(_ unlocked: Bool) {
+        guard isProUnlocked != unlocked else { return }
+        isProUnlocked = unlocked
+        if !unlocked {
+            for track in SoundTrack.allCases where track.isPro {
+                if (trackVolumes[track] ?? 0) > 0 {
+                    trackVolumes[track] = 0
+                    UserDefaults.standard.set(0, forKey: DefaultsKey.track(track))
+                }
+            }
+            if activePresetID != nil {
+                activePresetID = nil
+                UserDefaults.standard.removeObject(forKey: DefaultsKey.activePreset)
+            }
+            if isPlaying {
+                reconcilePlayers()
+            }
+        }
+    }
+
+    func setTrackVolume(_ value: Double, for track: SoundTrack) {
+        let clamped = min(1, max(0, value))
+        guard !(track.isPro && !isProUnlocked) else { return }
+        let currentlyActive = isTrackActive(track)
+        if clamped > 0.001 && !currentlyActive && activeTrackCount >= mixLimit {
+            return
+        }
+        trackVolumes[track] = clamped
+        UserDefaults.standard.set(clamped, forKey: DefaultsKey.track(track))
+        if activePresetID != nil {
+            activePresetID = nil
+            UserDefaults.standard.removeObject(forKey: DefaultsKey.activePreset)
+        }
+        if activeTrackCount == 0 {
+            if isPlaying { stop() }
+            return
+        }
+        if isPlaying {
+            reconcilePlayers()
+        }
+    }
+
+    @discardableResult
+    func toggleTrack(_ track: SoundTrack) -> Bool {
+        if track.isPro && !isProUnlocked { return false }
+        if isTrackActive(track) {
+            setTrackVolume(0, for: track)
+            return true
+        }
+        guard activeTrackCount < mixLimit else { return false }
+        setTrackVolume(track.defaultLevel, for: track)
+        return true
+    }
+
+    func selectPreset(_ preset: SoundScenePreset) {
+        guard isProUnlocked else { return }
+        applyMix(preset.mix)
+        activePresetID = preset.id
+        UserDefaults.standard.set(preset.id, forKey: DefaultsKey.activePreset)
+        if isPlaying {
+            reconcilePlayers()
+        }
+    }
+
+    func setBinauralEnabled(_ on: Bool) {
+        guard binauralEnabled != on else { return }
+        binauralEnabled = on
+        UserDefaults.standard.set(on, forKey: DefaultsKey.binaural)
+        buffers[.pulse] = nil
+        guard isPlaying, isTrackActive(.pulse), !reduceMotion else { return }
+        stopPlayer(for: .pulse)
+        startPlayer(for: .pulse)
+        applyVolumes()
+    }
+
+    func toggleBinaural() {
+        setBinauralEnabled(!binauralEnabled)
     }
 
     func setReduceMotion(_ on: Bool) {
         guard reduceMotion != on else { return }
         reduceMotion = on
         guard isPlaying else { return }
-        if on {
-            pulsePlayer.stop()
-            pulseScheduled = false
-        } else if pulseEnabled {
-            startPulseIfNeeded()
+        reconcilePlayers()
+    }
+
+    // MARK: - 到点提示音（同一引擎）
+
+    func playCompletionChimeIfEnabled() {
+        guard Self.isCompletionChimeEnabled else { return }
+        playCompletionChime()
+    }
+
+    func playCompletionChime() {
+        do {
+            try configureSessionIfNeeded()
+            try configureGraphIfNeeded()
+            try ensureEngineRunning()
+            guard let buffer = Self.makeChimeBuffer() else { return }
+            chimePlayer.stop()
+            chimePlayer.volume = Self.chimeGain
+            chimePlayer.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
+            chimePlayer.play()
+            chimeScheduled = true
+            scheduleChimeCleanup()
+        } catch {
+            // 提示音是增强，不是依赖：播不出来不打断计时收尾。
         }
     }
 
     // MARK: - 引擎
 
-    private enum AmbientError: Error {
+    private enum SoundError: Error {
         case formatUnavailable
     }
 
-    private func configureIfNeeded() throws {
+    private func configureSessionIfNeeded() throws {
+        let session = AVAudioSession.sharedInstance()
         if !sessionConfigured {
-            let session = AVAudioSession.sharedInstance()
-            // .ambient：静音键拨到静音即无声；.mixWithOthers：与用户音乐共存。
-            try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
+            // .playback：支持锁屏/后台续播（配合 UIBackgroundModes audio）；
+            // .mixWithOthers：不抢用户正在放的音乐。
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             sessionConfigured = true
         }
+        try session.setActive(true)
+    }
+
+    private func configureGraphIfNeeded() throws {
         guard !prepared else { return }
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 1) else {
-            throw AmbientError.formatUnavailable
+        guard let mono = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 1),
+              let stereo = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 2)
+        else { throw SoundError.formatUnavailable }
+
+        for track in SoundTrack.allCases {
+            let player = AVAudioPlayerNode()
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: track == .pulse ? stereo : mono)
+            players[track] = player
         }
-        engine.attach(noisePlayer)
-        engine.attach(pulsePlayer)
-        engine.connect(noisePlayer, to: engine.mainMixerNode, format: format)
-        engine.connect(pulsePlayer, to: engine.mainMixerNode, format: format)
-        engine.mainMixerNode.outputVolume = Float(volume) * Self.masterGain
+        engine.attach(chimePlayer)
+        engine.connect(chimePlayer, to: engine.mainMixerNode, format: mono)
+        engine.mainMixerNode.outputVolume = Self.masterGain
+        chimePlayer.volume = Self.chimeGain
         prepared = true
     }
 
-    private func applyVolume() {
-        guard prepared else { return }
-        engine.mainMixerNode.outputVolume = Float(volume) * Self.masterGain
+    @discardableResult
+    private func ensureEngineRunning() throws -> Bool {
+        if !engine.isRunning {
+            engine.prepare()
+            try engine.start()
+        }
+        return true
     }
 
-    private func startPulseIfNeeded() {
+    private func ensureDefaultMixIfNeeded() {
+        guard activeTrackCount == 0 else { return }
+        trackVolumes[.rain] = SoundTrack.rain.defaultLevel
+        UserDefaults.standard.set(SoundTrack.rain.defaultLevel, forKey: DefaultsKey.track(.rain))
+        activePresetID = nil
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.activePreset)
+    }
+
+    private func normalizeForEntitlement() {
+        guard !isProUnlocked else { return }
+        for track in SoundTrack.allCases where track.isPro {
+            trackVolumes[track] = 0
+        }
+        activePresetID = nil
+        if activeTracks.count > SoundTrack.freeMixLimit {
+            for track in activeTracks.dropFirst(SoundTrack.freeMixLimit) {
+                trackVolumes[track] = 0
+            }
+        }
+    }
+
+    private func applyMix(_ mix: [SoundTrack: Double]) {
+        for track in SoundTrack.allCases {
+            let value = min(1, max(0, mix[track] ?? 0))
+            trackVolumes[track] = value
+            UserDefaults.standard.set(value, forKey: DefaultsKey.track(track))
+        }
+    }
+
+    private func shouldPlay(_ track: SoundTrack) -> Bool {
+        if reduceMotion && track == .pulse { return false }
+        return isTrackActive(track)
+    }
+
+    private func reconcilePlayers() {
         guard prepared else { return }
-        if pulseBuffer == nil {
-            pulseBuffer = Self.makePulseBuffer(
+        for track in SoundTrack.allCases {
+            if shouldPlay(track) {
+                startPlayer(for: track)
+            } else {
+                stopPlayer(for: track)
+            }
+        }
+        applyVolumes()
+    }
+
+    private func startPlayer(for track: SoundTrack) {
+        guard let player = players[track], let buffer = buffer(for: track) else { return }
+        if !scheduledTracks.contains(track) {
+            player.stop()
+            player.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
+            scheduledTracks.insert(track)
+        }
+        if !player.isPlaying {
+            player.play()
+        }
+    }
+
+    private func stopPlayer(for track: SoundTrack) {
+        players[track]?.stop()
+        scheduledTracks.remove(track)
+    }
+
+    private func applyVolumes() {
+        guard prepared else { return }
+        let fade = Float(fadeLevel)
+        for track in SoundTrack.allCases {
+            let muted = reduceMotion && track == .pulse
+            let value = muted ? 0 : (trackVolumes[track] ?? 0) * Double(fade)
+            players[track]?.volume = Float(value)
+        }
+        engine.mainMixerNode.outputVolume = Self.masterGain
+        chimePlayer.volume = Self.chimeGain
+    }
+
+    private func buffer(for track: SoundTrack) -> AVAudioPCMBuffer? {
+        if let cached = buffers[track] { return cached }
+        let buffer: AVAudioPCMBuffer?
+        switch track {
+        case .rain:
+            buffer = Self.makeRainBuffer(sampleRate: Self.sampleRate)
+        case .brown:
+            buffer = Self.makeBrownBuffer(sampleRate: Self.sampleRate)
+        case .wind:
+            buffer = Self.makeWindBuffer(sampleRate: Self.sampleRate)
+        case .fireplace:
+            buffer = Self.makeFireplaceBuffer(sampleRate: Self.sampleRate)
+        case .pulse:
+            buffer = Self.makePulseBuffer(
                 sampleRate: Self.sampleRate,
                 bpm: Self.pulseBPM,
-                beats: 2
+                beats: 2,
+                binaural: binauralEnabled
             )
         }
-        if !pulseScheduled, let buffer = pulseBuffer {
-            pulsePlayer.stop()
-            pulsePlayer.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
-            pulseScheduled = true
+        buffers[track] = buffer
+        return buffer
+    }
+
+    private func scheduleChimeCleanup() {
+        chimeCleanupTask?.cancel()
+        chimeCleanupTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 750_000_000)
+            guard let self, !Task.isCancelled else { return }
+            self.chimePlayer.stop()
+            self.chimeScheduled = false
+            self.chimeCleanupTask = nil
+            self.stopEngineIfIdle()
         }
-        if !pulsePlayer.isPlaying {
-            pulsePlayer.play()
+    }
+
+    private func stopEngineIfIdle() {
+        guard !isPlaying, !chimeScheduled else { return }
+        if engine.isRunning {
+            engine.stop()
         }
+        guard sessionConfigured else { return }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // MARK: - 中断与路由变化
+
+    private func installObserversIfNeeded() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            let typeRaw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let optionsRaw = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt
+            Task { @MainActor [weak self] in
+                self?.handleInterruption(typeRaw: typeRaw, optionsRaw: optionsRaw)
+            }
+        })
+        observers.append(center.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            Task { @MainActor [weak self] in
+                self?.handleRouteChange(reasonRaw: reasonRaw)
+            }
+        })
+    }
+
+    private func handleInterruption(typeRaw: UInt?, optionsRaw: UInt?) {
+        guard let event = SoundSessionPolicy.interruptionEvent(typeRaw: typeRaw, optionsRaw: optionsRaw) else { return }
+        switch event {
+        case .began:
+            guard isPlaying else { return }
+            interruptedWhilePlaying = true
+            pauseForInterruption()
+        case .ended(let shouldResume):
+            guard interruptedWhilePlaying else { return }
+            interruptedWhilePlaying = false
+            if shouldResume {
+                resumeAfterInterruption()
+            }
+        }
+    }
+
+    private func pauseForInterruption() {
+        fadeTask?.cancel()
+        fadeTask = nil
+        fadeLevel = 1
+        for track in SoundTrack.allCases {
+            stopPlayer(for: track)
+        }
+        isPlaying = false
+        if engine.isRunning {
+            engine.stop()
+        }
+    }
+
+    private func resumeAfterInterruption() {
+        guard !isPlaying, activeTrackCount > 0 else { return }
+        do {
+            try configureSessionIfNeeded()
+            try configureGraphIfNeeded()
+            try ensureEngineRunning()
+            fadeLevel = 1
+            for track in activeTracks where shouldPlay(track) {
+                startPlayer(for: track)
+            }
+            applyVolumes()
+            isPlaying = true
+        } catch {
+            isPlaying = false
+        }
+    }
+
+    private func handleRouteChange(reasonRaw: UInt?) {
+        guard SoundSessionPolicy.shouldStopForRouteChange(reasonRaw: reasonRaw) else { return }
+        guard isPlaying else { return }
+        stop()
     }
 
     // MARK: - 合成（无资源文件）
 
-    /// 软雨底噪：Paul Kellet 粉红噪声滤波 → 一阶低通柔化高频 → 缓慢起伏（整数周期，
-    /// 循环接缝处幅度连续）→ 首尾 30ms 淡入淡出防爆音。
+    /// 确定性伪随机，保证缓冲内容可复现、测试不飘。
+    private struct SeededRandom {
+        private var state: UInt64
+
+        init(seed: UInt64) { state = seed }
+
+        mutating func nextUnit() -> Double {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Double(state >> 11) / Double(1 << 53)
+        }
+
+        mutating func nextSigned() -> Double {
+            nextUnit() * 2 - 1
+        }
+    }
+
+    private nonisolated static func edgeGain(_ t: Double, _ duration: Double, fade: Double) -> Double {
+        min(1, max(0, min(t, duration - t) / fade))
+    }
+
+    private nonisolated static func normalize(
+        _ channel: UnsafeMutablePointer<Float>,
+        frameCount: Int,
+        peak target: Float
+    ) {
+        var peak: Float = 0
+        for frame in 0..<frameCount {
+            peak = max(peak, abs(channel[frame]))
+        }
+        guard peak > 0.0001 else { return }
+        let scale = target / peak
+        for frame in 0..<frameCount {
+            channel[frame] *= scale
+        }
+    }
+
+    /// 雨声：Paul Kellet 粉红噪声 → 低通柔化 → 缓慢起伏 + 稀疏雨滴，首尾淡入淡出防爆音。
     nonisolated static func makeRainBuffer(
         sampleRate: Double = 44_100,
         duration: Double = 4.0
@@ -200,13 +698,32 @@ final class AmbientSoundEngine {
         else { return nil }
 
         buffer.frameLength = frameCount
+        let count = Int(frameCount)
+        var rng = SeededRandom(seed: 0x5EED_1A11)
+
+        // 随机雨滴：短促的衰减正弦「嘀嗒」，分散在 4s 缓冲里。
+        var droplets = [Double](repeating: 0, count: count)
+        let dropCount = max(2, Int(duration * 5))
+        for _ in 0..<dropCount {
+            let startTime = 0.05 + rng.nextUnit() * max(0.1, duration - 0.3)
+            let startFrame = Int(startTime * sampleRate)
+            let length = Int(sampleRate * 0.045)
+            let frequency = 900 + rng.nextUnit() * 1400
+            let gain = 0.05 + rng.nextUnit() * 0.07
+            let decay = 55 + rng.nextUnit() * 35
+            for i in 0..<length where startFrame + i < count {
+                let t = Double(i) / sampleRate
+                droplets[startFrame + i] += sin(2 * .pi * frequency * t) * exp(-t * decay) * gain
+            }
+        }
+
         var b0 = 0.0, b1 = 0.0, b2 = 0.0, b3 = 0.0, b4 = 0.0, b5 = 0.0, b6 = 0.0
         var lowpass = 0.0
         let fadeDuration = 0.03
 
-        for frame in 0..<Int(frameCount) {
+        for frame in 0..<count {
             let t = Double(frame) / sampleRate
-            let white = Double.random(in: -1...1)
+            let white = rng.nextSigned()
 
             b0 = 0.99886 * b0 + white * 0.0555179
             b1 = 0.99332 * b1 + white * 0.0750759
@@ -217,28 +734,21 @@ final class AmbientSoundEngine {
             let pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11
             b6 = white * 0.115926
 
-            // 一阶低通：把粉噪的高频再压一点，听感更接近远处雨声而不是电视雪花。
             lowpass += 0.22 * (pink - lowpass)
-
-            // 两个完整周期的缓慢起伏，循环回到开头时幅度无缝衔接。
             let swell = 1.0 + 0.12 * sin(2 * .pi * 2 * t / duration)
-            let edge = min(1.0, min(t, duration - t) / fadeDuration)
-            let sample = lowpass * 2.2 * swell * edge
+            let edge = edgeGain(t, duration, fade: fadeDuration)
+            let sample = (lowpass * 2.2 * swell + droplets[frame]) * edge
             channel[frame] = Float(max(-1, min(1, sample)))
         }
+        normalize(channel, frameCount: count, peak: 0.55)
         return buffer
     }
 
-    /// 60 BPM 柔和脉冲：低频正弦（100Hz）带 20ms 起音与指数衰减，
-    /// 每拍 1 秒、buffer 长 `beats` 拍并循环；末拍衰减到接近零，循环接缝无爆音。
-    nonisolated static func makePulseBuffer(
+    /// 褐噪声：二阶积分+低通，低沉连续，无雨滴高频。
+    nonisolated static func makeBrownBuffer(
         sampleRate: Double = 44_100,
-        bpm: Double = 60,
-        beats: Int = 2
+        duration: Double = 4.0
     ) -> AVAudioPCMBuffer? {
-        guard bpm > 0, beats > 0 else { return nil }
-        let beatLength = 60.0 / bpm
-        let duration = beatLength * Double(beats)
         let frameCount = AVAudioFrameCount(sampleRate * duration)
         guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
@@ -246,9 +756,144 @@ final class AmbientSoundEngine {
         else { return nil }
 
         buffer.frameLength = frameCount
+        let count = Int(frameCount)
+        var rng = SeededRandom(seed: 0xB0B0_0001)
+        var integrator = 0.0
+        var stage2 = 0.0
+
+        for frame in 0..<count {
+            let t = Double(frame) / sampleRate
+            let white = rng.nextSigned()
+            integrator = (integrator + 0.02 * white) * 0.996
+            stage2 += 0.12 * (integrator - stage2)
+            let swell = 1.0 + 0.08 * sin(2 * .pi * t / duration)
+            let edge = edgeGain(t, duration, fade: 0.04)
+            channel[frame] = Float(stage2 * 4.5 * swell * edge)
+        }
+        normalize(channel, frameCount: count, peak: 0.5)
+        return buffer
+    }
+
+    /// 风：状态变量带通噪声 + 缓慢 LFO 呼吸（中心频率与音量一起起伏）。
+    nonisolated static func makeWindBuffer(
+        sampleRate: Double = 44_100,
+        duration: Double = 6.0
+    ) -> AVAudioPCMBuffer? {
+        let frameCount = AVAudioFrameCount(sampleRate * duration)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let channel = buffer.floatChannelData?[0]
+        else { return nil }
+
+        buffer.frameLength = frameCount
+        let count = Int(frameCount)
+        var rng = SeededRandom(seed: 0x5749_4E44)
+        var low = 0.0
+        var band = 0.0
+        let q = 0.35
+
+        for frame in 0..<count {
+            let t = Double(frame) / sampleRate
+            let lfo = 0.5 + 0.5 * sin(2 * .pi * 2 * t / duration - .pi / 2)
+            let cutoff = 240.0 + 380.0 * lfo
+            let f = 2 * sin(.pi * cutoff / sampleRate)
+            let white = rng.nextSigned()
+            let high = white - low - q * band
+            band += f * high
+            low += f * band
+            let breath = 0.35 + 0.65 * lfo
+            let edge = edgeGain(t, duration, fade: 0.05)
+            channel[frame] = Float(band * breath * edge)
+        }
+        normalize(channel, frameCount: count, peak: 0.5)
+        return buffer
+    }
+
+    /// 壁炉 / 怀表：低频炉火底噪 + 稀疏爆裂声 + 60 BPM 交替滴答（呼应 Watch escapement）。
+    nonisolated static func makeFireplaceBuffer(
+        sampleRate: Double = 44_100,
+        duration: Double = 4.0
+    ) -> AVAudioPCMBuffer? {
+        let frameCount = AVAudioFrameCount(sampleRate * duration)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let channel = buffer.floatChannelData?[0]
+        else { return nil }
+
+        buffer.frameLength = frameCount
+        let count = Int(frameCount)
+        var rng = SeededRandom(seed: 0xF1AE_0001)
+        var samples = [Double](repeating: 0, count: count)
+        var bed = 0.0
+
+        for frame in 0..<count {
+            let white = rng.nextSigned()
+            bed += 0.03 * (white - bed)
+            samples[frame] += bed * 0.9
+        }
+
+        let crackleCount = max(4, Int(duration * 9))
+        for _ in 0..<crackleCount {
+            let startFrame = Int(rng.nextUnit() * Double(max(1, count - 1_400)))
+            let length = 300 + Int(rng.nextUnit() * 900)
+            let gain = 0.08 + rng.nextUnit() * 0.22
+            let decay = 28 + rng.nextUnit() * 55
+            let useNoise = rng.nextUnit() > 0.5
+            for i in 0..<length where startFrame + i < count {
+                let t = Double(i) / sampleRate
+                let noise = rng.nextSigned()
+                let impulse = useNoise ? noise : sin(2 * .pi * 2600 * t) * 0.8 + noise * 0.2
+                samples[startFrame + i] += impulse * exp(-t * decay) * gain
+            }
+        }
+
+        let beatLength = 60.0 / pulseBPM
+        let tickStart = 0.4
+        let tickLength = Int(sampleRate * 0.03)
+        var tick = 0
+        while tickStart + Double(tick) * beatLength < duration - 0.05 {
+            let startFrame = Int((tickStart + Double(tick) * beatLength) * sampleRate)
+            let frequency = tick % 2 == 0 ? 1_500.0 : 1_150.0
+            let gain = 0.07
+            for i in 0..<tickLength where startFrame + i < count {
+                let t = Double(i) / sampleRate
+                samples[startFrame + i] += sin(2 * .pi * frequency * t) * exp(-t * 90) * gain
+            }
+            tick += 1
+        }
+
+        for frame in 0..<count {
+            let t = Double(frame) / sampleRate
+            let edge = edgeGain(t, duration, fade: 0.02)
+            channel[frame] = Float(max(-1, min(1, samples[frame] * edge)))
+        }
+        normalize(channel, frameCount: count, peak: 0.5)
+        return buffer
+    }
+
+    /// 60 BPM 柔和脉冲：立体声。默认左右同频 100Hz；`binaural == true` 时右耳 +10Hz
+    /// （双耳节拍仅耳机可听，扬声器只会混成轻微拍频）。每拍 1 秒、末拍衰减到接近零。
+    nonisolated static func makePulseBuffer(
+        sampleRate: Double = 44_100,
+        bpm: Double = 60,
+        beats: Int = 2,
+        binaural: Bool = false
+    ) -> AVAudioPCMBuffer? {
+        guard bpm > 0, beats > 0 else { return nil }
+        let beatLength = 60.0 / bpm
+        let duration = beatLength * Double(beats)
+        let frameCount = AVAudioFrameCount(sampleRate * duration)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let left = buffer.floatChannelData?[0],
+              let right = buffer.floatChannelData?[1]
+        else { return nil }
+
+        buffer.frameLength = frameCount
         let attack = 0.02
-        let frequency = 100.0
         let amplitude = 0.16
+        let leftHz = pulseCarrierHz
+        let rightHz = binaural ? pulseCarrierHz + binauralBeatHz : pulseCarrierHz
 
         for frame in 0..<Int(frameCount) {
             let t = Double(frame) / sampleRate
@@ -259,8 +904,33 @@ final class AmbientSoundEngine {
             } else {
                 envelope = exp(-(phase - attack) * 11)
             }
-            let sample = sin(2 * .pi * frequency * t) * envelope * amplitude
-            channel[frame] = Float(max(-1, min(1, sample)))
+            left[frame] = Float(sin(2 * .pi * leftHz * t) * envelope * amplitude)
+            right[frame] = Float(sin(2 * .pi * rightHz * t) * envelope * amplitude)
+        }
+        return buffer
+    }
+
+    /// 到点提示音：600ms 的 180Hz 正弦，带 8ms 起音与指数衰减，避免爆音。
+    nonisolated static func makeChimeBuffer(sampleRate: Double = 44_100) -> AVAudioPCMBuffer? {
+        let duration = 0.6
+        let frameCount = AVAudioFrameCount(sampleRate * duration)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let channel = buffer.floatChannelData?[0]
+        else { return nil }
+
+        buffer.frameLength = frameCount
+        let frequency = 180.0
+        let attack = 0.008
+        for frame in 0..<Int(frameCount) {
+            let t = Double(frame) / sampleRate
+            let envelope: Double
+            if t < attack {
+                envelope = t / attack
+            } else {
+                envelope = exp(-(t - attack) * 7.5)
+            }
+            channel[frame] = Float(sin(2 * .pi * frequency * t) * envelope * 0.5)
         }
         return buffer
     }

@@ -21,6 +21,7 @@
 "%lld min session · started %@" = "%lld 分钟 · 从 %@ 开始";
 "%lldm" = "%lld分";
 "1 year" = "1 年";
+"10 Hz binaural beat" = "10 Hz 双耳节拍";
 "3-day free trial · one-time purchase · yours forever" = "3 天免费试用 · 一次买断 · 永久属于你";
 "30 days" = "30 天";
 "30-day window on the free plan — unlock for a full year." = "免费版只显示最近 30 天 —— 解锁后可看一整年。";
@@ -38,6 +39,7 @@
 "Adjust to explore each point" = "调整以查看每个数据点";
 "Afternoon" = "下午";
 "Ambient sound" = "环境音";
+"Ambient soundscapes run on the lock screen and mix with your music. The 10 Hz binaural beat needs headphones. One quiet chime marks the end of a Deep Mode session; off by default." = "环境音可在锁屏继续播放，并与你的音乐混合。10 Hz 双耳节拍需佩戴耳机。Deep Mode 结束时会响起一声轻柔提示音；提示音默认关闭。";
 "Ambient volume" = "环境音音量";
 "Annual focus rings" = "年度专注年轮";
 "Appearance" = "外观";
@@ -47,6 +49,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "归档的项目会留在归档里，不计入免费版的项目数。";
 "Back" = "返回";
 "Backup" = "备份";
+"Brown noise" = "褐噪声";
 "CSV export & import" = "CSV 导出与导入";
 "CSV export and backups are part of Deeplog Pro." = "CSV 导出与备份属于 Deeplog Pro。";
 "Cancel" = "取消";
@@ -61,6 +64,7 @@
 "Create your first project" = "创建第一个项目";
 "Cumulative log" = "持续累计";
 "Custom" = "自定义";
+"Custom mix" = "自定义混音";
 "DARK" = "深色";
 "DEEP MODE" = "深度模式";
 "DISTRIBUTION" = "分布";
@@ -101,6 +105,7 @@
 "Export failed: %@" = "导出失败：%@";
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "完成一次记录，这页就会开始积累 —— 总时长、你出现过的日子，以及时间去了哪里。";
 "Finish session" = "结束记录";
+"Fireplace" = "壁炉";
 "Focus" = "专注";
 "Focus (optional)" = "焦点（可选）";
 "Focus · %@" = "专注 · %@";
@@ -111,13 +116,16 @@
 "Free: 1 active project" = "免费版：1 个进行中项目";
 "Free: 30-day heatmap · 14-day history" = "免费版：30 天热力图 · 14 天历史";
 "Free: 30-day window" = "免费版：30 天窗口";
+"Free: Rain & Brown" = "免费：雨声与褐噪声";
 "Free: —" = "免费版：无";
 "Full heatmap & history" = "完整热力图与历史";
+"Full soundscape mixing" = "完整音景混音";
 "Goal (optional)" = "目标（可选）";
 "Great session" = "练得不错";
 "Guided Access" = "引导式访问";
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "引导式访问 + 深度模式，把你的 iPhone 变成只做一件事的练习设备。";
 "HEATMAP" = "热力图";
+"Headphones only" = "仅耳机生效";
 "Home" = "首页";
 "How much practice you have logged today." = "你今天已经记录了多少练习。";
 "I want to play Chopin's Nocturnes" = "我想弹肖邦的夜曲";
@@ -159,7 +167,6 @@
 "OK" = "确定";
 "On" = "已开启";
 "One commitment. No pause." = "一个承诺，没有暂停。";
-"One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "深度模式到点时响一声轻提示。默认关闭，与你的音乐混音，并遵循静音开关。";
 "Open Deeplog to start" = "打开 Deeplog 开始";
 "Open Settings → Accessibility → Guided Access and turn it on." = "打开「设置 → 辅助功能 → 引导式访问」并开启。";
 "PROMISE KEPT" = "承诺兑现";
@@ -182,9 +189,11 @@
 "Projects" = "项目";
 "Purchase failed" = "购买失败";
 "Purchases" = "购买";
+"Quiet room" = "安静房间";
 "RECENT" = "最近";
 "REFLECTION (OPTIONAL)" = "反思（可选）";
 "RHYTHM" = "节律";
+"Rain" = "雨声";
 "Rain on a window" = "窗边雨声";
 "Reached" = "已达成";
 "Ready when you are." = "随时可以开始。";
@@ -268,6 +277,7 @@
 "Unlock Deeplog Pro" = "解锁 Deeplog Pro";
 "Unlock for %@" = "以 %@ 解锁";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "无法识别这些列。支持 Toggl 导出，或 Date / Project / Duration 三列。";
+"Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat." = "最多同时混合 3 轨。免费含雨声与褐噪声；Pro 解锁全部音轨、场景与双耳节拍。";
 "Version" = "版本";
 "Watch escapement" = "钟表滴答";
 "What did you work on?" = "这段时间在做什么？";
@@ -276,6 +286,7 @@
 "What's today's focus? (optional)" = "今天专注做什么？（可选）";
 "When" = "时间";
 "Where did you improve today?" = "今天哪里进步了？";
+"Wind" = "风声";
 "Yest." = "昨天";
 "Yesterday" = "昨天";
 "You log most of your time in the %@." = "你的大部分时间记录在%@。";

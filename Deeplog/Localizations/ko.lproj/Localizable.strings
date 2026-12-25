@@ -21,6 +21,7 @@
 "%lld min session · started %@" = "%lld분 세션 · %@ 시작";
 "%lldm" = "%lld분";
 "1 year" = "1년";
+"10 Hz binaural beat" = "10Hz 바이노럴 비트";
 "3-day free trial · one-time purchase · yours forever" = "3일 무료 체험 · 일회 구매 · 평생 소장";
 "30 days" = "30일";
 "30-day window on the free plan — unlock for a full year." = "무료 플랜은 최근 30일만 — 잠금 해제하면 1년치를 볼 수 있어요.";
@@ -38,6 +39,7 @@
 "Adjust to explore each point" = "조절하여 각 지점 탐색";
 "Afternoon" = "오후";
 "Ambient sound" = "환경음";
+"Ambient soundscapes run on the lock screen and mix with your music. The 10 Hz binaural beat needs headphones. One quiet chime marks the end of a Deep Mode session; off by default." = "환경음은 잠금 화면에서도 재생되며 음악과 섞입니다. 10Hz 바이노럴 비트는 헤드폰이 필요합니다. Deep Mode 세션이 끝나면 조용한 알림음이 울립니다(기본 꺼짐).";
 "Ambient volume" = "환경음 볼륨";
 "Annual focus rings" = "연간 집중 링";
 "Appearance" = "화면 설정";
@@ -47,6 +49,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "보관한 프로젝트는 보관함에 남고 무료 플랜 개수에 포함되지 않아요.";
 "Back" = "뒤로";
 "Backup" = "백업";
+"Brown noise" = "브라운 노이즈";
 "CSV export & import" = "CSV 내보내기 및 가져오기";
 "CSV export and backups are part of Deeplog Pro." = "CSV 내보내기와 백업은 Deeplog Pro 기능이에요.";
 "Cancel" = "취소";
@@ -61,6 +64,7 @@
 "Create your first project" = "첫 프로젝트 만들기";
 "Cumulative log" = "누적 기록";
 "Custom" = "사용자 지정";
+"Custom mix" = "사용자 조합";
 "DARK" = "어둡게";
 "DEEP MODE" = "딥 모드";
 "DISTRIBUTION" = "분포";
@@ -101,6 +105,7 @@
 "Export failed: %@" = "내보내기 실패: %@";
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "기록을 한 번 마치면 이 페이지가 채워지기 시작해요 — 총합, 나타난 날, 시간이 간 곳.";
 "Finish session" = "기록 마치기";
+"Fireplace" = "벽난로";
 "Focus" = "집중";
 "Focus (optional)" = "집중 내용(선택)";
 "Focus · %@" = "집중 · %@";
@@ -111,13 +116,16 @@
 "Free: 1 active project" = "무료: 진행 중 프로젝트 1개";
 "Free: 30-day heatmap · 14-day history" = "무료: 30일 히트맵 · 14일 기록";
 "Free: 30-day window" = "무료: 30일 범위";
+"Free: Rain & Brown" = "무료: 비 & 브라운";
 "Free: —" = "무료: 없음";
 "Full heatmap & history" = "전체 히트맵 & 기록";
+"Full soundscape mixing" = "사운드스케이프 전체 믹싱";
 "Goal (optional)" = "목표 (선택)";
 "Great session" = "좋은 세션이었어요";
 "Guided Access" = "안내 모드";
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "안내 모드와 딥 모드를 함께 쓰면 iPhone이 한 가지 일만 하는 연습 기기가 돼요.";
 "HEATMAP" = "히트맵";
+"Headphones only" = "헤드폰 전용";
 "Home" = "홈";
 "How much practice you have logged today." = "오늘 기록한 연습 시간.";
 "I want to play Chopin's Nocturnes" = "쇼팽의 녹턴을 치고 싶어요";
@@ -159,7 +167,6 @@
 "OK" = "확인";
 "On" = "켜짐";
 "One commitment. No pause." = "하나의 약속. 일시정지는 없어요.";
-"One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "딥 모드가 약속한 시간에 도달하면 조용한 소리가 한 번 나요. 기본은 꺼져 있고, 음악과 섞이며, 무음 스위치를 따릅니다.";
 "Open Deeplog to start" = "Deeplog을 열어 시작하세요";
 "Open Settings → Accessibility → Guided Access and turn it on." = "'설정 → 손쉬운 사용 → 안내 모드'를 열고 켜세요.";
 "PROMISE KEPT" = "약속을 지켰다";
@@ -182,9 +189,11 @@
 "Projects" = "프로젝트";
 "Purchase failed" = "구매 실패";
 "Purchases" = "구매";
+"Quiet room" = "조용한 방";
 "RECENT" = "최근";
 "REFLECTION (OPTIONAL)" = "돌아보기 (선택)";
 "RHYTHM" = "리듬";
+"Rain" = "비";
 "Rain on a window" = "창가에 내리는 비";
 "Reached" = "달성";
 "Ready when you are." = "준비되면 시작하세요.";
@@ -268,6 +277,7 @@
 "Unlock Deeplog Pro" = "Deeplog Pro 잠금 해제";
 "Unlock for %@" = "%@에 잠금 해제";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "CSV 열을 알아볼 수 없어요. Toggl 내보내기 또는 Date / Project / Duration 세 열을 지원해요.";
+"Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat." = "최대 3개 트랙 동시 재생. 무료: 비 + 브라운 노이즈. Pro에서 모든 트랙, 장면, 바이노럴 비트가 열립니다.";
 "Version" = "버전";
 "Watch escapement" = "시계 태엽 소리";
 "What did you work on?" = "무엇을 했나요?";
@@ -276,6 +286,7 @@
 "What's today's focus? (optional)" = "오늘은 무엇에 집중할까요? (선택)";
 "When" = "시간";
 "Where did you improve today?" = "오늘 어디가 나아졌나요?";
+"Wind" = "바람";
 "Yest." = "어제";
 "Yesterday" = "어제";
 "You log most of your time in the %@." = "대부분의 시간을 %@에 기록하고 있어요.";

@@ -108,6 +108,11 @@ struct PaywallView: View {
                     title: "JSON backup & restore",
                     detail: "Free: —"
                 )
+                benefitRow(
+                    icon: "waveform",
+                    title: "Full soundscape mixing",
+                    detail: "Free: Rain & Brown"
+                )
             }
             .padding(.horizontal, 28)
             .padding(.top, 28)

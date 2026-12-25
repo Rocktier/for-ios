@@ -120,7 +120,7 @@ struct DeeplogApp: App {
                     // 是在扩展进程里写的，内存里的会话不会自己变（Card 3）
                     Task { await appModel?.handleForeground() }
                 case .background:
-                    AmbientSoundEngine.shared.stop()
+                    // 环境音进后台继续播（锁屏白噪音）；不在这里强停。
                     appModel?.handleBackground()
                 default:
                     break

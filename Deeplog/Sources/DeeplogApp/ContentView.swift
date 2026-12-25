@@ -55,6 +55,11 @@ struct ContentView: View {
             }
         }
         .applyTheme(theme, followSystem: themeController.followSystem)
+        // 免费/Pro 边界同步给声音引擎：根视图常驻，不依赖计时页是否已打开。
+        .onAppear { AmbientSoundEngine.shared.setProUnlocked(app.isUnlocked) }
+        .onChange(of: app.isUnlocked) { _, unlocked in
+            AmbientSoundEngine.shared.setProUnlocked(unlocked)
+        }
         .sheet(item: $app.paywallContext) { _ in
             PaywallView()
                 .applyTheme(theme, followSystem: themeController.followSystem)

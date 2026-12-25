@@ -70,12 +70,18 @@ struct TimerView: View {
         .background(theme.background)
         // 进入/离开 Deep Mode 的 0.22s 交叉淡入：关门专注，不是硬切。
         .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: app.runningSession?.deepMode)
-        // 环境音只属于计时页：离开页面即停；Reduce Motion 下关闭 60 BPM 脉冲。
-        .onAppear { AmbientSoundEngine.shared.setReduceMotion(reduceMotion) }
+        // 环境音跟随会话生命周期（暂停/结束/手动关声才停），切后台不再强停；
+        // Reduce Motion 下静音 Soft Pulse。Pro 状态同步给引擎做免费/Pro 轨限制。
+        .onAppear {
+            AmbientSoundEngine.shared.setReduceMotion(reduceMotion)
+            AmbientSoundEngine.shared.setProUnlocked(app.isUnlocked)
+        }
         .onChange(of: reduceMotion) { _, newValue in
             AmbientSoundEngine.shared.setReduceMotion(newValue)
         }
-        .onDisappear { AmbientSoundEngine.shared.stop() }
+        .onChange(of: app.isUnlocked) { _, unlocked in
+            AmbientSoundEngine.shared.setProUnlocked(unlocked)
+        }
         .sheet(isPresented: $showEndSheet) {
             EndSheetView { data in
                 posterData = data
@@ -302,206 +308,6 @@ struct TimerView: View {
             .accessibilityIdentifier("deepmode-entry")
             .padding(.top, 8)
             .padding(.bottom, 10)
-        }
-    }
-}
-
-/// 计时页里的环境音控件：对称细竖线频谱波形（线宽 1.5pt、间距 2pt、左亮右暗）
-/// + 中央发光播放/暂停圆钮 + 60 BPM 脉冲开关 + 音量。
-/// 只读 `AmbientSoundEngine` 的 @Observable 状态；停止逻辑由引擎与页面生命周期负责。
-/// 波形只在播放中且未开 Reduce Motion 时轻呼吸，其余时刻停在静态帧。
-struct AmbientSoundControl: View {
-    let ambient: AmbientSoundEngine
-    let theme: Theme
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// 环境音的「场景」：图只用来指认现在在放什么声音，不当背景纹理。
-    /// 9:16 原图铺进 ~300×110 横条会被裁成认不出主体的细条，所以走方形缩略图。
-    private var ambientScene: (asset: String, label: Text)? {
-        if !ambient.isPlaying {
-            return ("dl-scene-idle", Text("Desk at dusk"))
-        }
-        return ambient.pulseEnabled
-            ? ("dl-scene-pulse", Text("Watch escapement"))
-            : ("dl-scene-rain", Text("Rain on a window"))
-    }
-
-    /// 连续动画守卫：暂停 / Reduce Motion / UI 走查时波形一律静止。
-    private var animatesSpectrum: Bool {
-        ambient.isPlaying && !reduceMotion && !AmbientMotion.isUITesting
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 12) {
-                if let scene = ambientScene, let art = DeeplogArt.image(scene.asset) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        art
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 40, height: 40)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            // 四张板是暖铜色，Blue Hour 是冰蓝：压一点饱和再描边，
-                            // 让缩略图像主题里的元素，而不是贴进来的第三方照片。
-                            .saturation(0.78)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(theme.accent.opacity(0.28), lineWidth: 1)
-                            )
-                            .accessibilityHidden(true)
-                        scene.label
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: 68, alignment: .leading)
-                    }
-                    .frame(width: 68, alignment: .leading)
-                }
-
-                ZStack {
-                SpectrumWaveform(
-                    accent: theme.accent,
-                    isPlaying: ambient.isPlaying,
-                    animating: animatesSpectrum
-                )
-                .frame(height: 44)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-
-                Button {
-                    ambient.toggle()
-                } label: {
-                    Image(systemName: ambient.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(ambient.isPlaying ? theme.buttonText : theme.accentText)
-                        .frame(width: 34, height: 34)
-                        .background(
-                            Circle().fill(ambient.isPlaying ? theme.accent : theme.background)
-                        )
-                        .overlay(
-                            Circle().stroke(
-                                theme.accent.opacity(ambient.isPlaying ? 0 : 0.45),
-                                lineWidth: 1
-                            )
-                        )
-                        .shadow(
-                            color: theme.accent.opacity(ambient.isPlaying && !reduceMotion ? 0.18 : 0),
-                            radius: ambient.isPlaying && !reduceMotion ? 6 : 0
-                        )
-                        // 视觉直径 34pt，命中区补到 44pt。
-                        .frame(width: 44, height: 44)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Ambient sound"))
-                }
-                .frame(height: 46)
-                .frame(maxWidth: .infinity)
-            }
-
-            HStack(spacing: 8) {
-                Button {
-                    ambient.togglePulse()
-                } label: {
-                    Text("Soft pulse")
-                        .font(.caption2.weight(.medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .foregroundStyle(ambient.pulseEnabled ? theme.accentText : .secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .background(
-                            Capsule().fill(ambient.pulseEnabled ? theme.accent.opacity(0.14) : theme.foreground.opacity(0.05))
-                        )
-                }
-                .buttonStyle(.plain)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-                .accessibilityLabel(Text("Soft pulse"))
-
-                Image(systemName: "speaker.wave.1")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Slider(
-                    value: Binding(
-                        get: { ambient.volume },
-                        set: { ambient.setVolume($0) }
-                    ),
-                    in: 0...1
-                )
-                .tint(theme.accent)
-                .accessibilityLabel(Text("Ambient volume"))
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background {
-            // 0.05 的填充离底色只有 0.6% 亮度差，面板本身就读不出边界；
-            // 加一条发丝描边，让控制区像一块实体面板。
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(theme.foreground.opacity(0.05))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(theme.foreground.opacity(0.09), lineWidth: 1)
-                )
-        }
-    }
-}
-
-/// 对称密集细竖线频谱：1.5pt 线宽、2pt 间距，以中线镜像对称，左亮右暗。
-/// 播放时以 6s 低频正弦轻呼吸（禁 spring 过冲）；暂停 / Reduce Motion 停在静态帧。
-private struct SpectrumWaveform: View {
-    let accent: Color
-    let isPlaying: Bool
-    let animating: Bool
-
-    private static let lineWidth: CGFloat = 1.5
-    private static let spacing: CGFloat = 2
-    private static let breathPeriod: Double = 6.0
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !animating)) { timeline in
-            Canvas { context, size in
-                let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
-                drawSpectrum(in: &context, size: size, time: time)
-            }
-        }
-    }
-
-    private func drawSpectrum(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {
-        let pitch = Self.lineWidth + Self.spacing
-        let count = max(1, Int((size.width + Self.spacing) / pitch))
-        let totalWidth = CGFloat(count) * Self.lineWidth + CGFloat(count - 1) * Self.spacing
-        let startX = (size.width - totalWidth) / 2 + Self.lineWidth / 2
-        let midY = size.height / 2
-        let maxHalf = max(2, size.height / 2 - 2)
-        // 播放态舒展律动，暂停态优雅收束为平静水面基线（而非僵在半高）。
-        let intensity: CGFloat = isPlaying ? 1 : 0.16
-        let phase = time * (2 * Double.pi / Self.breathPeriod)
-        let playingFactor: Double = isPlaying ? 1 : 0
-
-        for i in 0..<count {
-            let u = count > 1 ? Double(i) / Double(count - 1) : 0.5
-            // 以中线镜像：distance 0 = 中央、1 = 两端，振幅左右对称。
-            let distance = abs(u - 0.5) * 2
-            let envelope = 0.32 + 0.68 * sin(distance * .pi)
-            let ripple = 0.55 + 0.45 * sin(distance * 9.5 + phase * playingFactor)
-            let amplitude = min(1, max(0.12, envelope * ripple))
-            let halfHeight = max(1.5, maxHalf * CGFloat(amplitude) * intensity)
-            let x = startX + CGFloat(i) * pitch
-            // 左亮右暗：0.90 → 0.12；暂停时整体压暗。
-            let brightness = 1 - u
-            let opacity = (0.12 + 0.78 * brightness) * (isPlaying ? 1 : 0.45)
-            var line = Path()
-            line.move(to: CGPoint(x: x, y: midY - halfHeight))
-            line.addLine(to: CGPoint(x: x, y: midY + halfHeight))
-            context.stroke(
-                line,
-                with: .color(accent.opacity(opacity)),
-                style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round)
-            )
         }
     }
 }

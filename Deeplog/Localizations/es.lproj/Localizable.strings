@@ -21,6 +21,7 @@
 "%lld min session · started %@" = "Sesión de %lld min · iniciada %@";
 "%lldm" = "%lld min";
 "1 year" = "1 año";
+"10 Hz binaural beat" = "Latido binaural de 10 Hz";
 "3-day free trial · one-time purchase · yours forever" = "3 días de prueba gratis · pago único · tuyo para siempre";
 "30 days" = "30 días";
 "30-day window on the free plan — unlock for a full year." = "Solo 30 días en el plan gratuito: desbloquea un año completo.";
@@ -38,6 +39,7 @@
 "Adjust to explore each point" = "Ajusta para explorar cada punto";
 "Afternoon" = "por la tarde";
 "Ambient sound" = "Sonido ambiente";
+"Ambient soundscapes run on the lock screen and mix with your music. The 10 Hz binaural beat needs headphones. One quiet chime marks the end of a Deep Mode session; off by default." = "Los paisajes sonoros siguen en la pantalla bloqueada y se mezclan con tu música. El latido binaural de 10 Hz necesita auriculares. Un tono suave marca el final de una sesión Deep Mode; desactivado de forma predeterminada.";
 "Ambient volume" = "Volumen del sonido ambiente";
 "Annual focus rings" = "Anillos de enfoque anuales";
 "Appearance" = "Apariencia";
@@ -47,6 +49,7 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "Los proyectos archivados permanecen en tu archivo y no cuentan para el plan gratuito.";
 "Back" = "Atrás";
 "Backup" = "Copia de seguridad";
+"Brown noise" = "Ruido marrón";
 "CSV export & import" = "Exportar e importar CSV";
 "CSV export and backups are part of Deeplog Pro." = "La exportación CSV y las copias de seguridad forman parte de Deeplog Pro.";
 "Cancel" = "Cancelar";
@@ -61,6 +64,7 @@
 "Create your first project" = "Crea tu primer proyecto";
 "Cumulative log" = "Registro acumulado";
 "Custom" = "Personalizado";
+"Custom mix" = "Mezcla propia";
 "DARK" = "OSCURO";
 "DEEP MODE" = "MODO PROFUNDO";
 "DISTRIBUTION" = "DISTRIBUCIÓN";
@@ -101,6 +105,7 @@
 "Export failed: %@" = "Error al exportar: %@";
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "Termina una sesión y esta página empieza a llenarse: totales, los días que apareciste y adónde fueron las horas.";
 "Finish session" = "Terminar sesión";
+"Fireplace" = "Chimenea";
 "Focus" = "Enfoque";
 "Focus (optional)" = "Enfoque (opcional)";
 "Focus · %@" = "Enfoque · %@";
@@ -111,13 +116,16 @@
 "Free: 1 active project" = "Gratis: 1 proyecto activo";
 "Free: 30-day heatmap · 14-day history" = "Gratis: mapa de 30 días · historial de 14 días";
 "Free: 30-day window" = "Gratis: ventana de 30 días";
+"Free: Rain & Brown" = "Gratis: Lluvia y marrón";
 "Free: —" = "Gratis: —";
 "Full heatmap & history" = "Mapa completo e historial";
+"Full soundscape mixing" = "Mezcla total de paisajes sonoros";
 "Goal (optional)" = "Objetivo (opcional)";
 "Great session" = "Gran sesión";
 "Guided Access" = "Acceso guiado";
 "Guided Access + Deep Mode turns your iPhone into a single-purpose practice device." = "Acceso guiado + modo profundo convierten tu iPhone en un dispositivo de una sola función: practicar.";
 "HEATMAP" = "MAPA DE CALOR";
+"Headphones only" = "Solo con auriculares";
 "Home" = "Inicio";
 "How much practice you have logged today." = "Cuánta práctica has registrado hoy.";
 "I want to play Chopin's Nocturnes" = "Quiero tocar los Nocturnos de Chopin";
@@ -159,7 +167,6 @@
 "OK" = "Aceptar";
 "On" = "Activado";
 "One commitment. No pause." = "Un compromiso. Sin pausa.";
-"One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch." = "Un tono suave cuando una sesión de modo profundo alcanza el tiempo prometido. Desactivado por defecto, se mezcla con tu música y respeta el modo silencio.";
 "Open Deeplog to start" = "Abre Deeplog para empezar";
 "Open Settings → Accessibility → Guided Access and turn it on." = "Abre Ajustes → Accesibilidad → Acceso guiado y actívalo.";
 "PROMISE KEPT" = "PROMESA CUMPLIDA";
@@ -182,9 +189,11 @@
 "Projects" = "Proyectos";
 "Purchase failed" = "Error en la compra";
 "Purchases" = "Compras";
+"Quiet room" = "Habitación tranquila";
 "RECENT" = "RECIENTE";
 "REFLECTION (OPTIONAL)" = "REFLEXIÓN (OPCIONAL)";
 "RHYTHM" = "RITMO";
+"Rain" = "Lluvia";
 "Rain on a window" = "Lluvia en la ventana";
 "Reached" = "Alcanzado";
 "Ready when you are." = "Listo cuando tú quieras.";
@@ -268,6 +277,7 @@
 "Unlock Deeplog Pro" = "Desbloquear Deeplog Pro";
 "Unlock for %@" = "Desbloquear por %@";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "Columnas CSV no reconocidas. Se admiten exportación de Toggl o columnas Fecha / Proyecto / Duración.";
+"Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat." = "Hasta 3 pistas a la vez. Gratis: Lluvia + Ruido marrón. Pro desbloquea todas las pistas, escenas y el latido binaural.";
 "Version" = "Versión";
 "Watch escapement" = "Tictac del reloj";
 "What did you work on?" = "¿En qué trabajaste?";
@@ -276,6 +286,7 @@
 "What's today's focus? (optional)" = "¿Cuál es tu enfoque de hoy? (opcional)";
 "When" = "Cuándo";
 "Where did you improve today?" = "¿En qué mejoraste hoy?";
+"Wind" = "Viento";
 "Yest." = "Ayer";
 "Yesterday" = "Ayer";
 "You log most of your time in the %@." = "Registras la mayor parte de tu tiempo en %@.";

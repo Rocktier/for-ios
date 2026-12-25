@@ -30,6 +30,7 @@ final class AppModel {
         case createProject
         case fullHistory
         case export
+        case soundscape
         var id: String { rawValue }
     }
     var paywallContext: PaywallContext?
@@ -61,6 +62,8 @@ final class AppModel {
     private let projectRepository: any ProjectRepository
     private let sessionRepository: any SessionRepository
     private var ticker: Task<Void, Never>?
+    /// 已按会话触发过最后 30s 渐弱的会话 ID，避免每秒重复调度。
+    private var soundFadeSessionID: UUID?
     /// Deep Mode / 会话的锁屏与灵动岛（ActivityKit；增强能力，失败静默）。
     private let liveActivity = LiveActivityController()
     /// Deep Mode 到点提醒（本地通知；权限被拒时静默跳过）。
@@ -118,8 +121,8 @@ final class AppModel {
     }
 
     func handleBackground() {
-        // 环境音不进后台：离开 App（锁屏/切走）立刻停，回来由用户自己决定要不要再开。
-        AmbientSoundEngine.shared.stop()
+        // 环境音进后台：锁屏/切走后继续播放（UIBackgroundModes audio + .playback），
+        // 不再在这里强停；只有会话结束/暂停/手动关声才淡出停止。
         // Deep Mode 运行中离开 App：记下事实（中断判定的依据）。计时本身继续走。
         markLeftAppIfNeeded()
         // 后台无 UI 可刷新，停掉 ticker；计时靠绝对时间戳，回前台自动还原。
@@ -429,6 +432,7 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
+        soundFadeSessionID = nil
         Haptics.play(.start)
         // 新的一次练习开始：上一条里程碑陈述已经过期
         justReachedMilestone = nil
@@ -465,6 +469,7 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
+        soundFadeSessionID = nil
         justReachedMilestone = nil
         syncTicker()
         updateWidgetSnapshot()
@@ -498,6 +503,8 @@ final class AppModel {
         updateWidgetSnapshot()
         // 暂停后到点提醒会误导（表已经不走了），先撤；恢复时重排
         notifier.cancel()
+        // 暂停 = 会话停步，环境音跟着停（恢复后用户可再开）。
+        AmbientSoundEngine.shared.stop()
         liveActivity.update(
             accumulatedSeconds: running.accumulatedSeconds,
             lastResumedAt: nil,
@@ -585,6 +592,8 @@ final class AppModel {
         detectMilestone(for: session)
         ReviewGate.recordDeepMode(session)
         Haptics.play(.complete)
+        // 会话结束：环境音立即停，不把白噪音带出计时场景。
+        AmbientSoundEngine.shared.stop()
         // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
         liveActivity.end(
             finalSeconds: session.accumulatedSeconds,
@@ -602,6 +611,7 @@ final class AppModel {
             setLastError(error, context: String(localized: "discarding the session"))
         }
         sessions.removeAll { $0.id == session.id }
+        AmbientSoundEngine.shared.stop()
         syncTicker()
         updateWidgetSnapshot()
         notifier.cancel()
@@ -937,7 +947,10 @@ final class AppModel {
             keepOnLockScreen: true
         )
         persistInBackground(finished, context: String(localized: "saving Deep Mode"))
-        CompletionChime.shared.playIfEnabled()
+        soundFadeSessionID = nil
+        // 渐弱到点时环境音收尾；完成提示音走同一套引擎，叠在几乎听不见的雨声尾巴上。
+        AmbientSoundEngine.shared.stop()
+        AmbientSoundEngine.shared.playCompletionChimeIfEnabled()
     }
 
     /// 离开 App 时给运行中的 Deep Mode 盖中断戳（只记第一次）。
@@ -994,7 +1007,8 @@ final class AppModel {
     }
 
     /// ticker 生命周期跟随运行会话：运行中每秒刷新显示，暂停/结束后停止。
-    /// 每秒顺带检查 Deep Mode 是否已越过承诺时刻——到点即收尾，不靠用户操作。
+    /// 每秒顺带检查 Deep Mode 是否已越过承诺时刻——到点即收尾，不靠用户操作；
+    /// 最后 30s 触发环境音渐弱，衔接完成提示音。
     private func syncTicker() {
         if runningSession != nil && ticker == nil {
             ticker = Task { [weak self] in
@@ -1003,12 +1017,25 @@ final class AppModel {
                     guard let self else { return }
                     self.now = Date()
                     self.autoFinishDeepModeIfNeeded()
+                    self.updateSoundFadeIfNeeded()
                 }
             }
         } else if runningSession == nil, let ticker {
             ticker.cancel()
             self.ticker = nil
         }
+    }
+
+    /// Deep Mode 最后 30s：按剩余时间线性渐弱，到承诺时刻正好归零。
+    private func updateSoundFadeIfNeeded() {
+        guard let running = runningSession,
+              running.deepMode,
+              let deadline = TimerEngine.deepModeDeadline(of: running) else { return }
+        let remaining = deadline.timeIntervalSince(now)
+        guard remaining > 0, remaining <= AmbientSoundEngine.fadeDurationSeconds else { return }
+        guard soundFadeSessionID != running.id else { return }
+        soundFadeSessionID = running.id
+        AmbientSoundEngine.shared.fadeOutAndStop(over: remaining)
     }
 
     private func replace(_ project: Project) {

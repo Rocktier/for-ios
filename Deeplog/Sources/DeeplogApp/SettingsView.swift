@@ -22,7 +22,7 @@ struct SettingsView: View {
     @State private var importMessage: String?
     @State private var importURL: URL?
     @State private var importKind: ImportKind = .backup
-    @AppStorage(CompletionChime.defaultsKey) private var completionChime = false
+    @AppStorage(AmbientSoundEngine.DefaultsKey.completionChime) private var completionChime = false
 
     /// 同一个 fileImporter 服务两种导入，靠这个区分，免得挂两个 importer 抢弹窗。
     private enum ImportKind {
@@ -258,13 +258,38 @@ struct SettingsView: View {
 
     // MARK: ④ Sound：到点提示音（默认关闭）
 
+    private var ambient: AmbientSoundEngine { AmbientSoundEngine.shared }
+
+    private var binauralBinding: Binding<Bool> {
+        Binding(
+            get: { ambient.binauralEnabled },
+            set: { newValue in
+                guard app.isUnlocked else {
+                    if newValue { app.paywallContext = .soundscape }
+                    return
+                }
+                ambient.setBinauralEnabled(newValue)
+            }
+        )
+    }
+
     private var soundSection: some View {
         Section {
             Toggle("Completion chime", isOn: $completionChime)
+            Toggle(isOn: binauralBinding) {
+                HStack(spacing: 6) {
+                    Text("10 Hz binaural beat")
+                    if !app.isUnlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         } header: {
             Text("Sound")
         } footer: {
-            Text("One quiet tone when a Deep Mode session reaches its promised time. Off by default, mixes with your music, and respects the silent switch.")
+            Text("Ambient soundscapes run on the lock screen and mix with your music. The 10 Hz binaural beat needs headphones. One quiet chime marks the end of a Deep Mode session; off by default.")
         }
     }
 

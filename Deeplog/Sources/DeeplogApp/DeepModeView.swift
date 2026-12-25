@@ -56,6 +56,12 @@ struct DeepModeView: View {
 
                     countdownView
 
+                    // 紧凑音景控制条：Deep Mode 里也能开关/切轨，不再只能回普通页关声。
+                    AmbientSoundControl(ambient: AmbientSoundEngine.shared, theme: theme, compact: true)
+                        .frame(maxWidth: 420)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 24)
+
                     Spacer(minLength: 30)
 
                     VStack(spacing: 0) {
@@ -86,11 +92,16 @@ struct DeepModeView: View {
             .opacity(appeared ? 1 : 0)
             .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
             .onAppear {
+                AmbientSoundEngine.shared.setReduceMotion(reduceMotion)
+                AmbientSoundEngine.shared.setProUnlocked(app.isUnlocked)
                 if reduceMotion || AmbientMotion.isUITesting {
                     appeared = true
                 } else {
                     withAnimation(.easeOut(duration: 0.22)) { appeared = true }
                 }
+            }
+            .onChange(of: app.isUnlocked) { _, unlocked in
+                AmbientSoundEngine.shared.setProUnlocked(unlocked)
             }
             .sheet(isPresented: $showEndSheet) {
                 EndSheetView { data in

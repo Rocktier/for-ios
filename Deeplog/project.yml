@@ -76,13 +76,15 @@ targets:
         # Deep Mode / 会话的锁屏与灵动岛（ActivityKit）
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: false
+        # 白噪音 / 完成音：切后台与锁屏时持续播放
+        UIBackgroundModes: [audio]
         # 桌面组件「Start」一键开练：deeplog://start
         CFBundleURLTypes:
           - CFBundleURLName: com.rocktier.deeplog
             CFBundleURLSchemes: [deeplog]
         # 版本号在发版时统一改。archive 时的 build 号由
-        # release.yml 的 build_number 输入覆盖（ASC 全局递增，1.7 用到 15，1.8 从 16 起）。
-        CFBundleShortVersionString: "1.8"
+        # release.yml 的 build_number 输入覆盖（ASC 全局递增，1.8 train 已关闭，1.9 起新号）。
+        CFBundleShortVersionString: "1.9"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/DeeplogApp/DeeplogApp.entitlements
@@ -123,8 +125,8 @@ targets:
       path: Sources/DeeplogWidget/Info.plist
       properties:
         CFBundleDisplayName: Deeplog Widget
-        # 扩展与宿主 App 版本一致（ITMS 校验 appex 版本匹配）；跟随 project.yml 顶部的 1.8。
-        CFBundleShortVersionString: "1.8"
+        # 扩展与宿主 App 版本一致（ITMS 校验 appex 版本匹配）；跟随 project.yml 顶部的 1.9。
+        CFBundleShortVersionString: "1.9"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # 扩展自己的中文查找同样依赖这一项（它读的是扩展 bundle，不是 App 的）
         CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr]
