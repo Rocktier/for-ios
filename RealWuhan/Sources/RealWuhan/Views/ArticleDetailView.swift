@@ -126,9 +126,9 @@ struct ArticleDetailView: View {
     private func articleContent(_ article: Article) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
             if let cover = article.images?.first {
-                BundledArticleImage(path: cover.src, alt: cover.alt)
-                    .frame(maxWidth: .infinity)
+                Color.clear
                     .frame(height: 210)
+                    .overlay { BundledArticleImage(path: cover.src, alt: cover.alt) }
                     .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
                     .accessibilityLabel(cover.alt)
@@ -289,9 +289,9 @@ struct ArticleDetailView: View {
 
         case "image":
             VStack(alignment: .leading, spacing: 6) {
-                BundledArticleImage(path: block.value, alt: block.caption)
-                    .frame(maxWidth: .infinity)
+                Color.clear
                     .frame(height: 235)
+                    .overlay { BundledArticleImage(path: block.value, alt: block.caption) }
                     .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
                     .accessibilityLabel(block.caption ?? "")
@@ -312,9 +312,11 @@ struct ArticleDetailView: View {
                     .foregroundStyle(DesignSystem.textPrimary)
                     .fixedSize(horizontal: true, vertical: true)
                     .padding(.vertical, 4)
+                    .accessibilityIdentifier("horizontal-scroll")
             }
             .padding(.horizontal, DesignSystem.Space.md)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .clipped()
             .background(
                 RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
                     .fill(DesignSystem.surfaceMuted)
@@ -351,6 +353,7 @@ struct ArticleDetailView: View {
                                 .font(DesignSystem.Typeface.caption)
                                 .foregroundStyle(index == 0 ? DesignSystem.textPrimary : DesignSystem.textSecondary)
                                 .frame(minWidth: 104, alignment: .leading)
+                                .accessibilityIdentifier("horizontal-scroll")
                         }
                     }
                     .padding(.vertical, 7)
@@ -362,6 +365,8 @@ struct ArticleDetailView: View {
             .padding(.horizontal, DesignSystem.Space.md)
             .padding(.vertical, DesignSystem.Space.xs)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipped()
         .background(
             RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
                 .fill(DesignSystem.surfaceMuted)

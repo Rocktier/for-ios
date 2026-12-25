@@ -386,21 +386,78 @@ final class SmokeTests: XCTestCase {
     }
 
     /// Horizontal overflow only. Vertically a scrolled list is expected to push
-    /// rows off-screen, and the table and code blocks scroll sideways on
-    /// purpose, so any element wider than the window is skipped.
+    /// rows off-screen. Table cells and code lines scroll sideways on purpose
+    /// and carry the `horizontal-scroll` identifier; anything else wider than
+    /// the window is a real layout escape, so it is reported instead of skipped.
     @MainActor
     private func scanVisibleTexts(in app: XCUIApplication, screen: String, into offenders: inout [String]) {
         let window = app.windows.firstMatch.frame
         guard window.width > 0 else { return }
-        for element in app.staticTexts.allElementsBoundByIndex.prefix(80) {
+        for element in app.staticTexts.allElementsBoundByIndex.prefix(150) {
             let frame = element.frame
-            guard frame.intersects(window), frame.width <= window.width else { continue }
+            guard frame.intersects(window) else { continue }
             if frame.maxX > window.maxX + 1 || frame.minX < window.minX - 1 {
+                if element.identifier == "horizontal-scroll" { continue }
                 let name = element.identifier.isEmpty ? element.label : element.identifier
                 offenders.append("\(screen) «\(name.prefix(40))» x \(Int(frame.minX))–\(Int(frame.maxX)) in \(Int(window.width))pt")
             }
         }
         attachScreenshot("overflow-\(screen)")
+    }
+
+    @MainActor
+    private func scanVisibleImages(in app: XCUIApplication, screen: String, into offenders: inout [String]) {
+        let window = app.windows.firstMatch.frame
+        guard window.width > 0 else { return }
+        for element in app.images.allElementsBoundByIndex.prefix(80) {
+            let frame = element.frame
+            guard frame.intersects(window), frame.width > 0 else { continue }
+            if frame.maxX > window.maxX + 1 || frame.minX < window.minX - 1 {
+                let name = element.identifier.isEmpty ? element.label : element.identifier
+                offenders.append("\(screen) img «\(name.prefix(40))» x \(Int(frame.minX))–\(Int(frame.maxX)) in \(Int(window.width))pt")
+            }
+        }
+    }
+
+    /// The reported SE overflow came from panorama photos in a specific story.
+    /// The generic walk above only opens the first card, so this test searches
+    /// for that story and checks its cover, inline images and body against the
+    /// window on the narrow simulator.
+    @MainActor
+    func testWideImageArticleStaysInsideTheWindow() {
+        continueAfterFailure = true
+        let app = launchApp()
+        let window = app.windows.firstMatch.frame
+        attachMeasurement(name: "measured-wide-image-canvas-width",
+                          text: "scanned a \(Int(window.width))pt-wide window for the wide-image story")
+
+        app.tabBars.buttons["Stories"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "Stories search field did not appear")
+        if !search.isHittable { app.swipeDown() }
+        search.tap()
+        search.typeText("Furnace")
+
+        let card = app.buttons["articleCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "searching for Furnace returned no article card")
+        let cardFrame = card.frame
+        XCTAssertLessThanOrEqual(cardFrame.maxX, window.maxX + 1,
+                                 "wide-cover article card overflows: maxX \(Int(cardFrame.maxX)) > \(Int(window.maxX))")
+        card.tap()
+
+        let title = app.staticTexts["article.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "wide-image article did not open")
+        XCTAssertTrue(title.label.contains("Furnace"), "opened the wrong article: \(title.label)")
+
+        var offenders: [String] = []
+        for step in 0..<4 {
+            scanVisibleTexts(in: app, screen: "wide-\(step)", into: &offenders)
+            scanVisibleImages(in: app, screen: "wide-\(step)", into: &offenders)
+            app.swipeUp()
+        }
+
+        XCTAssertTrue(offenders.isEmpty,
+                      "\(offenders.count) element(s) overflow the window in the wide-image story:\n" + offenders.prefix(15).joined(separator: "\n"))
     }
 
     @MainActor

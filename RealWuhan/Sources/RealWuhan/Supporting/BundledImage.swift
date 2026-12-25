@@ -59,24 +59,33 @@ struct BundledArticleImage: View {
     var cornerRadius: CGFloat = DesignSystem.Radius.md
 
     var body: some View {
-        if let image = BundledImageStore.image(for: path) {
-            #if canImport(UIKit)
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-            #else
-            Image(nsImage: image)
-                .resizable()
-                .scaledToFill()
-            #endif
-        } else {
-            ZStack {
-                DesignSystem.surfaceMuted
-                Image(systemName: "photo")
-                    .font(.title3)
-                    .foregroundStyle(DesignSystem.textTertiary)
+        // Color.clear takes exactly the size the parent proposes. A bare
+        // `.scaledToFill()` image reports its aspect-filled size instead, which
+        // is wider than the card for panorama photos and pushes the whole row
+        // past the screen edge on a 375pt iPhone. Putting the image in an
+        // overlay keeps layout width honest; clipped trims the overflow.
+        Color.clear
+            .overlay {
+                if let image = BundledImageStore.image(for: path) {
+                    #if canImport(UIKit)
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                    #else
+                    Image(nsImage: image)
+                        .resizable()
+                        .scaledToFill()
+                    #endif
+                } else {
+                    ZStack {
+                        DesignSystem.surfaceMuted
+                        Image(systemName: "photo")
+                            .font(.title3)
+                            .foregroundStyle(DesignSystem.textTertiary)
+                    }
+                }
             }
-        }
+            .clipped()
     }
 }
 

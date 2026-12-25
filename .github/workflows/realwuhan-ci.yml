@@ -274,6 +274,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$SE_ID" \
             -configuration Debug \
             -only-testing:RealWuhanUITests/SmokeTests/testArticleTextStaysInsideTheWindow \
+            -only-testing:RealWuhanUITests/SmokeTests/testWideImageArticleStaysInsideTheWindow \
             -only-testing:RealWuhanUITests/SmokeTests/testPlacesListCardPushesDetail \
             -only-testing:RealWuhanUITests/SmokeTests/testTaxiCardShowsSpeechReceipt \
             -parallel-testing-enabled NO \
