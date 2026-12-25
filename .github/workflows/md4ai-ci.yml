@@ -1,0 +1,42 @@
+name: md4ai CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'MD4AI/**'
+      - '.github/workflows/md4ai-ci.yml'
+  pull_request:
+    paths:
+      - 'MD4AI/**'
+      - '.github/workflows/md4ai-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Run CoreTests
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          swift run --package-path Packages/All2MDCore CoreTests 2>&1 | tee /tmp/md4ai-core-tests.log
+
+      - name: Run DataTests
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          swift run --package-path Packages/All2MDData DataTests 2>&1 | tee /tmp/md4ai-data-tests.log
+
+      - name: Surface test logs on failure
+        if: failure()
+        run: |
+          echo '--- CoreTests ---'
+          tail -120 /tmp/md4ai-core-tests.log 2>/dev/null || true
+          echo '--- DataTests ---'
+          tail -120 /tmp/md4ai-data-tests.log 2>/dev/null || true
