@@ -136,19 +136,15 @@ struct TimerView: View {
                     .scrollDismissesKeyboard(.interactively)
                 }
             } else if proxy.size.height >= 760 {
-                // Tall phones: pin the timer ring to the true screen center and
-                // anchor controls to the bottom, instead of letting controls lift the ring.
-                ZStack {
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
-                        Spacer(minLength: 0)
-                    }
-                    VStack(spacing: 0) {
-                        topBar(project: project)
-                        Spacer(minLength: 0)
-                        controlsSection(session: session, project: project, isPaused: isPaused)
-                    }
+                // Tall phones: ring sits in the free space above the controls, centered
+                // within it. The old ZStack pinned the ring to true screen center while
+                // anchoring controls to the bottom — fine with short controls, but the
+                // 1.9 soundscape panel made controls tall enough to cover "Today · Total".
+                VStack(spacing: 0) {
+                    topBar(project: project)
+                    ringSection(session: session, project: project, elapsed: elapsed, isPaused: isPaused)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    controlsSection(session: session, project: project, isPaused: isPaused)
                 }
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
