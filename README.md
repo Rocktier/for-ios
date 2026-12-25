@@ -10,6 +10,7 @@ Rocktier 旗下 iOS 产品的统一 monorepo。2026-12-13 由四个独立仓库�
 | `RealWuhan/` | Real Wuhan | 武汉本地生活向导 | `Rocktier/realwuhan-app` (main) |
 | `Longown/` | Longown | 长期持有物品成本追踪 | `Rocktier/long-own` (master) |
 | `BoneAndInk/` | Bone & Ink | 汉字拆字 + 字形演变文化探索器（Phase 1 原型阶段） | 原为本地目录，无独立仓库 |
+| `MD4AI/` | md4ai | AI-Ready 离线转换：PDF / Office → 干净 Markdown + A1–A7 体检 + Pack for AI（iPhone/iPad 1.0，Phase 0–1 内核已落地） | 纯 Swift 内核移植自 HarmonyOS `all2md` |
 
 - 各应用完整交接与三本台账（`HANDOFF.md`、`task_plan.md`、`findings.md`、`progress.md`）已统一收敛至私有文档仓 `Rocktier/Android-iOS-docs`（路径 `ios/<App>/`），接手前必读；本代码仓内各子目录的 `HANDOFF.md` 仅作真值源指针。
 
@@ -23,6 +24,7 @@ Rocktier 旗下 iOS 产品的统一 monorepo。2026-12-13 由四个独立仓库�
 
 - 2026-12-13：`Deeplog` / `RealWuhan` / `Longown` 主线经 `git subtree add` 迁入，原始提交历史保留在 monorepo 中；`Longown` 迁入本地 HEAD（`a06cc28`），比迁出前远端多 6 个提交（含 theme / Sheet 同源修复）。
 - `BoneAndInk` 以文件拷贝方式迁入（原目录无 git）。
+- 2026-12-25：`MD4AI`（产品名 `md4ai`）并入 main；`All2MDCore` / `All2MDData` 内核与 3 份真样单测落地（ubuntu CI 全绿），Phase 2 iOS 原生工程待启动。
 - 原三个远端仓库在验证收敛无误后归档；归档前状态为本 monorepo 唯一主来源。
 
 ## 工程红线（继承自各项目台账）
