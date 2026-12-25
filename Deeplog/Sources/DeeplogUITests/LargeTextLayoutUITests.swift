@@ -32,6 +32,24 @@ final class LargeTextLayoutUITests: XCTestCase {
         element.waitForExistence(timeout: timeout) && element.isHittable
     }
 
+    /// AX 字号下计时页控件栈在 ScrollView 内流式排版，目标元素常落在首屏下方：
+    /// 在同方向反复轻扫，直到元素真正可点，而不是把「需要滚动」判成「不可达」。
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement, maxSwipes: Int = 8, upward: Bool = true) -> Bool {
+        for _ in 0..<maxSwipes {
+            if element.exists && element.isHittable { return true }
+            if upward {
+                app.swipeUp()
+            } else {
+                app.swipeDown()
+            }
+            let deadline = Date().addingTimeInterval(0.6)
+            while Date() < deadline, !(element.exists && element.isHittable) {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            }
+        }
+        return element.exists && element.isHittable
+    }
+
     func testAccessibilityLargeTextKeepsControlsOnScreen() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSeed", "-uiTestSkipOnboarding"]
@@ -67,11 +85,11 @@ final class LargeTextLayoutUITests: XCTestCase {
         app.buttons["Start"].tap()
 
         let deepEntry = app.buttons["deepmode-entry"]
-        if !waitAnchor(deepEntry, timeout: 5), app.buttons["Start"].isHittable {
+        if !deepEntry.waitForExistence(timeout: 5), app.buttons["Start"].isHittable {
             app.buttons["Start"].tap()
         }
-        guard waitAnchor(deepEntry, timeout: 10) else {
-            XCTFail("大字号下进不了计时页（deepmode-entry 未出现）")
+        guard deepEntry.waitForExistence(timeout: 10), reveal(app, deepEntry) else {
+            XCTFail("大字号下进不了计时页（deepmode-entry 未出现或滚动后仍不可点）")
             return
         }
 
@@ -98,9 +116,10 @@ final class LargeTextLayoutUITests: XCTestCase {
         )
         snap("14-large-text-timer")
 
-        // 收尾：把这条测试开出来的会话丢掉，避免污染同一模拟器上的后续走查
+        // 收尾：把这条测试开出来的会话丢掉，避免污染同一模拟器上的后续走查。
+        // 滚动到 deepmode-entry 后 End session 可能已在上方屏外，先向下找回。
         let endButton = app.buttons["End session"]
-        if waitAnchor(endButton, timeout: 5) {
+        if endButton.waitForExistence(timeout: 5), reveal(app, endButton, upward: false) {
             endButton.tap()
             let discard = app.buttons["Discard"]
             if waitAnchor(discard, timeout: 5) {
