@@ -25,7 +25,7 @@ public struct BnInkPlanLimits: Sendable, Equatable {
 
     /// 状态行文案（`15 of 80 characters free`）。
     public func freeStatusLine(in glyphs: [Glyph]) -> String {
-        String(localized: "\(freeCount(in: glyphs)) of \(glyphs.count) characters free")
+        bnLocalizedFormat("%lld of %lld characters free", freeCount(in: glyphs), glyphs.count)
     }
 
     private func freeCount(in glyphs: [Glyph]) -> Int {
