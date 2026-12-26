@@ -499,6 +499,5 @@ struct OutlineSheet: View {
         }
         .background(theme.background.ignoresSafeArea())
         .applyTheme(theme)
-        .accessibilityIdentifier("outline.sheet")
     }
 }
