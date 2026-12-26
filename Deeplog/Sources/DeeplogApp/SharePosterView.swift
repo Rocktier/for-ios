@@ -156,6 +156,16 @@ struct EvidenceCardPoster: View {
     let card: EvidenceCard
     let theme: Theme
     let dateText: String
+    /// 免费版证据卡只汇总最近 30 天：标题与副标题跟着收窄口径。
+    var windowDays: Int? = nil
+
+    private var titleKey: LocalizedStringKey {
+        windowDays == nil ? "Your full record" : "Your 30-day record"
+    }
+
+    private var subtitleKey: LocalizedStringKey {
+        windowDays == nil ? "Every session on one card" : "Every session from the last 30 days on one card"
+    }
 
     private var unbrokenValue: String {
         guard let ratio = card.unbrokenFocusRatio else { return "—" }
@@ -177,15 +187,21 @@ struct EvidenceCardPoster: View {
                         .foregroundStyle(theme.foreground.opacity(0.55))
                 }
 
-                Text("Your full record")
+                Text(titleKey)
                     .font(.system(size: 52, weight: .bold))
                     .foregroundStyle(theme.foreground)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.62)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
-                Text("Every session on one card")
+                Text(subtitleKey)
                     .font(.system(size: 18, weight: .semibold))
                     .kerning(2.5)
                     .textCase(.uppercase)
                     .foregroundStyle(theme.accentText)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.65)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
 
                 dashedDivider
@@ -312,6 +328,8 @@ struct SharePosterSheet: View {
     let annual: AnnualPosterData?
     /// 诚实证据卡数据（Master Receipt）。nil 时不提供该模板。
     let evidence: EvidenceCard?
+    /// 证据卡的数据窗口（nil = 全部历史；免费版传 30，让标题与预览口径一致）。
+    let evidenceWindowDays: Int?
 
     @State private var posterImage: UIImage?
     @State private var template: PosterTemplate
@@ -337,6 +355,7 @@ struct SharePosterSheet: View {
         totalHours: Double? = nil,
         annual: AnnualPosterData? = nil,
         evidence: EvidenceCard? = nil,
+        evidenceWindowDays: Int? = nil,
         initialTemplate: PosterTemplate? = nil
     ) {
         self.theme = theme
@@ -349,6 +368,7 @@ struct SharePosterSheet: View {
         self.totalHours = totalHours
         self.annual = annual
         self.evidence = evidence
+        self.evidenceWindowDays = evidenceWindowDays
         let defaultTemplate: PosterTemplate = annual == nil ? .session : .annual
         _template = State(initialValue: initialTemplate ?? defaultTemplate)
     }
@@ -409,7 +429,9 @@ struct SharePosterSheet: View {
                                 template == .annual
                                     ? LocalizedStringKey("Annual focus rings")
                                     : template == .evidence
-                                        ? LocalizedStringKey("Your full record")
+                                        ? (evidenceWindowDays == nil
+                                            ? LocalizedStringKey("Your full record")
+                                            : LocalizedStringKey("Your 30-day record"))
                                         : LocalizedStringKey("Practice poster preview")
                             ))
 
@@ -420,7 +442,10 @@ struct SharePosterSheet: View {
                                     Text("Annual focus rings").tag(PosterTemplate.annual)
                                 }
                                 if evidence != nil {
-                                    Text("Your full record").tag(PosterTemplate.evidence)
+                                    Text(evidenceWindowDays == nil
+                                        ? LocalizedStringKey("Your full record")
+                                        : LocalizedStringKey("Your 30-day record"))
+                                        .tag(PosterTemplate.evidence)
                                 }
                             }
                             .pickerStyle(.segmented)
@@ -517,7 +542,8 @@ struct SharePosterSheet: View {
                 content: EvidenceCardPoster(
                     card: evidence,
                     theme: theme,
-                    dateText: dateText
+                    dateText: dateText,
+                    windowDays: evidenceWindowDays
                 )
             )
             renderer.scale = 3

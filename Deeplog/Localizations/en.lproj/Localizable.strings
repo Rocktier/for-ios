@@ -99,6 +99,7 @@
 "Ends" = "Ends";
 "Enter a positive number of hours." = "Enter a positive number of hours.";
 "Evening" = "Evening";
+"Every session from the last 30 days on one card" = "Every session from the last 30 days on one card";
 "Every session on one card" = "Every session on one card";
 "Export CSV" = "Export CSV";
 "Export backup (JSON)" = "Export backup (JSON)";
@@ -149,6 +150,8 @@
 "Make it yours" = "Make it yours";
 "Milestones" = "Milestones";
 "Minutes" = "Minutes";
+"Mix" = "Mix";
+"Mix full — tapping a track replaces the earliest one." = "Mix full — tapping a track replaces the earliest one.";
 "Morning" = "Morning";
 "Name" = "Name";
 "New Project" = "New Project";
@@ -174,6 +177,7 @@
 "Pause practice" = "Pause practice";
 "Pause the running practice session without starting a new one." = "Pause the running practice session without starting a new one.";
 "Paused" = "Paused";
+"Paused under Reduce Motion" = "Paused under Reduce Motion";
 "Pick a theme that matches your iPhone." = "Pick a theme that matches your iPhone.";
 "Practice heatmap for the last %lld days" = "Practice heatmap for the last %lld days";
 "Practice poster preview" = "Practice poster preview";
@@ -209,7 +213,7 @@
 "Running" = "Running";
 "SESSIONS" = "SESSIONS";
 "Save" = "Save";
-"Save session" = "Save session";
+"Save & Share" = "Save & Share";
 "Saved" = "Saved";
 "Saved to your record" = "Saved to your record";
 "See your practice compound" = "See your practice compound";
@@ -230,6 +234,7 @@
 "Something went wrong" = "Something went wrong";
 "Something went wrong while %@: %@" = "Something went wrong while %@: %@";
 "Sound" = "Sound";
+"Soundscape mix" = "Soundscape mix";
 "Start" = "Start";
 "Start 3-day free trial" = "Start 3-day free trial";
 "Start Deep Mode" = "Start Deep Mode";
@@ -290,6 +295,7 @@
 "Yest." = "Yest.";
 "Yesterday" = "Yesterday";
 "You log most of your time in the %@." = "You log most of your time in the %@.";
+"Your 30-day record" = "Your 30-day record";
 "Your full record" = "Your full record";
 "Your why — shown on Home" = "Your why — shown on Home";
 "Your why — shown under the title on Home" = "Your why — shown under the title on Home";

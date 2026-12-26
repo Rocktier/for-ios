@@ -33,10 +33,168 @@ extension SoundScenePreset {
     }
 }
 
-/// 计时页 / Deep Mode 的音景控制面板。
-/// - 完整模式（计时页）：场景缩略图 + 能量驱动波形 + 播放键 + 5 轨开关 + 已开轨独立音量
+/// 当前场景/声景的展示摘要：主计时页紧凑条、Deep Mode 紧凑面板与混音器共用。
+@MainActor
+private enum SoundscapeDisplay {
+    static func artName(for ambient: AmbientSoundEngine) -> String {
+        if let preset = ambient.activePreset { return preset.artName }
+        if ambient.isPlaying,
+           let dominant = ambient.activeTracks.max(by: { ambient.volume(for: $0) < ambient.volume(for: $1) }) {
+            return dominant.artName
+        }
+        return "dl-scene-idle"
+    }
+
+    static func titleKey(for ambient: AmbientSoundEngine) -> LocalizedStringKey {
+        if let preset = ambient.activePreset { return preset.titleKey }
+        if ambient.isPlaying {
+            let active = ambient.activeTracks
+            if active.count == 1, let only = active.first { return only.titleKey }
+            if active.isEmpty { return "Rain on a window" }
+            return "Custom mix"
+        }
+        return "Desk at dusk"
+    }
+}
+
+/// 主计时页的单行紧凑音景条（≤56pt）：播放键 + 波形 + 当前场景名 + Mix 入口。
+/// 完整混音控制移进 `SoundscapeMixerSheet`，不再和计时环争高度。
+struct CompactSoundscapeBar: View {
+    let ambient: AmbientSoundEngine
+    let theme: Theme
+    let onMix: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var animatesSpectrum: Bool {
+        ambient.isPlaying && !reduceMotion && !AmbientMotion.isUITesting
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button {
+                ambient.toggle()
+            } label: {
+                Image(systemName: ambient.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ambient.isPlaying ? theme.buttonText : theme.accentText)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        Circle().fill(ambient.isPlaying ? theme.accent : theme.foreground.opacity(0.06))
+                    )
+                    .overlay(
+                        Circle().stroke(
+                            theme.accent.opacity(ambient.isPlaying ? 0 : 0.45),
+                            lineWidth: 1
+                        )
+                    )
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Ambient sound"))
+            .accessibilityIdentifier("sound-toggle")
+
+            SpectrumWaveform(
+                accent: theme.accent,
+                isPlaying: ambient.isPlaying,
+                animating: animatesSpectrum,
+                energy: ambient.mixEnergy
+            )
+            .frame(width: 64, height: 32)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(SoundscapeDisplay.titleKey(for: ambient))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(theme.foreground.opacity(0.86))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if reduceMotion && ambient.isTrackActive(.pulse) {
+                    Text("Paused under Reduce Motion")
+                        .font(.caption2)
+                        .foregroundStyle(theme.foreground.opacity(0.58))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button(action: onMix) {
+                Text("Mix")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.accentText)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(theme.accent.opacity(0.12)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Mix"))
+            .accessibilityIdentifier("sound-mix-entry")
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 56)
+        .background {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(theme.foreground.opacity(0.05))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(theme.foreground.opacity(0.09), lineWidth: 1)
+                )
+        }
+    }
+}
+
+/// 独立混音器 sheet：承载完整音景控制（5 轨、逐轨音量、10 Hz 双耳节拍、4 个场景预设）。
+/// 从主计时页 `Mix` 打开，至少 medium detent；与计时环高度彻底解耦。
+struct SoundscapeMixerSheet: View {
+    let ambient: AmbientSoundEngine
+    let theme: Theme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Soundscape mix")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(theme.foreground)
+                    Spacer()
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(theme.foreground.opacity(0.7))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Done"))
+                    .accessibilityIdentifier("sound-mix-close")
+                }
+                .padding(.top, 18)
+                .padding(.horizontal, 20)
+
+                AmbientSoundControl(ambient: ambient, theme: theme)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
+            }
+        }
+        .background(theme.background.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+/// 计时页混音器 / Deep Mode 的紧凑音景面板。
+/// - 完整模式（Mix sheet）：场景头 + 能量驱动波形 + 播放键 + 5 轨开关 + 两行式独立音量
 ///   + 双耳节拍 + 4 个场景预设 + 免费/Pro 说明。
-/// - 紧凑模式（Deep Mode）：只留场景头、波形、播放键与 5 轨开关，消除「Deep Mode 关不掉声音」死角。
+/// - 紧凑模式（Deep Mode）：场景头可点开音量滑块，消除「Deep Mode 关不掉声音 / 调不了音量」死角。
 /// 免费只开放 Rain + Brown；Pro 解锁其余 3 轨、3 轨混音与全部预设。
 struct AmbientSoundControl: View {
     let ambient: AmbientSoundEngine
@@ -45,6 +203,7 @@ struct AmbientSoundControl: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var compactExpanded = false
 
     private var unlocked: Bool { app.isUnlocked }
 
@@ -65,47 +224,40 @@ struct AmbientSoundControl: View {
         ambient.isPlaying && !reduceMotion && !AmbientMotion.isUITesting
     }
 
-    private var dominantTrack: SoundTrack? {
-        ambient.activeTracks.max { ambient.volume(for: $0) < ambient.volume(for: $1) }
-    }
-
-    private var displayArt: String {
-        if let preset = ambient.activePreset { return preset.artName }
-        if ambient.isPlaying, let dominantTrack { return dominantTrack.artName }
-        return "dl-scene-idle"
-    }
-
-    private var displayTitle: LocalizedStringKey {
-        if let preset = ambient.activePreset { return preset.titleKey }
-        if ambient.isPlaying {
-            let active = ambient.activeTracks
-            if active.count == 1, let only = active.first { return only.titleKey }
-            if active.isEmpty { return "Rain on a window" }
-            return "Custom mix"
-        }
-        return "Desk at dusk"
+    private var atMixLimit: Bool {
+        ambient.activeTrackCount >= ambient.mixLimit
     }
 
     var body: some View {
-        VStack(spacing: compact ? 4 : 8) {
+        VStack(spacing: compact ? 4 : 10) {
             headerRow
             trackChips
-            if !compact {
+            if !compact || compactExpanded {
                 if !ambient.activeTracks.isEmpty {
                     trackSliders
                 }
+            }
+            if !compact {
                 if ambient.isTrackActive(.pulse) {
                     binauralRow
                 }
                 presetsRow
-                if !unlocked {
-                    Text("Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat.")
-                        .font(.caption2)
-                        .foregroundStyle(secondaryText)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+            }
+            if atMixLimit {
+                Text("Mix full — tapping a track replaces the earliest one.")
+                    .font(.caption2)
+                    .foregroundStyle(secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if !compact && !unlocked {
+                Text("Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat.")
+                    .font(.caption2)
+                    .foregroundStyle(secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.horizontal, compact ? 10 : 14)
@@ -121,29 +273,53 @@ struct AmbientSoundControl: View {
     }
 
     private var headerRow: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                if let art = DeeplogArt.image(displayArt) {
-                    art
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 40, height: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .saturation(0.78)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(theme.accent.opacity(0.28), lineWidth: 1)
-                        )
-                        .accessibilityHidden(true)
-                }
-                Text(displayTitle)
-                    .font(.caption2)
-                    .foregroundStyle(secondaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(maxWidth: 76, alignment: .leading)
+        HStack(spacing: compact ? 8 : 12) {
+            if let art = DeeplogArt.image(SoundscapeDisplay.artName(for: ambient)) {
+                art
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: compact ? 34 : 44, height: compact ? 34 : 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .saturation(0.78)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(theme.accent.opacity(0.28), lineWidth: 1)
+                    )
+                    .accessibilityHidden(true)
             }
-            .frame(width: 76, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 2) {
+                if compact {
+                    Button {
+                        compactExpanded.toggle()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(SoundscapeDisplay.titleKey(for: ambient))
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(foreground)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                                .multilineTextAlignment(.leading)
+                            Image(systemName: compactExpanded ? "chevron.up" : "slider.horizontal.3")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(accentTextOnSurface)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Ambient volume"))
+                    .accessibilityIdentifier("sound-compact-volume-toggle")
+                } else {
+                    Text(SoundscapeDisplay.titleKey(for: ambient))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(foreground)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             ZStack {
                 SpectrumWaveform(
@@ -152,7 +328,7 @@ struct AmbientSoundControl: View {
                     animating: animatesSpectrum,
                     energy: ambient.mixEnergy
                 )
-                .frame(height: compact ? 36 : 44)
+                .frame(width: compact ? 72 : 120, height: compact ? 36 : 46)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
@@ -172,10 +348,6 @@ struct AmbientSoundControl: View {
                                 lineWidth: 1
                             )
                         )
-                        .shadow(
-                            color: theme.accent.opacity(ambient.isPlaying && !reduceMotion ? 0.18 : 0),
-                            radius: ambient.isPlaying && !reduceMotion ? 6 : 0
-                        )
                         // 视觉直径 34pt，命中区补到 44pt。
                         .frame(width: 44, height: 44)
                         .contentShape(Circle())
@@ -184,8 +356,7 @@ struct AmbientSoundControl: View {
                 .accessibilityLabel(Text("Ambient sound"))
                 .accessibilityIdentifier("sound-toggle")
             }
-            .frame(height: compact ? 40 : 46)
-            .frame(maxWidth: .infinity)
+            .frame(height: compact ? 44 : 48)
         }
     }
 
@@ -203,24 +374,40 @@ struct AmbientSoundControl: View {
     private func trackChip(_ track: SoundTrack) -> some View {
         let active = ambient.isTrackActive(track)
         let locked = track.isPro && !unlocked
+        let dimmedAtLimit = !active && !locked && atMixLimit
+        let pausedByReduceMotion = reduceMotion && track == .pulse
         return Button {
             if locked {
                 app.paywallContext = .soundscape
                 return
             }
+            if dimmedAtLimit {
+                Haptics.play(.selection)
+            }
             _ = ambient.toggleTrack(track)
         } label: {
-            HStack(spacing: 4) {
-                if locked {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 9, weight: .semibold))
+            VStack(spacing: 1) {
+                HStack(spacing: 4) {
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 9, weight: .semibold))
+                    }
+                    Text(track.titleKey)
+                        .font(.caption2.weight(.medium))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.leading)
                 }
-                Text(track.titleKey)
-                    .font(.caption2.weight(.medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                if pausedByReduceMotion {
+                    Text("Paused under Reduce Motion")
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(secondaryText)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.center)
+                }
             }
-            .foregroundStyle(active ? theme.accentText : (locked ? secondaryText : foreground.opacity(0.72)))
+            .foregroundStyle(active ? accentTextOnSurface : (locked ? secondaryText : foreground.opacity(0.72)))
             .padding(.horizontal, 9)
             .padding(.vertical, 6)
             .background(
@@ -229,46 +416,71 @@ struct AmbientSoundControl: View {
             .overlay(
                 Capsule().stroke(active ? theme.accent.opacity(0.45) : .clear, lineWidth: 1)
             )
+            .opacity(dimmedAtLimit ? 0.45 : 1)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(track.titleKey))
+        .accessibilityValue(pausedByReduceMotion ? Text("Paused under Reduce Motion") : Text(verbatim: ""))
+        .accessibilityHint(dimmedAtLimit ? Text("Mix full — tapping a track replaces the earliest one.") : Text(verbatim: ""))
         .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityIdentifier("sound-track-\(track.rawValue)")
     }
 
     private var trackSliders: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: compact ? 4 : 8) {
             ForEach(ambient.activeTracks) { track in
-                HStack(spacing: 8) {
-                    Text(track.titleKey)
-                        .font(.caption2)
-                        .foregroundStyle(secondaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(width: 68, alignment: .leading)
-                    Image(systemName: "speaker.wave.1")
-                        .font(.caption2)
-                        .foregroundStyle(secondaryText)
-                    Slider(
-                        value: Binding(
-                            get: { ambient.volume(for: track) },
-                            set: { ambient.setTrackVolume($0, for: track) }
-                        ),
-                        in: 0...1
-                    )
-                    .tint(theme.accent)
-                    .accessibilityLabel(Text(track.titleKey))
-                    .accessibilityIdentifier("sound-volume-\(track.rawValue)")
-                }
-                .frame(minHeight: 32)
+                trackVolumeRow(track)
             }
         }
     }
 
+    private func trackVolumeRow(_ track: SoundTrack) -> some View {
+        let pausedByReduceMotion = reduceMotion && track == .pulse
+        let percent = Int((ambient.volume(for: track) * 100).rounded())
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Text(track.titleKey)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(compact ? foreground : foreground.opacity(0.86))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                if pausedByReduceMotion {
+                    Text("Paused under Reduce Motion")
+                        .font(.caption2)
+                        .foregroundStyle(secondaryText)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Text("\(percent)%")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(secondaryText)
+            }
+            Slider(
+                value: Binding(
+                    get: { ambient.volume(for: track) },
+                    set: { ambient.setTrackVolume($0, for: track) }
+                ),
+                in: AmbientSoundEngine.minimumTrackVolume...1
+            )
+            .tint(theme.accent)
+            .disabled(pausedByReduceMotion)
+            .opacity(pausedByReduceMotion ? 0.45 : 1)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .accessibilityLabel(Text(track.titleKey))
+            .accessibilityValue(Text("\(percent)%"))
+            .accessibilityHint(pausedByReduceMotion ? Text("Paused under Reduce Motion") : Text(verbatim: ""))
+            .accessibilityIdentifier("sound-volume-\(track.rawValue)")
+        }
+    }
+
     private var binauralRow: some View {
-        HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             Button {
                 ambient.toggleBinaural()
             } label: {
@@ -277,18 +489,20 @@ struct AmbientSoundControl: View {
                         .font(.caption2)
                     Text("10 Hz binaural beat")
                         .font(.caption2.weight(.medium))
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.leading)
                 }
                 .foregroundStyle(ambient.binauralEnabled ? accentTextOnSurface : secondaryText)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(
                     Capsule().fill(ambient.binauralEnabled ? theme.accent.opacity(0.14) : foreground.opacity(0.05))
                 )
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .frame(minHeight: 44)
             .accessibilityLabel(Text("10 Hz binaural beat"))
             .accessibilityAddTraits(ambient.binauralEnabled ? .isSelected : [])
             .accessibilityIdentifier("sound-binaural")
@@ -296,9 +510,8 @@ struct AmbientSoundControl: View {
             Text("Headphones only")
                 .font(.caption2)
                 .foregroundStyle(secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Spacer(minLength: 0)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 4)
         }
     }
 
@@ -316,6 +529,7 @@ struct AmbientSoundControl: View {
     private func presetChip(_ preset: SoundScenePreset) -> some View {
         let selected = ambient.activePresetID == preset.id
         let locked = !unlocked
+        let dimColor = Color(red: 0.08, green: 0.08, blue: 0.08)
         return Button {
             if locked {
                 app.paywallContext = .soundscape
@@ -342,11 +556,11 @@ struct AmbientSoundControl: View {
                     }
                     if locked {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(Color.black.opacity(0.35))
+                            .fill(dimColor.opacity(0.35))
                             .frame(width: 36, height: 36)
                         Image(systemName: "lock.fill")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color(red: 0.96, green: 0.96, blue: 0.96))
                     }
                 }
                 .overlay(
@@ -359,11 +573,14 @@ struct AmbientSoundControl: View {
                 Text(preset.titleKey)
                     .font(.caption2)
                     .foregroundStyle(selected ? accentTextOnSurface : secondaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: 72)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 92)
             }
-            .frame(minHeight: 58)
+            .frame(width: 92)
+            .frame(minHeight: 76)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

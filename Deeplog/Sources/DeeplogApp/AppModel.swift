@@ -62,8 +62,6 @@ final class AppModel {
     private let projectRepository: any ProjectRepository
     private let sessionRepository: any SessionRepository
     private var ticker: Task<Void, Never>?
-    /// 已按会话触发过最后 30s 渐弱的会话 ID，避免每秒重复调度。
-    private var soundFadeSessionID: UUID?
     /// Deep Mode / 会话的锁屏与灵动岛（ActivityKit；增强能力，失败静默）。
     private let liveActivity = LiveActivityController()
     /// Deep Mode 到点提醒（本地通知；权限被拒时静默跳过）。
@@ -92,6 +90,7 @@ final class AppModel {
         await reloadFromStore()
         now = Date()
         autoFinishDeepModeIfNeeded()
+        syncSoundDeadline()
         syncTicker()
         updateWidgetSnapshot()
     }
@@ -106,6 +105,7 @@ final class AppModel {
         await reloadFromStore()
         now = Date()
         autoFinishDeepModeIfNeeded()
+        syncSoundDeadline()
         syncTicker()
         updateWidgetSnapshot()
     }
@@ -125,6 +125,8 @@ final class AppModel {
         // 不再在这里强停；只有会话结束/暂停/手动关声才淡出停止。
         // Deep Mode 运行中离开 App：记下事实（中断判定的依据）。计时本身继续走。
         markLeftAppIfNeeded()
+        // 到点渐弱/停声/提示音由引擎自己的后台任务接管，前台 ticker 可以安心停掉。
+        syncSoundDeadline()
         // 后台无 UI 可刷新，停掉 ticker；计时靠绝对时间戳，回前台自动还原。
         ticker?.cancel()
         ticker = nil
@@ -308,6 +310,11 @@ final class AppModel {
         Aggregation.evidenceCard(sessions: sessions, at: now)
     }
 
+    /// 与 Insights 顶部 30 天窗口同口径的证据卡数据（免费版不再同屏出现两套总时长）。
+    func insightsEvidenceCard() -> EvidenceCard {
+        Aggregation.evidenceCard(sessions: insightsSessions, at: now)
+    }
+
     /// 温和连续天数（R1Q4 / R2Q7）：有投入（≥1 分钟）的自然日连续数，
     /// 今天没练不打断（从昨天起算），永不「断签羞辱」。
     func streakDays(for project: Project) -> Int {
@@ -432,7 +439,7 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
-        soundFadeSessionID = nil
+        AmbientSoundEngine.shared.scheduleDeadline(nil)
         Haptics.play(.start)
         // 新的一次练习开始：上一条里程碑陈述已经过期
         justReachedMilestone = nil
@@ -469,7 +476,6 @@ final class AppModel {
         }
         sessions.append(session)
         now = t
-        soundFadeSessionID = nil
         justReachedMilestone = nil
         syncTicker()
         updateWidgetSnapshot()
@@ -480,9 +486,14 @@ final class AppModel {
             plannedMinutes: minutes,
             startedAt: t
         )
-        // 到点提醒与到点收尾配套：数据不虚高（autoFinish），用户也知道该收手了
+        // 到点提醒与到点收尾配套：数据不虚高（autoFinish），用户也知道该收手了。
+        // 最后 30s 渐弱 + 到点停声 + 完成提示音交给引擎按 deadline 自己调度，
+        // 锁屏/切后台后前台 ticker 被取消也不会丢。
         if let deadline = TimerEngine.deepModeDeadline(of: session) {
+            AmbientSoundEngine.shared.scheduleDeadline(deadline)
             await notifier.schedule(projectTitle: project.title, minutes: minutes, at: deadline)
+        } else {
+            AmbientSoundEngine.shared.scheduleDeadline(nil)
         }
     }
 
@@ -504,6 +515,7 @@ final class AppModel {
         // 暂停后到点提醒会误导（表已经不走了），先撤；恢复时重排
         notifier.cancel()
         // 暂停 = 会话停步，环境音跟着停（恢复后用户可再开）。
+        AmbientSoundEngine.shared.scheduleDeadline(nil)
         AmbientSoundEngine.shared.stop()
         liveActivity.update(
             accumulatedSeconds: running.accumulatedSeconds,
@@ -554,6 +566,11 @@ final class AppModel {
                 )
             }
         }
+        if open.deepMode, let deadline = TimerEngine.deepModeDeadline(of: open) {
+            AmbientSoundEngine.shared.scheduleDeadline(deadline)
+        } else {
+            AmbientSoundEngine.shared.scheduleDeadline(nil)
+        }
     }
 
     /// 编辑未结束会话的焦点（计时页 focus 行，提交即落盘）。
@@ -593,6 +610,7 @@ final class AppModel {
         ReviewGate.recordDeepMode(session)
         Haptics.play(.complete)
         // 会话结束：环境音立即停，不把白噪音带出计时场景。
+        AmbientSoundEngine.shared.scheduleDeadline(nil)
         AmbientSoundEngine.shared.stop()
         // 结束后锁屏留一张回顾卡（"45 min logged"），不是瞬间消失
         liveActivity.end(
@@ -611,6 +629,7 @@ final class AppModel {
             setLastError(error, context: String(localized: "discarding the session"))
         }
         sessions.removeAll { $0.id == session.id }
+        AmbientSoundEngine.shared.scheduleDeadline(nil)
         AmbientSoundEngine.shared.stop()
         syncTicker()
         updateWidgetSnapshot()
@@ -947,10 +966,10 @@ final class AppModel {
             keepOnLockScreen: true
         )
         persistInBackground(finished, context: String(localized: "saving Deep Mode"))
-        soundFadeSessionID = nil
-        // 渐弱到点时环境音收尾；完成提示音走同一套引擎，叠在几乎听不见的雨声尾巴上。
-        AmbientSoundEngine.shared.stop()
-        AmbientSoundEngine.shared.playCompletionChimeIfEnabled()
+        // 引擎后台到点调度可能与前台 ticker 同时收尾：complete 是幂等的，
+        // 谁先到谁触发「停声 + 完成提示音」，避免响两次。
+        AmbientSoundEngine.shared.completeDeepModeDeadline()
+        AmbientSoundEngine.shared.scheduleDeadline(nil)
     }
 
     /// 离开 App 时给运行中的 Deep Mode 盖中断戳（只记第一次）。
@@ -1007,8 +1026,9 @@ final class AppModel {
     }
 
     /// ticker 生命周期跟随运行会话：运行中每秒刷新显示，暂停/结束后停止。
-    /// 每秒顺带检查 Deep Mode 是否已越过承诺时刻——到点即收尾，不靠用户操作；
-    /// 最后 30s 触发环境音渐弱，衔接完成提示音。
+    /// 每秒顺带检查 Deep Mode 是否已越过承诺时刻——到点即收尾，不靠用户操作。
+    /// 最后 30s 渐弱与到点停声已下沉到 `AmbientSoundEngine` 的 deadline 任务，
+    /// 切后台/锁屏时 ticker 被取消也不会丢掉收尾。
     private func syncTicker() {
         if runningSession != nil && ticker == nil {
             ticker = Task { [weak self] in
@@ -1017,7 +1037,6 @@ final class AppModel {
                     guard let self else { return }
                     self.now = Date()
                     self.autoFinishDeepModeIfNeeded()
-                    self.updateSoundFadeIfNeeded()
                 }
             }
         } else if runningSession == nil, let ticker {
@@ -1026,16 +1045,15 @@ final class AppModel {
         }
     }
 
-    /// Deep Mode 最后 30s：按剩余时间线性渐弱，到承诺时刻正好归零。
-    private func updateSoundFadeIfNeeded() {
-        guard let running = runningSession,
-              running.deepMode,
-              let deadline = TimerEngine.deepModeDeadline(of: running) else { return }
-        let remaining = deadline.timeIntervalSince(now)
-        guard remaining > 0, remaining <= AmbientSoundEngine.fadeDurationSeconds else { return }
-        guard soundFadeSessionID != running.id else { return }
-        soundFadeSessionID = running.id
-        AmbientSoundEngine.shared.fadeOutAndStop(over: remaining)
+    /// 把当前 Deep Mode 的承诺时刻同步给声音引擎（回前台/切后台时校准）。
+    private func syncSoundDeadline() {
+        if let running = runningSession,
+           running.deepMode,
+           let deadline = TimerEngine.deepModeDeadline(of: running) {
+            AmbientSoundEngine.shared.scheduleDeadline(deadline)
+        } else {
+            AmbientSoundEngine.shared.scheduleDeadline(nil)
+        }
     }
 
     private func replace(_ project: Project) {

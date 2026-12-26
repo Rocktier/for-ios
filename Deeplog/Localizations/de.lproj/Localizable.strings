@@ -99,6 +99,7 @@
 "Ends" = "Ende";
 "Enter a positive number of hours." = "Geben Sie eine Stundenzahl größer als 0 ein.";
 "Evening" = "abends";
+"Every session from the last 30 days on one card" = "Alle Sessions der letzten 30 Tage auf einer Karte";
 "Every session on one card" = "Alle Sessions auf einer Karte";
 "Export CSV" = "CSV exportieren";
 "Export backup (JSON)" = "Sicherung exportieren (JSON)";
@@ -149,6 +150,8 @@
 "Make it yours" = "Machen Sie es zu Ihrem";
 "Milestones" = "Meilensteine";
 "Minutes" = "Minuten";
+"Mix" = "Mischen";
+"Mix full — tapping a track replaces the earliest one." = "Mix voll — ein Tippen auf eine Spur ersetzt die älteste.";
 "Morning" = "morgens";
 "Name" = "Bezeichnung";
 "New Project" = "Neues Projekt";
@@ -174,6 +177,7 @@
 "Pause practice" = "Praxis pausieren";
 "Pause the running practice session without starting a new one." = "Pausiert die laufende Session, ohne eine neue zu starten.";
 "Paused" = "Pausiert";
+"Paused under Reduce Motion" = "Unter „Bewegung reduzieren“ pausiert";
 "Pick a theme that matches your iPhone." = "Wählen Sie ein Design, das zu Ihrem iPhone passt.";
 "Practice heatmap for the last %lld days" = "Übungs-Heatmap der letzten %lld Tage";
 "Practice poster preview" = "Vorschau des Übungsplakats";
@@ -209,7 +213,7 @@
 "Running" = "Läuft";
 "SESSIONS" = "EINTRÄGE";
 "Save" = "Speichern";
-"Save session" = "Session speichern";
+"Save & Share" = "Speichern & teilen";
 "Saved" = "Gespeichert";
 "Saved to your record" = "In Ihrem Log gespeichert";
 "See your practice compound" = "Sehen Sie, wie Ihre Praxis wächst";
@@ -230,6 +234,7 @@
 "Something went wrong" = "Etwas ist schiefgelaufen";
 "Something went wrong while %@: %@" = "Beim %@ ist ein Fehler aufgetreten: %@";
 "Sound" = "Ton";
+"Soundscape mix" = "Klangmischung";
 "Start" = "Starten";
 "Start 3-day free trial" = "3-tägige Gratis-Testphase starten";
 "Start Deep Mode" = "Tiefenmodus starten";
@@ -290,6 +295,7 @@
 "Yest." = "Gestern";
 "Yesterday" = "Gestern";
 "You log most of your time in the %@." = "Die meiste Zeit erfassen Sie %@.";
+"Your 30-day record" = "Ihr 30-Tage-Log";
 "Your full record" = "Ihr vollständiges Log";
 "Your why — shown on Home" = "Ihr Warum – auf dem Startbildschirm";
 "Your why — shown under the title on Home" = "Ihr Warum – unter dem Titel auf dem Startbildschirm";

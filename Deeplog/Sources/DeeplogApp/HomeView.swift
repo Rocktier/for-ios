@@ -182,16 +182,37 @@ struct HomeView: View {
                 .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
             }
         } else if app.openPausedSession != nil {
-            Button {
-                feedbackTick += 1
-                Task { await app.resumeTimer(for: project) }
-            } label: {
-                    Text("Resume")
-                        .font(.headline)
-                        .foregroundStyle(theme.buttonText)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+            VStack(spacing: 8) {
+                Text("Paused")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.accentText)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(theme.accent.opacity(0.12)))
+                    .accessibilityIdentifier("home-paused-label")
+
+                HStack(spacing: 12) {
+                    Button {
+                        feedbackTick += 1
+                        Task { await app.resumeTimer(for: project) }
+                    } label: {
+                        Text("Resume")
+                            .font(.headline)
+                            .foregroundStyle(theme.buttonText)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+
+                    Button {
+                        presentTimer()
+                    } label: {
+                        Text("Timer")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(PressableBorderedStyle(tint: theme.accentText))
+                }
             }
-            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         } else {
             Button {
                 feedbackTick += 1

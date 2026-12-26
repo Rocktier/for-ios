@@ -25,7 +25,7 @@ struct DeeplogSessionActivityWidget: Widget {
         ActivityConfiguration(for: DeeplogSessionAttributes.self) { context in
             // 锁屏 / StandBy 视图（同一份纯值视图，iOS 18 起按 activityFamily 切排布）
             SessionLockCard(attributes: context.attributes, state: context.state)
-                .activityBackgroundTint(Color.black.opacity(0.55))
+                .activityBackgroundTint(Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.55))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context -> DynamicIsland in
             let theme = WidgetTheme.resolved(for: .dark)

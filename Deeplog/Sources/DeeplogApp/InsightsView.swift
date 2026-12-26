@@ -24,6 +24,7 @@ struct InsightsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 28) {
                     totalSection
+                    freePlanBanner
                     evidenceCardEntry
                     annualRingSection
                     heatmapSection
@@ -51,9 +52,47 @@ struct InsightsView: View {
         }
     }
 
+    /// 整页唯一一条免费版付费提示：不再在热力图/12 个月/年轮各贴一遍同一句。
+    @ViewBuilder
+    private var freePlanBanner: some View {
+        if !app.isUnlocked {
+            Button {
+                app.paywallContext = .fullHistory
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "lock.open")
+                        .font(.caption.weight(.semibold))
+                    Text("30-day window on the free plan — unlock for a full year.")
+                        .font(.caption.weight(.medium))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 6)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                }
+                .foregroundStyle(theme.accentText)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(theme.accent.opacity(0.08))
+                )
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("insights-free-banner")
+        }
+    }
+
     /// 诚实证据卡入口：总账式小票，所有数字来自真实会话（不估算、不四舍五入）。
+    /// 免费版只汇总最近 30 天，标题与副标题同步收窄，避免和顶部总时长口径打架。
     private var evidenceCardEntry: some View {
-        Button {
+        let titleKey: LocalizedStringKey = app.isUnlocked ? "Your full record" : "Your 30-day record"
+        let subtitleKey: LocalizedStringKey = app.isUnlocked
+            ? "Every session on one card"
+            : "Every session from the last 30 days on one card"
+        return Button {
             showEvidenceCard = true
         } label: {
             HStack(spacing: 10) {
@@ -61,10 +100,10 @@ struct InsightsView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(theme.accentText)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Your full record")
+                    Text(titleKey)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text("Every session on one card")
+                    Text(subtitleKey)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -86,16 +125,20 @@ struct InsightsView: View {
     /// 证据卡海报 sheet：默认落在证据卡模板，可切回会话海报，走既有导出路径。
     @ViewBuilder
     private var evidencePoster: some View {
-        let card = app.evidenceCard()
+        let card = app.insightsEvidenceCard()
+        let title = app.isUnlocked
+            ? String(localized: "Your full record")
+            : String(localized: "Your 30-day record")
         SharePosterSheet(
             theme: theme,
-            title: String(localized: "Your full record"),
+            title: title,
             hours: card.totalHours,
             targetHours: nil,
             focusLine: nil,
             dateText: Format.posterStamp(app.now),
             annual: nil,
             evidence: card,
+            evidenceWindowDays: app.insightsWindowDays,
             initialTemplate: .evidence
         )
     }
@@ -107,7 +150,7 @@ struct InsightsView: View {
         let activeDays = days.filter { $0.hours > 0 }.count
         if activeDays > 0 {
             // 免费版只放开热力图那 30 天，年轮取同一段：格架照旧画满一年（否则
-            // 看不出少了什么），窗口外的日子留空，圆心压一把锁。
+            // 看不出少了什么），窗口外的日子留空；限制提示统一由顶部单条 banner 承担。
             let window = app.isUnlocked ? days : Array(days.suffix(PlanLimits.free.heatmapDays ?? 30))
             VStack(alignment: .leading, spacing: 10) {
                 // 标题栏不再放 Share：正下方整张年卡本身就是同一个动作，
@@ -123,18 +166,11 @@ struct InsightsView: View {
                     }
                 } label: {
                     HStack(spacing: 16) {
-                        ZStack {
-                            AnnualRingCanvas(
-                                days: app.isUnlocked ? days : blanked(days, keeping: window),
-                                accent: theme.accent,
-                                lineWidth: 1.5
-                            )
-                            if !app.isUnlocked {
-                                Image(systemName: "lock.fill")
-                                    .font(.system(size: 17, weight: .medium))
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
+                        AnnualRingCanvas(
+                            days: app.isUnlocked ? days : blanked(days, keeping: window),
+                            accent: theme.accent,
+                            lineWidth: 1.5
+                        )
                         .frame(width: 112, height: 112)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(String(year))
@@ -148,9 +184,7 @@ struct InsightsView: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             } else {
-                                // 与热力图那条入口同一句已翻译文案，不新增 8 语键，
-                                // 也让两处限制读起来是同一个限制。
-                                Text("30-day window on the free plan — unlock for a full year.")
+                                Text("Showing the last \(PlanLimits.free.heatmapDays ?? 30) days — unlock for full history.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -206,7 +240,8 @@ struct InsightsView: View {
                 totalHours: total,
                 activeDays: active
             ),
-            evidence: app.evidenceCard()
+            evidence: app.insightsEvidenceCard(),
+            evidenceWindowDays: app.insightsWindowDays
         )
     }
 
@@ -300,24 +335,6 @@ struct InsightsView: View {
                 animated: chartAnimated
             )
             .frame(height: 7 * 13)
-            if !app.isUnlocked {
-                Button {
-                    app.paywallContext = .fullHistory
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "lock.open")
-                            .font(.caption2)
-                        Text("30-day window on the free plan — unlock for a full year.")
-                            .font(.caption2)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .foregroundStyle(theme.accentText)
-                    // 这是整页唯一的付费入口，裸 caption2 只有 11pt 高，撑到整行 44。
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
         }
     }
 
@@ -355,23 +372,6 @@ struct InsightsView: View {
                 Text(monthToDateLine)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            }
-            if !app.isUnlocked {
-                Button {
-                    app.paywallContext = .fullHistory
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "lock.open")
-                            .font(.caption2)
-                        Text("30-day window on the free plan — unlock for a full year.")
-                            .font(.caption2)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .foregroundStyle(theme.accentText)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
             }
         }
     }

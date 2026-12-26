@@ -99,6 +99,7 @@
 "Ends" = "Fim";
 "Enter a positive number of hours." = "Digite um número de horas positivo.";
 "Evening" = "à noite";
+"Every session from the last 30 days on one card" = "Todas as sessões dos últimos 30 dias em um cartão";
 "Every session on one card" = "Todas as sessões em um cartão";
 "Export CSV" = "Exportar CSV";
 "Export backup (JSON)" = "Exportar backup (JSON)";
@@ -149,6 +150,8 @@
 "Make it yours" = "Faça seu";
 "Milestones" = "Marcos";
 "Minutes" = "Minutos";
+"Mix" = "Misturar";
+"Mix full — tapping a track replaces the earliest one." = "Mixagem cheia — tocar em uma faixa substitui a mais antiga.";
 "Morning" = "de manhã";
 "Name" = "Nome";
 "New Project" = "Novo projeto";
@@ -174,6 +177,7 @@
 "Pause practice" = "Pausar a prática";
 "Pause the running practice session without starting a new one." = "Pausa a sessão em andamento sem iniciar uma nova.";
 "Paused" = "Pausada";
+"Paused under Reduce Motion" = "Pausado com Reduzir movimento";
 "Pick a theme that matches your iPhone." = "Escolha um tema que combine com seu iPhone.";
 "Practice heatmap for the last %lld days" = "Mapa de calor de prática dos últimos %lld dias";
 "Practice poster preview" = "Prévia do pôster de prática";
@@ -209,7 +213,7 @@
 "Running" = "Em andamento";
 "SESSIONS" = "SESSÕES";
 "Save" = "Salvar";
-"Save session" = "Salvar sessão";
+"Save & Share" = "Salvar e compartilhar";
 "Saved" = "Salvo";
 "Saved to your record" = "Salvo no seu histórico";
 "See your practice compound" = "Veja sua prática crescer";
@@ -230,6 +234,7 @@
 "Something went wrong" = "Algo deu errado";
 "Something went wrong while %@: %@" = "Algo deu errado ao %@: %@";
 "Sound" = "Som";
+"Soundscape mix" = "Mixagem do som ambiente";
 "Start" = "Iniciar";
 "Start 3-day free trial" = "Iniciar teste grátis de 3 dias";
 "Start Deep Mode" = "Iniciar modo profundo";
@@ -290,6 +295,7 @@
 "Yest." = "Ontem";
 "Yesterday" = "Ontem";
 "You log most of your time in the %@." = "Você registra a maior parte do seu tempo em %@.";
+"Your 30-day record" = "Seu registro de 30 dias";
 "Your full record" = "Seu registro completo";
 "Your why — shown on Home" = "Seu porquê — exibido no Início";
 "Your why — shown under the title on Home" = "Seu porquê — exibido sob o título no Início";

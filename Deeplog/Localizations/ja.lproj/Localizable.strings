@@ -99,6 +99,7 @@
 "Ends" = "終了";
 "Enter a positive number of hours." = "0 より大きい時間を入力してください。";
 "Evening" = "夕方";
+"Every session from the last 30 days on one card" = "直近30日間のすべてのセッションを1枚に";
 "Every session on one card" = "すべてのセッションを1枚に";
 "Export CSV" = "CSV を書き出す";
 "Export backup (JSON)" = "バックアップを書き出す（JSON）";
@@ -149,6 +150,8 @@
 "Make it yours" = "自分好みに";
 "Milestones" = "マイルストーン";
 "Minutes" = "分";
+"Mix" = "ミックス";
+"Mix full — tapping a track replaces the earliest one." = "ミックスが上限です — トラックをタップすると最も古いものが置き換わります。";
 "Morning" = "朝";
 "Name" = "名前";
 "New Project" = "新規プロジェクト";
@@ -174,6 +177,7 @@
 "Pause practice" = "練習を一時停止";
 "Pause the running practice session without starting a new one." = "新しい記録を始めずに、進行中の練習を一時停止します。";
 "Paused" = "一時停止中";
+"Paused under Reduce Motion" = "「視差効果を減らす」で一時停止中";
 "Pick a theme that matches your iPhone." = "iPhone に合うテーマを選んでください。";
 "Practice heatmap for the last %lld days" = "直近 %lld 日の練習ヒートマップ";
 "Practice poster preview" = "練習ポスターのプレビュー";
@@ -209,7 +213,7 @@
 "Running" = "進行中";
 "SESSIONS" = "記録";
 "Save" = "保存";
-"Save session" = "記録を保存";
+"Save & Share" = "保存して共有";
 "Saved" = "保存しました";
 "Saved to your record" = "記録に保存しました";
 "See your practice compound" = "積み上がる練習を見る";
@@ -230,6 +234,7 @@
 "Something went wrong" = "問題が発生しました";
 "Something went wrong while %@: %@" = "%@ に失敗しました：%@";
 "Sound" = "サウンド";
+"Soundscape mix" = "環境音ミックス";
 "Start" = "開始";
 "Start 3-day free trial" = "3日間の無料トライアルを開始";
 "Start Deep Mode" = "ディープモードを開始";
@@ -290,6 +295,7 @@
 "Yest." = "昨日";
 "Yesterday" = "昨日";
 "You log most of your time in the %@." = "記録時間の多くは%@に集中しています。";
+"Your 30-day record" = "あなたの30日間の記録";
 "Your full record" = "あなたの全記録";
 "Your why — shown on Home" = "あなたの理由 — ホームに表示";
 "Your why — shown under the title on Home" = "あなたの理由 — ホームのタイトルの下に表示";

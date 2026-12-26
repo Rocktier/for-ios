@@ -119,6 +119,8 @@ final class AmbientSoundEngine {
     nonisolated static let pulseCarrierHz = 100.0
     nonisolated static let binauralBeatHz = 10.0
     nonisolated static let fadeDurationSeconds: TimeInterval = 30
+    /// 滑块允许的最低非零音量：关掉某一轨只能靠点 chip，拖到 0 不会删掉滑块。
+    nonisolated static let minimumTrackVolume: Double = 0.05
     private static let masterGain: Float = 0.8
     private static let chimeGain: Float = 0.6
 
@@ -137,8 +139,12 @@ final class AmbientSoundEngine {
     @ObservationIgnored private var chimeScheduled = false
     @ObservationIgnored private var chimeCleanupTask: Task<Void, Never>?
     @ObservationIgnored private var fadeTask: Task<Void, Never>?
+    @ObservationIgnored private var deadlineTask: Task<Void, Never>?
     @ObservationIgnored private var fadeLevel: Double = 1
     @ObservationIgnored private var interruptedWhilePlaying = false
+    @ObservationIgnored private var activationOrder: [SoundTrack] = []
+    @ObservationIgnored private var deadline: Date?
+    @ObservationIgnored private var deadlineFired = false
 
     private(set) var isPlaying = false
     private(set) var trackVolumes: [SoundTrack: Double]
@@ -166,7 +172,7 @@ final class AmbientSoundEngine {
             volumes[.fireplace] = 0
             volumes[.pulse] = defaults.bool(forKey: DefaultsKey.pulse) ? SoundTrack.pulse.defaultLevel : 0
         }
-        trackVolumes = volumes
+        trackVolumes = volumes.mapValues { AmbientSoundEngine.clampedVolume($0) }
         binauralEnabled = defaults.bool(forKey: DefaultsKey.binaural)
         let savedPreset = defaults.string(forKey: DefaultsKey.activePreset)
         activePresetID = savedPreset.flatMap { id in
@@ -174,6 +180,7 @@ final class AmbientSoundEngine {
         }
         installObserversIfNeeded()
         normalizeForEntitlement()
+        activationOrder = SoundTrack.allCases.filter { (trackVolumes[$0] ?? 0) > 0.001 }
     }
 
     // MARK: - 派生状态
@@ -220,11 +227,23 @@ final class AmbientSoundEngine {
         volume(for: track) > 0.001
     }
 
-    /// 点某一轨之前调用：已激活可关；未激活需要有空位且已解锁。
+    /// 点某一轨之前调用：已激活可关；未解锁的 Pro 轨不可点；满员时会替换最早点开的轨。
     func canActivate(_ track: SoundTrack) -> Bool {
         if track.isPro && !isProUnlocked { return false }
-        if isTrackActive(track) { return true }
-        return activeTrackCount < mixLimit
+        return true
+    }
+
+    /// 混音满员时将被替换的轨：最早点开且仍在播放的轨；没有记录时退到音量最低的活跃轨。
+    func replacementCandidate() -> SoundTrack? {
+        if let earliest = activationOrder.first(where: { isTrackActive($0) }) {
+            return earliest
+        }
+        return activeTracks.min { volume(for: $0) < volume(for: $1) }
+    }
+
+    nonisolated static func clampedVolume(_ raw: Double) -> Double {
+        guard raw > 0.001 else { return 0 }
+        return min(1, max(minimumTrackVolume, raw))
     }
 
     // MARK: - 控制
@@ -252,6 +271,7 @@ final class AmbientSoundEngine {
             }
             applyVolumes()
             isPlaying = true
+            rearmDeadlineIfNeeded()
         } catch {
             // 环境音是增强，不是依赖：音频会话被占用/路由异常时静默失败，不打断计时。
             isPlaying = false
@@ -293,6 +313,104 @@ final class AmbientSoundEngine {
         }
     }
 
+    // MARK: - 到点调度（锁屏/后台也能收尾）
+
+    /// 登记 Deep Mode 的承诺时刻。引擎自己在 deadline - 30s 开始渐弱、到点停声并播完成提示；
+    /// 不依赖前台 ticker——切后台/锁屏时前台任务会被取消，但音频保活让这个任务继续跑。
+    func scheduleDeadline(_ deadline: Date?) {
+        guard let deadline else {
+            deadlineTask?.cancel()
+            deadlineTask = nil
+            self.deadline = nil
+            // 保留 deadlineFired：紧接着的 completeDeepModeDeadline 仍要认得「已经收过尾」。
+            return
+        }
+        if self.deadline == deadline && deadlineFired { return }
+        deadlineTask?.cancel()
+        deadlineTask = nil
+        self.deadline = deadline
+        deadlineFired = false
+        armDeadlineTask(for: deadline)
+    }
+
+    /// 当前登记的承诺时刻（调试与测试可读）。
+    var scheduledDeadline: Date? { deadline }
+
+    /// 前台收尾时调用：与后台到点调度共用同一次停止与提示音，避免响两次。
+    func completeDeepModeDeadline() {
+        if let deadline {
+            fireDeadline(for: deadline)
+        } else {
+            guard !deadlineFired else { return }
+            deadlineFired = true
+            // 先起提示音再停环境音：chimeScheduled 会让 stopEngineIfIdle 保留引擎与会话，
+            // 不在到点瞬间先停会话再重开，后台更稳。
+            playCompletionChimeIfEnabled()
+            stop()
+        }
+    }
+
+    private func rearmDeadlineIfNeeded() {
+        guard let deadline, !deadlineFired else { return }
+        armDeadlineTask(for: deadline)
+    }
+
+    private func armDeadlineTask(for deadline: Date) {
+        deadlineTask?.cancel()
+        deadlineTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let remaining = deadline.timeIntervalSinceNow
+            if remaining > Self.fadeDurationSeconds {
+                try? await Task.sleep(nanoseconds: Self.nanoseconds(remaining - Self.fadeDurationSeconds))
+                guard !Task.isCancelled, self.deadline == deadline, !self.deadlineFired else { return }
+            }
+            let fadeRemaining = deadline.timeIntervalSinceNow
+            if fadeRemaining > 0 {
+                if self.isPlaying {
+                    self.startDeadlineFade(over: fadeRemaining)
+                }
+                try? await Task.sleep(nanoseconds: Self.nanoseconds(fadeRemaining))
+                guard !Task.isCancelled, self.deadline == deadline, !self.deadlineFired else { return }
+            }
+            self.fireDeadline(for: deadline)
+        }
+    }
+
+    private func startDeadlineFade(over duration: TimeInterval) {
+        fadeTask?.cancel()
+        guard duration > 0 else {
+            fadeLevel = 0
+            applyVolumes()
+            return
+        }
+        fadeLevel = 1
+        let steps = max(1, Int(duration.rounded(.up)))
+        let stepDuration = duration / Double(steps)
+        fadeTask = Task { @MainActor [weak self] in
+            for step in 1...steps {
+                try? await Task.sleep(nanoseconds: Self.nanoseconds(stepDuration))
+                guard let self, !Task.isCancelled else { return }
+                self.fadeLevel = max(0, 1 - Double(step) / Double(steps))
+                self.applyVolumes()
+            }
+        }
+    }
+
+    private func fireDeadline(for deadline: Date) {
+        guard self.deadline == deadline, !deadlineFired else { return }
+        deadlineFired = true
+        let pendingTask = deadlineTask
+        deadlineTask = nil
+        pendingTask?.cancel()
+        // 先起提示音再停环境音：chimeScheduled 让引擎与会话保持活跃到提示音结束。
+        playCompletionChimeIfEnabled()
+        stop()
+    }
+
+    private nonisolated static func nanoseconds(_ seconds: TimeInterval) -> UInt64 {
+        UInt64(max(0, seconds) * 1_000_000_000)
+    }
+
     func setProUnlocked(_ unlocked: Bool) {
         guard isProUnlocked != unlocked else { return }
         isProUnlocked = unlocked
@@ -307,6 +425,7 @@ final class AmbientSoundEngine {
                 activePresetID = nil
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.activePreset)
             }
+            activationOrder.removeAll { !isTrackActive($0) }
             if isPlaying {
                 reconcilePlayers()
             }
@@ -314,14 +433,19 @@ final class AmbientSoundEngine {
     }
 
     func setTrackVolume(_ value: Double, for track: SoundTrack) {
-        let clamped = min(1, max(0, value))
         guard !(track.isPro && !isProUnlocked) else { return }
+        let clamped = Self.clampedVolume(value)
         let currentlyActive = isTrackActive(track)
         if clamped > 0.001 && !currentlyActive && activeTrackCount >= mixLimit {
             return
         }
         trackVolumes[track] = clamped
         UserDefaults.standard.set(clamped, forKey: DefaultsKey.track(track))
+        if clamped > 0.001 {
+            if !activationOrder.contains(track) { activationOrder.append(track) }
+        } else {
+            activationOrder.removeAll { $0 == track }
+        }
         if activePresetID != nil {
             activePresetID = nil
             UserDefaults.standard.removeObject(forKey: DefaultsKey.activePreset)
@@ -335,6 +459,7 @@ final class AmbientSoundEngine {
         }
     }
 
+    /// 点 chip 切换一轨：满员时不再静默失效，而是替换最早点开的活跃轨并打开新轨。
     @discardableResult
     func toggleTrack(_ track: SoundTrack) -> Bool {
         if track.isPro && !isProUnlocked { return false }
@@ -342,7 +467,11 @@ final class AmbientSoundEngine {
             setTrackVolume(0, for: track)
             return true
         }
-        guard activeTrackCount < mixLimit else { return false }
+        if activeTrackCount >= mixLimit,
+           let candidate = replacementCandidate(),
+           candidate != track {
+            setTrackVolume(0, for: candidate)
+        }
         setTrackVolume(track.defaultLevel, for: track)
         return true
     }
@@ -452,6 +581,7 @@ final class AmbientSoundEngine {
         guard activeTrackCount == 0 else { return }
         trackVolumes[.rain] = SoundTrack.rain.defaultLevel
         UserDefaults.standard.set(SoundTrack.rain.defaultLevel, forKey: DefaultsKey.track(.rain))
+        if !activationOrder.contains(.rain) { activationOrder.append(.rain) }
         activePresetID = nil
         UserDefaults.standard.removeObject(forKey: DefaultsKey.activePreset)
     }
@@ -467,14 +597,16 @@ final class AmbientSoundEngine {
                 trackVolumes[track] = 0
             }
         }
+        activationOrder.removeAll { !isTrackActive($0) }
     }
 
     private func applyMix(_ mix: [SoundTrack: Double]) {
         for track in SoundTrack.allCases {
-            let value = min(1, max(0, mix[track] ?? 0))
+            let value = Self.clampedVolume(mix[track] ?? 0)
             trackVolumes[track] = value
             UserDefaults.standard.set(value, forKey: DefaultsKey.track(track))
         }
+        activationOrder = SoundTrack.allCases.filter { (trackVolumes[$0] ?? 0) > 0.001 }
     }
 
     private func shouldPlay(_ track: SoundTrack) -> Bool {
@@ -637,6 +769,7 @@ final class AmbientSoundEngine {
             }
             applyVolumes()
             isPlaying = true
+            rearmDeadlineIfNeeded()
         } catch {
             isPlaying = false
         }

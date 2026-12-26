@@ -13,12 +13,11 @@ struct DeepModeView: View {
 
     let session: PracticeSession
     var isPaused: Bool = false
+    /// 提前结束选「Save & Share」时，交给 TimerView 弹海报——会话结束后本视图会被移出层级，
+    /// 自己持有的 sheet 来不及呈现。
+    var onShare: ((EndedPosterData) -> Void)? = nil
 
     @State private var showEndSheet = false
-    /// 提前结束后要弹出的海报。到点自然收尾走的是 DeepModeCompletionView，
-    /// 这条路（End early）以前只 `EndSheetView()` 不接 onSaved：会话存了，
-    /// 分享入口却整个没了——同一次练习，按不按「提前结束」决定了有没有海报。
-    @State private var posterData: EndedPosterData?
     /// 入场柔化：0.22s 淡入 = 「关门专注」的心理切换。
     @State private var appeared = false
     @State private var feedbackTick = 0
@@ -105,23 +104,8 @@ struct DeepModeView: View {
             }
             .sheet(isPresented: $showEndSheet) {
                 EndSheetView { data in
-                    posterData = data
+                    onShare?(data)
                 }
-                .applyTheme(theme)
-            }
-            .sheet(item: $posterData, onDismiss: { posterData = nil }) { data in
-                SharePosterSheet(
-                    theme: theme,
-                    title: data.projectTitle,
-                    hours: data.hours,
-                    // 与 TimerView 那条路径同一口径：单场时长不配拿项目目标做进度条。
-                    targetHours: nil,
-                    focusLine: data.focusLine,
-                    dateText: Format.posterStamp(Date()),
-                    milestoneLine: data.milestoneLine,
-                    totalHours: data.totalHours,
-                    evidence: app.evidenceCard()
-                )
                 .applyTheme(theme)
             }
         }
@@ -151,7 +135,9 @@ struct DeepModeView: View {
             if let focus = session.focus {
                 Text("Focus · \(focus)")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(theme.foreground.opacity(0.85))
+                    // Deep Mode 背板固定为深色：这里不能用跟随主题的 theme.foreground，
+                    // 否则浅色主题下会变成近黑字压在近黑背景上。
+                    .foregroundStyle(Color(red: 0.96, green: 0.96, blue: 0.96).opacity(0.85))
                     .lineLimit(1)
                     .padding(.top, 40)
             }
@@ -273,7 +259,7 @@ struct DeepModeCompletionView: View {
                     Text("PROMISE KEPT")
                         .font(.system(size: 11, weight: .bold))
                         .tracking(2.4)
-                        .foregroundStyle(theme.accent.opacity(0.85))
+                        .foregroundStyle(theme.accentText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         // 印章压在 12pt 环 stroke 上时同色同区，字读不出来。
@@ -281,7 +267,7 @@ struct DeepModeCompletionView: View {
                         .background(theme.background, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .stroke(theme.accent.opacity(0.55), lineWidth: 1.2)
+                                .stroke(theme.accentText.opacity(0.55), lineWidth: 1.2)
                         )
                         .rotationEffect(.degrees(-6))
                         .scaleEffect(stampDropped ? 1 : 1.45)
@@ -420,108 +406,146 @@ struct DeepModeCompletionView: View {
 }
 
 /// Deep Mode 配置 sheet（R2Q6）：时长四档分段 + focus 输入 + Start + 中断说明。
+/// 自定义时长用独立的 `isCustom` 状态与文本，不再用 `-1` 哨兵值塞进数字绑定，
+/// 避免输入被写回时清空、也无法提交。
 struct DeepModeSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     @State private var minutes = 45
+    @State private var isCustom = false
+    @State private var customMinutesText = ""
     @State private var focus = ""
+    @FocusState private var customMinutesFocused: Bool
+    @FocusState private var focusFieldFocused: Bool
 
     private let presets = [25, 45, 60]
+
+    /// 自定义输入实时解析：只接受 1...480 的整数分钟。
+    private var customMinutes: Int? {
+        guard let value = Int(customMinutesText), (1...480).contains(value) else { return nil }
+        return value
+    }
+
+    private var selectedMinutes: Int? {
+        isCustom ? customMinutes : minutes
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-            Capsule()
-                .fill(.secondary.opacity(0.4))
-                .frame(width: 36, height: 5)
-                .padding(.top, 10)
+                Capsule()
+                    .fill(.secondary.opacity(0.4))
+                    .frame(width: 36, height: 5)
+                    .padding(.top, 10)
 
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Deep Mode")
-                        .font(.headline.weight(.semibold))
-                    Text("One commitment. No pause.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
-
-            // 时长四档（25 / 45 / 60 / 自定义）
-            HStack(spacing: 10) {
-                ForEach(presets, id: \.self) { m in
-                    tierButton("\(m)m", minutes: m)
-                }
-                tierButton("Custom", minutes: -1)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 24)
-
-            if minutes == -1 {
                 HStack {
-                    TextField("Minutes", value: $minutes, format: .number.grouping(.never))
-                        .keyboardType(.numberPad)
-                        .textFieldStyle(.plain)
-                        .multilineTextAlignment(.center)
-                        .padding(.vertical, 10)
-                }
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(theme.foreground.opacity(0.06))
-                )
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
-            }
-
-            // focus（承诺仪式的一部分）
-            TextField("What's today's focus? (optional)", text: $focus)
-                .font(.subheadline)
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(theme.foreground.opacity(0.06))
-                )
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
-
-            Spacer()
-
-            Button {
-                Task {
-                    if let project = app.currentProject {
-                        await app.startDeepMode(
-                            project: project,
-                            minutes: max(1, minutes),
-                            focus: focus
-                        )
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Deep Mode")
+                            .font(.headline.weight(.semibold))
+                        Text("One commitment. No pause.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    dismiss()
+                    Spacer()
                 }
-            } label: {
-                Text("Start Deep Mode")
-                    .font(.headline)
-                    .foregroundStyle(theme.buttonText)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-            }
-            .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
-            .padding(.horizontal, 24)
-            .disabled(minutes == -1 || minutes <= 0)
+                .padding(.horizontal, 24)
+                .padding(.top, 16)
 
-            Text("Leaving the app marks this session interrupted")
-                .font(.caption2)
-                .foregroundStyle(.secondary.opacity(0.7))
-                .padding(.vertical, 16)
+                // 时长四档（25 / 45 / 60 / 自定义）
+                HStack(spacing: 10) {
+                    ForEach(presets, id: \.self) { m in
+                        tierButton("\(m)m", minutes: m)
+                    }
+                    customTierButton
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+
+                if isCustom {
+                    HStack {
+                        TextField("Minutes", text: $customMinutesText)
+                            .keyboardType(.numberPad)
+                            .textFieldStyle(.plain)
+                            .multilineTextAlignment(.center)
+                            .focused($customMinutesFocused)
+                            .onChange(of: customMinutesText) { _, newValue in
+                                let sanitized = Self.sanitizedMinutesText(newValue)
+                                if sanitized != newValue {
+                                    customMinutesText = sanitized
+                                }
+                            }
+                            .onSubmit {
+                                customMinutesFocused = false
+                            }
+                            .accessibilityIdentifier("deepmode-custom-minutes")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(theme.foreground.opacity(0.06))
+                    )
+                    .padding(.horizontal, 24)
+                    .padding(.top, 16)
+                }
+
+                // focus（承诺仪式的一部分）
+                TextField("What's today's focus? (optional)", text: $focus)
+                    .font(.subheadline)
+                    .textFieldStyle(.plain)
+                    .focused($focusFieldFocused)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(theme.foreground.opacity(0.06))
+                    )
+                    .padding(.horizontal, 24)
+                    .padding(.top, 16)
+
+                Spacer()
+
+                Button {
+                    guard let chosen = selectedMinutes else { return }
+                    Task {
+                        if let project = app.currentProject {
+                            await app.startDeepMode(
+                                project: project,
+                                minutes: chosen,
+                                focus: focus
+                            )
+                        }
+                        dismiss()
+                    }
+                } label: {
+                    Text("Start Deep Mode")
+                        .font(.headline)
+                        .foregroundStyle(theme.buttonText)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+                .padding(.horizontal, 24)
+                .disabled(selectedMinutes == nil)
+                .opacity(selectedMinutes == nil ? 0.5 : 1)
+
+                Text("Leaving the app marks this session interrupted")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary.opacity(0.7))
+                    .padding(.vertical, 16)
             }
         }
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([.medium, .large])
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    customMinutesFocused = false
+                    focusFieldFocused = false
+                }
+            }
+        }
         // 通知权限就在这个语境里问：用户此刻正准备一段承诺时长的专注，
         // 「到点提醒」这句话才讲得通。权限被拒不影响计时。
         .task {
@@ -529,24 +553,55 @@ struct DeepModeSheet: View {
         }
     }
 
+    /// 只保留数字；超过上限立即钳到 480，前导零交给 Int 归一。
+    private static func sanitizedMinutesText(_ raw: String) -> String {
+        let digits = raw.filter { $0.isNumber }
+        guard !digits.isEmpty else { return "" }
+        if let value = Int(digits) {
+            return value > 480 ? "480" : String(value)
+        }
+        return String(digits.prefix(3))
+    }
+
     // 标签收 LocalizedStringKey：Text(String) 不查表，"Custom" 会一直是英文。
     private func tierButton(_ label: LocalizedStringKey, minutes m: Int) -> some View {
         Button {
+            isCustom = false
             minutes = m
+            customMinutesFocused = false
+            focusFieldFocused = false
         } label: {
-            Text(label)
-                .font(.subheadline.weight(.medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(
-                    Capsule()
-                        .fill((minutes == m) ? theme.accent : theme.foreground.opacity(0.06))
-                )
-                .foregroundStyle((minutes == m) ? theme.buttonText : theme.foreground)
+            tierLabel(label, selected: !isCustom && minutes == m)
         }
         .buttonStyle(.plain)
+    }
+
+    private var customTierButton: some View {
+        Button {
+            isCustom = true
+            if customMinutesText.isEmpty {
+                customMinutesText = String(minutes)
+            }
+            focusFieldFocused = false
+            customMinutesFocused = true
+        } label: {
+            tierLabel("Custom", selected: isCustom)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func tierLabel(_ label: LocalizedStringKey, selected: Bool) -> some View {
+        Text(label)
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(
+                Capsule()
+                    .fill(selected ? theme.accent : theme.foreground.opacity(0.06))
+            )
+            .foregroundStyle(selected ? theme.buttonText : theme.foreground)
     }
 }
 

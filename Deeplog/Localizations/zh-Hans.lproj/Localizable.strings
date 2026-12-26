@@ -99,6 +99,7 @@
 "Ends" = "结束";
 "Enter a positive number of hours." = "请输入一个大于 0 的小时数。";
 "Evening" = "傍晚";
+"Every session from the last 30 days on one card" = "最近 30 天的每次记录，汇成一张";
 "Every session on one card" = "每次记录，汇成一张";
 "Export CSV" = "导出 CSV";
 "Export backup (JSON)" = "导出备份（JSON）";
@@ -149,6 +150,8 @@
 "Make it yours" = "调成你的样子";
 "Milestones" = "里程碑";
 "Minutes" = "分钟";
+"Mix" = "混音";
+"Mix full — tapping a track replaces the earliest one." = "混音已满 —— 点按音轨会替换最早开启的那一轨。";
 "Morning" = "早上";
 "Name" = "名称";
 "New Project" = "新建项目";
@@ -174,6 +177,7 @@
 "Pause practice" = "暂停练习";
 "Pause the running practice session without starting a new one." = "暂停正在运行的练习会话，不另开一条新的。";
 "Paused" = "已暂停";
+"Paused under Reduce Motion" = "减弱动态效果下已暂停";
 "Pick a theme that matches your iPhone." = "选一个配得上你 iPhone 的主题。";
 "Practice heatmap for the last %lld days" = "最近 %lld 天的练习热力图";
 "Practice poster preview" = "练习海报预览";
@@ -209,7 +213,7 @@
 "Running" = "进行中";
 "SESSIONS" = "记录";
 "Save" = "保存";
-"Save session" = "保存记录";
+"Save & Share" = "保存并分享";
 "Saved" = "已保存";
 "Saved to your record" = "已存入你的记录";
 "See your practice compound" = "看见你的练习在复利";
@@ -230,6 +234,7 @@
 "Something went wrong" = "出错了";
 "Something went wrong while %@: %@" = "%@时出错：%@";
 "Sound" = "声音";
+"Soundscape mix" = "环境音混音";
 "Start" = "开始";
 "Start 3-day free trial" = "开始 3 天免费试用";
 "Start Deep Mode" = "开始深度模式";
@@ -290,6 +295,7 @@
 "Yest." = "昨天";
 "Yesterday" = "昨天";
 "You log most of your time in the %@." = "你的大部分时间记录在%@。";
+"Your 30-day record" = "30 天记录";
 "Your full record" = "完整记录";
 "Your why — shown on Home" = "你的初衷 —— 显示在首页";
 "Your why — shown under the title on Home" = "你的初衷 —— 显示在首页标题下方";

@@ -22,6 +22,7 @@ struct TimerView: View {
     @State private var focusText = ""
     @State private var showEndSheet = false
     @State private var showDeepModeSheet = false
+    @State private var showSoundMixer = false
     /// End sheet 保存成功后的海报数据（非 nil 时弹分享）
     @State private var posterData: EndedPosterData?
     /// 机械快门触感：Pause / Resume / End 各 +1。
@@ -41,14 +42,14 @@ struct TimerView: View {
             if let session = app.runningSession {
                 // Deep Mode 会话 → 倒计时环视图（R1Q5：无暂停）
                 if session.deepMode {
-                    DeepModeView(session: session)
+                    DeepModeView(session: session, onShare: { posterData = $0 })
                         .transition(.opacity)
                 } else {
                     content(session)
                 }
             } else if let open = app.openPausedSession {
                 if open.deepMode {
-                    DeepModeView(session: open, isPaused: true)
+                    DeepModeView(session: open, isPaused: true, onShare: { posterData = $0 })
                         .transition(.opacity)
                 } else {
                     content(open, isPaused: true)
@@ -107,6 +108,10 @@ struct TimerView: View {
         }
         .sheet(isPresented: $showDeepModeSheet) {
             DeepModeSheet()
+                .applyTheme(theme)
+        }
+        .sheet(isPresented: $showSoundMixer) {
+            SoundscapeMixerSheet(ambient: AmbientSoundEngine.shared, theme: theme)
                 .applyTheme(theme)
         }
         // 注意：大字号覆盖不能挂在这里。修饰器加在 body 上只会作用于 body 的内容，
@@ -288,9 +293,11 @@ struct TimerView: View {
                 }
                 .accessibilityLabel(Text("Session focus"))
 
-            AmbientSoundControl(ambient: AmbientSoundEngine.shared, theme: theme)
-                .padding(.horizontal, 36)
-                .padding(.top, 12)
+            CompactSoundscapeBar(ambient: AmbientSoundEngine.shared, theme: theme) {
+                showSoundMixer = true
+            }
+            .padding(.horizontal, 36)
+            .padding(.top, 12)
 
             Button {
                 showDeepModeSheet = true
@@ -337,111 +344,115 @@ struct EndSheetView: View {
     @State private var feedbackTick = 0
 
     var body: some View {
-        VStack(spacing: 0) {
-            Capsule()
-                .fill(.secondary.opacity(0.4))
-                .frame(width: 36, height: 5)
-                .padding(.top, 10)
+        ScrollView {
+            VStack(spacing: 0) {
+                Capsule()
+                    .fill(.secondary.opacity(0.4))
+                    .frame(width: 36, height: 5)
+                    .padding(.top, 10)
 
-            HStack {
-                Text("Great session")
-                    .font(.headline.weight(.semibold))
-                Spacer()
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
-
-            if let session = app.activeSession {
-                let project = app.projects.first { $0.id == session.projectId }
-                let currentTotal = TimerEngine.totalSeconds(of: session, at: app.now)
-                VStack(spacing: 6) {
-                    Text("\(Format.clock(revealDuration ? currentTotal : 0)) · \(project?.title ?? "")")
-                        .font(.system(.title, design: .default, weight: .semibold))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .contentTransition(.numericText())
-                    Text("Started \(session.startedAt.formatted(date: .omitted, time: .shortened)) · ended \(app.now.formatted(date: .omitted, time: .shortened))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                HStack {
+                    Text("Great session")
+                        .font(.headline.weight(.semibold))
+                    Spacer()
                 }
-                .padding(.top, 20)
-                .onAppear {
-                    if reduceMotion {
-                        revealDuration = true
-                    } else {
-                        withAnimation(.easeOut(duration: 0.7).delay(0.15)) {
+                .padding(.horizontal, 24)
+                .padding(.top, 16)
+
+                if let session = app.activeSession {
+                    let project = app.projects.first { $0.id == session.projectId }
+                    let currentTotal = TimerEngine.totalSeconds(of: session, at: app.now)
+                    VStack(spacing: 6) {
+                        Text("\(Format.clock(revealDuration ? currentTotal : 0)) · \(project?.title ?? "")")
+                            .font(.system(.title, design: .default, weight: .semibold))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .contentTransition(.numericText())
+                        Text("Started \(session.startedAt.formatted(date: .omitted, time: .shortened)) · ended \(app.now.formatted(date: .omitted, time: .shortened))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.top, 20)
+                    .onAppear {
+                        if reduceMotion {
                             revealDuration = true
+                        } else {
+                            withAnimation(.easeOut(duration: 0.7).delay(0.15)) {
+                                revealDuration = true
+                            }
                         }
                     }
-                }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("REFLECTION (OPTIONAL)")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    TextField("Where did you improve today?", text: $reflection, axis: .vertical)
-                        .lineLimit(3...5)
-                        .textFieldStyle(.plain)
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(theme.foreground.opacity(0.06))
-                        )
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-
-                Spacer()
-
-                Button {
-                    feedbackTick += 1
-                    Task {
-                        guard let session = app.activeSession else { return }
-                        let project = app.projects.first { $0.id == session.projectId }
-                        await app.endTimer(note: reflection)
-                        // 从模型取结束后的最终时长（endTimer 已折算运行段）
-                        let finalHours = (app.sessions.first { $0.id == session.id }?
-                            .accumulatedSeconds ?? session.accumulatedSeconds) / 3600
-                        let focusLine = [session.focus, reflection.isEmpty ? nil : reflection]
-                            .compactMap { $0 }
-                            .first
-                        onSaved?(EndedPosterData(
-                            projectTitle: project?.title ?? "",
-                            hours: finalHours,
-                            focusLine: focusLine,
-                            milestoneLine: app.justReachedMilestone?.line,
-                            totalHours: project.map { app.totalHours(of: $0) }
-                        ))
-                        dismiss()
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("REFLECTION (OPTIONAL)")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                        TextField("Where did you improve today?", text: $reflection, axis: .vertical)
+                            .lineLimit(3...5)
+                            .textFieldStyle(.plain)
+                            .padding(12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(theme.foreground.opacity(0.06))
+                            )
                     }
-                } label: {
-                    Text("Save session")
-                        .font(.headline)
-                        .foregroundStyle(theme.buttonText)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                }
-                .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
-                .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
-                .padding(.horizontal, 24)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
 
-                // 销毁走 role: .destructive：之前是强调色，跟上面「保存」同一个颜色，
-                // 看着像同族动作。满宽 + 44 高把这条文字链撑成能按的东西。
-                Button("Discard", role: .destructive) {
-                    confirmDiscard = true
-                }
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                    Spacer(minLength: 16)
 
-                Text("Discard removes this session entirely")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, 20)
+                    Button {
+                        submit(share: false)
+                    } label: {
+                        Text("Save")
+                            .font(.headline)
+                            .foregroundStyle(theme.buttonText)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                    }
+                    .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
+                    .padding(.horizontal, 24)
+
+                    Button {
+                        submit(share: true)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Save & Share")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .foregroundStyle(theme.accentText)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressableBorderedStyle(tint: theme.accentText))
+                    .padding(.horizontal, 24)
+                    .padding(.top, 10)
+
+                    // 销毁走 role: .destructive：之前是强调色，跟上面「保存」同一个颜色，
+                    // 看着像同族动作。满宽 + 44 高把这条文字链撑成能按的东西。
+                    Button("Discard", role: .destructive) {
+                        confirmDiscard = true
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                    .padding(.top, 4)
+
+                    Text("Discard removes this session entirely")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                        .padding(.bottom, 20)
+                }
             }
+            .frame(maxWidth: .infinity)
         }
-        .presentationDetents([.medium, .large])
+        .scrollBounceBehavior(.basedOnSize)
+        .sensoryFeedback(.impact(weight: .light), trigger: feedbackTick)
+        .presentationDetents([.large])
         .confirmationDialog(
             "This time won't be saved",
             isPresented: $confirmDiscard,
@@ -456,6 +467,31 @@ struct EndSheetView: View {
             Button("Keep timing", role: .cancel) {}
         } message: {
             Text("Discarding removes this session entirely. This cannot be undone.")
+        }
+    }
+
+    private func submit(share: Bool) {
+        feedbackTick += 1
+        Task {
+            guard let session = app.activeSession else { return }
+            let project = app.projects.first { $0.id == session.projectId }
+            await app.endTimer(note: reflection)
+            // 从模型取结束后的最终时长（endTimer 已折算运行段）
+            let finalHours = (app.sessions.first { $0.id == session.id }?
+                .accumulatedSeconds ?? session.accumulatedSeconds) / 3600
+            let focusLine = [session.focus, reflection.isEmpty ? nil : reflection]
+                .compactMap { $0 }
+                .first
+            if share {
+                onSaved?(EndedPosterData(
+                    projectTitle: project?.title ?? "",
+                    hours: finalHours,
+                    focusLine: focusLine,
+                    milestoneLine: app.justReachedMilestone?.line,
+                    totalHours: project.map { app.totalHours(of: $0) }
+                ))
+            }
+            dismiss()
         }
     }
 }

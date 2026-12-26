@@ -99,6 +99,7 @@
 "Ends" = "Fin";
 "Enter a positive number of hours." = "Introduce un número de horas positivo.";
 "Evening" = "por la noche";
+"Every session from the last 30 days on one card" = "Todas las sesiones de los últimos 30 días en una tarjeta";
 "Every session on one card" = "Todas las sesiones en una tarjeta";
 "Export CSV" = "Exportar CSV";
 "Export backup (JSON)" = "Exportar copia (JSON)";
@@ -149,6 +150,8 @@
 "Make it yours" = "Hazlo tuyo";
 "Milestones" = "Hitos";
 "Minutes" = "Minutos";
+"Mix" = "Mezclar";
+"Mix full — tapping a track replaces the earliest one." = "Mezcla llena — tocar una pista reemplaza la más antigua.";
 "Morning" = "por la mañana";
 "Name" = "Nombre";
 "New Project" = "Nuevo proyecto";
@@ -174,6 +177,7 @@
 "Pause practice" = "Pausar la práctica";
 "Pause the running practice session without starting a new one." = "Pausa la sesión en curso sin iniciar una nueva.";
 "Paused" = "En pausa";
+"Paused under Reduce Motion" = "En pausa con Reducir movimiento";
 "Pick a theme that matches your iPhone." = "Elige un tema que combine con tu iPhone.";
 "Practice heatmap for the last %lld days" = "Mapa de calor de práctica de los últimos %lld días";
 "Practice poster preview" = "Vista previa del póster de práctica";
@@ -209,7 +213,7 @@
 "Running" = "En curso";
 "SESSIONS" = "SESIONES";
 "Save" = "Guardar";
-"Save session" = "Guardar sesión";
+"Save & Share" = "Guardar y compartir";
 "Saved" = "Guardado";
 "Saved to your record" = "Guardado en tu registro";
 "See your practice compound" = "Mira cómo crece tu práctica";
@@ -230,6 +234,7 @@
 "Something went wrong" = "Algo salió mal";
 "Something went wrong while %@: %@" = "Algo salió mal al %@: %@";
 "Sound" = "Sonido";
+"Soundscape mix" = "Mezcla de sonido ambiente";
 "Start" = "Iniciar";
 "Start 3-day free trial" = "Iniciar prueba gratis de 3 días";
 "Start Deep Mode" = "Iniciar modo profundo";
@@ -290,6 +295,7 @@
 "Yest." = "Ayer";
 "Yesterday" = "Ayer";
 "You log most of your time in the %@." = "Registras la mayor parte de tu tiempo en %@.";
+"Your 30-day record" = "Tu registro de 30 días";
 "Your full record" = "Tu registro completo";
 "Your why — shown on Home" = "Tu motivo, visible en Inicio";
 "Your why — shown under the title on Home" = "Tu motivo, bajo el título en Inicio";

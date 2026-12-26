@@ -99,6 +99,7 @@
 "Ends" = "종료";
 "Enter a positive number of hours." = "0보다 큰 시간을 입력하세요.";
 "Evening" = "저녁";
+"Every session from the last 30 days on one card" = "최근 30일의 모든 세션을 한 장에";
 "Every session on one card" = "모든 세션을 한 장에";
 "Export CSV" = "CSV 내보내기";
 "Export backup (JSON)" = "백업 내보내기 (JSON)";
@@ -149,6 +150,8 @@
 "Make it yours" = "내 것으로 만들기";
 "Milestones" = "마일스톤";
 "Minutes" = "분";
+"Mix" = "믹스";
+"Mix full — tapping a track replaces the earliest one." = "믹스가 가득 찼어요 — 트랙을 탭하면 가장 먼저 켠 트랙이 교체됩니다.";
 "Morning" = "아침";
 "Name" = "이름";
 "New Project" = "새 프로젝트";
@@ -174,6 +177,7 @@
 "Pause practice" = "연습 일시정지";
 "Pause the running practice session without starting a new one." = "새 세션을 시작하지 않고 진행 중인 연습을 일시정지해요.";
 "Paused" = "일시정지됨";
+"Paused under Reduce Motion" = "동작 줄이기로 일시정지됨";
 "Pick a theme that matches your iPhone." = "iPhone에 어울리는 테마를 고르세요.";
 "Practice heatmap for the last %lld days" = "최근 %lld일 연습 히트맵";
 "Practice poster preview" = "연습 포스터 미리보기";
@@ -209,7 +213,7 @@
 "Running" = "진행 중";
 "SESSIONS" = "세션";
 "Save" = "저장";
-"Save session" = "기록 저장";
+"Save & Share" = "저장 및 공유";
 "Saved" = "저장됨";
 "Saved to your record" = "기록에 저장했어요";
 "See your practice compound" = "쌓여가는 연습 보기";
@@ -230,6 +234,7 @@
 "Something went wrong" = "문제가 발생했어요";
 "Something went wrong while %@: %@" = "%@ 중 문제가 발생했어요: %@";
 "Sound" = "소리";
+"Soundscape mix" = "환경음 믹스";
 "Start" = "시작";
 "Start 3-day free trial" = "3일 무료 체험 시작";
 "Start Deep Mode" = "딥 모드 시작";
@@ -290,6 +295,7 @@
 "Yest." = "어제";
 "Yesterday" = "어제";
 "You log most of your time in the %@." = "대부분의 시간을 %@에 기록하고 있어요.";
+"Your 30-day record" = "최근 30일 기록";
 "Your full record" = "전체 기록";
 "Your why — shown on Home" = "나의 이유 — 홈에 표시";
 "Your why — shown under the title on Home" = "나의 이유 — 홈 제목 아래에 표시";
