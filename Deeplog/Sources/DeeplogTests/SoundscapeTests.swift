@@ -11,17 +11,17 @@ final class SoundscapeTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.completionChime)
-        resetAmbientState()
     }
 
     override func tearDownWithError() throws {
         UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.completionChime)
-        resetAmbientState()
         try super.tearDownWithError()
     }
 
     /// 单例引擎在用例间共享：把 deadline、Pro 状态与 5 轨音量清回基线，
     /// 避免上一条用例留下的轨序 / 锁定状态影响下一条。
+    /// 只能在 `@MainActor` 用例方法内调用——`setUpWithError`/`tearDownWithError`
+    /// 是非隔离覆盖，从那里调会报 "Sending 'self' risks causing data races"。
     private func resetAmbientState() {
         let engine = AmbientSoundEngine.shared
         engine.scheduleDeadline(nil)
@@ -264,6 +264,8 @@ final class SoundscapeTests: XCTestCase {
     }
 
     func testReplacementCandidatePicksEarliestActivatedTrack() {
+        resetAmbientState()
+        defer { resetAmbientState() }
         let engine = AmbientSoundEngine.shared
         engine.setTrackVolume(0.30, for: .rain)
         engine.setTrackVolume(0.40, for: .brown)
@@ -276,6 +278,8 @@ final class SoundscapeTests: XCTestCase {
     }
 
     func testProMixFullReplacementSwapsEarliestTrack() {
+        resetAmbientState()
+        defer { resetAmbientState() }
         let engine = AmbientSoundEngine.shared
         engine.setProUnlocked(true)
         XCTAssertTrue(engine.toggleTrack(.rain))
@@ -292,6 +296,8 @@ final class SoundscapeTests: XCTestCase {
     }
 
     func testFreePlanLockedTrackIsRejectedWithoutReplacingOpenTracks() {
+        resetAmbientState()
+        defer { resetAmbientState() }
         let engine = AmbientSoundEngine.shared
         engine.setProUnlocked(false)
         XCTAssertTrue(engine.toggleTrack(.rain))
@@ -305,6 +311,8 @@ final class SoundscapeTests: XCTestCase {
     }
 
     func testScheduleDeadlineIsIdempotentAndDoesNotResetFade() {
+        resetAmbientState()
+        defer { resetAmbientState() }
         let engine = AmbientSoundEngine.shared
         let deadline = Date().addingTimeInterval(120)
         engine.scheduleDeadline(deadline)
