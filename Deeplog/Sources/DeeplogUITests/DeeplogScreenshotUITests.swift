@@ -226,12 +226,16 @@ final class DeeplogScreenshotUITests: XCTestCase {
             // ---- 04-06：Deep Mode 链（软失败，绝不带走后面的 tab 走查）----
             let dmEntry = app.buttons["deepmode-entry"]
             if tapSoft(dmEntry, "deepmode-entry", landing: app.buttons["Start Deep Mode"]) {
+                // DeepModeSheet 一出现就请求通知权限，系统弹窗会盖住 04 并吞掉后续点击。
                 sleep(1)
+                dismissPendingSystemAlert(in: app)
                 snap("04-deepmode-sheet")
 
                 // startDeepMode 会暂停普通会话（产品行为）并启动 deep 会话
+                dismissPendingSystemAlert(in: app)
                 if tapSoft(app.buttons["Start Deep Mode"], "Start Deep Mode",
                     landingAny: [app.buttons["End early"], app.staticTexts["DEEP MODE"]]) {
+                    dismissPendingSystemAlert(in: app)
                     sleep(1)
                     snap("05-deepmode")
 
@@ -271,13 +275,28 @@ final class DeeplogScreenshotUITests: XCTestCase {
 
             // 09b · 滚到底：Insights 内容是页内最长的一屏，
             // 分布末行会不会被 iOS 26 的浮动 tab 栏压住，只有滚到底才看得出来。
-            app.swipeUp()
-            sleep(1)
-            app.swipeUp()
-            sleep(1)
+            // 根 `app.swipeUp()` 命中不到页内 ScrollView（实锤：09b 与 09 一模一样），
+            // 必须对 Insights 的纵向 ScrollView 自身做拖拽。
+            let insightsScroll = app.scrollViews["insights-scroll"]
+            let verticalScroll = insightsScroll.waitForExistence(timeout: 4)
+                ? insightsScroll
+                : app.scrollViews.firstMatch
+            if verticalScroll.exists {
+                for _ in 0..<3 {
+                    let start = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.82))
+                    let end = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
+                    start.press(forDuration: 0.05, thenDragTo: end)
+                    sleep(1)
+                }
+            }
             snap("09b-insights-bottom")
-            app.swipeDown()
-            app.swipeDown()
+            if verticalScroll.exists {
+                for _ in 0..<3 {
+                    let start = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
+                    let end = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.82))
+                    start.press(forDuration: 0.05, thenDragTo: end)
+                }
+            }
         }
 
         // 10 · Settings（Home 齿轮进入，含主题网格）

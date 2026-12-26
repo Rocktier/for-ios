@@ -11,11 +11,24 @@ final class SoundscapeTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.completionChime)
+        resetAmbientState()
     }
 
     override func tearDownWithError() throws {
         UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.completionChime)
+        resetAmbientState()
         try super.tearDownWithError()
+    }
+
+    /// 单例引擎在用例间共享：把 deadline、Pro 状态与 5 轨音量清回基线，
+    /// 避免上一条用例留下的轨序 / 锁定状态影响下一条。
+    private func resetAmbientState() {
+        let engine = AmbientSoundEngine.shared
+        engine.scheduleDeadline(nil)
+        engine.setProUnlocked(true)
+        for track in SoundTrack.allCases {
+            engine.setTrackVolume(0, for: track)
+        }
     }
 
     // MARK: - 到点提示音
@@ -232,5 +245,92 @@ final class SoundscapeTests: XCTestCase {
             }
         }
         XCTAssertEqual(Set(SoundScenePreset.all.map(\.artName)).count, 4, "4 张插画各用一次")
+    }
+
+    // MARK: - 混音逻辑（纯逻辑 / 单例状态机回归）
+
+    func testClampedVolume() {
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(0), 0, accuracy: 0.0001)
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(-2), 0, accuracy: 0.0001, "负值视为关闭")
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(0.001), 0, accuracy: 0.0001, "≤0.001 等价于关闭")
+        XCTAssertEqual(
+            AmbientSoundEngine.clampedVolume(0.02),
+            AmbientSoundEngine.minimumTrackVolume,
+            accuracy: 0.0001,
+            "低于下限的非零音量应抬到 0.05，滑块拖 0 不会误删轨"
+        )
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(0.4), 0.4, accuracy: 0.0001)
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(5), 1, accuracy: 0.0001, "超过 1 必须钳制")
+    }
+
+    func testReplacementCandidatePicksEarliestActivatedTrack() {
+        let engine = AmbientSoundEngine.shared
+        engine.setTrackVolume(0.30, for: .rain)
+        engine.setTrackVolume(0.40, for: .brown)
+        engine.setTrackVolume(0.90, for: .wind)
+        XCTAssertEqual(engine.replacementCandidate(), .rain, "应替换最早点开的活跃轨，而不是音量最低的轨")
+
+        engine.setTrackVolume(0, for: .rain)
+        engine.setTrackVolume(0.25, for: .fireplace)
+        XCTAssertEqual(engine.replacementCandidate(), .brown, "最早轨被关掉后，应由下一个最早点开的轨接替")
+    }
+
+    func testProMixFullReplacementSwapsEarliestTrack() {
+        let engine = AmbientSoundEngine.shared
+        engine.setProUnlocked(true)
+        XCTAssertTrue(engine.toggleTrack(.rain))
+        XCTAssertTrue(engine.toggleTrack(.brown))
+        XCTAssertTrue(engine.toggleTrack(.wind))
+        XCTAssertEqual(engine.activeTrackCount, SoundTrack.proMixLimit)
+
+        XCTAssertTrue(engine.toggleTrack(.fireplace))
+        XCTAssertEqual(engine.activeTrackCount, SoundTrack.proMixLimit, "满员替换后仍应停在 3 轨上限")
+        XCTAssertFalse(engine.isTrackActive(.rain), "满员替换应关掉最早点开的 rain")
+        XCTAssertTrue(engine.isTrackActive(.brown))
+        XCTAssertTrue(engine.isTrackActive(.wind))
+        XCTAssertTrue(engine.isTrackActive(.fireplace))
+    }
+
+    func testFreePlanLockedTrackIsRejectedWithoutReplacingOpenTracks() {
+        let engine = AmbientSoundEngine.shared
+        engine.setProUnlocked(false)
+        XCTAssertTrue(engine.toggleTrack(.rain))
+        XCTAssertTrue(engine.toggleTrack(.brown))
+        XCTAssertEqual(engine.activeTrackCount, SoundTrack.freeMixLimit)
+
+        XCTAssertFalse(engine.toggleTrack(.wind), "免费版点击 Pro 轨必须被拒绝，不能替换已开的免费轨")
+        XCTAssertFalse(engine.isTrackActive(.wind))
+        XCTAssertTrue(engine.isTrackActive(.rain))
+        XCTAssertTrue(engine.isTrackActive(.brown))
+    }
+
+    func testScheduleDeadlineIsIdempotentAndDoesNotResetFade() {
+        let engine = AmbientSoundEngine.shared
+        let deadline = Date().addingTimeInterval(120)
+        engine.scheduleDeadline(deadline)
+        XCTAssertEqual(engine.scheduledDeadline, deadline)
+        let generation = engine.deadlineTaskGeneration
+        XCTAssertGreaterThan(generation, 0)
+
+        engine.setFadeLevelForTesting(0.42)
+        // 前后台切换 / load 会反复同步同一个 deadline：不得重建任务，也不得把淡出炸回 1。
+        engine.scheduleDeadline(deadline)
+        XCTAssertEqual(engine.deadlineTaskGeneration, generation, "同一未触发 deadline 不应重建后台任务")
+        XCTAssertEqual(
+            engine.currentFadeLevel,
+            0.42,
+            accuracy: 0.0001,
+            "重复登记不能把正在淡出的音量重置回 100%"
+        )
+
+        // 换了新 deadline 才允许重建，并从满音量重新开始。
+        let later = deadline.addingTimeInterval(60)
+        engine.scheduleDeadline(later)
+        XCTAssertNotEqual(engine.deadlineTaskGeneration, generation)
+        XCTAssertEqual(engine.currentFadeLevel, 1, accuracy: 0.0001)
+        XCTAssertEqual(engine.scheduledDeadline, later)
+
+        engine.scheduleDeadline(nil)
+        XCTAssertNil(engine.scheduledDeadline)
     }
 }

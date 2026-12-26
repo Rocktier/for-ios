@@ -145,6 +145,7 @@ final class AmbientSoundEngine {
     @ObservationIgnored private var activationOrder: [SoundTrack] = []
     @ObservationIgnored private var deadline: Date?
     @ObservationIgnored private var deadlineFired = false
+    @ObservationIgnored private var deadlineArmCount = 0
 
     private(set) var isPlaying = false
     private(set) var trackVolumes: [SoundTrack: Double]
@@ -325,7 +326,14 @@ final class AmbientSoundEngine {
             // 保留 deadlineFired：紧接着的 completeDeepModeDeadline 仍要认得「已经收过尾」。
             return
         }
-        if self.deadline == deadline && deadlineFired { return }
+        // 同一个未触发的 deadline 且任务仍在跑：前后台切换 / load 会反复同步同一时刻，
+        // 必须原样保留。重建任务会把 fadeLevel 重置回 1（正在渐弱的白噪音瞬间炸回 100%），
+        // 也会丢掉已经走过的淡出进度。只有换了新 deadline 才重置并重建。
+        if self.deadline == deadline {
+            if deadlineFired || deadlineTask != nil { return }
+        } else {
+            fadeLevel = 1
+        }
         deadlineTask?.cancel()
         deadlineTask = nil
         self.deadline = deadline
@@ -335,6 +343,18 @@ final class AmbientSoundEngine {
 
     /// 当前登记的承诺时刻（调试与测试可读）。
     var scheduledDeadline: Date? { deadline }
+
+    /// 当前淡出电平（1 = 满音量，0 = 静音）；测试用于验证重复登记不重置淡出。
+    var currentFadeLevel: Double { fadeLevel }
+
+    /// deadline 后台任务被真正重建的次数；同一未触发 deadline 重复登记时不应变化。
+    var deadlineTaskGeneration: Int { deadlineArmCount }
+
+    /// 单测钩子：预置淡出电平，验证重复登记同一 deadline 不会把它重置回 100%。
+    /// 不加 `#if DEBUG`：本仓 XcodeGen 工程未给 Debug 配 `DEBUG` 条件，加了单测会编译不到。
+    func setFadeLevelForTesting(_ level: Double) {
+        fadeLevel = min(1, max(0, level))
+    }
 
     /// 前台收尾时调用：与后台到点调度共用同一次停止与提示音，避免响两次。
     func completeDeepModeDeadline() {
@@ -355,8 +375,12 @@ final class AmbientSoundEngine {
         armDeadlineTask(for: deadline)
     }
 
+    /// 单一的到点任务：先睡到 `deadline - 30s`，接着在同一个任务里线性淡出到 0，
+    /// 最后紧接 `fireDeadline()` 停声并播完成提示音。
+    /// 不再另起并行 fadeTask：两条 sleep 链会漂移，到点被硬切在残余音量上。
     private func armDeadlineTask(for deadline: Date) {
         deadlineTask?.cancel()
+        deadlineArmCount &+= 1
         deadlineTask = Task { @MainActor [weak self] in
             guard let self else { return }
             let remaining = deadline.timeIntervalSinceNow
@@ -367,32 +391,37 @@ final class AmbientSoundEngine {
             let fadeRemaining = deadline.timeIntervalSinceNow
             if fadeRemaining > 0 {
                 if self.isPlaying {
-                    self.startDeadlineFade(over: fadeRemaining)
+                    await self.runDeadlineFade(for: deadline, over: fadeRemaining)
+                    guard !Task.isCancelled, self.deadline == deadline, !self.deadlineFired else { return }
+                } else {
+                    // 用户手动关了环境音：仍要等到点播提示音 / 收尾。
+                    try? await Task.sleep(nanoseconds: Self.nanoseconds(fadeRemaining))
+                    guard !Task.isCancelled, self.deadline == deadline, !self.deadlineFired else { return }
                 }
-                try? await Task.sleep(nanoseconds: Self.nanoseconds(fadeRemaining))
-                guard !Task.isCancelled, self.deadline == deadline, !self.deadlineFired else { return }
             }
             self.fireDeadline(for: deadline)
         }
     }
 
-    private func startDeadlineFade(over duration: TimeInterval) {
-        fadeTask?.cancel()
+    /// 最后 30s 渐弱（与到点停声同属 `deadlineTask`）：
+    /// 从当前淡出电平（受剩余时间约束，避免重排时爆回 100%）线性降到 0。
+    private func runDeadlineFade(for deadline: Date, over duration: TimeInterval) async {
         guard duration > 0 else {
             fadeLevel = 0
             applyVolumes()
             return
         }
-        fadeLevel = 1
+        let timeBasedLevel = min(1, max(0, duration / Self.fadeDurationSeconds))
+        let startLevel = min(fadeLevel, timeBasedLevel)
+        fadeLevel = startLevel
+        applyVolumes()
         let steps = max(1, Int(duration.rounded(.up)))
         let stepDuration = duration / Double(steps)
-        fadeTask = Task { @MainActor [weak self] in
-            for step in 1...steps {
-                try? await Task.sleep(nanoseconds: Self.nanoseconds(stepDuration))
-                guard let self, !Task.isCancelled else { return }
-                self.fadeLevel = max(0, 1 - Double(step) / Double(steps))
-                self.applyVolumes()
-            }
+        for step in 1...steps {
+            try? await Task.sleep(nanoseconds: Self.nanoseconds(stepDuration))
+            guard !Task.isCancelled, self.deadline == deadline, !deadlineFired else { return }
+            self.fadeLevel = max(0, startLevel * (1 - Double(step) / Double(steps)))
+            self.applyVolumes()
         }
     }
 

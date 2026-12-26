@@ -37,6 +37,7 @@ struct InsightsView: View {
                 .padding(.vertical, 16)
             }
         }
+        .accessibilityIdentifier("insights-scroll")
         .background(theme.background)
         .sheet(isPresented: $showMonthlyPoster) {
             monthlyPoster

@@ -133,6 +133,10 @@ public struct HeatmapView: View {
                     }
             )
             }
+            // 免费版格架画满一年、最旧的 335 天锁在左侧：默认停在最左会把
+            // 真正放开的最近 30 天推到屏幕外（看起来像「一格都没点亮」）。
+            // 有锁格时落到尾端，让最近 30 天的已练习格首屏可见。
+            .defaultScrollAnchor(lockedDays > 0 ? UnitPoint.trailing : nil)
         }
         .onAppear { revealed = true }
         .accessibilityElement(children: .ignore)

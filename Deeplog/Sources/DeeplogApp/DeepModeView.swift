@@ -433,6 +433,15 @@ struct DeepModeSheet: View {
     }
 
     var body: some View {
+        // 包一层 NavigationStack（隐藏导航栏）：.numberPad 没有回车键，
+        // .toolbar(placement: .keyboard) 的 Done 按钮只有挂在导航容器里才稳定渲染。
+        NavigationStack {
+            sheetContent
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private var sheetContent: some View {
         ScrollView {
             VStack(spacing: 0) {
                 Capsule()
@@ -480,6 +489,9 @@ struct DeepModeSheet: View {
                                 customMinutesFocused = false
                             }
                             .accessibilityIdentifier("deepmode-custom-minutes")
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .frame(minHeight: 44)
                     }
                     .frame(maxWidth: .infinity)
                     .background(
@@ -536,7 +548,7 @@ struct DeepModeSheet: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.medium, .large])
+        .toolbar(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()

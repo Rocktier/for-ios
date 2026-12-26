@@ -65,9 +65,15 @@ struct CompactSoundscapeBar: View {
     let onMix: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 测得的整条可用宽度：窄屏（如 SE 2 375pt）收窄波形，把空间留给场景名。
+    @State private var measuredWidth: CGFloat = 0
 
     private var animatesSpectrum: Bool {
         ambient.isPlaying && !reduceMotion && !AmbientMotion.isUITesting
+    }
+
+    private var waveformWidth: CGFloat {
+        measuredWidth > 0 && measuredWidth < 360 ? 44 : 64
     }
 
     var body: some View {
@@ -101,7 +107,7 @@ struct CompactSoundscapeBar: View {
                 animating: animatesSpectrum,
                 energy: ambient.mixEnergy
             )
-            .frame(width: 64, height: 32)
+            .frame(width: waveformWidth, height: 32)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
 
@@ -125,6 +131,8 @@ struct CompactSoundscapeBar: View {
                 Text("Mix")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(theme.accentText)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
                     .background(Capsule().fill(theme.accent.opacity(0.12)))
@@ -136,7 +144,7 @@ struct CompactSoundscapeBar: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 2)
-        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 56)
+        .frame(maxWidth: .infinity, minHeight: 48)
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(theme.foreground.opacity(0.05))
@@ -144,6 +152,13 @@ struct CompactSoundscapeBar: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(theme.foreground.opacity(0.09), lineWidth: 1)
                 )
+        }
+        .background(alignment: .leading) {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { measuredWidth = proxy.size.width }
+                    .onChange(of: proxy.size.width) { _, width in measuredWidth = width }
+            }
         }
     }
 }
@@ -243,7 +258,9 @@ struct AmbientSoundControl: View {
                 }
                 presetsRow
             }
-            if atMixLimit {
+            // 免费用户满 2 轨时其余 Pro 轨仍带锁，点击只会弹付费墙，
+            // 不会替换任何轨——「替换最早轨」提示只对 Pro 成立。
+            if unlocked && atMixLimit {
                 Text("Mix full — tapping a track replaces the earliest one.")
                     .font(.caption2)
                     .foregroundStyle(secondaryText)

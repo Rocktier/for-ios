@@ -102,7 +102,8 @@ struct TimerView: View {
                 dateText: Format.posterStamp(Date()),
                 milestoneLine: data.milestoneLine,
                 totalHours: data.totalHours,
-                evidence: app.evidenceCard()
+                evidence: app.insightsEvidenceCard(),
+                evidenceWindowDays: app.insightsWindowDays
             )
             .applyTheme(theme)
         }
@@ -263,6 +264,7 @@ struct TimerView: View {
                         .foregroundStyle(theme.buttonText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 10)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
@@ -296,7 +298,7 @@ struct TimerView: View {
             CompactSoundscapeBar(ambient: AmbientSoundEngine.shared, theme: theme) {
                 showSoundMixer = true
             }
-            .padding(.horizontal, 36)
+            .padding(.horizontal, 20)
             .padding(.top, 12)
 
             Button {
