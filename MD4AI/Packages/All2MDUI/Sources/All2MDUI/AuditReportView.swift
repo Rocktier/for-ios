@@ -205,7 +205,6 @@ struct AuditReportContent: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("audit.report")
     }
 
     private var summaryHeader: some View {
@@ -381,7 +380,6 @@ struct AuditReportContent: View {
                 .frame(width: 3)
                 .padding(.vertical, 14)
         }
-        .accessibilityIdentifier("audit.rule.\(ruleID)")
     }
 
     private var applyFixSection: some View {
