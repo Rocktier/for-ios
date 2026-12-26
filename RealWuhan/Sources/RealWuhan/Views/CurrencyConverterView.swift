@@ -132,14 +132,18 @@ struct CurrencyConverterView: View {
                         }
                         #if os(iOS)
                         // `.decimalPad` has no return key, so without a Done
-                        // accessory the keyboard cannot be dismissed.
+                        // accessory the keyboard cannot be dismissed. Only
+                        // mount the bar while this field is focused: otherwise
+                        // searching Survival shows a dead Done button.
                         .toolbar {
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button("Done") {
-                                    amountFocused = false
+                            if amountFocused {
+                                ToolbarItemGroup(placement: .keyboard) {
+                                    Spacer()
+                                    Button("Done") {
+                                        amountFocused = false
+                                    }
+                                    .accessibilityIdentifier("currency.done")
                                 }
-                                .accessibilityIdentifier("currency.done")
                             }
                         }
                         #endif

@@ -61,6 +61,7 @@ struct PlacesView: View {
     @State private var showMap = PlacesView.initialMapState
     @State private var sortByNearest = false
     @State private var wantsNearest = false
+    @State private var wantsRecenter = false
     @State private var locationHint: String?
     @State private var recenterRequest: UUID?
     @StateObject private var favStore = FavoritesStore.shared
@@ -134,25 +135,44 @@ struct PlacesView: View {
                     sortByNearest = true
                     viewModel.selectedCategory = nil
                 }
+                // First fix after tapping recenter: actually move the map now
+                // that a coordinate exists instead of waiting for a second tap.
+                if wantsRecenter {
+                    wantsRecenter = false
+                    recenterRequest = UUID()
+                }
                 locationHint = nil
+            }
+            .onChange(of: viewModel.selectedCategory) { _, _ in
+                pruneStaleMapFocus()
             }
             .onChange(of: locationService.authorizationStatus) { _, status in
                 switch status {
                 case .authorizedWhenInUse, .authorizedAlways:
-                    if wantsNearest, locationService.userLocation == nil {
+                    if locationService.userLocation == nil, wantsNearest || wantsRecenter {
                         locationHint = "Finding your location…"
                         locationService.requestOneShotFix()
                     }
                 case .denied, .restricted:
+                    // Passive monitoring must not pop a banner the user never
+                    // asked for; only explain a denial after a Nearest/Recenter tap.
+                    let askedNearest = wantsNearest
+                    let askedRecenter = wantsRecenter
                     wantsNearest = false
+                    wantsRecenter = false
                     sortByNearest = false
-                    locationHint = "Location is off for RealWuhan. Turn it on in Settings to sort by nearest."
+                    if askedNearest {
+                        locationHint = "Location is off for RealWuhan. Turn it on in Settings to sort by nearest."
+                    } else if askedRecenter {
+                        locationHint = "Location is off for RealWuhan. Turn it on in Settings to center the map on you."
+                    }
                 default:
                     break
                 }
             }
             .onChange(of: locationService.isRequesting) { _, requesting in
                 if !requesting, locationService.userLocation == nil, locationHint != nil {
+                    wantsRecenter = false
                     locationHint = "Couldn't get a GPS fix. Move near a window and try again."
                 }
             }
@@ -359,42 +379,74 @@ struct PlacesView: View {
     }
 
     /// Recenter button: a denied or missing fix gets the same visible hint
-    /// rather than a no-op tap.
+    /// rather than a no-op tap. If the user taps before the first fix arrives,
+    /// remember the request and recenter as soon as location lands.
     private func requestLocationFix() {
         if locationService.userLocation != nil {
+            wantsRecenter = false
             locationHint = nil
             recenterRequest = UUID()
             return
         }
         switch locationService.authorizationStatus {
         case .denied, .restricted:
+            wantsRecenter = false
             locationHint = "Location is off for RealWuhan. Turn it on in Settings to center the map on you."
         case .notDetermined:
+            wantsRecenter = true
             locationHint = "Allow location access to center the map on you."
             locationService.requestPermission()
         case .authorizedWhenInUse, .authorizedAlways:
+            wantsRecenter = true
             locationHint = "Finding your location…"
             locationService.requestOneShotFix()
         @unknown default:
+            wantsRecenter = false
             locationHint = "Location is unavailable right now."
+        }
+    }
+
+    /// Switching categories can hide the place the map card was focused on,
+    /// leaving a carousel pinned to a place that is no longer in the list.
+    private func pruneStaleMapFocus() {
+        let visibleIds = Set(sortedPlaces.map(\.id))
+        if let focus = mapFocus, !visibleIds.contains(focus.id) {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                mapFocus = nil
+                carouselSelection = nil
+            }
+        } else if let selection = carouselSelection, !visibleIds.contains(selection) {
+            carouselSelection = nil
         }
     }
 
     @ViewBuilder
     private var locationHintBanner: some View {
-        if let locationHint {
+        if let hint = locationHint {
             HStack(alignment: .top, spacing: DesignSystem.Space.xs) {
                 Image(systemName: "location.slash")
                     .font(.caption)
                     .foregroundStyle(DesignSystem.warmAmber)
-                Text(locationHint)
+                Text(hint)
                     .font(DesignSystem.Typeface.caption)
                     .foregroundStyle(DesignSystem.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
+                Button {
+                    locationHint = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.body)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("Dismiss location message")
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.leading, 12)
+            .padding(.trailing, 4)
+            .padding(.vertical, 4)
             .background(
                 RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
                     .fill(DesignSystem.surface)
@@ -403,7 +455,7 @@ struct PlacesView: View {
                 RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
                     .stroke(DesignSystem.hairline, lineWidth: 0.5)
             )
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("places.locationHint")
         }
     }

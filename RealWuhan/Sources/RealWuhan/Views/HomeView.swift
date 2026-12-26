@@ -226,7 +226,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("SOS · 救命卡")
                         .font(DesignSystem.Typeface.headline.weight(.bold))
-                    Text("No spicy · No cilantro · Meter · Pay QR — offline")
+                    Text("Allergies · Hospital · Lost · Taxi — works offline")
                         .font(DesignSystem.Typeface.caption2)
                         .opacity(0.9)
                         .lineLimit(1)
@@ -578,6 +578,7 @@ private struct HomeOfflineMapView: View {
     @State private var selectedPlace: Place?
     @State private var recenterRequest: UUID?
     @State private var showingLocationHint = false
+    @State private var wantsRecenter = false
 
     var body: some View {
         WuhanOfflineMapView(
@@ -632,34 +633,58 @@ private struct HomeOfflineMapView: View {
         #endif
         .task { await viewModel.load() }
         .onChange(of: locationService.userLocation) { _, newValue in
-            if newValue != nil { showingLocationHint = false }
+            guard newValue != nil else { return }
+            showingLocationHint = false
+            // First fix after a recenter tap: center the map as soon as the
+            // coordinate arrives instead of making the user tap a second time.
+            if wantsRecenter {
+                wantsRecenter = false
+                recenterRequest = UUID()
+            }
         }
         .onChange(of: locationService.isRequesting) { _, requesting in
-            if !requesting, locationService.userLocation == nil {
+            if !requesting, locationService.userLocation == nil, wantsRecenter {
+                wantsRecenter = false
                 showingLocationHint = true
             }
         }
         .onChange(of: locationService.authorizationStatus) { _, status in
-            if status == .denied || status == .restricted {
-                showingLocationHint = true
+            switch status {
+            case .authorizedWhenInUse, .authorizedAlways:
+                if locationService.userLocation == nil, wantsRecenter {
+                    locationService.requestOneShotFix()
+                }
+            case .denied, .restricted:
+                let asked = wantsRecenter
+                wantsRecenter = false
+                if asked { showingLocationHint = true }
+            default:
+                break
             }
         }
     }
 
     private func recenter() {
         if locationService.userLocation != nil {
+            wantsRecenter = false
             showingLocationHint = false
             recenterRequest = UUID()
             return
         }
         switch locationService.authorizationStatus {
         case .denied, .restricted:
+            wantsRecenter = false
             showingLocationHint = true
         case .notDetermined:
+            wantsRecenter = true
+            showingLocationHint = false
             locationService.requestPermission()
         case .authorizedWhenInUse, .authorizedAlways:
+            wantsRecenter = true
+            showingLocationHint = false
             locationService.requestOneShotFix()
         @unknown default:
+            wantsRecenter = false
             showingLocationHint = true
         }
     }

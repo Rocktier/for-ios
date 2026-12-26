@@ -70,6 +70,7 @@ struct SurvivalView: View {
     @State private var network = NetworkStatus.shared
     @State private var showingSOS = false
     @State private var showingOfflineAlert = false
+    @State private var emergencyTaxiPlace: Place?
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -261,11 +262,13 @@ struct SurvivalView: View {
         }
         if !foodHits.isEmpty { groups.append(SurvivalSearchGroup(module: "Food Guide", hits: Array(foodHits.prefix(20)))) }
 
-        // Emergency contacts: name / phone / address. "Hospital" must surface.
+        // Emergency contacts: name / phone / address (English or Chinese). "Hospital" must surface.
         let emergencyHits = EmergencyContacts.filter { contact in
             contact.name.lowercased().contains(query) ||
                 contact.address.lowercased().contains(query) ||
-                contact.phone.contains(query)
+                contact.phone.contains(query) ||
+                (contact.nameZh?.lowercased().contains(query) ?? false) ||
+                (contact.addressZh?.contains(query) ?? false)
         }.map { contact in
             SurvivalSearchHit(
                 id: "emergency-\(contact.id)",
@@ -403,31 +406,69 @@ struct SurvivalView: View {
 
     @ViewBuilder
     private func emergencyContactDetail(_ contact: EmergencyContact) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            Label(contact.name, systemImage: contact.icon)
-                .font(DesignSystem.Typeface.title2)
-            Text(contact.address)
-                .font(DesignSystem.Typeface.body)
-                .foregroundStyle(DesignSystem.textSecondary)
-            // 强解包的 tel: URL 在 phone 没有数字时直接崩（URL(string: "tel:") == nil）。
-            // 号码一律走 EmergencyContact.dialURL，取不到就把这一行降级成纯文本。
-            if contact.dialURL != nil {
-                Button {
-                    dial(contact.phone)
-                } label: {
-                    Label(contact.phone, systemImage: "phone.fill")
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+                Label(contact.name, systemImage: contact.icon)
+                    .font(DesignSystem.Typeface.title2)
+                if let nameZh = contact.nameZh, !nameZh.isEmpty {
+                    Text(nameZh)
+                        .font(DesignSystem.Typeface.headline)
+                        .foregroundStyle(DesignSystem.textPrimary)
                 }
-                .buttonStyle(PressScaleButtonStyle())
-                .tint(DesignSystem.accent)
-                .accessibilityIdentifier("emergencyCall.\(contact.id)")
-            } else {
-                Label("No dialable number", systemImage: "phone.circle")
-                    .font(DesignSystem.Typeface.subheadline)
-                    .foregroundStyle(DesignSystem.textTertiary)
+                Text(contact.address)
+                    .font(DesignSystem.Typeface.body)
+                    .foregroundStyle(DesignSystem.textSecondary)
+                if let addressZh = contact.addressZh, !addressZh.isEmpty {
+                    Text(addressZh)
+                        .font(DesignSystem.Typeface.subheadline)
+                        .foregroundStyle(DesignSystem.textSecondary)
+                }
+                HStack(spacing: DesignSystem.Space.sm) {
+                    // 强解包的 tel: URL 在 phone 没有数字时直接崩（URL(string: "tel:") == nil）。
+                    // 号码一律走 EmergencyContact.dialURL，取不到就把这一行降级成纯文本。
+                    if contact.dialURL != nil {
+                        Button {
+                            dial(contact.phone)
+                        } label: {
+                            Label(contact.phone, systemImage: "phone.fill")
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .tint(DesignSystem.accent)
+                        .accessibilityIdentifier("emergencyCall.\(contact.id)")
+                    } else {
+                        Label("No dialable number", systemImage: "phone.circle")
+                            .font(DesignSystem.Typeface.subheadline)
+                            .foregroundStyle(DesignSystem.textTertiary)
+                    }
+
+                    // Same one-tap driver card as the Emergency Contacts list.
+                    if let place = contact.taxiPlace {
+                        Button {
+                            Haptic.selection()
+                            emergencyTaxiPlace = place
+                        } label: {
+                            Label("Taxi", systemImage: "car.fill")
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .tint(DesignSystem.accent)
+                        .accessibilityLabel("Open taxi card for \(contact.name)")
+                        .accessibilityIdentifier("emergencyTaxi.\(contact.id)")
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(DesignSystem.Space.lg)
         }
-        .padding(DesignSystem.Space.lg)
         .navigationTitle(contact.name)
+        .fullScreenCover(item: $emergencyTaxiPlace) { place in
+            TaxiCardView(place: place)
+        }
     }
 
     @ViewBuilder
@@ -483,9 +524,16 @@ struct SurvivalView: View {
                 spacing: DesignSystem.Space.sm
             ) {
                 scenarioTile("Arrival & SIM", icon: "wifi", anchor: "internet", proxy: proxy)
-                scenarioTile("Pay & Money", icon: "creditcard", anchor: "currency", proxy: proxy)
+                // Payments guide lives inside the Internet Guide section, so
+                // this lands where the payment setup lives rather than at the
+                // converter buried below Emergency.
+                scenarioTile("Pay & Money", icon: "creditcard", anchor: "internet", proxy: proxy)
                 scenarioTile("Metro & Taxi", icon: "tram.fill", anchor: "metro", proxy: proxy)
-                scenarioTile("Emergency & SOS", icon: "sos", anchor: "emergency", proxy: proxy)
+                // SOS opens the救命卡 directly — that is the first-hour action,
+                // not a scroll hunt through the contacts list.
+                scenarioTile("Emergency & SOS", icon: "sos") {
+                    showingSOS = true
+                }
             }
         }
     }
@@ -496,11 +544,28 @@ struct SurvivalView: View {
         anchor: String,
         proxy: ScrollViewProxy
     ) -> some View {
-        Button {
+        scenarioTileButton(title, icon: icon, hint: "Jumps to this section") {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                 proxy.scrollTo(anchor, anchor: .top)
             }
-        } label: {
+        }
+    }
+
+    private func scenarioTile(
+        _ title: String,
+        icon: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        scenarioTileButton(title, icon: icon, hint: "Opens this tool", action: action)
+    }
+
+    private func scenarioTileButton(
+        _ title: String,
+        icon: String,
+        hint: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
             HStack(spacing: DesignSystem.Space.sm) {
                 Image(systemName: icon)
                     .font(.body.weight(.medium))
@@ -520,7 +585,7 @@ struct SurvivalView: View {
             .nothingCard(cornerRadius: DesignSystem.Radius.md)
         }
         .buttonStyle(PressScaleButtonStyle())
-        .accessibilityHint("Jumps to this section")
+        .accessibilityHint(hint)
     }
 
     // MARK: - Metro section
