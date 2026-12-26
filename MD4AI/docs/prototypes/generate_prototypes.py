@@ -45,6 +45,7 @@ const C = {
   ink: '#16202B', sub: '#3A4757', faint: '#5C6878', hair: '#DCE2E9',
   accent: '#2B5B9E', accentSoft: '#E6EDF6', accentMid: '#7C99BE', accentPale: '#C3D2E2',
   amber: '#8F5D14', amberSoft: '#F8EEDD', green: '#2E6B4E', greenSoft: '#E3F0E8',
+  teal: '#2B6470', tealSoft: '#E2EFF1', tealStroke: '#A9C7CC',
   slate: '#101318', raise: '#1D232D', sinkD: '#090C11',
   moon: '#EDF1F7', subD: '#B4BFCE', faintD: '#98A4B4', accentD: '#6B9AD8', hairD: '#232B36'
 };
@@ -132,6 +133,7 @@ const ICON = {
   doc: '<path d="M7 3h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/>',
   scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>',
   share: '<path d="M12 15V4M8 7.5L12 3.5l4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
+  download: '<path d="M12 4v10.5M7.5 10L12 14.5 16.5 10"/><path d="M5 19h14"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="12" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2.5"/>',
   lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   layers: '<path d="M12 3.5l9 4.8-9 4.8-9-4.8 9-4.8z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.2L12 20.7l8.5-4.5"/>',
@@ -164,13 +166,14 @@ function chip(parent, label, x, y, o) {
   return w;
 }
 
+// Rule names mirror All2MDCore/Audit/AuditRules.swift (AUDIT_RULES).
 const PASSES = [
   ['A1', 'Heading hierarchy'],
-  ['A3', 'List structure'],
-  ['A4', 'Code fence balance'],
-  ['A5', 'Repeated headers/footers'],
-  ['A6', 'Zero-width chars'],
-  ['A7', 'Encoding and mojibake']
+  ['A3', 'Code block language'],
+  ['A4', 'Image alt text'],
+  ['A5', 'Header/footer residue'],
+  ['A6', 'Mojibake / zero-width'],
+  ['A7', 'Empty blocks / blank lines']
 ];
 
 function statusBar(f, dark) {
@@ -245,14 +248,27 @@ function screen01(page, ox) {
     T(list, r[3], tx, ry + 36, { size: 11.5, weight: 'Medium', color: r[4], lh: 15, ls: 0.2 });
   });
 
-  const bar = frame(S, 'Pack for AI bar', 20, 758, 353, 60, C.ink, 20, { a: 0.18, y: 8, r: 24 });
-  icon(bar, 'layers', 18, 20, 20, '#FFFFFF', 2.0);
-  const tTitle = T(bar, 'Pack for AI', 48, 11, { size: 15, weight: 'SemiBold', color: '#FFFFFF', lh: 20 });
+  const sample = frame(S, 'Try sample report', 20, 698, 353, 48, C.card, 16, { a: 0.05, y: 3, r: 12 });
+  sample.strokes = [solid('#C7D3E0')];
+  sample.strokeWeight = 1.2;
+  sample.strokeAlign = 'INSIDE';
+  rect(sample, 12, 10, 28, 28, { fill: C.accentSoft, r: 9 });
+  icon(sample, 'doc', 18, 16, 16, C.accent, 2.0);
+  T(sample, 'Try sample report', 52, 7, { size: 13, weight: 'SemiBold', color: C.ink, lh: 18 });
+  T(sample, 'No file needed - see a 12-page sample', 52, 25, { size: 10.5, weight: 'Regular', color: C.faint, lh: 14 });
+  icon(sample, 'chevron-right', 324, 16, 16, C.accent, 2.2);
+
+  const bar = frame(S, 'Pack for AI bar', 20, 758, 353, 60, C.card, 20, { a: 0.07, y: 4, r: 16 });
+  bar.strokes = [solid(C.tealStroke)];
+  bar.strokeWeight = 1.2;
+  bar.strokeAlign = 'INSIDE';
+  icon(bar, 'layers', 18, 20, 20, C.teal, 2.0);
+  const tTitle = T(bar, 'Pack for AI', 48, 11, { size: 15, weight: 'SemiBold', color: C.ink, lh: 20 });
   const p1 = 48 + tTitle.w + 8;
-  rect(bar, p1, 13, 34, 17, { fill: '#FFFFFF', r: 6, opacity: 0.16 });
-  TC(bar, 'PRO', p1 + 17, 15.5, { size: 9, weight: 'Bold', color: '#FFFFFF', lh: 12, ls: 0.9 });
-  T(bar, 'Batch merge & token budget', 48, 32, { size: 11, weight: 'Regular', color: C.moon, lh: 14, a: 0.62 });
-  icon(bar, 'chevron-right', 317, 22, 16, '#FFFFFF', 2.2);
+  rect(bar, p1, 13, 34, 17, { fill: C.tealSoft, r: 6 });
+  TC(bar, 'PRO', p1 + 17, 15.5, { size: 9, weight: 'Bold', color: C.teal, lh: 12, ls: 0.9 });
+  T(bar, 'Batch merge & token budget', 48, 32, { size: 11, weight: 'Regular', color: C.faint, lh: 14 });
+  icon(bar, 'chevron-right', 317, 22, 16, C.teal, 2.2);
   homeBar(S);
 }
 
@@ -261,11 +277,16 @@ function screen02(page, ox) {
   statusBar(S);
 
   icon(S, 'chevron-left', 20, 66, 22, C.sub, 2.0);
-  TC(S, 'Q3-fiscal-report.pdf', 196.5, 66, { size: 15, weight: 'SemiBold', color: C.ink, lh: 22 });
-  rect(S, 305, 59, 32, 32, { fill: C.card, r: 16, stroke: C.hair, sw: 1 });
-  icon(S, 'share', 314, 68, 14, C.sub, 2.0);
-  rect(S, 341, 59, 32, 32, { fill: C.card, r: 16, stroke: C.hair, sw: 1 });
-  icon(S, 'copy', 350, 68, 14, C.sub, 2.0);
+  T(S, 'Q3-fiscal-report.pdf', 50, 64, { size: 15, weight: 'SemiBold', color: C.ink, lh: 22 });
+  const saveLabel = 'Save .md';
+  const saveTW = mw(saveLabel, 11.5, 'SemiBold', 0.2);
+  const saveW = 11 + 13 + 5 + saveTW + 11;
+  const saveX = 373 - saveW;
+  rect(S, saveX, 59, saveW, 32, { fill: C.card, r: 16, stroke: C.hair, sw: 1 });
+  icon(S, 'download', saveX + 11, 68.5, 13, C.sub, 2.0);
+  T(S, saveLabel, saveX + 29, 66, { size: 11.5, weight: 'SemiBold', color: C.sub, lh: 16, ls: 0.2 });
+  rect(S, saveX - 38, 59, 32, 32, { fill: C.card, r: 16, stroke: C.hair, sw: 1 });
+  icon(S, 'share', saveX - 29, 68, 14, C.sub, 2.0);
 
   rect(S, 98.5, 102, 196, 38, { fill: C.sink, r: 12 });
   rect(S, 102.5, 106, 94, 30, { fill: C.card, r: 9, shadow: { a: 0.10, y: 1, r: 4 } });
@@ -310,11 +331,12 @@ function screen02(page, ox) {
   T(tb, '~4,280 tok', 16, 27, { size: 13, weight: 'SemiBold', color: C.ink, lh: 18, ls: 0.35 });
   const bw = 112, bx = 361 - 12 - bw;
   const itw = mw('1 issue', 12, 'Medium', 0.2);
-  const iw = 9 + 7 + 5 + itw + 10;
+  const iw = 9 + 7 + 5 + itw + 3 + 9 + 9;
   const ix = bx - 10 - iw;
   rect(tb, ix, 18, iw, 28, { fill: C.amberSoft, r: 14 });
   ellipse(tb, ix + 9, 28.5, 7, 7, { fill: C.amber });
   T(tb, '1 issue', ix + 21, 24, { size: 12, weight: 'Medium', color: C.amber, lh: 16, ls: 0.2 });
+  icon(tb, 'chevron-right', ix + 21 + itw + 3, 27, 10, C.amber, 2.6);
   rect(tb, bx, 10, bw, 44, { fill: C.accent, r: 14 });
   icon(tb, 'copy', bx + 15, 24, 15, '#FFFFFF', 2.1);
   T(tb, 'Copy MD', bx + 36, 23, { size: 14, weight: 'SemiBold', color: '#FFFFFF', lh: 18 });
@@ -351,11 +373,11 @@ function screen03(page, ox) {
   const bar = rect(pcard, 0, 0, 4, 308, { fill: C.amber });
   rect(pcard, 20, 18, 30, 22, { fill: C.sink, r: 6 });
   TC(pcard, 'A2', 35, 21, { size: 11, weight: 'SemiBold', color: C.ink, lh: 16 });
-  T(pcard, 'Table column mismatch', 58, 19, { size: 15, weight: 'SemiBold', color: C.ink, lh: 20 });
+  T(pcard, 'Table structure', 58, 19, { size: 15, weight: 'SemiBold', color: C.ink, lh: 20 });
   const fw = mw('Fail', 11.5, 'Medium', 0.2);
   ellipse(pcard, 335 - fw - 5 - 7, 25.5, 7, 7, { fill: C.amber });
   TR(pcard, 'Fail', 335, 21, { size: 11.5, weight: 'Medium', color: C.amber, lh: 16, ls: 0.2 });
-  T(pcard, 'Line 2 has 3 cells; header defines 4. Safe fix pads the missing cell.', 20, 48, { size: 12.5, weight: 'Regular', color: C.sub, lh: 18, w: 315 });
+  T(pcard, 'Row 2 has 3 columns; the table has 4. Safe fix pads the missing cell.', 20, 48, { size: 12.5, weight: 'Regular', color: C.sub, lh: 18, w: 315 });
 
   T(pcard, 'BEFORE', 20, 98, { size: 9.5, weight: 'SemiBold', color: C.amber, lh: 13, ls: 1.0 });
   TR(pcard, '3 cells / 4 columns', 335, 97, { size: 10.5, weight: 'Medium', color: C.amber, lh: 14, ls: 0.2 });
@@ -404,20 +426,42 @@ function screen04(page, ox) {
   rect(S, 335, 64, 38, 24, { fill: C.accentSoft, r: 8 });
   TC(S, 'PRO', 354, 68, { size: 9.5, weight: 'Bold', color: C.accent, lh: 14, ls: 0.9 });
 
-  const bud = frame(S, 'Context budget', 20, 106, 353, 134, C.card, 20, { a: 0.08, y: 5, r: 20 });
-  T(bud, 'CONTEXT BUDGET', 20, 18, { size: 10, weight: 'SemiBold', color: C.faint, lh: 14, ls: 1.0 });
+  const bud = frame(S, 'Context budget', 20, 106, 353, 150, C.card, 20, { a: 0.08, y: 5, r: 20 });
+  T(bud, 'CONTEXT BUDGET', 20, 16, { size: 10, weight: 'SemiBold', color: C.faint, lh: 14, ls: 1.0 });
   const fpw = 24 + mw('3 files', 11, 'Medium', 0.2);
-  rect(bud, 333 - fpw, 14, fpw, 24, { fill: C.sink2, r: 12 });
-  TC(bud, '3 files', 333 - fpw / 2, 18, { size: 11, weight: 'Medium', color: C.sub, lh: 16, ls: 0.2 });
+  rect(bud, 333 - fpw, 12, fpw, 24, { fill: C.sink2, r: 12 });
+  TC(bud, '3 files', 333 - fpw / 2, 16, { size: 11, weight: 'Medium', color: C.sub, lh: 16, ls: 0.2 });
   T(bud, '~14,820 tokens', 20, 40, { size: 25, weight: 'Bold', color: C.ink, lh: 32, ls: -0.2 });
-  T(bud, 'Approx. estimate. Leaves room in a 200k window.', 20, 76, { size: 11.5, weight: 'Regular', color: C.faint, lh: 16 });
-  const segs = [[89, C.accent], [143, C.accentMid], [77, C.accentPale]];
+  T(bud, 'REFERENCE WINDOW', 20, 86, { size: 9, weight: 'SemiBold', color: C.faint, lh: 12, ls: 0.9 });
+  const winLabels = ['32k', '128k', '200k', '1M'];
+  const winSel = '32k';
+  const winW = winLabels.map((w) => mw(w, 10, 'SemiBold', 0.3) + 16);
+  const winGap = 4;
+  const winTotal = winW.reduce((a, b) => a + b, 0) + winGap * (winLabels.length - 1);
+  let wx = 333 - winTotal;
+  winLabels.forEach((w, i) => {
+    const on = w === winSel;
+    rect(bud, wx, 76, winW[i], 24, { fill: on ? C.accent : C.sink2, r: 7 });
+    TC(bud, w, wx + winW[i] / 2, 82, { size: 10, weight: 'SemiBold', color: on ? '#FFFFFF' : C.sub, lh: 14, ls: 0.3 });
+    wx += winW[i] + winGap;
+  });
+  const winTokens = 32000, packTokens = 14820, trackW = 313;
+  const usedW = trackW * packTokens / winTokens;
+  rect(bud, 20, 112, trackW, 12, { fill: C.sink, r: 4 });
+  const fileTok = [4280, 6840, 3700];
+  const segCols = [C.accent, C.accentMid, '#93ADC9'];
+  const segGap = 2, innerW = usedW - segGap * (fileTok.length - 1);
   let sx = 20;
-  for (const seg of segs) { rect(bud, sx, 100, seg[0], 12, { fill: seg[1], r: 3 }); sx += seg[0] + 2; }
+  fileTok.forEach((tok, i) => {
+    const sw = innerW * tok / packTokens;
+    rect(bud, sx, 112, sw, 12, { fill: segCols[i], r: 3 });
+    sx += sw + segGap;
+  });
+  T(bud, 'Approx. estimate. 46% of a 32k reference window.', 20, 126, { size: 11.5, weight: 'Regular', color: C.faint, lh: 16 });
 
-  T(S, 'FILES IN PACK', 24, 260, { size: 10, weight: 'SemiBold', color: C.faint, lh: 14, ls: 1.1 });
-  TR(S, 'Reorder or uncheck to exclude', 369, 259, { size: 10.5, weight: 'Medium', color: C.faint, lh: 15, ls: 0.2 });
-  const flist = frame(S, 'Pack files', 20, 280, 353, 248, C.card, 18, { a: 0.06, y: 4, r: 16 });
+  T(S, 'FILES IN PACK', 24, 276, { size: 10, weight: 'SemiBold', color: C.faint, lh: 14, ls: 1.1 });
+  TR(S, 'Reorder or uncheck to exclude', 369, 275, { size: 10.5, weight: 'Medium', color: C.faint, lh: 15, ls: 0.2 });
+  const flist = frame(S, 'Pack files', 20, 296, 353, 248, C.card, 18, { a: 0.06, y: 4, r: 16 });
   const files = [
     ['Q3-fiscal-report.pdf', 'PDF', '12 pages', '~4,280 tok', true],
     ['supplier-onboarding.docx', 'DOCX', '8 pages', '~6,840 tok', true],
@@ -440,22 +484,32 @@ function screen04(page, ox) {
     TR(flist, f0[3], 337, ry + 13, { size: 11.5, weight: 'Medium', color: dim ? '#9AA5B2' : C.sub, lh: 16, ls: 0.35 });
   });
 
-  T(S, 'WRAPPER FORMAT', 24, 548, { size: 10, weight: 'SemiBold', color: C.faint, lh: 14, ls: 1.1 });
-  rect(S, 20, 568, 353, 46, { fill: C.sink, r: 13 });
+  T(S, 'WRAPPER FORMAT', 24, 564, { size: 10, weight: 'SemiBold', color: C.faint, lh: 14, ls: 1.1 });
+  rect(S, 20, 584, 353, 46, { fill: C.sink, r: 13 });
   const segW = 115;
-  rect(S, 24, 572, segW, 38, { fill: C.card, r: 10, shadow: { a: 0.10, y: 1, r: 4 } });
-  TC(S, 'XML <doc>', 24 + segW / 2, 582, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 18 });
-  TC(S, 'MD Headings', 24 + segW + segW / 2, 582, { size: 12.5, weight: 'Medium', color: C.faint, lh: 18 });
-  TC(S, 'Plain Divider', 24 + segW * 2 + segW / 2, 582, { size: 12.5, weight: 'Medium', color: C.faint, lh: 18 });
+  rect(S, 24, 588, segW, 38, { fill: C.card, r: 10, shadow: { a: 0.10, y: 1, r: 4 } });
+  TC(S, 'XML <doc>', 24 + segW / 2, 598, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 18 });
+  TC(S, 'MD Headings', 24 + segW + segW / 2, 598, { size: 12.5, weight: 'Medium', color: C.faint, lh: 18 });
+  TC(S, 'Plain Divider', 24 + segW * 2 + segW / 2, 598, { size: 12.5, weight: 'Medium', color: C.faint, lh: 18 });
 
-  rect(S, 20, 626, 353, 58, { fill: C.card, r: 13, stroke: C.hair, sw: 1 });
-  T(S, '<document source="Q3-fiscal-report.pdf">', 34, 638, { size: 10.5, weight: 'Medium', color: C.accent, lh: 15, ls: 0.2 });
-  T(S, '# Q3 Operating Review', 34, 656, { size: 10.5, weight: 'Medium', color: C.faint, lh: 15, ls: 0.2 });
+  rect(S, 20, 642, 353, 58, { fill: C.card, r: 13, stroke: C.hair, sw: 1 });
+  T(S, '<document source="Q3-fiscal-report.pdf">', 34, 654, { size: 10.5, weight: 'Medium', color: C.accent, lh: 15, ls: 0.2 });
+  T(S, '# Q3 Operating Review', 34, 672, { size: 10.5, weight: 'Medium', color: C.faint, lh: 15, ls: 0.2 });
 
-  TC(S, 'Written to Files. Nothing leaves this device.', 196.5, 724, { size: 11, weight: 'Medium', color: C.faint, lh: 15, ls: 0.2 });
-  rect(S, 20, 752, 353, 58, { fill: C.accent, r: 16, shadow: { c: C.accent, a: 0.28, y: 8, r: 18 } });
-  icon(S, 'share', 42, 772, 18, '#FFFFFF', 2.2);
-  T(S, 'Export context.md', 70, 769, { size: 16, weight: 'SemiBold', color: '#FFFFFF', lh: 24 });
+  TC(S, 'Copy or export. Nothing leaves this device.', 196.5, 724, { size: 11, weight: 'Medium', color: C.faint, lh: 15, ls: 0.2 });
+  rect(S, 20, 752, 104, 56, { fill: C.card, r: 16, stroke: '#C7D3E0', sw: 1.2 });
+  const ew = mw('Export', 15, 'SemiBold', 0);
+  const egw = 16 + 8 + ew;
+  const egx = 20 + (104 - egw) / 2;
+  icon(S, 'share', egx, 772, 16, C.accent, 2.1);
+  T(S, 'Export', egx + 24, 770, { size: 15, weight: 'SemiBold', color: C.accent, lh: 22 });
+
+  rect(S, 132, 752, 241, 56, { fill: C.accent, r: 16, shadow: { c: C.accent, a: 0.28, y: 8, r: 18 } });
+  const cw1 = mw('Copy context.md', 15, 'SemiBold', 0);
+  const cgw1 = 16 + 8 + cw1;
+  const cgx1 = 132 + (241 - cgw1) / 2;
+  icon(S, 'copy', cgx1, 771, 16, '#FFFFFF', 2.1);
+  T(S, 'Copy context.md', cgx1 + 24, 769, { size: 15, weight: 'SemiBold', color: '#FFFFFF', lh: 22 });
   homeBar(S);
 }
 
@@ -467,8 +521,10 @@ function screen05(page, ox) {
   icon(S, 'x', 30, 68, 16, C.sub, 2.2);
   TR(S, 'Restore', 373, 66, { size: 13, weight: 'Medium', color: C.accent, lh: 20 });
 
-  const hero = frame(S, 'OCR compare', 20, 108, 353, 268, C.card, 22, { a: 0.09, y: 6, r: 22 });
-  T(hero, 'PAGES 1-5', 18, 20, { size: 9.5, weight: 'SemiBold', color: C.green, lh: 13, ls: 1.0 });
+  const hero = frame(S, 'OCR compare', 20, 108, 353, 292, C.card, 22, { a: 0.09, y: 6, r: 22 });
+  T(hero, 'One 42-page scan', 18, 14, { size: 15, weight: 'SemiBold', color: C.ink, lh: 20 });
+  TR(hero, 'Q3-fiscal-report.pdf', 335, 17, { size: 10.5, weight: 'Medium', color: C.faint, lh: 14, ls: 0.2 });
+  T(hero, 'FREE - FIRST 5 PAGES', 18, 44, { size: 9.5, weight: 'SemiBold', color: C.green, lh: 13, ls: 0.9 });
   const thumb = (x, y, accent) => {
     rect(hero, x, y, 42, 54, { fill: C.card, r: 6, stroke: '#D2DAE3', sw: 1, shadow: { c: C.ink, a: 0.08, y: 1, r: 3 } });
     rect(hero, x + 7, y + 8, 16, 2.8, { fill: accent ? C.accent : C.ink, r: 1.4, opacity: 0.85 });
@@ -481,33 +537,33 @@ function screen05(page, ox) {
     rect(hero, x + 10, y + 42, 9, 1.8, { fill: '#B9C3CF', r: 0.9 });
     rect(hero, x + 22, y + 42, 9, 1.8, { fill: '#B9C3CF', r: 0.9 });
   };
-  thumb(18, 40, true);
-  thumb(68, 40, false);
-  thumb(118, 40, false);
-  thumb(43, 102, false);
-  thumb(93, 102, false);
+  thumb(18, 64, true);
+  thumb(68, 64, false);
+  thumb(118, 64, false);
+  thumb(43, 124, false);
+  thumb(93, 124, false);
 
-  rect(hero, 178, 22, 1, 146, { fill: '#E7ECF1' });
-  T(hero, 'PAGES 6-42', 191, 20, { size: 9.5, weight: 'SemiBold', color: C.faint, lh: 13, ls: 1.0 });
-  rect(hero, 198, 52, 88, 92, { fill: '#ECF0F3', r: 10, stroke: '#E1E7ED', sw: 1 });
-  rect(hero, 208, 46, 88, 92, { fill: '#F4F6F8', r: 10, stroke: '#E1E7ED', sw: 1 });
-  rect(hero, 218, 40, 88, 92, { fill: C.card, r: 10, stroke: '#D2DAE3', sw: 1, shadow: { c: C.ink, a: 0.08, y: 2, r: 6 } });
+  rect(hero, 178, 48, 1, 132, { fill: '#E7ECF1' });
+  T(hero, 'PRO - REMAINING 37', 191, 44, { size: 9.5, weight: 'SemiBold', color: C.faint, lh: 13, ls: 0.9 });
+  rect(hero, 198, 80, 88, 92, { fill: '#ECF0F3', r: 10, stroke: '#E1E7ED', sw: 1 });
+  rect(hero, 208, 74, 88, 92, { fill: '#F4F6F8', r: 10, stroke: '#E1E7ED', sw: 1 });
+  rect(hero, 218, 68, 88, 92, { fill: C.card, r: 10, stroke: '#D2DAE3', sw: 1, shadow: { c: C.ink, a: 0.08, y: 2, r: 6 } });
   const blurBars = [[12, 14, 58], [12, 27, 50], [12, 40, 62], [12, 53, 40], [12, 66, 56], [12, 79, 34]];
-  blurBars.forEach((b) => rect(hero, 218 + b[0], 40 + b[1], b[2], 5.5, { fill: '#D3DBE3', r: 2.75 }));
-  ellipse(hero, 240, 63, 44, 44, { fill: C.card });
-  ellipse(hero, 243, 66, 38, 38, { fill: C.accent });
-  icon(hero, 'lock', 253, 76, 18, '#FFFFFF', 2.4);
-  const upw = 24 + mw('Unlocked with Pro', 10.5, 'SemiBold', 0.2);
-  rect(hero, 262 - upw / 2, 146, upw, 22, { fill: C.accentSoft, r: 11 });
-  TC(hero, 'Unlocked with Pro', 262, 150, { size: 10.5, weight: 'SemiBold', color: C.accent, lh: 14, ls: 0.2 });
+  blurBars.forEach((b) => rect(hero, 218 + b[0], 68 + b[1], b[2], 5.5, { fill: '#D3DBE3', r: 2.75 }));
+  ellipse(hero, 240, 91, 44, 44, { fill: C.card });
+  ellipse(hero, 243, 94, 38, 38, { fill: C.accent });
+  icon(hero, 'lock', 253, 104, 18, '#FFFFFF', 2.4);
+  const upw = 24 + mw('Unlock remaining 37', 10.5, 'SemiBold', 0.2);
+  rect(hero, 262 - upw / 2, 166, upw, 22, { fill: C.accentSoft, r: 11 });
+  TC(hero, 'Unlock remaining 37', 262, 170, { size: 10.5, weight: 'SemiBold', color: C.accent, lh: 14, ls: 0.2 });
 
-  rect(hero, 18, 184, 317, 66, { fill: C.sink2, r: 14 });
+  rect(hero, 18, 196, 317, 66, { fill: C.sink2, r: 14 });
   const fchips = ['PDF', 'DOCX', 'PPTX'];
   const cws = fchips.map((s) => mw(s, 9.5, 'Bold', 0.4) + 16);
   const outW = 122, gaps = 4;
   const total = cws.reduce((a, b) => a + b, 0) + gaps * 2 + 8 + 16 + 8 + outW;
   let fx = 18 + (317 - total) / 2;
-  const fy = 205;
+  const fy = 217;
   fchips.forEach((s, i) => {
     rect(hero, fx, fy, cws[i], 24, { fill: C.card, r: 7, stroke: C.hair, sw: 1 });
     TC(hero, s, fx + cws[i] / 2, fy + 6, { size: 9.5, weight: 'Bold', color: C.sub, lh: 13, ls: 0.4 });
@@ -526,7 +582,7 @@ function screen05(page, ox) {
     ['shield', 'Full Audit & One-Click Fix', 'All A1-A7 checks, issue jump, and safe fixes.']
   ];
   benefits.forEach((b, i) => {
-    const by = 392 + i * 58;
+    const by = 412 + i * 58;
     rect(S, 24, by + 2, 34, 34, { fill: C.accentSoft, r: 10 });
     icon(S, b[0], 32, by + 10, 18, C.accent, 2.0);
     T(S, b[1], 70, by + 1, { size: 14.5, weight: 'SemiBold', color: C.ink, lh: 20 });
@@ -542,8 +598,27 @@ function screen05(page, ox) {
   TC(S, 'Free stays free: single-file conversion and 5-page OCR.', 196.5, 644, { size: 11.5, weight: 'Medium', color: C.faint, lh: 16, ls: 0.1 });
 
   rect(S, 20, 676, 353, 56, { fill: C.accent, r: 16, shadow: { c: C.accent, a: 0.28, y: 8, r: 18 } });
-  TC(S, 'Buy Once', 196.5, 693, { size: 17, weight: 'SemiBold', color: '#FFFFFF', lh: 22 });
-  TC(S, 'No subscription / 100% offline / Mac coming free in 1.1', 196.5, 748, { size: 11, weight: 'Medium', color: C.faint, lh: 15, ls: 0.1 });
+  const bp1 = mw('$9.99', 17, 'SemiBold', 0);
+  const bp2 = mw('Buy Once', 17, 'SemiBold', 0);
+  const bDash = 14, bGap = 8;
+  const bTotal = bp1 + bGap + bDash + bGap + bp2;
+  const bx0 = 196.5 - bTotal / 2;
+  T(S, '$9.99', bx0, 693, { size: 17, weight: 'SemiBold', color: '#FFFFFF', lh: 22 });
+  rect(S, bx0 + bp1 + bGap, 703, bDash, 2, { fill: '#FFFFFF', r: 1, opacity: 0.85 });
+  T(S, 'Buy Once', bx0 + bp1 + bGap + bDash + bGap, 693, { size: 17, weight: 'SemiBold', color: '#FFFFFF', lh: 22 });
+  const footSegs = ['No subscription', '100% offline', 'Family Sharing included'];
+  const footW = footSegs.map((s) => mw(s, 11, 'Medium', 0.1));
+  const fDot = 3, fGap = 8;
+  const footTotal = footW.reduce((a, b) => a + b, 0) + (footSegs.length - 1) * (fGap * 2 + fDot);
+  let ftx = 196.5 - footTotal / 2;
+  footSegs.forEach((s, i) => {
+    T(S, s, ftx, 748, { size: 11, weight: 'Medium', color: C.faint, lh: 15, ls: 0.1 });
+    ftx += footW[i];
+    if (i < footSegs.length - 1) {
+      ellipse(S, ftx + fGap, 754, fDot, fDot, { fill: C.faint });
+      ftx += fGap + fDot + fGap;
+    }
+  });
   homeBar(S);
 }
 
@@ -607,16 +682,22 @@ function screen06(page, ox, oy) {
     T(side, sf[2], nx, ry + 23, { size: 10.5, weight: 'Regular', color: C.faint, lh: 14 });
   });
 
-  T(side, 'APPEARANCE', 16, 622, { size: 9, weight: 'SemiBold', color: C.faint, lh: 12, ls: 1.0 });
-  rect(side, 16, 640, 112, 30, { fill: C.sink, r: 9 });
-  rect(side, 19, 643, 53, 24, { fill: C.card, r: 7, shadow: { a: 0.10, y: 1, r: 3 } });
-  TC(side, 'Light', 45.5, 648, { size: 10.5, weight: 'SemiBold', color: C.ink, lh: 14 });
-  TC(side, 'Dark', 98.5, 648, { size: 10.5, weight: 'Medium', color: C.faint, lh: 14 });
+  // Light / Dark lives inside the settings gear (top right), not the sidebar.
+  rect(side, 16, 622, 196, 46, { fill: C.sink2, r: 12 });
+  icon(side, 'lock', 28, 636, 16, C.accent, 2.2);
+  T(side, '100% offline', 52, 629, { size: 11.5, weight: 'SemiBold', color: C.ink, lh: 15 });
+  T(side, 'No network access', 52, 646, { size: 10.5, weight: 'Regular', color: C.faint, lh: 14 });
 
-  rect(side, 16, 688, 196, 46, { fill: C.sink2, r: 12 });
-  icon(side, 'lock', 28, 702, 16, C.accent, 2.2);
-  T(side, '100% offline', 52, 695, { size: 11.5, weight: 'SemiBold', color: C.ink, lh: 15 });
-  T(side, 'No network access', 52, 712, { size: 10.5, weight: 'Regular', color: C.faint, lh: 14 });
+  const packEntry = frame(side, 'Pack for AI entry', 16, 680, 196, 52, C.card, 14, { a: 0.06, y: 2, r: 8 });
+  packEntry.strokes = [solid(C.tealStroke)];
+  packEntry.strokeWeight = 1.2;
+  packEntry.strokeAlign = 'INSIDE';
+  icon(packEntry, 'layers', 12, 16, 18, C.teal, 2.0);
+  const ptw = T(packEntry, 'Pack for AI', 36, 8, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 17 }).w;
+  rect(packEntry, 36 + ptw + 6, 9, 30, 15, { fill: C.tealSoft, r: 5 });
+  TC(packEntry, 'PRO', 36 + ptw + 21, 11, { size: 8, weight: 'Bold', color: C.teal, lh: 11, ls: 0.7 });
+  T(packEntry, 'Batch merge & budget', 36, 27, { size: 10, weight: 'Regular', color: C.faint, lh: 13 });
+  icon(packEntry, 'chevron-right', 166, 19, 14, C.teal, 2.0);
 
   // Middle toolbar
   rect(S, 228, 24, 496, 48, { fill: C.card });
@@ -642,16 +723,22 @@ function screen06(page, ox, oy) {
   T(lp, 'Revenue grew 18% quarter over quarter, led by enterprise renewals and a strong close in Asia Pacific.', 16, 94, { size: 11.5, weight: 'Regular', color: C.sub, lh: 17, w: 216 });
   T(lp, 'Revenue by region', 16, 160, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 17 });
   const mty = 186;
-  T(lp, 'REGION', 16, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.7 });
-  TR(lp, 'Q2', 172, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.7 });
-  TR(lp, 'Q3', 232, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.7 });
+  T(lp, 'REGION', 16, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.6 });
+  TR(lp, 'Q2', 138, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.6 });
+  TR(lp, 'Q3', 184, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.6 });
+  TR(lp, 'CHANGE', 232, mty + 8, { size: 8.5, weight: 'SemiBold', color: C.faint, lh: 11, ls: 0.6 });
   rect(lp, 16, mty + 25, 216, 1, { fill: '#D3DBE4' });
-  const mrows = [['North America', '12.4M', '14.6M'], ['Europe', '8.1M', '9.0M'], ['Asia Pacific', '5.3M', '6.8M']];
+  const mrows = [
+    ['North America', '12.4M', '14.6M', '+18%'],
+    ['Europe', '8.1M', '9.0M', '+11%'],
+    ['Asia Pacific', '5.3M', '6.8M', '+28%']
+  ];
   mrows.forEach((r, i) => {
     const ry = mty + 25 + i * 28;
     T(lp, r[0], 16, ry + 7, { size: 11.5, weight: 'Medium', color: C.ink, lh: 15 });
-    TR(lp, r[1], 172, ry + 8, { size: 11, weight: 'Regular', color: C.sub, lh: 14, ls: 0.2 });
-    TR(lp, r[2], 232, ry + 8, { size: 11, weight: 'Medium', color: C.ink, lh: 14, ls: 0.2 });
+    TR(lp, r[1], 138, ry + 8, { size: 11, weight: 'Regular', color: C.sub, lh: 14, ls: 0.2 });
+    TR(lp, r[2], 184, ry + 8, { size: 11, weight: 'Medium', color: C.ink, lh: 14, ls: 0.2 });
+    TR(lp, r[3], 232, ry + 8, { size: 11, weight: 'SemiBold', color: C.green, lh: 14, ls: 0.1 });
     if (i < 2) rect(lp, 16, ry + 28, 216, 1, { fill: '#EDF0F4' });
   });
   T(lp, 'Machine-readable summary', 16, 312, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 17 });
@@ -673,48 +760,55 @@ function screen06(page, ox, oy) {
   icon(lp, 'lock', 16, 592, 12, C.faint, 2.2);
   T(lp, 'Processed on this iPad', 34, 589, { size: 10.5, weight: 'Medium', color: C.faint, lh: 15 });
 
-  // Middle-right pane: markdown source
-  const dp = frame(S, 'Markdown pane', 476, 72, 248, 696, C.slate, 0);
-  T(dp, 'MARKDOWN', 16, 9, { size: 9, weight: 'SemiBold', color: C.faintD, lh: 12, ls: 1.0 });
-  TR(dp, 'UTF-8', 232, 9, { size: 9, weight: 'Medium', color: C.faintD, lh: 12, ls: 0.6 });
-  rect(dp, 0, 28, 248, 1, { fill: C.hairD });
+  // Middle-right pane: markdown source (light default; dark keeps #090C11)
+  const srcDark = false;
+  const srcBg = srcDark ? C.sinkD : C.sink;
+  const srcStrong = srcDark ? C.moon : '#16202B';
+  const srcSub = srcDark ? C.subD : '#22303F';
+  const srcFaint = srcDark ? C.faintD : C.faint;
+  const srcAcc = srcDark ? C.accentD : C.accent;
+  const srcHair = srcDark ? C.hairD : '#CDD5DF';
+  const dp = frame(S, 'Markdown pane', 476, 72, 248, 696, srcBg, 0);
+  T(dp, 'MARKDOWN', 16, 9, { size: 9, weight: 'SemiBold', color: srcFaint, lh: 12, ls: 1.0 });
+  TR(dp, 'UTF-8', 232, 9, { size: 9, weight: 'Medium', color: srcFaint, lh: 12, ls: 0.6 });
+  rect(dp, 0, 28, 248, 1, { fill: srcHair });
   const src = [
-    ['---', C.accentD, 'Medium', 10],
-    ['source: Q3-fiscal-report.pdf', C.faintD, 'Regular', 10],
-    ['pages: 12', C.faintD, 'Regular', 10],
-    ['tokens: ~4280', C.faintD, 'Regular', 10],
-    ['---', C.accentD, 'Medium', 10],
+    ['---', srcAcc, 'Medium', 10],
+    ['source: Q3-fiscal-report.pdf', srcFaint, 'Regular', 10],
+    ['pages: 12', srcFaint, 'Regular', 10],
+    ['tokens: ~4280', srcFaint, 'Regular', 10],
+    ['---', srcAcc, 'Medium', 10],
     null,
-    ['# Q3 Operating Review', C.moon, 'SemiBold', 11.5],
+    ['# Q3 Operating Review', srcStrong, 'SemiBold', 11.5],
     null,
-    ['Revenue grew **18%** QoQ, led by', C.subD, 'Regular', 10],
-    ['enterprise renewals and a strong', C.subD, 'Regular', 10],
-    ['close in Asia Pacific.', C.subD, 'Regular', 10],
+    ['Revenue grew **18%** QoQ, led by', srcSub, 'Regular', 10],
+    ['enterprise renewals and a strong', srcSub, 'Regular', 10],
+    ['close in Asia Pacific.', srcSub, 'Regular', 10],
     null,
-    ['## Revenue by region', C.moon, 'SemiBold', 10.8],
+    ['## Revenue by region', srcStrong, 'SemiBold', 10.8],
     null,
-    ['| Region | Q2 | Q3 |', C.accentD, 'Medium', 10],
-    ['| --- | --- | --- |', C.faintD, 'Regular', 10],
-    ['| North America | 12.4M | 14.6M |', C.subD, 'Regular', 10],
-    ['| Europe | 8.1M | 9.0M |', C.subD, 'Regular', 10],
-    ['| Asia Pacific | 5.3M | 6.8M |', C.subD, 'Regular', 10],
+    ['| Region | Q2 | Q3 | Change |', srcAcc, 'Medium', 10],
+    ['| --- | --- | --- |', srcFaint, 'Regular', 10],
+    ['| North America | 12.4M | 14.6M | +18% |', srcSub, 'Regular', 9.5],
+    ['| Europe | 8.1M | 9.0M | +11% |', srcSub, 'Regular', 9.5],
+    ['| Asia Pacific | 5.3M | 6.8M | +28% |', srcSub, 'Regular', 9.5],
     null,
-    ['## Machine-readable summary', C.moon, 'SemiBold', 10.8],
+    ['## Machine-readable summary', srcStrong, 'SemiBold', 10.8],
     null,
-    ['```json', C.accentD, 'Medium', 10],
-    ['{ "region": "NA", "growth": 0.18 }', C.subD, 'Regular', 10],
-    ['{ "region": "EU", "growth": 0.11 }', C.subD, 'Regular', 10],
-    ['{ "region": "APAC", "growth": 0.28 }', C.subD, 'Regular', 10],
-    ['```', C.accentD, 'Medium', 10],
+    ['```json', srcAcc, 'Medium', 10],
+    ['{ "region": "NA", "growth": 0.18 }', srcSub, 'Regular', 10],
+    ['{ "region": "EU", "growth": 0.11 }', srcSub, 'Regular', 10],
+    ['{ "region": "APAC", "growth": 0.28 }', srcSub, 'Regular', 10],
+    ['```', srcAcc, 'Medium', 10],
     null,
-    ['## Regional notes', C.moon, 'SemiBold', 10.8],
+    ['## Regional notes', srcStrong, 'SemiBold', 10.8],
     null,
-    ['- Renewals up 22% in North America;', C.subD, 'Regular', 10],
-    ['  two new logos signed.', C.subD, 'Regular', 10],
-    ['- Europe held steady; margin up 1.4', C.subD, 'Regular', 10],
-    ['  points.', C.subD, 'Regular', 10],
-    ['- Asia Pacific added two enterprise', C.subD, 'Regular', 10],
-    ['  deals.', C.subD, 'Regular', 10]
+    ['- Renewals up 22% in North America;', srcSub, 'Regular', 10],
+    ['  two new logos signed.', srcSub, 'Regular', 10],
+    ['- Europe held steady; margin up 1.4', srcSub, 'Regular', 10],
+    ['  points.', srcSub, 'Regular', 10],
+    ['- Asia Pacific added two enterprise', srcSub, 'Regular', 10],
+    ['  deals.', srcSub, 'Regular', 10]
   ];
   let sy = 42;
   for (const ln of src) {
@@ -722,9 +816,9 @@ function screen06(page, ox, oy) {
     T(dp, ln[0], 14, sy, { size: ln[3], weight: ln[2], color: ln[1], lh: 17, ls: 0.1 });
     sy += 17;
   }
-  rect(dp, 0, 666, 248, 1, { fill: C.hairD });
-  T(dp, 'Read-only', 16, 676, { size: 9, weight: 'Medium', color: C.faintD, lh: 12, ls: 0.4 });
-  TR(dp, 'LF / UTF-8', 232, 676, { size: 9, weight: 'Medium', color: C.faintD, lh: 12, ls: 0.4 });
+  rect(dp, 0, 666, 248, 1, { fill: srcHair });
+  T(dp, 'Read-only', 16, 676, { size: 9, weight: 'Medium', color: srcFaint, lh: 12, ls: 0.4 });
+  TR(dp, 'LF / UTF-8', 232, 676, { size: 9, weight: 'Medium', color: srcFaint, lh: 12, ls: 0.4 });
 
   // Right column: audit drawer
   const dr = frame(S, 'Audit drawer', 724, 24, 300, 744, C.card, 0);
@@ -745,19 +839,19 @@ function screen06(page, ox, oy) {
   rect(pc, 0, 0, 4, 248, { fill: C.amber });
   rect(pc, 18, 14, 28, 20, { fill: C.sink, r: 5 });
   TC(pc, 'A2', 32, 17, { size: 10, weight: 'SemiBold', color: C.ink, lh: 14 });
-  T(pc, 'Table column mismatch', 54, 15, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 18 });
+  T(pc, 'Table structure', 54, 15, { size: 12.5, weight: 'SemiBold', color: C.ink, lh: 18 });
   const fw2 = mw('Fail', 10.5, 'Medium', 0.2);
   ellipse(pc, 252 - fw2 - 4 - 6, 20.5, 6, 6, { fill: C.amber });
   TR(pc, 'Fail', 252, 16, { size: 10.5, weight: 'Medium', color: C.amber, lh: 15, ls: 0.2 });
-  T(pc, 'Separator row has 3 cells; header has 4. Fix pads the missing column.', 18, 42, { size: 11, weight: 'Regular', color: C.sub, lh: 15, w: 234 });
+  T(pc, 'Row 2 has 3 columns; the table has 4. Safe fix pads the missing cell.', 18, 42, { size: 11, weight: 'Regular', color: C.sub, lh: 15, w: 234 });
   T(pc, 'BEFORE', 18, 80, { size: 8.5, weight: 'SemiBold', color: C.amber, lh: 12, ls: 0.9 });
-  TR(pc, '3 cols', 252, 80, { size: 9.5, weight: 'Medium', color: C.amber, lh: 13, ls: 0.2 });
+  TR(pc, '3 cells / 4 columns', 252, 80, { size: 9.5, weight: 'Medium', color: C.amber, lh: 13, ls: 0.2 });
   rect(pc, 18, 96, 234, 26, { fill: C.amberSoft, r: 6 });
   rect(pc, 18, 96, 3, 26, { fill: C.amber, r: 1.5 });
   T(pc, '| --- | --- | --- |', 28, 101, { size: 10, weight: 'Medium', color: C.ink, lh: 15, ls: 0.3 });
   icon(pc, 'arrow-down', 129, 126, 12, C.amber, 2.0);
   T(pc, 'AFTER', 18, 144, { size: 8.5, weight: 'SemiBold', color: C.green, lh: 12, ls: 0.9 });
-  TR(pc, '4 cols', 252, 144, { size: 9.5, weight: 'Medium', color: C.green, lh: 13, ls: 0.2 });
+  TR(pc, '4 cells / 4 columns', 252, 144, { size: 9.5, weight: 'Medium', color: C.green, lh: 13, ls: 0.2 });
   rect(pc, 18, 160, 234, 26, { fill: C.greenSoft, r: 6 });
   rect(pc, 18, 160, 3, 26, { fill: C.green, r: 1.5 });
   T(pc, '| --- | --- | --- | --- |', 28, 165, { size: 10, weight: 'Medium', color: C.ink, lh: 15, ls: 0.3 });
