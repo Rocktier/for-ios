@@ -7,29 +7,30 @@ struct SettingsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: DesignSystem.Space.xl) {
-                    contentSection
-                    photoCreditsSection
-                    aboutSection
-                }
-                .padding(.horizontal, DesignSystem.Space.lg)
-                .padding(.top, DesignSystem.Space.sm)
-                .padding(.bottom, DesignSystem.Space.xxl)
+        // Pushed with `NavigationLink` from Home, so it must not own a second
+        // navigation stack — that nested stack dropped the back button and
+        // trapped the user on Settings.
+        ScrollView {
+            VStack(spacing: DesignSystem.Space.xl) {
+                contentSection
+                photoCreditsSection
+                aboutSection
             }
-            .navigationTitle("Settings")
-            .modernListBackground()
-            .environment(\.openURL, FormattingHelpers.offlineOpenURLAction(isOffline: network.isOffline) {
-                showingOfflineAlert = true
-            })
-            .alert("Offline", isPresented: $showingOfflineAlert) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("This link needs the internet. Everything else in RealWuhan works offline.")
-            }
-            .task { await viewModel.loadInitialVersions() }
+            .padding(.horizontal, DesignSystem.Space.lg)
+            .padding(.top, DesignSystem.Space.sm)
+            .padding(.bottom, DesignSystem.Space.xxl)
         }
+        .navigationTitle("Settings")
+        .modernListBackground()
+        .environment(\.openURL, FormattingHelpers.offlineOpenURLAction(isOffline: network.isOffline) {
+            showingOfflineAlert = true
+        })
+        .alert("Offline", isPresented: $showingOfflineAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("This link needs the internet. Everything else in RealWuhan works offline.")
+        }
+        .task { await viewModel.loadInitialVersions() }
     }
 
     // MARK: - Content section

@@ -33,6 +33,15 @@ final class CurrencyConverterViewModel: ObservableObject {
     @Published var cnyAmount: String = ""
     @Published var convertedAmount: Double = 0
 
+    init() {
+        // Default to the traveller's own currency when it is in the bundled
+        // list, otherwise USD. Leaving it nil made the converter look broken
+        // until the user guessed they had to tap a chip first.
+        let localCode = Locale.current.currency?.identifier.uppercased()
+        selectedCurrency = Currencies.first { $0.code == localCode }
+            ?? Currencies.first { $0.code == "USD" }
+    }
+
     func selectCurrency(_ currency: Currency) {
         selectedCurrency = currency
         convert()
@@ -67,6 +76,7 @@ final class CurrencyConverterViewModel: ObservableObject {
 
 struct CurrencyConverterView: View {
     @StateObject private var vm = CurrencyConverterViewModel()
+    @FocusState private var amountFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
@@ -113,12 +123,26 @@ struct CurrencyConverterView: View {
 
                     TextField("Enter CNY amount", text: $vm.cnyAmount)
                         .keyboardType(.decimalPad)
+                        .focused($amountFocused)
                         .padding()
                         .background(DesignSystem.surfaceMuted)
                         .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
                         .onChange(of: vm.cnyAmount) { _, _ in
                             vm.convert()
                         }
+                        #if os(iOS)
+                        // `.decimalPad` has no return key, so without a Done
+                        // accessory the keyboard cannot be dismissed.
+                        .toolbar {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                Button("Done") {
+                                    amountFocused = false
+                                }
+                                .accessibilityIdentifier("currency.done")
+                            }
+                        }
+                        #endif
 
                     if !vm.cnyAmount.isEmpty, !vm.formattedResult.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {

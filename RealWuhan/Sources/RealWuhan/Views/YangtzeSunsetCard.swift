@@ -38,8 +38,23 @@ struct YangtzeSunsetModel: Equatable {
     static let goldenLeadMinutes = 55
     static let blueTailMinutes = 30
 
-    static func make(date: Date = Date(), calendar: Calendar = .current) -> YangtzeSunsetModel {
-        let components = calendar.dateComponents([.hour, .minute, .month], from: date)
+    /// The card is about Wuhan's sky, so it must always render on Wuhan time.
+    /// A traveller landing in airplane mode may have the phone still on a
+    /// foreign timezone; `Calendar.current` would then show the wrong phase.
+    static let wuhanTimeZone: TimeZone = TimeZone(identifier: "Asia/Shanghai")
+        ?? TimeZone(secondsFromGMT: 8 * 3600)
+        ?? .current
+
+    static var wuhanCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = wuhanTimeZone
+        return calendar
+    }
+
+    static func make(date: Date = Date(), calendar: Calendar = YangtzeSunsetModel.wuhanCalendar) -> YangtzeSunsetModel {
+        var wuhan = calendar
+        wuhan.timeZone = wuhanTimeZone
+        let components = wuhan.dateComponents([.hour, .minute, .month], from: date)
         let hour = components.hour ?? 12
         let minute = components.minute ?? 0
         let month = components.month ?? 1
@@ -78,9 +93,9 @@ struct YangtzeSunsetModel: Equatable {
             rawPhase = 1
         }
 
-        let startOfDay = calendar.startOfDay(for: date)
+        let startOfDay = wuhan.startOfDay(for: date)
         func moment(_ minuteOfDay: Int) -> Date {
-            calendar.date(byAdding: .minute, value: minuteOfDay, to: startOfDay) ?? date
+            wuhan.date(byAdding: .minute, value: minuteOfDay, to: startOfDay) ?? date
         }
 
         return YangtzeSunsetModel(
@@ -138,8 +153,10 @@ struct YangtzeSunsetModel: Equatable {
         }
     }
 
-    static func clockString(for date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.hour, .minute], from: date)
+    static func clockString(for date: Date, calendar: Calendar = YangtzeSunsetModel.wuhanCalendar) -> String {
+        var wuhan = calendar
+        wuhan.timeZone = wuhanTimeZone
+        let parts = wuhan.dateComponents([.hour, .minute], from: date)
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
@@ -313,6 +330,10 @@ private struct YangtzeSunsetCardBody: View {
             timeLabel("Sunset", model.sunset)
             Text("·").foregroundStyle(DesignSystem.textTertiary)
             timeLabel("Blue", model.blueEnd)
+            Text("CST")
+                .font(DesignSystem.Typeface.caption2.weight(.semibold))
+                .foregroundStyle(DesignSystem.textSecondary)
+                .accessibilityLabel("China Standard Time")
             Spacer(minLength: 0)
         }
         .lineLimit(1)
@@ -332,7 +353,7 @@ private struct YangtzeSunsetCardBody: View {
         let sunset = YangtzeSunsetModel.clockString(for: model.sunset)
         return "Yangtze sunset and river breeze. 江滩日落与江风呼吸. "
             + "\(stageText). Average seasonal air \(model.temperatureC) degrees Celsius, "
-            + "typical river breeze \(wind) metres per second. Sunset \(sunset)."
+            + "typical river breeze \(wind) metres per second. Sunset \(sunset) CST, China Standard Time."
     }
 }
 

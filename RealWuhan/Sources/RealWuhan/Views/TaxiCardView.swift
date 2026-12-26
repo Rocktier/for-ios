@@ -9,6 +9,7 @@ import UIKit
 struct TaxiCardView: View {
     let place: Place
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var speaker = SpeechSpeaker()
     @State private var copied = false
     @State private var previousBrightness: CGFloat?
@@ -43,6 +44,47 @@ struct TaxiCardView: View {
         text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
     }
 
+    /// Driver phrase chips stay readable for both sides of the window: the
+    /// Chinese is what the driver hears, the English tells the traveller what
+    /// they are about to say. The spoken string stays pure Chinese so `zh-CN`
+    /// never attempts to pronounce Latin letters.
+    private struct DriverPhrase: Identifiable {
+        let chinese: String
+        let english: String
+        var id: String { chinese }
+        var label: String { "\(chinese) · \(english)" }
+    }
+
+    private static let driverPhrases: [DriverPhrase] = [
+        DriverPhrase(chinese: "请打表", english: "Meter"),
+        DriverPhrase(chinese: "请不要绕路", english: "No detour"),
+        DriverPhrase(chinese: "请靠边停车", english: "Stop here"),
+        DriverPhrase(chinese: "可以扫码支付", english: "Scan to pay"),
+    ]
+
+    /// Only Han characters are handed to the `zh-CN` voice: it spells Latin
+    /// road names letter by letter, which sounds broken to a driver.
+    private var chineseSpeechText: String {
+        [chineseName, hasChineseAddress ? place.address : nil]
+            .compactMap { $0 }
+            .filter { Self.containsChinese($0) }
+            .joined(separator: "，")
+    }
+
+    private var canSpeakChinese: Bool { !chineseSpeechText.isEmpty }
+
+    /// When the bundled record has no Chinese name or address, degrade to the
+    /// English voice instead of calling `speak("")` and leaving a dead button.
+    private var englishSpeechText: String {
+        [chineseName, place.address]
+            .filter { !$0.isEmpty && !Self.containsChinese($0) }
+            .joined(separator: ". ")
+    }
+
+    private var speechButtonTitle: String {
+        canSpeakChinese ? "Speak" : "Speak English"
+    }
+
     var body: some View {
         ZStack {
             Color(hex: "0F1216").ignoresSafeArea()
@@ -60,13 +102,31 @@ struct TaxiCardView: View {
             #endif
         }
         .onDisappear {
+            speaker.stop()
             #if canImport(UIKit)
             if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+            previousBrightness = nil
             #endif
             // Asked on appearance, the system rating sheet lands on top of the
             // screen the traveller is holding out to a driver and eats every tap
             // under it. Ask only once the card is gone.
             ReviewGate.recordTaxiCardUsed()
+        }
+        // A full-screen cover does not disappear when the phone locks or the
+        // traveller switches apps — without this the screen keeps burning at
+        // 100% brightness in the background. Restore on `.inactive`/`.background`
+        // and re-brighten when the card is back in front.
+        .onChange(of: scenePhase) { _, newPhase in
+            #if canImport(UIKit)
+            switch newPhase {
+            case .active:
+                if previousBrightness != nil { UIScreen.main.brightness = 1.0 }
+            case .inactive, .background:
+                if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+            @unknown default:
+                break
+            }
+            #endif
         }
     }
 
@@ -147,17 +207,17 @@ struct TaxiCardView: View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(["请打表", "请不要绕路", "请靠边停车", "可以扫码支付"], id: \.self) { phrase in
-                        let spoken = speaker.lastSpoken == phrase
+                    ForEach(Self.driverPhrases) { phrase in
+                        let spoken = speaker.lastSpoken == phrase.chinese
                         Button {
                             Haptic.selection()
-                            speaker.speak(phrase)
+                            speaker.speak(phrase.chinese)
                         } label: {
                             HStack(spacing: 6) {
                                 if spoken {
                                     Image(systemName: "speaker.wave.2.fill")
                                 }
-                                Text(phrase)
+                                Text(phrase.label)
                             }
                             .font(.system(size: phraseSize, weight: .semibold))
                             .padding(.horizontal, 14)
@@ -166,7 +226,7 @@ struct TaxiCardView: View {
                             .foregroundStyle(.white)
                         }
                         .buttonStyle(PressScaleButtonStyle())
-                        .accessibilityIdentifier("taxi.phrase.\(phrase)")
+                        .accessibilityIdentifier("taxi.phrase.\(phrase.chinese)")
                     }
                 }
             }
@@ -184,15 +244,15 @@ struct TaxiCardView: View {
             HStack(spacing: DesignSystem.Space.sm) {
                 Button {
                     // 只把含汉字的片段交给 zh-CN 语音：念英文路名时它会逐字母
-                    // 拼读，司机听不懂，旅客还以为是发音功能坏了。
-                    speaker.speak(
-                        [chineseName, hasChineseAddress ? place.address : nil]
-                            .compactMap { $0 }
-                            .filter { Self.containsChinese($0) }
-                            .joined(separator: "，")
-                    )
+                    // 拼读，司机听不懂，旅客还以为是发音功能坏了。整条记录
+                    // 都没有汉字时退到英文语音，而不是把空串交给合成器装死。
+                    if canSpeakChinese {
+                        speaker.speak(chineseSpeechText)
+                    } else {
+                        speaker.speak(englishSpeechText, language: "en-US")
+                    }
                 } label: {
-                    Label("Speak", systemImage: "speaker.wave.2.fill")
+                    Label(speechButtonTitle, systemImage: "speaker.wave.2.fill")
                         .font(DesignSystem.Typeface.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -200,6 +260,7 @@ struct TaxiCardView: View {
                         .foregroundStyle(Color(hex: "12161A"))
                 }
                 .buttonStyle(PressScaleButtonStyle())
+                .disabled(!canSpeakChinese && englishSpeechText.isEmpty)
                 .accessibilityIdentifier("taxi.speak")
 
                 Button {

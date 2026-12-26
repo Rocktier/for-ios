@@ -64,7 +64,6 @@ struct ArticleDetailView: View {
         .environment(\.openURL, FormattingHelpers.offlineOpenURLAction(isOffline: network.isOffline) {
             showingOfflineAlert = true
         })
-        .toolbarBackground(.ultraThinMaterial, for: .bottomBar)
         .modernListBackground()
         .toolbar {
             #if os(iOS)
@@ -92,16 +91,6 @@ struct ArticleDetailView: View {
                     }
                 }
             }
-            ToolbarItem(placement: .bottomBar) {
-                if let url = ContentClient.shared.canonicalURL(for: article) {
-                    Button {
-                        openExternal(url)
-                    } label: {
-                        Label("Open on realwuhan.com", systemImage: "safari")
-                    }
-                    .tint(DesignSystem.accent)
-                }
-            }
             #endif
         }
         .alert("Offline", isPresented: $showingOfflineAlert) {
@@ -126,10 +115,8 @@ struct ArticleDetailView: View {
     private func articleContent(_ article: Article) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.lg) {
             if let cover = article.images?.first {
-                Color.clear
+                BundledArticleImage(path: cover.src, alt: cover.alt)
                     .frame(height: 210)
-                    .overlay { BundledArticleImage(path: cover.src, alt: cover.alt) }
-                    .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
                     .accessibilityLabel(cover.alt)
             }
@@ -289,10 +276,8 @@ struct ArticleDetailView: View {
 
         case "image":
             VStack(alignment: .leading, spacing: 6) {
-                Color.clear
+                BundledArticleImage(path: block.value, alt: block.caption)
                     .frame(height: 235)
-                    .overlay { BundledArticleImage(path: block.value, alt: block.caption) }
-                    .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous))
                     .accessibilityLabel(block.caption ?? "")
                 if let caption = block.caption, !caption.isEmpty {
@@ -344,21 +329,31 @@ struct ArticleDetailView: View {
 
     private func tableBlock(_ block: BodyBlock) -> some View {
         let rows = block.items ?? []
-        return ScrollView(.horizontal, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                    HStack(spacing: DesignSystem.Space.md) {
-                        ForEach(Array(tableCells(row).enumerated()), id: \.offset) { _, cell in
+        let parsedRows = rows.map(tableCells)
+        let columnCount = max(parsedRows.map(\.count).max() ?? 0, 1)
+        return ScrollView(.horizontal, showsIndicators: true) {
+            // Every row was an independent HStack, so column 2 started wherever
+            // the longest cell of column 1 ended and the table read as zig-zag.
+            // `Grid` sizes each column to its widest cell across all rows.
+            Grid(alignment: .leading, horizontalSpacing: DesignSystem.Space.md, verticalSpacing: 0) {
+                ForEach(Array(parsedRows.enumerated()), id: \.offset) { index, cells in
+                    GridRow {
+                        ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                             Text(cell)
                                 .font(DesignSystem.Typeface.caption)
                                 .foregroundStyle(index == 0 ? DesignSystem.textPrimary : DesignSystem.textSecondary)
                                 .frame(minWidth: 104, alignment: .leading)
+                                .padding(.vertical, 7)
                                 .accessibilityIdentifier("horizontal-scroll")
                         }
                     }
-                    .padding(.vertical, 7)
-                    if index == 0 {
-                        Rectangle().fill(DesignSystem.hairline).frame(height: 0.5)
+                    if index == 0 && parsedRows.count > 1 {
+                        GridRow {
+                            Rectangle()
+                                .fill(DesignSystem.hairline)
+                                .frame(height: 0.5)
+                                .gridCellColumns(columnCount)
+                        }
                     }
                 }
             }

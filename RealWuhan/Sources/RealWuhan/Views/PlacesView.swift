@@ -60,6 +60,8 @@ struct PlacesView: View {
     @State private var carouselSelection: String?
     @State private var showMap = PlacesView.initialMapState
     @State private var sortByNearest = false
+    @State private var wantsNearest = false
+    @State private var locationHint: String?
     @State private var recenterRequest: UUID?
     @StateObject private var favStore = FavoritesStore.shared
     @StateObject private var locationService = LocationService.shared
@@ -77,9 +79,15 @@ struct PlacesView: View {
         #endif
     }
 
+    /// `Nearest` only counts as active once a real fix exists; otherwise the
+    /// list looks sorted while staying in bundled order (the "fake sort").
+    private var isNearestActive: Bool {
+        sortByNearest && locationService.userLocation != nil
+    }
+
     private var sortedPlaces: [Place] {
         let filtered = viewModel.filteredPlaces
-        guard sortByNearest, let userLoc = locationService.userLocation else { return filtered }
+        guard isNearestActive, let userLoc = locationService.userLocation else { return filtered }
         return filtered.sorted { a, b in
             guard let ca = a.coordinate, let cb = b.coordinate else { return false }
             let locA = CLLocation(latitude: ca.latitude, longitude: ca.longitude)
@@ -119,6 +127,35 @@ struct PlacesView: View {
                 #endif
                 locationService.requestPermission()
             }
+            .onChange(of: locationService.userLocation) { _, newValue in
+                guard newValue != nil else { return }
+                if wantsNearest {
+                    wantsNearest = false
+                    sortByNearest = true
+                    viewModel.selectedCategory = nil
+                }
+                locationHint = nil
+            }
+            .onChange(of: locationService.authorizationStatus) { _, status in
+                switch status {
+                case .authorizedWhenInUse, .authorizedAlways:
+                    if wantsNearest, locationService.userLocation == nil {
+                        locationHint = "Finding your location…"
+                        locationService.requestOneShotFix()
+                    }
+                case .denied, .restricted:
+                    wantsNearest = false
+                    sortByNearest = false
+                    locationHint = "Location is off for RealWuhan. Turn it on in Settings to sort by nearest."
+                default:
+                    break
+                }
+            }
+            .onChange(of: locationService.isRequesting) { _, requesting in
+                if !requesting, locationService.userLocation == nil, locationHint != nil {
+                    locationHint = "Couldn't get a GPS fix. Move near a window and try again."
+                }
+            }
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .topBarTrailing) {
@@ -133,19 +170,17 @@ struct PlacesView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            sortByNearest = false
+                            resetOrder()
                         } label: {
-                            Label("Default order", systemImage: sortByNearest ? "circle" : "checkmark.circle.fill")
+                            Label("Default order", systemImage: isNearestActive ? "circle" : "checkmark.circle.fill")
                         }
                         Button {
-                            sortByNearest = true
-                            locationService.requestOneShotFix()
+                            activateNearest()
                         } label: {
-                            Label("Nearest first", systemImage: sortByNearest ? "checkmark.circle.fill" : "circle")
+                            Label("Nearest first", systemImage: isNearestActive ? "checkmark.circle.fill" : "circle")
                         }
-                        .disabled(locationService.authorizationStatus == .denied)
                     } label: {
-                        Image(systemName: sortByNearest ? "location.circle.fill" : "location.circle")
+                        Image(systemName: isNearestActive ? "location.circle.fill" : "location.circle")
                     }
                     .tint(DesignSystem.accent)
                     .accessibilityLabel("Sort places")
@@ -160,7 +195,7 @@ struct PlacesView: View {
     private var placesMap: some View {
         ZStack(alignment: .bottomTrailing) {
             WuhanOfflineMapView(
-                places: viewModel.filteredPlaces,
+                places: sortedPlaces,
                 focus: mapFocus,
                 userLocation: locationService.userLocation,
                 recenterRequest: recenterRequest
@@ -183,16 +218,20 @@ struct PlacesView: View {
                             }
                         } label: {
                             Image(systemName: "xmark.circle.fill")
+                                .font(.body)
                                 .foregroundStyle(DesignSystem.textTertiary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(PressScaleButtonStyle())
                         .accessibilityLabel("Close map cards")
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.leading, 12)
+                    .padding(.trailing, 4)
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(spacing: 10) {
-                            ForEach(viewModel.filteredPlaces) { place in
+                            ForEach(sortedPlaces) { place in
                                 Button {
                                     selectedPlace = place
                                 } label: {
@@ -246,7 +285,7 @@ struct PlacesView: View {
                     .frame(height: 88)
                     .onChange(of: carouselSelection) { _, newValue in
                         guard let newValue,
-                              let place = viewModel.filteredPlaces.first(where: { $0.id == newValue }),
+                              let place = sortedPlaces.first(where: { $0.id == newValue }),
                               place.id != mapFocus?.id
                         else { return }
                         Haptic.selection()
@@ -257,11 +296,7 @@ struct PlacesView: View {
             }
 
             Button {
-                if locationService.userLocation != nil {
-                    recenterRequest = UUID()
-                } else {
-                    locationService.requestOneShotFix()
-                }
+                requestLocationFix()
             } label: {
                 Image(systemName: "location.fill")
                     .font(.system(size: recenterIconSize, weight: .semibold))
@@ -276,15 +311,110 @@ struct PlacesView: View {
             .padding(.bottom, mapFocus == nil ? DesignSystem.Space.md : 116)
             .accessibilityLabel("Recenter on my location")
         }
+        .overlay(alignment: .top) {
+            VStack(spacing: DesignSystem.Space.xs) {
+                categoryFilter
+                locationHintBanner
+            }
+            .padding(.horizontal, DesignSystem.Space.md)
+            .padding(.top, DesignSystem.Space.sm)
+        }
+    }
 
+    // MARK: - Location-driven sorting
+
+    private func resetOrder() {
+        wantsNearest = false
+        sortByNearest = false
+        locationHint = nil
+    }
+
+    /// Sorting by nearest used to flip a boolean whether or not a fix existed.
+    /// Now it waits for a real coordinate, and every failure path explains
+    /// itself in `locationHint` instead of silently ignoring the tap.
+    private func activateNearest() {
+        if locationService.userLocation != nil {
+            wantsNearest = false
+            locationHint = nil
+            sortByNearest = true
+            viewModel.selectedCategory = nil
+            return
+        }
+        wantsNearest = true
+        sortByNearest = false
+        switch locationService.authorizationStatus {
+        case .denied, .restricted:
+            wantsNearest = false
+            locationHint = "Location is off for RealWuhan. Turn it on in Settings to sort by nearest."
+        case .notDetermined:
+            locationHint = "Allow location access to sort places by distance."
+            locationService.requestPermission()
+        case .authorizedWhenInUse, .authorizedAlways:
+            locationHint = "Finding your location…"
+            locationService.requestOneShotFix()
+        @unknown default:
+            wantsNearest = false
+            locationHint = "Location is unavailable right now."
+        }
+    }
+
+    /// Recenter button: a denied or missing fix gets the same visible hint
+    /// rather than a no-op tap.
+    private func requestLocationFix() {
+        if locationService.userLocation != nil {
+            locationHint = nil
+            recenterRequest = UUID()
+            return
+        }
+        switch locationService.authorizationStatus {
+        case .denied, .restricted:
+            locationHint = "Location is off for RealWuhan. Turn it on in Settings to center the map on you."
+        case .notDetermined:
+            locationHint = "Allow location access to center the map on you."
+            locationService.requestPermission()
+        case .authorizedWhenInUse, .authorizedAlways:
+            locationHint = "Finding your location…"
+            locationService.requestOneShotFix()
+        @unknown default:
+            locationHint = "Location is unavailable right now."
+        }
+    }
+
+    @ViewBuilder
+    private var locationHintBanner: some View {
+        if let locationHint {
+            HStack(alignment: .top, spacing: DesignSystem.Space.xs) {
+                Image(systemName: "location.slash")
+                    .font(.caption)
+                    .foregroundStyle(DesignSystem.warmAmber)
+                Text(locationHint)
+                    .font(DesignSystem.Typeface.caption)
+                    .foregroundStyle(DesignSystem.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                    .fill(DesignSystem.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                    .stroke(DesignSystem.hairline, lineWidth: 0.5)
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("places.locationHint")
+        }
     }
 
     private var placesList: some View {
         ScrollView {
-            VStack(spacing: DesignSystem.Space.md) {
+            LazyVStack(spacing: DesignSystem.Space.md) {
                 if !viewModel.categories.isEmpty {
                     categoryFilter
                 }
+                locationHintBanner
 
                 if viewModel.isLoading && viewModel.places.isEmpty {
                     loadingView
@@ -313,20 +443,17 @@ struct PlacesView: View {
     private var categoryFilter: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DesignSystem.Space.sm) {
-                categoryChip(title: "All", isSelected: viewModel.selectedCategory == nil && !sortByNearest) {
+                categoryChip(title: "All", isSelected: viewModel.selectedCategory == nil && !isNearestActive) {
                     viewModel.selectedCategory = nil
-                    sortByNearest = false
+                    resetOrder()
                 }
-                if locationService.isAuthorized {
-                    categoryChip(title: "Nearest", isSelected: sortByNearest) {
-                        sortByNearest = true
-                        viewModel.selectedCategory = nil
-                    }
+                categoryChip(title: "Nearest", isSelected: isNearestActive) {
+                    activateNearest()
                 }
                 ForEach(viewModel.categories, id: \.self) { category in
-                    categoryChip(title: PlaceCategory.displayName(category), isSelected: viewModel.selectedCategory == category && !sortByNearest) {
+                    categoryChip(title: PlaceCategory.displayName(category), isSelected: viewModel.selectedCategory == category && !isNearestActive) {
                         viewModel.selectedCategory = category
-                        sortByNearest = false
+                        resetOrder()
                     }
                 }
             }
@@ -346,85 +473,99 @@ struct PlacesView: View {
 
     // MARK: - Place card
 
-    @ViewBuilder
     private func placeCard(_ place: Place) -> some View {
         Button {
             selectedPlace = place
         } label: {
-            VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-                if let cover = coverResolver.coverPath(for: place) {
-                    BundledArticleImage(path: cover)
-                        .frame(height: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
-                } else {
-                    PlaceCoverFallback(district: place.district, category: place.category)
-                        .frame(height: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
-                }
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(place.name)
-                            .font(DesignSystem.Typeface.headline)
-                            .foregroundStyle(DesignSystem.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let nameZh = place.nameZh, !nameZh.isEmpty {
-                            Text(nameZh)
-                                .font(DesignSystem.Typeface.caption)
-                                .foregroundStyle(DesignSystem.textTertiary)
-                        }
-                    }
-                    Spacer(minLength: DesignSystem.Space.sm)
-                    Button {
-                        favStore.toggle(FavoriteItem(
-                            id: place.id,
-                            type: .place,
-                            title: place.name,
-                            summary: "\(PlaceCategory.displayName(place.category)) · \(place.district)",
-                            dateSaved: Date()
-                        ))
-                    } label: {
-                        Image(systemName: favStore.isSaved(place.id) ? "star.fill" : "star")
-                            .font(.body)
-                            .foregroundStyle(favStore.isSaved(place.id) ? DesignSystem.warmAmber : DesignSystem.textTertiary)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressScaleButtonStyle())
-                }
-
-                HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
-                    Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
-                        .font(DesignSystem.Typeface.caption.weight(.medium))
-                        .foregroundStyle(DesignSystem.textSecondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if let dist = distanceString(for: place) {
-                        Text(dist)
-                            .font(DesignSystem.Typeface.caption2.weight(.medium))
-                            .foregroundStyle(DesignSystem.textTertiary)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(DesignSystem.surfaceMuted))
-                    }
-                }
-
-                if let tip = place.localTips, !tip.isEmpty {
-                    Text(tip)
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textTertiary)
-                        .lineLimit(1)
-                } else if place.englishFriendly == true {
-                    Label("English OK", systemImage: "checkmark.seal.fill")
-                        .font(DesignSystem.Typeface.caption2.weight(.semibold))
-                        .foregroundStyle(DesignSystem.river)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(DesignSystem.Space.lg)
-            .nothingCard()
+            placeCardContent(place)
         }
         .buttonStyle(PressScaleButtonStyle())
         .accessibilityIdentifier("placeCard")
+        // The bookmark button lives outside the card Button's label. Nesting a
+        // Button inside another Button's label let the inner tap get swallowed
+        // or fire the card navigation instead.
+        .overlay(alignment: .topTrailing) {
+            favoriteButton(for: place)
+                .padding(DesignSystem.Space.sm)
+        }
+    }
+
+    private func placeCardContent(_ place: Place) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+            if let cover = coverResolver.coverPath(for: place) {
+                BundledArticleImage(path: cover)
+                    .frame(height: 120)
+                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
+            } else {
+                PlaceCoverFallback(district: place.district, category: place.category)
+                    .frame(height: 120)
+                    .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(place.name)
+                    .font(DesignSystem.Typeface.headline)
+                    .foregroundStyle(DesignSystem.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let nameZh = place.nameZh, !nameZh.isEmpty {
+                    Text(nameZh)
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                }
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
+                Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
+                    .font(DesignSystem.Typeface.caption.weight(.medium))
+                    .foregroundStyle(DesignSystem.textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let dist = distanceString(for: place) {
+                    Text(dist)
+                        .font(DesignSystem.Typeface.caption2.weight(.medium))
+                        .foregroundStyle(DesignSystem.textTertiary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(DesignSystem.surfaceMuted))
+                }
+            }
+
+            if let tip = place.localTips, !tip.isEmpty {
+                Text(tip)
+                    .font(DesignSystem.Typeface.caption)
+                    .foregroundStyle(DesignSystem.textTertiary)
+                    .lineLimit(1)
+            } else if place.englishFriendly == true {
+                Label("English OK", systemImage: "checkmark.seal.fill")
+                    .font(DesignSystem.Typeface.caption2.weight(.semibold))
+                    .foregroundStyle(DesignSystem.river)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DesignSystem.Space.lg)
+        .nothingCard()
+    }
+
+    private func favoriteButton(for place: Place) -> some View {
+        Button {
+            Haptic.selection()
+            favStore.toggle(FavoriteItem(
+                id: place.id,
+                type: .place,
+                title: place.name,
+                summary: "\(PlaceCategory.displayName(place.category)) · \(place.district)",
+                dateSaved: Date()
+            ))
+        } label: {
+            Image(systemName: favStore.isSaved(place.id) ? "star.fill" : "star")
+                .font(.body)
+                .foregroundStyle(favStore.isSaved(place.id) ? DesignSystem.warmAmber : DesignSystem.textTertiary)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(DesignSystem.surface.opacity(0.94)))
+                .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 0.5))
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel(favStore.isSaved(place.id) ? "Remove bookmark" : "Bookmark place")
+        .accessibilityIdentifier("placeCard.favorite")
     }
 
     /// Compact badges for the list card. The full-size version lives in

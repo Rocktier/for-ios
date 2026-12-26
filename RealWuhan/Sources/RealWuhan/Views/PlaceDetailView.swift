@@ -13,7 +13,10 @@ struct PlaceDetailView: View {
     @StateObject private var tripVM = TripViewModel()
     @StateObject private var coverResolver = PlaceCoverResolver.shared
     @StateObject private var passport = PassportStore.shared
+    @StateObject private var favStore = FavoritesStore.shared
     @State private var showingTaxiCard = false
+    @State private var addedTripName: String?
+    @State private var confirmationTask: Task<Void, Never>?
     @State private var showingMap = false
     @State private var showingStampSeal = false
     @State private var copiedAddress = false
@@ -143,9 +146,49 @@ struct PlaceDetailView: View {
                     .accessibilityHidden(true)
             }
         }
+        .overlay(alignment: .top) {
+            if let addedTripName {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(DesignSystem.warmGreen)
+                    Text("Added to \(addedTripName)")
+                        .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                        .foregroundStyle(DesignSystem.textPrimary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(DesignSystem.surface))
+                .overlay(Capsule().stroke(DesignSystem.hairline, lineWidth: 0.5))
+                .padding(.horizontal, DesignSystem.Space.lg)
+                .padding(.top, DesignSystem.Space.xs)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .accessibilityIdentifier("place.addedConfirmation")
+            }
+        }
         .navigationTitle(place.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Haptic.selection()
+                    favStore.toggle(FavoriteItem(
+                        id: place.id,
+                        type: .place,
+                        title: place.name,
+                        summary: "\(PlaceCategory.displayName(place.category)) · \(place.district)",
+                        dateSaved: Date()
+                    ))
+                } label: {
+                    Image(systemName: favStore.isSaved(place.id) ? "star.fill" : "star")
+                        .font(.body)
+                        .foregroundStyle(favStore.isSaved(place.id) ? DesignSystem.warmAmber : DesignSystem.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(favStore.isSaved(place.id) ? "Remove bookmark" : "Bookmark place")
+                .accessibilityIdentifier("place.favorite")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button {
@@ -175,7 +218,9 @@ struct PlaceDetailView: View {
             case .share(let image):
                 ActivityShareSheet(items: [image])
             case .addToTrip:
-                AddToTripSheet(place: place, viewModel: tripVM)
+                AddToTripSheet(place: place, viewModel: tripVM) { tripName in
+                    showAddedConfirmation(tripName)
+                }
             }
         }
         .task { tripVM.loadTrips() }
@@ -185,6 +230,20 @@ struct PlaceDetailView: View {
         }
         .navigationDestination(isPresented: $showingMap) {
             PlaceOnOfflineMapView(place: place)
+        }
+    }
+
+    private func showAddedConfirmation(_ tripName: String) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84)) {
+            addedTripName = tripName
+        }
+        confirmationTask?.cancel()
+        confirmationTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
+                addedTripName = nil
+            }
         }
     }
 

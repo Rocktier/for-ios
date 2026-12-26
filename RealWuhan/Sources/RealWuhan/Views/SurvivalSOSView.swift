@@ -13,42 +13,9 @@ struct SOSPhrase: Identifiable, Equatable {
     let spokenEnglish: String
     let icon: String
 
+    // 医院与过敏类排在最上面：救人时不能让旅客在菜单底下翻卡片。
+    // 迷路与「要去医院」拆成两句，各自的语音只说一件事。
     static let all: [SOSPhrase] = [
-        SOSPhrase(
-            id: "no-spicy",
-            chinese: "不要辣",
-            english: "No spicy, please",
-            spokenChinese: "请不要放辣",
-            spokenEnglish: "No spicy, please.",
-            icon: "flame.fill"
-        ),
-        SOSPhrase(
-            id: "no-cilantro",
-            chinese: "不要香菜",
-            english: "No cilantro, please",
-            spokenChinese: "请不要放香菜",
-            spokenEnglish: "No cilantro, please.",
-            icon: "leaf.fill"
-        ),
-        SOSPhrase(
-            id: "meter",
-            chinese: "请打表",
-            english: "Please use the meter",
-            spokenChinese: "师傅，请打表",
-            spokenEnglish: "Please use the meter.",
-            icon: "gauge.with.dots.needle.67percent"
-        ),
-        SOSPhrase(
-            id: "pay",
-            chinese: "支付宝 / 微信扫码",
-            english: "Alipay or WeChat QR",
-            spokenChinese: "我用支付宝或者微信扫码付款",
-            spokenEnglish: "I will pay by Alipay or WeChat QR code.",
-            icon: "qrcode"
-        ),
-        // 下面几张是安全与求助类，不是点菜类：过敏那句要说得完整成句，
-        // 厨房听到的必须是「过敏」而不是「不要放」。素食与清真分开，
-        // 清真要明确念出「清真」并排除猪肉与料酒，不能混在吃素里。
         SOSPhrase(
             id: "allergy-peanut",
             chinese: "我对花生过敏",
@@ -66,6 +33,56 @@ struct SOSPhrase: Identifiable, Equatable {
             icon: "fish.fill"
         ),
         SOSPhrase(
+            id: "hospital",
+            chinese: "请带我去医院",
+            english: "Take me to a hospital",
+            spokenChinese: "请带我去最近的医院，谢谢",
+            spokenEnglish: "Please take me to the nearest hospital.",
+            icon: "cross.case.fill"
+        ),
+        SOSPhrase(
+            id: "lost",
+            chinese: "我迷路了",
+            english: "I am lost",
+            spokenChinese: "我迷路了，请帮帮我",
+            spokenEnglish: "I am lost. Please help me.",
+            icon: "mappin.and.ellipse"
+        ),
+        SOSPhrase(
+            id: "meter",
+            chinese: "请打表",
+            english: "Please use the meter",
+            spokenChinese: "师傅，请打表",
+            spokenEnglish: "Please use the meter.",
+            icon: "gauge.with.dots.needle.67percent"
+        ),
+        SOSPhrase(
+            id: "pay",
+            chinese: "支付宝 / 微信扫码",
+            english: "Alipay or WeChat QR",
+            spokenChinese: "我用支付宝或者微信扫码付款",
+            spokenEnglish: "I will pay by Alipay or WeChat QR code.",
+            icon: "qrcode"
+        ),
+        SOSPhrase(
+            id: "no-spicy",
+            chinese: "不要辣",
+            english: "No spicy, please",
+            spokenChinese: "请不要放辣",
+            spokenEnglish: "No spicy, please.",
+            icon: "flame.fill"
+        ),
+        SOSPhrase(
+            id: "no-cilantro",
+            chinese: "不要香菜",
+            english: "No cilantro, please",
+            spokenChinese: "请不要放香菜",
+            spokenEnglish: "No cilantro, please.",
+            icon: "leaf.fill"
+        ),
+        // 素食与清真分开，清真要明确念出「清真」并排除猪肉与料酒，
+        // 不能混在吃素里。
+        SOSPhrase(
             id: "vegetarian",
             chinese: "我吃素",
             english: "Vegetarian",
@@ -81,22 +98,15 @@ struct SOSPhrase: Identifiable, Equatable {
             spokenEnglish: "I only eat halal food. Please do not use pork or cooking wine.",
             icon: "fork.knife.circle.fill"
         ),
-        SOSPhrase(
-            id: "lost",
-            chinese: "我迷路了，要去医院",
-            english: "I am lost, I need a hospital",
-            spokenChinese: "我迷路了，请带我去最近的医院",
-            spokenEnglish: "I am lost. Please take me to the nearest hospital.",
-            icon: "cross.case.fill"
-        ),
     ]
 }
 
-/// Full-screen救命卡: nine very large bilingual cards for the table, the
+/// Full-screen救命卡: ten very large bilingual cards for the table, the
 /// kitchen or the taxi. Brightness goes to maximum on open (same pattern as
 /// `TaxiCardView`) and is restored on close. No network, no tracking.
 struct SurvivalSOSView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var speaker = SpeechSpeaker()
     @State private var previousBrightness: CGFloat?
     @State private var activeSpeechKey: String?
@@ -138,6 +148,21 @@ struct SurvivalSOSView: View {
             speaker.stop()
             #if canImport(UIKit)
             if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+            previousBrightness = nil
+            #endif
+        }
+        // Full-screen cover stays mounted while the phone is locked or the app
+        // is backgrounded; restore brightness off-screen and back on return.
+        .onChange(of: scenePhase) { _, newPhase in
+            #if canImport(UIKit)
+            switch newPhase {
+            case .active:
+                if previousBrightness != nil { UIScreen.main.brightness = 1.0 }
+            case .inactive, .background:
+                if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+            @unknown default:
+                break
+            }
             #endif
         }
     }

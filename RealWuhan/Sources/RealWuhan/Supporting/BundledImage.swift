@@ -111,22 +111,29 @@ struct PlaceCoverFallback: View {
     }
 
     var body: some View {
-        ZStack {
-            DesignSystem.surfaceMuted
-            // 素材没打进包时只留色块：Image("不存在的名字") 会往控制台刷警告，
-            // 而且在某些尺寸下画成一条撕裂的占位。
-            if Self.exists(assetName) {
-                Image(assetName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .saturation(0.5)
+        // Same layout-honesty fix as `BundledArticleImage`: `Color.clear` takes
+        // exactly the proposed size, an aspect-filled image inside it can no
+        // longer report a wider size and push the card past the screen edge.
+        Color.clear
+            .overlay {
+                ZStack {
+                    DesignSystem.surfaceMuted
+                    // 素材没打进包时只留色块：Image("不存在的名字") 会往控制台刷警告，
+                    // 而且在某些尺寸下画成一条撕裂的占位。
+                    if Self.exists(assetName) {
+                        Image(assetName)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .saturation(0.5)
+                    }
+                }
             }
-        }
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
-                .stroke(DesignSystem.hairline, lineWidth: 0.5)
-        )
-        .accessibilityHidden(true)
+            .clipped()
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                    .stroke(DesignSystem.hairline, lineWidth: 0.5)
+            )
+            .accessibilityHidden(true)
     }
 
     private static func exists(_ name: String) -> Bool {

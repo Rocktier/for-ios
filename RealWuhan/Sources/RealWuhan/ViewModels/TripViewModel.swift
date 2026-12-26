@@ -139,6 +139,26 @@ final class TripViewModel: ObservableObject {
         store.save(trips[tripIndex])
     }
 
+    /// Undo for a single removed stop. The item keeps its id and original
+    /// position; orders are renumbered so a stop added after the removal can
+    /// never collide with the restored one.
+    func restoreItem(tripId: String, dayId: String, item: TripItem) {
+        guard let tripIndex = trips.firstIndex(where: { $0.id == tripId }),
+              let dayIndex = trips[tripIndex].days.firstIndex(where: { $0.id == dayId }) else { return }
+        var items = trips[tripIndex].days[dayIndex].items
+        guard !items.contains(where: { $0.id == item.id }) else { return }
+        if let insertIndex = items.firstIndex(where: { $0.order > item.order }) {
+            items.insert(item, at: insertIndex)
+        } else {
+            items.append(item)
+        }
+        for index in items.indices {
+            items[index].order = index
+        }
+        trips[tripIndex].days[dayIndex].items = items
+        store.save(trips[tripIndex])
+    }
+
     func updateTripName(tripId: String, name: String) {
         guard let index = trips.firstIndex(where: { $0.id == tripId }) else { return }
         trips[index].name = name

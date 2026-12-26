@@ -31,7 +31,7 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            HomeView(tabSelection: $selection)
+            HomeView(tabSelection: $selection, survivalAnchor: $survivalAnchor)
                 .tabItem { Label("Home", systemImage: "house") }
                 .tag(Tab.home)
 

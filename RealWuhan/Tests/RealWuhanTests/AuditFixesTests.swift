@@ -29,7 +29,7 @@ final class AuditFixesTests: XCTestCase {
         }
         XCTAssertEqual(EmergencyContactsView.contactIconColor("pharmacy-chain"), DesignSystem.warmGreen)
         for id in ["us-consulate", "uk-consulate", "france-consulate"] {
-            XCTAssertEqual(EmergencyContactsView.contactIconColor(id), .blue, id)
+            XCTAssertEqual(EmergencyContactsView.contactIconColor(id), DesignSystem.river, id)
         }
         for id in ["police", "ambulance", "fire"] {
             XCTAssertEqual(EmergencyContactsView.contactIconColor(id), DesignSystem.warmRed, id)

@@ -43,6 +43,7 @@ struct HomeView: View {
     @StateObject private var passport = PassportStore.shared
     @ScaledMetric(relativeTo: .headline) private var sosIconSize: CGFloat = 18
     @Binding var tabSelection: ContentView.Tab
+    @Binding var survivalAnchor: String?
     @State private var results = SearchViewModel.SearchResults(articles: [], places: [], tips: [])
     @State private var selectedTip: Tip?
     @State private var showingSOS = false
@@ -353,10 +354,11 @@ struct HomeView: View {
     @ViewBuilder
     private var quickAccessSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            DesignSystem.sectionLabel("Explore")
+            DesignSystem.sectionLabel("Quick tasks")
 
             // 2×2 横向图文卡：SE 2 上每张约 158.5pt，标题与副标题完整显示，
-            // 不再把四张竖卡硬塞进一行。
+            // 不再把四张竖卡硬塞进一行。四个入口都是具体任务，不再重复底栏
+            // 的 Stories / Places / Survival 三个整页 Tab。
             LazyVGrid(
                 columns: [
                     GridItem(.flexible(), spacing: DesignSystem.Space.sm),
@@ -364,9 +366,30 @@ struct HomeView: View {
                 ],
                 spacing: DesignSystem.Space.sm
             ) {
-                quickTile(icon: "book", title: "Stories", subtitle: "City guides", tab: .stories)
-                quickTile(icon: "mappin.and.ellipse", title: "Places", subtitle: "Landmarks", tab: .places)
-                quickTile(icon: "cross.case", title: "Survival", subtitle: "Arrival tips", tab: .survival)
+                NavigationLink {
+                    HomeOfflineMapView()
+                } label: {
+                    quickTileLabel(icon: "map", title: "Offline Map", subtitle: "City map, no signal")
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityIdentifier("home.offlineMap")
+
+                quickTaskTile(
+                    icon: "creditcard",
+                    title: "Pay & SIM",
+                    subtitle: "eSIM, Alipay, cash",
+                    anchor: "internet",
+                    identifier: "home.paySim"
+                )
+
+                quickTaskTile(
+                    icon: "tram.fill",
+                    title: "Metro",
+                    subtitle: "Lines and stations",
+                    anchor: "metro",
+                    identifier: "home.metro"
+                )
+
                 NavigationLink {
                     WuhanPassportView()
                 } label: {
@@ -382,14 +405,24 @@ struct HomeView: View {
         passport.count == 0 ? "Collect stamps" : "\(passport.count) stamp\(passport.count == 1 ? "" : "s")"
     }
 
-    @ViewBuilder
-    private func quickTile(icon: String, title: String, subtitle: String, tab: ContentView.Tab) -> some View {
+    /// Jumps into the Survival tab at the matching section instead of opening
+    /// another copy of the tab.
+    private func quickTaskTile(
+        icon: String,
+        title: String,
+        subtitle: String,
+        anchor: String,
+        identifier: String
+    ) -> some View {
         Button {
-            tabSelection = tab
+            Haptic.selection()
+            survivalAnchor = anchor
+            tabSelection = .survival
         } label: {
             quickTileLabel(icon: icon, title: title, subtitle: subtitle)
         }
         .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier(identifier)
     }
 
     private func quickTileLabel(icon: String, title: String, subtitle: String) -> some View {
@@ -531,6 +564,103 @@ struct HomeView: View {
         case .article: return "book"
         case .place: return "mappin"
         case .tip: return "lightbulb"
+        }
+    }
+}
+
+// MARK: - Offline Map shortcut
+
+/// Task-first entry from the home grid: the bundled city map, no filters or
+/// tab-switching. Pin taps still land on PlaceDetailView.
+private struct HomeOfflineMapView: View {
+    @StateObject private var viewModel = PlacesViewModel()
+    @StateObject private var locationService = LocationService.shared
+    @State private var selectedPlace: Place?
+    @State private var recenterRequest: UUID?
+    @State private var showingLocationHint = false
+
+    var body: some View {
+        WuhanOfflineMapView(
+            places: viewModel.places,
+            userLocation: locationService.userLocation,
+            recenterRequest: recenterRequest
+        ) { place in
+            selectedPlace = place
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+                recenter()
+            } label: {
+                Image(systemName: "location.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(DesignSystem.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(DesignSystem.surface))
+                    .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 1))
+                    .shadow(color: Color(hex: "3A2E24").opacity(0.14), radius: 6, y: 2)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityLabel("Recenter on my location")
+            .padding(DesignSystem.Space.md)
+        }
+        .overlay(alignment: .top) {
+            if showingLocationHint {
+                Text("Location is unavailable. Turn it on in Settings or try again near a window.")
+                    .font(DesignSystem.Typeface.caption)
+                    .foregroundStyle(DesignSystem.textSecondary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                            .fill(DesignSystem.surface)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                            .stroke(DesignSystem.hairline, lineWidth: 0.5)
+                    )
+                    .padding(.horizontal, DesignSystem.Space.lg)
+                    .padding(.top, DesignSystem.Space.sm)
+            }
+        }
+        .navigationTitle("Offline Map")
+        .navigationBarTitleDisplayMode(.inline)
+        #if os(iOS)
+        .navigationDestination(item: $selectedPlace) { place in
+            PlaceDetailView(place: place)
+        }
+        #endif
+        .task { await viewModel.load() }
+        .onChange(of: locationService.userLocation) { _, newValue in
+            if newValue != nil { showingLocationHint = false }
+        }
+        .onChange(of: locationService.isRequesting) { _, requesting in
+            if !requesting, locationService.userLocation == nil {
+                showingLocationHint = true
+            }
+        }
+        .onChange(of: locationService.authorizationStatus) { _, status in
+            if status == .denied || status == .restricted {
+                showingLocationHint = true
+            }
+        }
+    }
+
+    private func recenter() {
+        if locationService.userLocation != nil {
+            showingLocationHint = false
+            recenterRequest = UUID()
+            return
+        }
+        switch locationService.authorizationStatus {
+        case .denied, .restricted:
+            showingLocationHint = true
+        case .notDetermined:
+            locationService.requestPermission()
+        case .authorizedWhenInUse, .authorizedAlways:
+            locationService.requestOneShotFix()
+        @unknown default:
+            showingLocationHint = true
         }
     }
 }

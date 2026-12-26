@@ -67,31 +67,38 @@ struct SurvivalView: View {
     @StateObject private var internetVM = InternetGuideViewModel()
     @StateObject private var foodVM = FoodGuideViewModel()
     @StateObject private var weatherVM = WeatherGuideViewModel()
+    @State private var network = NetworkStatus.shared
+    @State private var showingSOS = false
+    @State private var showingOfflineAlert = false
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let offlineDialMessage = "Dialing needs a cellular connection — turn Airplane Mode off first."
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
             ScrollView {
-                Group {
-                    if viewModel.hasSearchText {
-                        searchResultsView
-                    } else {
-                        VStack(spacing: DesignSystem.Space.xl) {
-                            scenarioGrid(proxy: proxy)
-                            metroSection.id("metro")
-                            phrasesSection
-                            internetSection.id("internet")
-                            foodSection
-                            budgetSection
-                            weatherSection.id("weather")
-                            emergencyContactsSection.id("emergency")
-                            currencySection.id("currency")
-                            packingSection
-                            eventsSection
-                            cultureSection
-                            tipsSection
+                VStack(spacing: DesignSystem.Space.md) {
+                    sosEntryButton
+
+                    Group {
+                        if viewModel.hasSearchText {
+                            searchResultsView
+                        } else {
+                            VStack(spacing: DesignSystem.Space.xl) {
+                                scenarioGrid(proxy: proxy)
+                                metroSection.id("metro")
+                                phrasesSection
+                                internetSection.id("internet")
+                                foodSection
+                                weatherSection.id("weather")
+                                emergencyContactsSection.id("emergency")
+                                currencySection.id("currency")
+                                cultureSection
+                                moreToolsSection
+                                tipsSection
+                            }
                         }
                     }
                 }
@@ -125,7 +132,59 @@ struct SurvivalView: View {
             .task { internetVM.load() }
             .task { foodVM.load() }
             .task { weatherVM.load() }
+            .fullScreenCover(isPresented: $showingSOS) {
+                SurvivalSOSView()
+            }
+            .alert("Offline", isPresented: $showingOfflineAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(Self.offlineDialMessage)
+            }
         }
+    }
+
+    // MARK: - SOS entry
+
+    /// Pinned above every module so the救命卡 is one tap from anywhere on the
+    /// Survival tab, even while search results are showing.
+    private var sosEntryButton: some View {
+        Button {
+            showingSOS = true
+        } label: {
+            HStack(spacing: DesignSystem.Space.sm) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 18, weight: .heavy))
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(.white.opacity(0.18)))
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("SOS · 救命卡")
+                        .font(DesignSystem.Typeface.headline.weight(.bold))
+                    Text("Allergies · Hospital · Lost · Taxi — works offline")
+                        .font(DesignSystem.Typeface.caption2)
+                        .opacity(0.9)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .opacity(0.85)
+            }
+            .foregroundStyle(DesignSystem.textOnEmergency)
+            .padding(.horizontal, DesignSystem.Space.md)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.md, style: .continuous)
+                    .fill(DesignSystem.emergencyRed)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier("survival.sos")
+        .accessibilityLabel("Open Survival SOS card")
+        .accessibilityHint("Full-screen bilingual card that works offline")
     }
 
     // MARK: - Cross-module search
@@ -352,11 +411,15 @@ struct SurvivalView: View {
                 .foregroundStyle(DesignSystem.textSecondary)
             // 强解包的 tel: URL 在 phone 没有数字时直接崩（URL(string: "tel:") == nil）。
             // 号码一律走 EmergencyContact.dialURL，取不到就把这一行降级成纯文本。
-            if let dial = contact.dialURL {
-                Link(destination: dial) {
+            if contact.dialURL != nil {
+                Button {
+                    dial(contact.phone)
+                } label: {
                     Label(contact.phone, systemImage: "phone.fill")
                 }
+                .buttonStyle(PressScaleButtonStyle())
                 .tint(DesignSystem.accent)
+                .accessibilityIdentifier("emergencyCall.\(contact.id)")
             } else {
                 Label("No dialable number", systemImage: "phone.circle")
                     .font(DesignSystem.Typeface.subheadline)
@@ -855,11 +918,120 @@ struct SurvivalView: View {
         .navigationTitle(section.title)
     }
 
-    // MARK: - Budget section
+    // MARK: - Offline dialing
 
-    @ViewBuilder
-    private var budgetSection: some View {
-        BudgetCalculatorView()
+    /// `tel:` is a system hand-off; in Airplane Mode it fails silently and looks
+    /// like a broken button. Intercept before handing off so the traveller knows
+    /// why nothing happened. Uses the existing network monitor only — no new
+    /// networking or permissions.
+    private func dial(_ rawNumber: String) {
+        let digits = rawNumber.filter { $0.isNumber }
+        guard !digits.isEmpty, let url = URL(string: "tel:\(digits)") else { return }
+        guard !network.isOffline else {
+            showingOfflineAlert = true
+            return
+        }
+        openURL(url)
+    }
+
+    // MARK: - More tools (secondary pages)
+
+    /// Budget, packing and events are planning tools rather than first-hour
+    /// survival tasks. They keep their full functionality on their own pushed
+    /// pages instead of stretching the Survival tab by three more screens.
+    private var moreToolsSection: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            DesignSystem.sectionLabel("More tools")
+
+            VStack(alignment: .leading, spacing: 0) {
+                toolLink(
+                    title: "Budget Calculator",
+                    subtitle: "Estimate daily spending in CNY",
+                    icon: "yensign.circle.fill",
+                    identifier: "survival.tool.budget"
+                ) {
+                    ScrollView {
+                        BudgetCalculatorView()
+                            .padding(DesignSystem.Space.lg)
+                    }
+                    .modernListBackground()
+                    .navigationTitle("Budget Calculator")
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+
+                Divider().overlay(DesignSystem.hairline)
+
+                toolLink(
+                    title: "Packing Checklist",
+                    subtitle: "Season presets and tick-off list",
+                    icon: "checklist",
+                    identifier: "survival.tool.packing"
+                ) {
+                    ScrollView {
+                        PackingChecklistView()
+                            .padding(DesignSystem.Space.lg)
+                    }
+                    .modernListBackground()
+                    .navigationTitle("Packing Checklist")
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+
+                Divider().overlay(DesignSystem.hairline)
+
+                toolLink(
+                    title: "Events Calendar",
+                    subtitle: "Festivals and seasons by month",
+                    icon: "calendar.badge.clock",
+                    identifier: "survival.tool.events"
+                ) {
+                    ScrollView {
+                        EventsCalendarView()
+                            .padding(DesignSystem.Space.lg)
+                    }
+                    .modernListBackground()
+                    .navigationTitle("Events Calendar")
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+            }
+            .padding(.horizontal, DesignSystem.Space.lg)
+            .nothingCard()
+        }
+    }
+
+    private func toolLink<Destination: View>(
+        title: String,
+        subtitle: String,
+        icon: String,
+        identifier: String,
+        @ViewBuilder destination: @escaping () -> Destination
+    ) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack(spacing: DesignSystem.Space.sm) {
+                Image(systemName: icon)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(DesignSystem.accent)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(DesignSystem.Typeface.subheadline.weight(.medium))
+                        .foregroundStyle(DesignSystem.textPrimary)
+                    Text(subtitle)
+                        .font(DesignSystem.Typeface.caption2)
+                        .foregroundStyle(DesignSystem.textTertiary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(DesignSystem.textTertiary)
+            }
+            .frame(minHeight: 44)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityIdentifier(identifier)
     }
 
     // MARK: - Weather section
@@ -884,20 +1056,6 @@ struct SurvivalView: View {
             DesignSystem.packBand("rw-hero-pay")
             CurrencyConverterView()
         }
-    }
-
-    // MARK: - Packing Checklist section
-
-    @ViewBuilder
-    private var packingSection: some View {
-        PackingChecklistView()
-    }
-
-    // MARK: - Events Calendar section
-
-    @ViewBuilder
-    private var eventsSection: some View {
-        EventsCalendarView()
     }
 
     // MARK: - Culture Tips section
@@ -943,6 +1101,7 @@ struct SurvivalView: View {
                     .foregroundStyle(DesignSystem.textPrimary)
                 Spacer()
                 Button {
+                    Haptic.selection()
                     favStore.toggle(FavoriteItem(
                         id: tip.id,
                         type: .tip,
@@ -952,10 +1111,14 @@ struct SurvivalView: View {
                     ))
                 } label: {
                     Image(systemName: favStore.isSaved(tip.id) ? "star.fill" : "star")
-                        .font(.caption)
+                        .font(.body)
                         .foregroundStyle(favStore.isSaved(tip.id) ? DesignSystem.warmAmber : DesignSystem.textTertiary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel(favStore.isSaved(tip.id) ? "Remove bookmark" : "Bookmark tip")
+                .accessibilityIdentifier("tip.bookmark.\(tip.id)")
                 priorityBadge(tip.priority)
             }
 
@@ -988,31 +1151,40 @@ struct SurvivalView: View {
                     .font(DesignSystem.Typeface.subheadline)
                     .foregroundStyle(DesignSystem.textSecondary)
 
-                HStack(spacing: DesignSystem.Space.sm) {
-                    ForEach(matches, id: \.range.location) { match in
-                        let number = nsText.substring(with: match.range)
-                        let label = emergencyLabel(for: number)
-                        Button {
-                            if let url = URL(string: "tel:\(number)") {
-                                openURL(url)
-                            }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "phone.fill")
-                                    .font(.caption2)
-                                Text("\(label) \(number)")
-                                    .font(DesignSystem.Typeface.caption.weight(.semibold))
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(DesignSystem.warmRed.opacity(0.12))
-                            .foregroundStyle(DesignSystem.warmRed)
-                            .clipShape(Capsule())
-                        }
-                        .buttonStyle(PressScaleButtonStyle())
-                    }
+                #if os(iOS)
+                FlowLayout(spacing: DesignSystem.Space.sm) {
+                    phoneChips(matches: matches, nsText: nsText)
                 }
+                #else
+                HStack(spacing: DesignSystem.Space.sm) {
+                    phoneChips(matches: matches, nsText: nsText)
+                }
+                #endif
             }
+        }
+    }
+
+    @ViewBuilder
+    private func phoneChips(matches: [NSTextCheckingResult], nsText: NSString) -> some View {
+        ForEach(matches, id: \.range.location) { match in
+            let number = nsText.substring(with: match.range)
+            let label = emergencyLabel(for: number)
+            Button {
+                dial(number)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "phone.fill")
+                        .font(.caption2)
+                    Text("\(label) \(number)")
+                        .font(DesignSystem.Typeface.caption.weight(.semibold))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(DesignSystem.warmRed.opacity(0.12))
+                .foregroundStyle(DesignSystem.warmRed)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(PressScaleButtonStyle())
         }
     }
 
