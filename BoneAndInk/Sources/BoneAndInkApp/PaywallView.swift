@@ -14,6 +14,8 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showAll = false
 
+    private var priceText: String { store.product?.displayPrice ?? "$7.99" }
+
     private let benefits: [LocalizedStringKey] = [
         "All 80 characters, three eras each",
         "An ink-wash illustration for every character",
@@ -51,7 +53,7 @@ struct PaywallView: View {
                 } label: {
                     HStack(spacing: 10) {
                         if purchasing { ProgressView().tint(theme.cinnabarButtonForeground) }
-                        Text("\(store.product?.displayPrice ?? "$7.99") — Buy Once")
+                        Text("\(priceText) — Buy Once")
                             .font(.headline)
                     }
                     .frame(maxWidth: .infinity)
@@ -104,16 +106,22 @@ struct PaywallView: View {
     }
 
     private var glyphGrid: some View {
-        // SE 2 上 10 列只有 ~25.7pt/列；8 列给到 ~33pt/字，未解锁字保留 0.6 不透明度仍可辨认。
+        // SE 2 上 10 列只有 ~25.7pt/列；8 列给到 ~33pt/字。
+        // 锁态不再压 opacity（0.6 只有 2.69:1 / 3.40:1），改不透明 inkSecondary + 底色/描边区分。
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 8)
         return VStack(spacing: 6) {
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(glyphs, id: \.id) { glyph in
+                    let unlocked = glyph.free || showAll
                     Text(glyph.hanzi)
                         .font(.system(size: 16, weight: .light, design: .serif))
                         .frame(maxWidth: .infinity, minHeight: 30)
-                        .background(glyph.free || showAll ? theme.card : theme.background)
-                        .foregroundStyle(glyph.free || showAll ? theme.ink : theme.inkSecondary.opacity(0.6))
+                        .background(unlocked ? theme.card : theme.background)
+                        .foregroundStyle(unlocked ? theme.ink : theme.inkSecondary)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: BnInkRadius.chip)
+                                .stroke(unlocked ? Color.clear : theme.hairline, lineWidth: 0.5)
+                        )
                         .clipShape(RoundedRectangle(cornerRadius: BnInkRadius.chip))
                 }
             }

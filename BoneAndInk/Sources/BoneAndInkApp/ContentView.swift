@@ -170,7 +170,7 @@ private struct SettingsView: View {
                         HStack(spacing: 12) {
                             ThemeSwatch(theme: option)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(option.name)
+                                Text(LocalizedStringKey(option.name))
                                     .foregroundStyle(theme.ink)
                                 Text(option.appearance == .dark ? "Dark" : "Light")
                                     .font(.caption)
@@ -203,7 +203,7 @@ private struct SettingsView: View {
         .padding(.vertical, 2)
     }
 
-    private var unlockSubtitle: String {
+    private var unlockSubtitle: LocalizedStringKey {
         if store.isUnlocked { return "All 80 characters · watermark-free export." }
         if let price = store.product?.displayPrice {
             return "One-time purchase · \(price)"

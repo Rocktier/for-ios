@@ -31,6 +31,7 @@ final class StoreManager {
     }
 
     func loadProduct() async {
+        lastError = nil
         do {
             product = try await withTimeout(10) {
                 try await Product.products(for: [StoreManager.productID]).first
@@ -41,6 +42,7 @@ final class StoreManager {
     }
 
     func purchase() async {
+        lastError = nil
         guard let product else {
             lastError = "Product is not available yet."
             return
@@ -64,6 +66,7 @@ final class StoreManager {
     }
 
     func restore() async {
+        lastError = nil
         do {
             try await withTimeout(30) { try await AppStore.sync() }
             await refreshEntitlement()

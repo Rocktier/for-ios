@@ -118,10 +118,10 @@ public struct ShuowenEntry: Codable, Sendable, Equatable, Hashable {
     /// 六书的英文读法，海外用户看得懂；未知值原样返回。
     public var liushuGloss: String {
         switch liushu {
-        case "象形": return "Pictogram"
-        case "指事": return "Simple ideogram"
-        case "会意": return "Compound ideogram"
-        case "形声": return "Phono-semantic compound"
+        case "象形": return String(localized: "Pictogram")
+        case "指事": return String(localized: "Simple ideogram")
+        case "会意": return String(localized: "Compound ideogram")
+        case "形声": return String(localized: "Phono-semantic compound")
         default: return liushu
         }
     }

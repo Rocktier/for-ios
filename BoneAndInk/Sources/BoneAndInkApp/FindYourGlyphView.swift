@@ -1,5 +1,6 @@
 import SwiftUI
 import BoneAndInkCore
+import BoneAndInkData
 import BoneAndInkUI
 
 /// “找到你的字”三题本地小测试：情绪 / 五行 / 品格。
@@ -11,6 +12,8 @@ struct FindYourGlyphView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(StoreManager.self) private var store
+    private let limits = BnInkPlanLimits()
 
     @State private var step = 0
     @State private var answers: [QuizOption] = []
@@ -150,22 +153,35 @@ struct FindYourGlyphView: View {
     // MARK: - 结果
 
     private func resultCard(_ glyph: Glyph) -> some View {
-        VStack(spacing: 14) {
+        let unlocked = limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked)
+        return VStack(spacing: 14) {
             Text("YOUR CHARACTER")
                 .font(.caption.weight(.semibold))
                 .tracking(1.4)
                 .foregroundStyle(theme.cinnabar)
 
-            GlyphPathCanvas(
-                stage: glyph.stage(for: .seal),
-                fallback: glyph.hanzi,
-                lineWidth: 1.2,
-                fontName: "ShuowenSeal-Regular",
-                fontText: glyph.fontText(for: .seal),
-                preferFont: true
-            )
-            .frame(width: 112, height: 112)
-            .frame(maxWidth: .infinity)
+            ZStack(alignment: .topTrailing) {
+                GlyphPathCanvas(
+                    stage: glyph.stage(for: .seal),
+                    fallback: glyph.hanzi,
+                    lineWidth: 1.2,
+                    fontName: "ShuowenSeal-Regular",
+                    fontText: glyph.fontText(for: .seal),
+                    preferFont: true
+                )
+                .frame(width: 112, height: 112)
+                .frame(maxWidth: .infinity)
+
+                if !unlocked {
+                    Image(systemName: "lock.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(theme.inkSecondary)
+                        .padding(8)
+                        .background(theme.card, in: Circle())
+                        .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
+                        .accessibilityHidden(true)
+                }
+            }
 
             Text(glyph.hanzi)
                 .font(.system(size: 60, weight: .light, design: .serif))
@@ -181,11 +197,25 @@ struct FindYourGlyphView: View {
                 .tracking(1.0)
                 .foregroundStyle(theme.inkSecondary)
 
+            // 结果卡直接展示 甲骨 → 小篆 → 楷书 三档微缩演变条。
+            evolutionStrip(for: glyph)
+
+            if !unlocked {
+                Label("Locked · included in Pro", systemImage: "lock.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.cinnabar)
+            }
+
             Button {
                 onOpen(glyph)
                 dismiss()
             } label: {
-                Label("Open \(glyph.hanzi) · \(glyph.meaning)", systemImage: "arrow.right")
+                Label(
+                    unlocked
+                        ? "Open \(glyph.hanzi) · \(glyph.meaning)"
+                        : "Unlock \(glyph.hanzi) · full evolution",
+                    systemImage: unlocked ? "arrow.right" : "lock.fill"
+                )
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -225,7 +255,59 @@ struct FindYourGlyphView: View {
         .bnInkCardSurface(theme, cornerRadius: BnInkRadius.hero)
     }
 
+    private func evolutionStrip(for glyph: Glyph) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(glyph.stages.enumerated()), id: \.offset) { _, stage in
+                VStack(spacing: 3) {
+                    GlyphPathCanvas(
+                        stage: stage,
+                        fallback: glyph.hanzi,
+                        lineWidth: 1.0,
+                        fontName: Self.fontName(for: stage.era),
+                        fontText: glyph.fontText(for: stage.era),
+                        preferFont: true
+                    )
+                    .frame(width: 34, height: 34)
+                    Text(Self.eraShort(stage.era))
+                        .font(.caption2.weight(.semibold))
+                        .tracking(0.5)
+                        .foregroundStyle(theme.inkSecondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(theme.background.opacity(0.7), in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func fontName(for era: GlyphEra) -> String? {
+        switch era {
+        case .oracle: return "Oracular"
+        case .seal: return "ShuowenSeal-Regular"
+        case .modern: return "BnInkKai"
+        }
+    }
+
+    private static func eraShort(_ era: GlyphEra) -> LocalizedStringKey {
+        switch era {
+        case .oracle: return "ORACLE"
+        case .seal: return "SEAL"
+        case .modern: return "MODERN"
+        }
+    }
+
     // MARK: - 流程
+
+    /// 免费态只在 15 个免费字里匹配，避免 71.9% 的结果落在付费字上、点 CTA 直接撞墙；
+    /// Pro 态匹配全部 80 字。
+    private var quizPool: [Glyph] {
+        if store.isUnlocked { return glyphs }
+        let free = glyphs.filter(\.free)
+        return free.isEmpty ? glyphs : free
+    }
 
     private func choose(_ option: QuizOption) {
         if answers.count > step {
@@ -240,7 +322,7 @@ struct FindYourGlyphView: View {
         }
 
         if step + 1 >= Self.questions.count {
-            let matched = Self.bestGlyph(in: glyphs, answers: Array(answers.prefix(Self.questions.count)))
+            let matched = Self.bestGlyph(in: quizPool, answers: Array(answers.prefix(Self.questions.count)))
             if reduceMotion {
                 finish(Self.questions.count, matched)
             } else {
@@ -288,10 +370,10 @@ struct FindYourGlyphView: View {
 
     // MARK: - 题目与计分
 
-    struct QuizOption: Identifiable, Hashable {
+    struct QuizOption: Identifiable {
         let id: String
-        let title: String
-        let detail: String
+        let title: LocalizedStringKey
+        let detail: LocalizedStringKey
         let keywords: [String]
         let pinyin: [String]
         let category: GlyphCategory?
@@ -299,8 +381,8 @@ struct FindYourGlyphView: View {
 
     struct QuizQuestion: Identifiable {
         let id: String
-        let title: String
-        let prompt: String
+        let title: LocalizedStringKey
+        let prompt: LocalizedStringKey
         let options: [QuizOption]
     }
 

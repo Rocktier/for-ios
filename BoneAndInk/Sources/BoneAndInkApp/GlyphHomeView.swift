@@ -19,6 +19,7 @@ struct GlyphHomeView: View {
     @State private var frozenHour: Double = 12
     @ScaledMetric(relativeTo: .title2) private var brandTitleSize: CGFloat = 26
     @ScaledMetric(relativeTo: .largeTitle) private var heroGlyphSize: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var heroPreviewSize: CGFloat = 22
 
     private let gridCategories: [GlyphCategory] = [.nature, .human, .craft, .seasons]
     private let featuredCategory: GlyphCategory = .philosophy
@@ -160,9 +161,12 @@ struct GlyphHomeView: View {
                                         .foregroundStyle(theme.inkSecondary)
                                 }
                                 Spacer()
-                                Label("Evolution", systemImage: "arrow.right")
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(theme.celadon)
+                                VStack(alignment: .trailing, spacing: 6) {
+                                    heroEvolutionPreview(for: glyph)
+                                    Label("Evolution", systemImage: "arrow.right")
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(theme.celadon)
+                                }
                             }
                         }
                         .padding(18)
@@ -175,6 +179,37 @@ struct GlyphHomeView: View {
                 .accessibilityLabel("Glyph of the day: \(glyph.hanzi), \(glyph.meaning). Open evolution.")
                 .accessibilityIdentifier("heroGlyph")
             }
+        }
+    }
+
+    /// 首页 Hero 的 甲骨 → 篆 → 楷 微缩字形预告：不用进详情页就知道这个字有三千年演变。
+    private func heroEvolutionPreview(for glyph: Glyph) -> some View {
+        HStack(spacing: 4) {
+            ForEach(Array(glyph.stages.enumerated()), id: \.offset) { index, stage in
+                if index > 0 {
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 7, weight: .semibold))
+                        .foregroundStyle(theme.inkSecondary)
+                }
+                GlyphPathCanvas(
+                    stage: stage,
+                    fallback: glyph.hanzi,
+                    lineWidth: 0.9,
+                    fontName: heroFontName(for: stage.era),
+                    fontText: glyph.fontText(for: stage.era),
+                    preferFont: true
+                )
+                .frame(width: heroPreviewSize, height: heroPreviewSize)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func heroFontName(for era: GlyphEra) -> String? {
+        switch era {
+        case .oracle: return "Oracular"
+        case .seal: return "ShuowenSeal-Regular"
+        case .modern: return "BnInkKai"
         }
     }
 

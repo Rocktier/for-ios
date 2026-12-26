@@ -13,6 +13,10 @@ struct CategoryGlyphsView: View {
     @Environment(\.bnInkTheme) private var theme
     @Environment(StoreManager.self) private var store
     private let limits = BnInkPlanLimits()
+    static let glyphCardRadius: CGFloat = BnInkRadius.card
+    @ScaledMetric(relativeTo: .title3) private var glyphSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .body) private var glyphHeight: CGFloat = 44
+    @ScaledMetric(relativeTo: .body) private var cellMinHeight: CGFloat = 96
 
     private var members: [Glyph] { glyphs.filter { $0.category == category } }
 
@@ -54,9 +58,9 @@ struct CategoryGlyphsView: View {
         } label: {
             VStack(spacing: 5) {
                 Text(glyph.hanzi)
-                    .font(.system(size: 34, weight: .light, design: .serif))
+                    .font(.system(size: glyphSize, weight: .light, design: .serif))
                     .foregroundStyle(unlocked ? theme.ink : theme.inkSecondary)
-                    .frame(height: 44)
+                    .frame(height: glyphHeight)
                 Text(glyph.meaning)
                     .font(.caption2)
                     .lineLimit(1)
@@ -64,11 +68,10 @@ struct CategoryGlyphsView: View {
                 Text(glyph.pinyin)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(unlocked ? theme.cinnabar : theme.inkSecondary)
-                    .opacity(0.85)
             }
-            .frame(maxWidth: .infinity, minHeight: 96)
+            .frame(maxWidth: .infinity, minHeight: cellMinHeight)
             .padding(10)
-            .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
+            .bnInkCardSurface(theme, cornerRadius: Self.glyphCardRadius)
             .overlay(alignment: .topTrailing) {
                 if !unlocked {
                     Image(systemName: "lock.fill")

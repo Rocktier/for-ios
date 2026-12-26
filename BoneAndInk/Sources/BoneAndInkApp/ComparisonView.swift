@@ -11,11 +11,32 @@ struct ComparisonView: View {
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(StoreManager.self) private var store
-    @State private var rootId = "mu"
+    // 默认用免费合体字 林（木+木），不再从独体字 木 自指成 [木] → [木]。
+    @State private var rootId = "lin"
     @State private var showingPaywall = false
+    @State private var browseCategory: GlyphCategory?
+    @State private var browseStructure: BrowseStructure = .all
     @ScaledMetric(relativeTo: .title2) private var headingSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .body) private var formulaChipSize: CGFloat = 56
+    @ScaledMetric(relativeTo: .title2) private var formulaGlyphSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .title3) private var familyGlyphSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .body) private var familyChipSize: CGFloat = 52
+    @ScaledMetric(relativeTo: .title2) private var browseGlyphSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var filterMinHeight: CGFloat = 44
 
     private let limits = BnInkPlanLimits()
+
+    private enum BrowseStructure: String, CaseIterable, Identifiable {
+        case all, compound, single
+        var id: String { rawValue }
+        var title: LocalizedStringKey {
+            switch self {
+            case .all: return "All"
+            case .compound: return "Compound"
+            case .single: return "Single"
+            }
+        }
+    }
 
     // 组合手势状态（用索引而非汉字标识，避免 林/森 这类同形部件冲突）
     @State private var selectedPartIndex: Int?
@@ -28,6 +49,17 @@ struct ComparisonView: View {
 
     private var root: Glyph? { glyphs.first { $0.id == rootId } ?? glyphs.first }
 
+    private var filteredBrowseGlyphs: [Glyph] {
+        glyphs.filter { glyph in
+            if let browseCategory, glyph.category != browseCategory { return false }
+            switch browseStructure {
+            case .all: return true
+            case .compound: return glyph.formula.count >= 2
+            case .single: return glyph.formula.count == 1
+            }
+        }
+    }
+
     private var family: [Glyph] {
         guard let root else { return [] }
         let parts = Set(root.formula.map(\.hanzi))
@@ -39,32 +71,35 @@ struct ComparisonView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Radicals")
-                        .font(.system(size: headingSize, design: .serif))
-                        .foregroundStyle(theme.ink)
-                    Text("The parts inside a Chinese character — and the families they build")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(theme.inkSecondary)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Radicals")
+                            .font(.system(size: headingSize, design: .serif))
+                            .foregroundStyle(theme.ink)
+                        Text("The parts inside a Chinese character — and the families they build")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(theme.inkSecondary)
+                    }
+                    .id("radicalTop")
+                    if let root {
+                        sandbox(for: root, proxy: proxy)
+                        familySection(root: root, proxy: proxy)
+                    }
                 }
-                if let root {
-                    sandbox(for: root)
-                    familySection(root: root)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, BnRootLayout.tabBarClearance)
+            }
+            .background {
+                ZStack {
+                    theme.background.ignoresSafeArea()
+                    BnInkPaperGrain()
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, BnRootLayout.tabBarClearance)
+            .bnInkTopScrollFade(theme)
         }
-        .background {
-            ZStack {
-                theme.background.ignoresSafeArea()
-                BnInkPaperGrain()
-            }
-        }
-        .bnInkTopScrollFade(theme)
         .sheet(isPresented: $showingPaywall) {
             PaywallView(glyphs: glyphs)
                 .applyTheme(theme)
@@ -73,48 +108,17 @@ struct ComparisonView: View {
 
     // MARK: - 部首沙盒
 
-    private func sandbox(for root: Glyph) -> some View {
+    private func sandbox(for root: Glyph, proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
             Text("RADICAL SANDBOX")
                 .font(.caption.weight(.semibold))
                 .tracking(1.4)
                 .foregroundStyle(theme.inkSecondary)
 
-            // 森/众 等三部件字在 SE 2（内容宽 303pt）会顶出卡面：>=3 件时缩到 46pt、间距 4pt。
-            let compact = root.formula.count >= 3
-            let chipSize: CGFloat = compact ? 46 : 56
-            let chipFont: CGFloat = compact ? 26 : 32
-            HStack(spacing: compact ? 4 : 8) {
-                ForEach(Array(root.formula.enumerated()), id: \.offset) { index, part in
-                    if index > 0 {
-                        Text("+")
-                            .font((compact ? Font.caption2 : Font.caption).weight(.semibold))
-                            .foregroundStyle(theme.inkSecondary)
-                    }
-                    partChip(part, index: index, root: root, size: chipSize, fontSize: chipFont)
-                }
-                Image(systemName: "arrow.right")
-                    .font((compact ? Font.caption : Font.footnote).weight(.semibold))
-                    .foregroundStyle(theme.cinnabar)
-                targetChip(root, size: chipSize, fontSize: chipFont)
-            }
-            .coordinateSpace(name: "sandbox")
-            .onPreferenceChange(TargetFramePreferenceKey.self) { targetFrame = $0 }
-
-            Text("\(root.hanzi) · \(root.meaning)")
-                .font(.subheadline)
-                .foregroundStyle(theme.inkSecondary)
-
-            if let combinedPart {
-                combinedBanner(combinedPart, root: root)
+            if root.formula.count == 1 {
+                singleRootSandbox(root, proxy: proxy)
             } else {
-                Text(selectedPartIndex == nil
-                     ? "Drag a chip onto the target — or tap a chip, then the target."
-                     : "Tap the target to combine.")
-                    .font(.caption)
-                    .foregroundStyle(theme.inkSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+                compoundSandbox(root)
             }
 
             openDetailButton(root)
@@ -124,6 +128,96 @@ struct ComparisonView: View {
         .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
         .animation(reduceMotion ? nil : BnInkMotion.snappy, value: combinedPart)
         .animation(reduceMotion ? nil : BnInkMotion.snappy, value: selectedPartIndex)
+    }
+
+    @ViewBuilder
+    private func compoundSandbox(_ root: Glyph) -> some View {
+        // 森/众 等三部件字在 SE 2（内容宽 303pt）会顶出卡面：>=3 件时缩到约 46pt、间距 4pt。
+        let compact = root.formula.count >= 3
+        let chipSize: CGFloat = compact ? formulaChipSize * 0.82 : formulaChipSize
+        let chipFont: CGFloat = compact ? formulaGlyphSize * 0.82 : formulaGlyphSize
+        HStack(spacing: compact ? 4 : 8) {
+            ForEach(Array(root.formula.enumerated()), id: \.offset) { index, part in
+                if index > 0 {
+                    Text("+")
+                        .font((compact ? Font.caption2 : Font.caption).weight(.semibold))
+                        .foregroundStyle(theme.inkSecondary)
+                }
+                partChip(part, index: index, root: root, size: chipSize, fontSize: chipFont)
+            }
+            Image(systemName: "arrow.right")
+                .font((compact ? Font.caption : Font.footnote).weight(.semibold))
+                .foregroundStyle(theme.cinnabar)
+            targetChip(root, size: chipSize, fontSize: chipFont)
+        }
+        .coordinateSpace(name: "sandbox")
+        .onPreferenceChange(TargetFramePreferenceKey.self) { targetFrame = $0 }
+
+        Text("\(root.hanzi) · \(root.meaning)")
+            .font(.subheadline)
+            .foregroundStyle(theme.inkSecondary)
+
+        if let combinedPart {
+            combinedBanner(combinedPart, root: root)
+        } else {
+            Text(selectedPartIndex == nil
+                 ? "Drag a chip onto the target — or tap a chip, then the target."
+                 : "Tap the target to combine.")
+                .font(.caption)
+                .foregroundStyle(theme.inkSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// 独体字没有可拆部件：不再展示 [木] → [木] 自指拖放区，改为「独体字根」+ 派生字。
+    private func singleRootSandbox(_ root: Glyph, proxy: ScrollViewProxy) -> some View {
+        let derivatives = family
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Text(root.hanzi)
+                    .font(.system(size: formulaGlyphSize, weight: .light, design: .serif))
+                    .foregroundStyle(theme.ink)
+                    .frame(width: formulaChipSize, height: formulaChipSize)
+                    .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: BnInkRadius.chip)
+                            .stroke(theme.hairline, lineWidth: 0.5)
+                    )
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Single-component root")
+                        .font(.caption.weight(.semibold))
+                        .tracking(1.2)
+                        .foregroundStyle(theme.cinnabar)
+                    Text("\(root.hanzi) · \(root.meaning)")
+                        .font(.subheadline)
+                        .foregroundStyle(theme.inkSecondary)
+                    Text("It cannot be split into parts.")
+                        .font(.caption)
+                        .foregroundStyle(theme.inkSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+
+            if derivatives.isEmpty {
+                Text("No derived characters indexed yet.")
+                    .font(.caption)
+                    .foregroundStyle(theme.inkSecondary)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Derived characters")
+                        .font(.caption.weight(.semibold))
+                        .tracking(1.2)
+                        .foregroundStyle(theme.inkSecondary)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: familyChipSize), spacing: 8)], alignment: .leading, spacing: 8) {
+                        ForEach(derivatives, id: \.id) { glyph in
+                            familyGlyphChip(glyph, proxy: proxy)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var isDraggingTowardTarget: Bool {
@@ -332,7 +426,7 @@ struct ComparisonView: View {
 
     // MARK: - 同族字
 
-    private func familySection(root: Glyph) -> some View {
+    private func familySection(root: Glyph, proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("SAME FAMILY · \(root.hanzi)")
@@ -343,74 +437,145 @@ struct ComparisonView: View {
                     BnInkEmptyHint(glyph: root.hanzi, message: "No derived characters indexed yet.")
                 } else {
                     // 原来这行只是朱砂色文字，看着能点、点了没反应；改成真正的芯片网格。
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], alignment: .leading, spacing: 8) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: familyChipSize), spacing: 8)], alignment: .leading, spacing: 8) {
                         ForEach(family, id: \.id) { glyph in
-                            Button {
-                                selectRoot(glyph.id)
-                            } label: {
-                                VStack(spacing: 2) {
-                                    Text(glyph.hanzi)
-                                        .font(.system(size: 24, weight: .light, design: .serif))
-                                    Text(glyph.pinyin)
-                                        .font(.caption2.weight(.medium))
-                                }
-                                .foregroundStyle(theme.celadon)
-                                .frame(width: 52, height: 52)
-                                .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
-                                .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressScaleButtonStyle())
-                            .accessibilityLabel("\(glyph.hanzi), \(glyph.meaning)")
+                            familyGlyphChip(glyph, proxy: proxy)
                         }
                     }
                 }
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("BROWSE ALL \(glyphs.count)")
+                Text("BROWSE ALL \(filteredBrowseGlyphs.count)")
                     .font(.caption.weight(.semibold))
                     .tracking(1.4)
                     .foregroundStyle(theme.inkSecondary)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 10) {
-                    ForEach(glyphs, id: \.id) { glyph in
-                        Button {
-                            selectRoot(glyph.id)
-                        } label: {
-                            VStack(spacing: 4) {
-                                Text(glyph.hanzi)
-                                    .font(.system(size: 28, weight: .light, design: .serif))
-                                Text(glyph.meaning)
-                                    .font(.caption2)
-                                    .lineLimit(1)
-                            }
-                            .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
-                            .overlay(RoundedRectangle(cornerRadius: BnInkRadius.chip).stroke(theme.hairline, lineWidth: 0.5))
-                            .overlay(alignment: .topTrailing) {
-                                if !limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
-                                    Image(systemName: "lock.fill")
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(theme.inkSecondary)
-                                        .padding(6)
+
+                browseFilters
+
+                if filteredBrowseGlyphs.isEmpty {
+                    BnInkEmptyHint(glyph: "字", message: "No characters match these filters.")
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 10) {
+                        ForEach(filteredBrowseGlyphs, id: \.id) { glyph in
+                            Button {
+                                selectRoot(glyph.id, proxy: proxy)
+                            } label: {
+                                VStack(spacing: 4) {
+                                    Text(glyph.hanzi)
+                                        .font(.system(size: browseGlyphSize, weight: .light, design: .serif))
+                                    Text(glyph.meaning)
+                                        .font(.caption2)
+                                        .lineLimit(1)
                                 }
+                                .foregroundStyle(glyph.id == rootId ? theme.cinnabar : theme.ink)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+                                .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.hairline, lineWidth: 0.5))
+                                .overlay(alignment: .topTrailing) {
+                                    if !limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked) {
+                                        Image(systemName: "lock.fill")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(theme.inkSecondary)
+                                            .padding(6)
+                                    }
+                                }
+                                .contentShape(Rectangle())
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(PressScaleButtonStyle())
                         }
-                        .buttonStyle(PressScaleButtonStyle())
                     }
                 }
             }
         }
     }
 
-    private func selectRoot(_ id: String) {
+    private var browseFilters: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    browseFilterChip(LocalizedStringKey("All"), isOn: browseCategory == nil) {
+                        browseCategory = nil
+                    }
+                    ForEach(GlyphCategory.allCases, id: \.self) { category in
+                        browseFilterChip(LocalizedStringKey(category.displayName), isOn: browseCategory == category) {
+                            browseCategory = category
+                        }
+                    }
+                }
+            }
+            HStack(spacing: 6) {
+                ForEach(BrowseStructure.allCases) { option in
+                    browseFilterChip(option.title, isOn: browseStructure == option) {
+                        browseStructure = option
+                    }
+                }
+            }
+        }
+    }
+
+    private func browseFilterChip(
+        _ title: LocalizedStringKey,
+        isOn: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isOn ? theme.background : theme.inkSecondary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: filterMinHeight)
+                .background(isOn ? theme.ink : theme.card, in: Capsule())
+                .overlay(Capsule().stroke(isOn ? Color.clear : theme.hairline, lineWidth: 0.5))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func familyGlyphChip(_ glyph: Glyph, proxy: ScrollViewProxy) -> some View {
+        let unlocked = limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked)
+        return Button {
+            selectRoot(glyph.id, proxy: proxy)
+        } label: {
+            VStack(spacing: 2) {
+                Text(glyph.hanzi)
+                    .font(.system(size: familyGlyphSize, weight: .light, design: .serif))
+                Text(glyph.pinyin)
+                    .font(.caption2.weight(.medium))
+            }
+            .foregroundStyle(unlocked ? theme.celadon : theme.inkSecondary)
+            .frame(width: familyChipSize, height: familyChipSize)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+            .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.hairline, lineWidth: 0.5))
+            .overlay(alignment: .topTrailing) {
+                if !unlocked {
+                    Image(systemName: "lock.fill")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(theme.inkSecondary)
+                        .padding(5)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel("\(glyph.hanzi), \(glyph.meaning)")
+    }
+
+    private func selectRoot(_ id: String, proxy: ScrollViewProxy) {
         guard id != rootId else { return }
         rootId = id
         targetFrame = .zero
         resetCombine()
+        // 从 80 字网格选字后回到页面顶部，直接看到新的部首沙盒。
+        if reduceMotion {
+            proxy.scrollTo("radicalTop", anchor: .top)
+        } else {
+            withAnimation(BnInkMotion.snappy) {
+                proxy.scrollTo("radicalTop", anchor: .top)
+            }
+        }
     }
 }
 

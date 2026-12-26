@@ -12,8 +12,8 @@ struct GlyphDetailView: View {
     @State private var position: Double = 0
     @State private var dragFraction: Double?
     @State private var isScrubbingTimeline = false
-    @State private var tiltX: CGFloat = 0
     @State private var speech = AVSpeechSynthesizer()
+    @State private var speechDelegate: GlyphSpeechDelegate?
     @State private var audioPlayer: AVAudioPlayer?
     @State private var audioDelegate: GlyphAudioDelegate?
     @State private var isPlaying = false
@@ -68,15 +68,16 @@ struct GlyphDetailView: View {
             VStack(spacing: 20) {
                 VStack(spacing: 12) {
                     stageCanvas
+                    compactHeader
                     if artworkImage != nil {
                         artworkSwitch
                     }
                 }
                 timeline
-                // 导出紧跟舞台：看到字形的此刻就是产物的下游动作，别压到六屏阅读内容之后。
-                exportActions
                 formula
                 poem
+                // 先读完字形、拆字与出处，再落到导出动作；导出不插断阅读流。
+                exportActions
                 tattooNote
             }
             .padding(.horizontal, 20)
@@ -90,7 +91,7 @@ struct GlyphDetailView: View {
         }
         .sheet(item: $exportMode) { mode in
             NavigationStack {
-                ShareCardView(glyphs: glyphs, theme: $theme, initialGlyph: glyph, initialStyle: mode.shareStyle)
+                ShareCardView(glyphs: glyphs, theme: theme, initialGlyph: glyph, initialStyle: mode.shareStyle)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") { exportMode = nil }
@@ -152,11 +153,42 @@ struct GlyphDetailView: View {
         return UIImage(named: name)
     }
 
+    /// 首屏紧凑字头：拼音 · 释义 + 发声钮；不用滚到诗句区才知道这个字怎么读。
+    private var compactHeader: some View {
+        HStack(spacing: 12) {
+            Text("\(glyph.pinyin) · \(glyph.meaning)")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(theme.inkSecondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 8)
+
+            Button(action: speakGlyph) {
+                HStack(spacing: 8) {
+                    Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.wave.2")
+                        .font(.subheadline.weight(.semibold))
+                    ListenSpectrum(isPlaying: isPlaying)
+                        .frame(width: 44)
+                }
+                .foregroundStyle(theme.celadon)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(theme.card, in: Capsule())
+                .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityLabel("Listen · \(glyph.pinyin)")
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     /// 字形／意象图常驻分段控件：放在米字格正下方，拇指区，切换即换整个舞台内容。
     private var artworkSwitch: some View {
         HStack(spacing: 4) {
-            artworkSegment("Glyph", isOn: !showArtwork)
-            artworkSegment("Artwork", isOn: showArtwork)
+            artworkSegment("Glyph", target: false, isOn: !showArtwork)
+            artworkSegment("Artwork", target: true, isOn: showArtwork)
         }
         .padding(4)
         .background(theme.card, in: Capsule())
@@ -165,13 +197,11 @@ struct GlyphDetailView: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: showArtwork)
     }
 
-    private func artworkSegment(_ title: String, isOn: Bool) -> some View {
+    private func artworkSegment(_ title: LocalizedStringKey, target: Bool, isOn: Bool) -> some View {
         Button {
-            // isOn 是「这段是否已选中」，不是要点成的目标值：Artwork 段未选中时 isOn 也是 false，
-            // 拿它当目标值会让第一次点击直接自杀（build 12 真机即「Artwork 点不动」）。
-            let next = (title == "Artwork")
-            guard showArtwork != next else { return }
-            showArtwork = next
+            // 目标值显式传入 target，不再靠显示文案 "Artwork" 做分支——翻译后分支会失效。
+            guard showArtwork != target else { return }
+            showArtwork = target
             GlyphHaptics.shared.ratchet()
         } label: {
             Text(title)
@@ -235,37 +265,33 @@ struct GlyphDetailView: View {
         }
         .padding(16)
         .bnInkCardSurface(theme, cornerRadius: BnInkRadius.hero)
-        .rotation3DEffect(.degrees(reduceMotion ? 0 : tiltX / 18), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
-        .gesture(
-            // 只认横向主导的拖动：纵向必须留给 ScrollView，否则滚页面会把整块舞台带歪。
-            DragGesture(minimumDistance: 12)
-                .onChanged { value in
-                    guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) else { return }
-                    tiltX = max(-90, min(90, value.translation.width))
-                }
-                .onEnded { _ in
-                    withAnimation(reduceMotion ? nil : BnInkMotion.ritual) {
-                        tiltX = 0
-                    }
-                }
-        )
     }
 
     private var timeline: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 0) {
+            // 三段时代标签拆成「时代名 / 年代」双行居中，SE 2（内容宽 303pt）上不再错位或挤压。
+            HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
                     Button {
                         selectStage(index)
                     } label: {
-                        Text(LocalizedStringKey(stage.era.displayLabel))
-                            .font(.caption2.weight(index == lowerIndex ? .semibold : .regular))
-                            .monospacedDigit()
-                            .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
+                        VStack(spacing: 2) {
+                            Text(Self.eraTitle(stage.era))
+                                .font(.caption2.weight(index == lowerIndex ? .semibold : .regular))
+                            Text(Self.eraPeriod(stage.era))
+                                .font(.caption2)
+                                .monospacedDigit()
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(index == lowerIndex ? theme.cinnabar : theme.inkSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityLabel(Text(LocalizedStringKey(stage.era.displayLabel)))
+                    .accessibilityAddTraits(index == lowerIndex ? .isSelected : [])
                 }
             }
             precisionRuler
@@ -276,6 +302,22 @@ struct GlyphDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .animation(reduceMotion ? nil : BnInkMotion.snappy, value: lowerIndex)
             }
+        }
+    }
+
+    private static func eraTitle(_ era: GlyphEra) -> LocalizedStringKey {
+        switch era {
+        case .oracle: return "Oracle"
+        case .seal: return "Seal"
+        case .modern: return "Modern"
+        }
+    }
+
+    private static func eraPeriod(_ era: GlyphEra) -> LocalizedStringKey {
+        switch era {
+        case .oracle: return "~1200 BCE"
+        case .seal: return "~220 BCE"
+        case .modern: return "Today"
         }
     }
 
@@ -311,7 +353,7 @@ struct GlyphDetailView: View {
                 }
             }
             if let sw = glyph.shuowen {
-                Text("\(sw.liushuGloss) · recorded in the Shuowen Jiezi, 121 CE")
+                Text("\(sw.liushuGloss) · \(String(localized: "recorded in the Shuowen Jiezi, 121 CE"))")
                     .font(.caption2.italic())
                     .foregroundStyle(theme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -371,6 +413,7 @@ struct GlyphDetailView: View {
         let address = Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a")
             ?? Bundle.main.url(forResource: "glyph_\(glyph.id)", withExtension: "m4a", subdirectory: "Audio")
         if let url = address, let player = try? AVAudioPlayer(contentsOf: url) {
+            speech.delegate = nil
             speech.stopSpeaking(at: .immediate)
             audioPlayer?.delegate = nil
             audioPlayer?.stop()
@@ -388,7 +431,15 @@ struct GlyphDetailView: View {
         isPlaying = false
         audioPlayer?.delegate = nil
         audioPlayer?.stop()
+        speech.delegate = nil
         speech.stopSpeaking(at: .immediate)
+        // 系统 TTS 没有播放器 delegate：用 AVSpeechSynthesizerDelegate 驱动 isPlaying 频谱。
+        let delegate = GlyphSpeechDelegate(
+            onStart: { self.isPlaying = true },
+            onFinish: { self.isPlaying = false }
+        )
+        speechDelegate = delegate
+        speech.delegate = delegate
         let utterance = AVSpeechUtterance(string: glyph.hanzi)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
             ?? AVSpeechSynthesisVoice(language: "zh")
@@ -572,46 +623,81 @@ private final class GlyphAudioDelegate: NSObject, AVAudioPlayerDelegate {
     }
 }
 
+/// 系统 TTS 的 delegate：didStart 点亮频谱，didFinish / didCancel 熄灭。
+@MainActor
+private final class GlyphSpeechDelegate: NSObject, AVSpeechSynthesizerDelegate {
+    private let onStart: @MainActor () -> Void
+    private let onFinish: @MainActor () -> Void
+
+    init(onStart: @escaping @MainActor () -> Void, onFinish: @escaping @MainActor () -> Void) {
+        self.onStart = onStart
+        self.onFinish = onFinish
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.onStart() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.onFinish() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.onFinish() }
+    }
+}
+
 // MARK: - 4s 低频同心淡墨呼吸环（仅装饰背景层，不参与主字形布局）
 
-/// 4s 正弦呼吸（`sin(t · 2π / 4)`），透明度 0.04–0.10，无 spring 过冲；
-/// `accessibilityReduceMotion` 时暂停时间线并冻结在正弦零点静态帧。
+/// 4s 呼吸：三圈静态 `Circle` 走 GPU 透明度/缩放动画（2s easeInOut 往返 = 4s 周期），
+/// 不再用 30fps `Canvas` 每秒重绘 30 次；`accessibilityReduceMotion` 时冻结在静态零点帧。
 private struct InkBreathingRings: View {
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breathing = false
+
+    private static let rings: [(factor: CGFloat, lineWidth: CGFloat)] = [
+        (0.96, 0.5),
+        (0.80, 0.75),
+        (0.64, 0.5),
+    ]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
-            let phase = reduceMotion ? 0.0 : context.date.timeIntervalSinceReferenceDate
-            let breath = sin(phase * 2 * Double.pi / 4.0)
+        GeometryReader { geo in
+            let base = min(geo.size.width, geo.size.height) / 2
+            let breath: Double = reduceMotion ? 0 : (breathing ? 1 : -1)
             let ringOpacity = 0.07 + 0.03 * breath          // 0.04 … 0.10
             let ringScale = 1.0 + 0.015 * breath
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let base = min(size.width, size.height) / 2
-                let rings: [(factor: CGFloat, lineWidth: CGFloat)] = [
-                    (0.96, 0.5),
-                    (0.80, 0.75),
-                    (0.64, 0.5),
-                ]
-                for ring in rings {
-                    let radius = base * ring.factor * CGFloat(ringScale)
-                    let rect = CGRect(
-                        x: center.x - radius,
-                        y: center.y - radius,
-                        width: radius * 2,
-                        height: radius * 2
-                    )
-                    context.stroke(
-                        Path(ellipseIn: rect),
-                        with: .color(theme.ink.opacity(ringOpacity)),
-                        lineWidth: ring.lineWidth
-                    )
+            ZStack {
+                ForEach(Array(Self.rings.enumerated()), id: \.offset) { _, ring in
+                    Circle()
+                        .stroke(theme.ink.opacity(ringOpacity), lineWidth: ring.lineWidth)
+                        .frame(
+                            width: base * 2 * ring.factor * CGFloat(ringScale),
+                            height: base * 2 * ring.factor * CGFloat(ringScale)
+                        )
                 }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .onAppear { startBreathing() }
+        .onChange(of: reduceMotion) { _, reduced in
+            if reduced {
+                breathing = false
+            } else {
+                startBreathing()
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func startBreathing() {
+        guard !reduceMotion else { return }
+        breathing = false
+        withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
+            breathing = true
+        }
     }
 }
 

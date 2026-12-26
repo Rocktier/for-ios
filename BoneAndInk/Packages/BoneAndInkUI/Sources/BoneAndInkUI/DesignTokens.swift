@@ -1,8 +1,8 @@
-/// 品牌主 slogan：读古人所写，见古人所见。
-public let bnInkSlogan = "Read the ancients. See what they saw."
-
 import SwiftUI
 import BoneAndInkCore
+
+/// 品牌主 slogan：读古人所写，见古人所见。走 LocalizedStringKey，随界面语种本地化。
+@MainActor public let bnInkSlogan: LocalizedStringKey = "Read the ancients. See what they saw."
 
 // MARK: - 宣纸昼 / 松烟夜（§2.1 Token，色值即合同）
 

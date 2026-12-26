@@ -88,7 +88,7 @@ struct AboutView: View {
 }
 
 private struct LinkRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let url: String
 
     var body: some View {
@@ -197,7 +197,7 @@ struct NoticesView: View {
 }
 
 struct BundleTextView: View {
-    let title: String
+    let title: LocalizedStringKey
     let resource: String
     let ext: String
 
