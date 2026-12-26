@@ -13,6 +13,8 @@ public struct ItemDetailView: View {
     private let photoData: Data?
     private let onRetire: () -> Void
     private let onSold: () -> Void
+    private let onDelete: () -> Void
+    private let onRestore: () -> Void
     private let onEdit: () -> Void
     private let onShare: (ShareTemplate) -> Void
     private let onAddUse: () -> Void
@@ -23,6 +25,7 @@ public struct ItemDetailView: View {
 
     @State private var feedbackTick = 0
     @State private var simulatedResale = 0.0
+    @State private var pendingConfirmation: Confirmation?
     /// 次要明细默认收起：这一屏原本叠到 8 张 CardSurface，回本进度反而被挤出首屏。
     @State private var detailsExpanded = false
 
@@ -32,6 +35,8 @@ public struct ItemDetailView: View {
         onRetire: @escaping () -> Void,
         onSold: @escaping () -> Void,
         onEdit: @escaping () -> Void,
+        onDelete: @escaping () -> Void = {},
+        onRestore: @escaping () -> Void = {},
         onShare: @escaping (ShareTemplate) -> Void,
         onAddUse: @escaping () -> Void,
         onClose: (() -> Void)? = nil,
@@ -43,6 +48,8 @@ public struct ItemDetailView: View {
         self.onRetire = onRetire
         self.onSold = onSold
         self.onEdit = onEdit
+        self.onDelete = onDelete
+        self.onRestore = onRestore
         self.onShare = onShare
         self.onAddUse = onAddUse
         self.onClose = onClose
@@ -60,6 +67,13 @@ public struct ItemDetailView: View {
         return min(1, max(0, next / max(rate, next)))
     }
 
+    private enum Confirmation: Identifiable {
+        case delete
+        case retire
+
+        var id: Int { hashValue }
+    }
+
     private var unitLabel: String {
         item.trackingMode == .perUse ? String(localized: "use") : String(localized: "day")
     }
@@ -71,7 +85,6 @@ public struct ItemDetailView: View {
 
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
-                        CostRateText(rate: rate, currencyCode: item.currencyCode, unit: unitLabel, size: 34)
                         HStack(spacing: 12) {
                             StatBlock(
                                 value: "\(days)",
@@ -203,16 +216,11 @@ public struct ItemDetailView: View {
                             soldButton
                         }
                     }
+                } else {
+                    restoreButton
                 }
 
-                Button { onShare(.singleItem) } label: {
-                    Label(String(localized: "Preview Share Card"), systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
-                .foregroundStyle(theme.buttonText)
-                .accessibilityIdentifier("detail.share")
+                deleteButton
             }
             .padding()
         }
@@ -225,6 +233,31 @@ public struct ItemDetailView: View {
                 : .spring(response: 0.4, dampingFraction: 0.75),
             value: item.status
         )
+        .confirmationDialog(
+            confirmationTitle,
+            isPresented: Binding(
+                get: { pendingConfirmation != nil },
+                set: { if !$0 { pendingConfirmation = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: pendingConfirmation
+        ) { action in
+            switch action {
+            case .delete:
+                Button(String(localized: "Delete"), role: .destructive) {
+                    pendingConfirmation = nil
+                    onDelete()
+                }
+            case .retire:
+                Button(String(localized: "Mark Retired"), role: .destructive) {
+                    pendingConfirmation = nil
+                    onRetire()
+                }
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {
+                pendingConfirmation = nil
+            }
+        }
         .navigationTitle(item.name)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -240,7 +273,7 @@ public struct ItemDetailView: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Share"))
-                .accessibilityIdentifier("detail.shareButton")
+                .accessibilityIdentifier("detail.share")
 
                 Button(String(localized: "Edit")) { onEdit() }
                     .frame(minWidth: 44, minHeight: 44)
@@ -265,9 +298,9 @@ public struct ItemDetailView: View {
                 Image(decorative: cgImage, scale: 1)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxHeight: 190)
+                    .frame(maxHeight: 140)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
+                    .shadow(color: Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.25), radius: 14, y: 8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let art = LongownArt.image("lo-cat-\(item.category.rawValue)") {
                 art
@@ -286,7 +319,7 @@ public struct ItemDetailView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             LinearGradient(
-                colors: [.clear, (photoData == nil ? theme.background : .black).opacity(0.65)],
+                colors: [.clear, (photoData == nil ? theme.background : Color(red: 0.08, green: 0.08, blue: 0.08)).opacity(0.65)],
                 startPoint: .center,
                 endPoint: .bottom
             )
@@ -306,7 +339,7 @@ public struct ItemDetailView: View {
             .foregroundStyle(photoData == nil ? theme.foreground : .white)
             .padding(18)
         }
-        .frame(height: 250)
+        .frame(height: 184)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if item.status != .active {
@@ -427,20 +460,49 @@ public struct ItemDetailView: View {
         .accessibilityIdentifier("detail.returnCountdown")
     }
 
+    private var confirmationTitle: String {
+        switch pendingConfirmation {
+        case .delete: return String(localized: "Delete this item?")
+        case .retire: return String(localized: "Retire this item?")
+        case nil: return ""
+        }
+    }
+
     private var retireButton: some View {
-        Button { onRetire() } label: {
+        Button { pendingConfirmation = .retire } label: {
             Label(String(localized: "Mark Retired"), systemImage: "archivebox")
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.bordered)
         .tint(theme.accentText)
         .accessibilityIdentifier("detail.retire")
     }
 
+    private var restoreButton: some View {
+        Button { onRestore() } label: {
+            Label(String(localized: "Restore to Active"), systemImage: "arrow.uturn.backward")
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(theme.accent)
+        .foregroundStyle(theme.buttonText)
+        .accessibilityIdentifier("detail.restore")
+    }
+
+    private var deleteButton: some View {
+        Button(role: .destructive) { pendingConfirmation = .delete } label: {
+            Label(String(localized: "Delete"), systemImage: "trash")
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .tint(theme.accentText)
+        .accessibilityIdentifier("detail.delete")
+    }
+
     private var soldButton: some View {
         Button { onSold() } label: {
             Label(String(localized: "Mark Sold"), systemImage: "dollarsign.circle")
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.bordered)
         .tint(theme.accentText)

@@ -4,6 +4,7 @@ import LongownCore
 public struct ItemsView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pendingDelete: OwnedItem?
 
     public enum Filter: String, Sendable {
         case active
@@ -19,6 +20,7 @@ public struct ItemsView: View {
     private let onAdd: () -> Void
     private let onSelect: (OwnedItem) -> Void
     private let onShare: (OwnedItem) -> Void
+    private let onDelete: (OwnedItem) -> Void
     private let onLoadSamples: () -> Void
 
     public init(
@@ -31,6 +33,7 @@ public struct ItemsView: View {
         onAdd: @escaping () -> Void,
         onSelect: @escaping (OwnedItem) -> Void,
         onShare: @escaping (OwnedItem) -> Void = { _ in },
+        onDelete: @escaping (OwnedItem) -> Void = { _ in },
         onLoadSamples: @escaping () -> Void = {}
     ) {
         self.items = items
@@ -42,6 +45,7 @@ public struct ItemsView: View {
         self.onAdd = onAdd
         self.onSelect = onSelect
         self.onShare = onShare
+        self.onDelete = onDelete
         self.onLoadSamples = onLoadSamples
     }
 
@@ -57,6 +61,11 @@ public struct ItemsView: View {
         items.filter { $0.status == .active && $0.currencyCode != currencyCode }.count
     }
 
+    /// Zero-decimal currencies format 0.4 as "0"; require a visible unit first.
+    private var todayDropThreshold: Double {
+        CurrencyFormat.usesZeroDecimals(currencyCode) ? 0.5 : 0.005
+    }
+
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -68,9 +77,9 @@ public struct ItemsView: View {
                             currencyCode: currencyCode,
                             size: 36
                         )
-                        if todayDrop > 0.005 {
+                        if todayDrop >= todayDropThreshold {
                             HStack(spacing: 4) {
-                                Image(systemName: "arrow.down.right")
+                                Image(systemName: "arrow.down.forward")
                                     .font(.caption2.weight(.bold))
                                 Text(String(
                                     format: NSLocalizedString("%@ less than yesterday", comment: ""),
@@ -165,6 +174,11 @@ public struct ItemsView: View {
                                 } label: {
                                     Label(String(localized: "Share card"), systemImage: "square.and.arrow.up")
                                 }
+                                Button(role: .destructive) {
+                                    pendingDelete = item
+                                } label: {
+                                    Label(String(localized: "Delete"), systemImage: "trash")
+                                }
                             }
                             .accessibilityIdentifier("item.row.\(item.id.uuidString)")
                             // Active/Archived 切换时 0.03s 错落 + 8pt 微位移进场。
@@ -180,6 +194,23 @@ public struct ItemsView: View {
                 }
             }
             .padding()
+        }
+        .confirmationDialog(
+            String(localized: "Delete this item?"),
+            isPresented: Binding(
+                get: { pendingDelete != nil },
+                set: { if !$0 { pendingDelete = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: pendingDelete
+        ) { item in
+            Button(String(localized: "Delete"), role: .destructive) {
+                pendingDelete = nil
+                onDelete(item)
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {
+                pendingDelete = nil
+            }
         }
         .background(theme.background.ignoresSafeArea())
         .toolbar {
@@ -229,9 +260,21 @@ private struct ItemRow: View {
                     textColor: theme.accentText
                 )
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
-                        .font(.headline)
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(item.name)
+                            .font(.headline)
+                            .lineLimit(1)
+                        if item.id == SampleCatalog.proItemID {
+                            Text(String(localized: "Sample · Pro"))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(theme.accentText)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(theme.accent.opacity(0.18), in: Capsule())
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                    }
                     Text(String(format: NSLocalizedString("%lld days · %@", comment: ""), days, CurrencyFormat.string(item.price, code: currencyCode)))
                         .font(.caption)
                         .foregroundStyle(.secondary)

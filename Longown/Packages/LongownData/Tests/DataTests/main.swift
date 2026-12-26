@@ -97,9 +97,20 @@ do {
     do {
         let legacy = try JSONDecoder().decode(WidgetSnapshot.self, from: Data(legacyJSON.utf8))
         TestRunner.check(legacy.topItems.first?.currencyCode == nil, "legacy widget item without currency decodes")
+        TestRunner.check(legacy.topItems.first?.supportsUseIncrement == false, "legacy widget item hides +1")
     } catch {
         TestRunner.check(false, "legacy WidgetSnapshot threw: \(error)")
     }
+    let perUse = WidgetItemSnapshot(
+        id: first.id, name: "Camera", dailyCost: 2, daysHeld: 10,
+        trackingMode: TrackingMode.perUse.rawValue
+    )
+    TestRunner.check(perUse.supportsUseIncrement, "per-use widget item supports +1")
+    let perDay = WidgetItemSnapshot(
+        id: first.id, name: "Laptop", dailyCost: 2, daysHeld: 10,
+        trackingMode: TrackingMode.perDay.rawValue
+    )
+    TestRunner.check(!perDay.supportsUseIncrement, "per-day widget item hides +1")
 }
 
 // MARK: - CSVExporter

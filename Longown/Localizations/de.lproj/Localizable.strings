@@ -18,9 +18,12 @@
 "Add one use" = "Eine Nutzung hinzufügen";
 "Add two active items to compare" = "Zwei aktive Gegenstände hinzufügen, um zu vergleichen";
 "Adjust to explore past days" = "Anpassen, um frühere Tage zu erkunden";
+"All 5 poster templates" = "Alle 5 Poster-Vorlagen";
+"All 8 themes" = "Alle 8 Designs";
 "All milestones reached" = "Alle Meilensteine erreicht";
 "Already below %@ / day" = "Bereits unter %@ / Tag";
 "Appearance" = "Erscheinungsbild";
+"Approximate — rounded for display." = "Ungefähr – für die Anzeige gerundet.";
 "Archived" = "Archiviert";
 "Avg Days" = "Ø Tage";
 "Basics" = "Grunddaten";
@@ -48,6 +51,8 @@
 "Days held" = "Tage gehalten";
 "Days to %@ / day" = "Tage bis %@ / Tag";
 "Default Currency" = "Standardwährung";
+"Delete" = "Löschen";
+"Delete this item?" = "Dieses Element löschen?";
 "Depreciation curve" = "Abschreibungskurve";
 "Details" = "Details";
 "Dust Collector" = "Staubfänger";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "Kostet pro Tag jetzt weniger als %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "Einmaliger Kauf, kein Abo";
+"Page %lld / %lld" = "Seite %lld / %lld";
 "Photo" = "Foto";
 "Preview Share Card" = "Share-Karte ansehen";
 "Price" = "Preis";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "Private Inventarliste — auf dem Gerät erstellt";
 "Private iCloud sync across devices" = "Private iCloud-Synchronisierung zwischen Geräten";
 "Pro is already unlocked" = "Pro ist bereits freigeschaltet";
+"Pro itself: %@ / day over a year" = "Pro selbst: %@ / Tag auf ein Jahr";
 "Pro unlocked" = "Pro freigeschaltet";
 "Pro unlocks every share template." = "Pro schaltet alle Teilen-Vorlagen frei.";
 "Progress" = "Fortschritt";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "Durch Verkauf zurückgewonnen";
 "Resale" = "Wiederverkauf";
 "Restore Purchase" = "Kauf wiederherstellen";
+"Restore to Active" = "Als aktiv wiederherstellen";
+"Retire this item?" = "Dieses Element als beendet markieren?";
+"Sample · Pro" = "Beispiel · Pro";
 "Save" = "Speichern";
 "Save Sharing Card" = "Share-Karte speichern";
 "Serial" = "Seriennummer";

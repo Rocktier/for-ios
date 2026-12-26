@@ -51,7 +51,7 @@ struct WidgetRoot: View {
 
     var body: some View {
         switch family {
-        case .systemMedium: MediumUseWidgetView(snapshot: snapshot)
+        case .systemMedium: WidgetMediumView(snapshot: snapshot)
         case .accessoryRectangular: WidgetLockView(snapshot: snapshot)
         default: WidgetSmallView(snapshot: snapshot)
         }

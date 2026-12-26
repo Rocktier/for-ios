@@ -16,7 +16,8 @@ public enum LongownArt {
 }
 
 
-/// Shared low-saturation card surface. Dark: 6% white; light: 4% black.
+/// Shared low-saturation card surface. Dark: 6% white; light: warm white
+/// translucent above the canvas so cards read as elevated, never darker.
 /// Bento 卡片统一加 0.5pt 发丝高光描边（顶部微光渐隐），无重阴影、无布局位移。
 public struct CardSurface<Content: View>: View {
     @Environment(\.theme) private var theme
@@ -37,7 +38,7 @@ public struct CardSurface<Content: View>: View {
                     LinearGradient(
                         colors: isDark
                             ? [theme.foreground.opacity(0.068), theme.foreground.opacity(0.048)]
-                            : [theme.foreground.opacity(0.036), theme.foreground.opacity(0.048)],
+                            : [Color.white.opacity(0.85), Color.white.opacity(0.72)],
                         startPoint: .top,
                         endPoint: .bottom
                     )

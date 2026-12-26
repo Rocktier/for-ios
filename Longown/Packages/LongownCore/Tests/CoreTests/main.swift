@@ -144,6 +144,19 @@ do {
     TestRunner.check(summary.avgDaysHeld == 10, "summary avgDaysHeld")
     let empty = OwnershipEngine.summary(of: [], calendar: utcCalendar)
     TestRunner.check(empty.activeCount == 0 && empty.dailyBurn == 0, "empty summary is zeroed")
+
+    let proSample = OwnedItem(
+        id: SampleCatalog.proItemID, name: "Longown Pro", price: 49.99,
+        purchasedAt: jan1
+    )
+    let withPro = OwnershipEngine.summary(
+        of: [proSample, OwnedItem(name: "Laptop", price: 1000, purchasedAt: jan1)],
+        at: now10,
+        calendar: utcCalendar
+    )
+    TestRunner.check(withPro.activeCount == 2, "summary keeps active count incl. Pro sample")
+    TestRunner.check(TestRunner.almostEqual(withPro.totalHeld, 1000), "summary excludes Pro sample from totalHeld")
+    TestRunner.check(TestRunner.almostEqual(withPro.dailyBurn, 100), "summary excludes Pro sample from dailyBurn")
 }
 
 // MARK: - Milestones
@@ -198,6 +211,9 @@ do {
     let yen = CurrencyFormat.string(50_000, code: "JPY")
     TestRunner.check(!yen.contains("."), "JPY has no decimal fraction: \(yen)")
     TestRunner.check(CurrencyFormat.usesZeroDecimals("KRW"), "KRW flagged zero-decimal")
+    TestRunner.check(CurrencyFormat.usesZeroDecimals("IDR"), "IDR flagged zero-decimal")
+    let idr = CurrencyFormat.string(50_000, code: "IDR")
+    TestRunner.check(!idr.contains("."), "IDR has no decimal fraction: \(idr)")
     let usd = CurrencyFormat.string(1_234.5, code: "USD")
     TestRunner.check(usd.contains("1,234") && usd.contains("50"), "USD grouped with 2 fractions: \(usd)")
     TestRunner.check(Set(CurrencyFormat.supportedCodes).count == CurrencyFormat.supportedCodes.count, "supported currency codes unique")
@@ -212,6 +228,7 @@ do {
     TestRunner.check(CurrencyFormat.milestoneScale("JPY") == 100, "JPY milestone scale")
     TestRunner.check(CurrencyFormat.milestoneScale("KRW") == 1_000, "KRW milestone scale")
     TestRunner.check(CurrencyFormat.milestoneScale("VND") == 10_000, "VND milestone scale")
+    TestRunner.check(CurrencyFormat.milestoneScale("IDR") == 10_000, "IDR milestone scale")
     TestRunner.check(CurrencyFormat.milestoneScale("USD") == 1, "USD milestone scale")
     let jpyThresholds = MilestoneEngine.thresholds(for: "JPY")
     TestRunner.check(jpyThresholds.first == 10_000, "JPY first threshold scaled to 10000")

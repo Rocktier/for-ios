@@ -79,7 +79,7 @@ targets:
             CFBundleURLSchemes: [longown]
         # Version bumps at release time; build number comes from release.yml's
         # build_number input (ASC global increment; 1.1 ended at 12, 1.2 starts at 13).
-        CFBundleShortVersionString: "1.2"
+        CFBundleShortVersionString: "1.3"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     entitlements:
       path: Sources/LongownApp/LongownApp.entitlements
@@ -120,6 +120,8 @@ targets:
       path: Sources/LongownWidget/Info.plist
       properties:
         CFBundleDisplayName: Longown Widget
+        CFBundleShortVersionString: "1.3"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # 扩展自己的中文查找同样依赖这一项（它读的是扩展 bundle，不是 App 的）
         CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr, ar]
         NSExtension:

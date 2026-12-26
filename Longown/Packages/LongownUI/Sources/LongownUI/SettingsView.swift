@@ -70,7 +70,7 @@ public struct SettingsView: View {
                             Text(String(localized: "Language"))
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? String(localized: "English"))
+                            Text(Self.currentLanguageName)
                                 .foregroundStyle(.secondary)
                             Image(systemName: "arrow.up.forward")
                                 .font(.caption2.weight(.semibold))
@@ -137,8 +137,30 @@ public struct SettingsView: View {
             .background(theme.background.ignoresSafeArea())
     }
 
+    @ViewBuilder
     private var rowBackground: some View {
-        theme.background.overlay(theme.foreground.opacity(0.035))
+        if theme.appearance == .dark {
+            theme.background.overlay(theme.foreground.opacity(0.05))
+        } else {
+            Color.white.opacity(0.78)
+        }
+    }
+
+    /// `localizedString(forLanguageCode:)` collapses Simplified and Traditional
+    /// Chinese into one label; resolve the script/region explicitly instead.
+    private static var currentLanguageName: String {
+        let locale = Locale.current
+        let code = locale.language.languageCode?.identifier ?? "en"
+        if code == "zh" {
+            let script = locale.language.script?.identifier
+            let region = locale.region?.identifier
+            let isTraditional = script == "Hant" || ["TW", "HK", "MO"].contains(region ?? "")
+            let identifier = isTraditional ? "zh-Hant" : "zh-Hans"
+            return locale.localizedString(forIdentifier: identifier)
+                ?? locale.localizedString(forLanguageCode: code)
+                ?? "中文"
+        }
+        return locale.localizedString(forLanguageCode: code) ?? "English"
     }
 }
 

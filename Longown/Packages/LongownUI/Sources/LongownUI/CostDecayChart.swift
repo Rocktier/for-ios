@@ -68,15 +68,23 @@ public struct CostDecayChart: View {
                 TimelineView(.animation(minimumInterval: 1.0 / 12.0, paused: ambientPaused)) { timeline in
                     let breath = breathValue(at: timeline.date)
                     ZStack(alignment: .topLeading) {
-                        baseline(size: size)
-                        areaFill(curve: curve, size: size)
-                        silkEnvelope(curve: curve, size: size)
-                        thresholdLine(size: size)
-                        mainCurve(curve: curve)
-                        todayDot(size: size, breath: breath)
-                        if let scrubFraction {
-                            crosshair(size: size, fraction: scrubFraction)
+                        // Curves, dots and crosshair mirror in RTL; the threshold
+                        // label sits outside the flipped layer so glyphs stay upright.
+                        ZStack(alignment: .topLeading) {
+                            baseline(size: size)
+                            areaFill(curve: curve, size: size)
+                            silkEnvelope(curve: curve, size: size)
+                            thresholdLine(size: size)
+                            mainCurve(curve: curve)
+                            todayDot(size: size, breath: breath)
+                            if let scrubFraction {
+                                crosshair(size: size, fraction: scrubFraction)
+                            }
                         }
+                        .frame(width: size.width, height: size.height)
+                        .flipsForRightToLeftLayoutDirection(true)
+
+                        thresholdLabel(size: size)
                     }
                     .frame(width: size.width, height: size.height)
                 }
@@ -281,12 +289,18 @@ public struct CostDecayChart: View {
                 path.addLine(to: CGPoint(x: size.width, y: lineY))
             }
             .stroke(theme.foreground.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            .overlay(alignment: .topTrailing) {
-                Text(CurrencyFormat.string(nextThreshold, code: currencyCode))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .offset(y: lineY - 14)
-            }
+        }
+    }
+
+    @ViewBuilder
+    private func thresholdLabel(size: CGSize) -> some View {
+        if let nextThreshold, nextThreshold < dayOneRate, nextThreshold > todayRate {
+            let lineY = y(for: nextThreshold, height: size.height)
+            Text(CurrencyFormat.string(nextThreshold, code: currencyCode))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .frame(width: size.width, alignment: .trailing)
+                .offset(y: lineY - 14)
         }
     }
 

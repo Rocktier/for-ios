@@ -79,10 +79,11 @@ public struct PaywallView: View {
             Text(String(localized: "Keep the things you love. Watch them cost less every day."))
                 .font(.title2.weight(.semibold))
 
-            amortizationCard
-
             if !isUnlocked, let preview {
                 limitPreviewCard(preview)
+                amortizationFootnote
+            } else {
+                amortizationCard
             }
 
             featureList
@@ -108,11 +109,17 @@ public struct PaywallView: View {
             CardSurface {
                 VStack(alignment: .leading, spacing: 10) {
                     SectionTitle(String(localized: "Estimated Cost Per Day"))
-                    Text(product.priceFormatStyle.format(daily))
-                        .font(.system(size: dailySize, weight: .bold))
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .animation(reduceMotion ? nil : .snappy, value: daily)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(product.priceFormatStyle.format(daily))
+                            .font(.system(size: dailySize, weight: .bold))
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                            .animation(reduceMotion ? nil : .snappy, value: daily)
+                        Text("/ \(String(localized: "day"))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .lineLimit(1)
                     Slider(value: $amortDays, in: 30...365, step: 5) {
                         Text(String(localized: "Days held"))
                     } minimumValueLabel: {
@@ -125,11 +132,38 @@ public struct PaywallView: View {
                     Text(String(format: String(localized: "%lld days of ownership"), Int(amortDays)))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if isTinyDaily(daily, product: product) {
+                        Text(String(localized: "Approximate — rounded for display."))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityIdentifier("paywall.amortization")
         }
+    }
+
+    /// When the paywall is opened by the 4th-item limit, keep attention on the
+    /// blurred item card and collapse Pro's own amortization into one footnote.
+    @ViewBuilder
+    private var amortizationFootnote: some View {
+        if !isUnlocked, let product {
+            let yearlyDaily = product.price / Decimal(365)
+            Text(String(
+                format: String(localized: "Pro itself: %@ / day over a year"),
+                product.priceFormatStyle.format(yearlyDaily)
+            ))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("paywall.amortizationFootnote")
+        }
+    }
+
+    private func isTinyDaily(_ daily: Decimal, product: Product) -> Bool {
+        let zeroDecimal = CurrencyFormat.usesZeroDecimals(product.priceFormatStyle.currencyCode)
+        let threshold = zeroDecimal ? Decimal(string: "0.5") ?? 1 : Decimal(string: "0.01") ?? 0
+        return daily < threshold
     }
 
     /// Entered item name + blurred Cost/day estimate; never saves the item.
@@ -176,6 +210,8 @@ public struct PaywallView: View {
     private var featureList: some View {
         VStack(alignment: .leading, spacing: 12) {
             feature(String(localized: "Unlimited active items"))
+            feature(String(localized: "All 8 themes"))
+            feature(String(localized: "All 5 poster templates"))
             feature(String(localized: "CSV, JSON and PDF export"))
             feature(String(localized: "One-time purchase, no subscription"))
         }

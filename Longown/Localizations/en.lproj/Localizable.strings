@@ -18,9 +18,12 @@
 "Add one use" = "Add one use";
 "Add two active items to compare" = "Add two active items to compare";
 "Adjust to explore past days" = "Adjust to explore past days";
+"All 5 poster templates" = "All 5 poster templates";
+"All 8 themes" = "All 8 themes";
 "All milestones reached" = "All milestones reached";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "Appearance";
+"Approximate — rounded for display." = "Approximate — rounded for display.";
 "Archived" = "Archived";
 "Avg Days" = "Avg Days";
 "Basics" = "Basics";
@@ -48,6 +51,8 @@
 "Days held" = "Days held";
 "Days to %@ / day" = "Days to %@ / day";
 "Default Currency" = "Default Currency";
+"Delete" = "Delete";
+"Delete this item?" = "Delete this item?";
 "Depreciation curve" = "Depreciation curve";
 "Details" = "Details";
 "Dust Collector" = "Dust Collector";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "Now costs less per day than %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "One-time purchase, no subscription";
+"Page %lld / %lld" = "Page %lld / %lld";
 "Photo" = "Photo";
 "Preview Share Card" = "Preview Share Card";
 "Price" = "Price";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "Private home inventory — generated on device";
 "Private iCloud sync across devices" = "Private iCloud sync across devices";
 "Pro is already unlocked" = "Pro is already unlocked";
+"Pro itself: %@ / day over a year" = "Pro itself: %@ / day over a year";
 "Pro unlocked" = "Pro unlocked";
 "Pro unlocks every share template." = "Pro unlocks every share template.";
 "Progress" = "Progress";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "Recovered by Selling";
 "Resale" = "Resale";
 "Restore Purchase" = "Restore Purchase";
+"Restore to Active" = "Restore to Active";
+"Retire this item?" = "Retire this item?";
+"Sample · Pro" = "Sample · Pro";
 "Save" = "Save";
 "Save Sharing Card" = "Save Sharing Card";
 "Serial" = "Serial";

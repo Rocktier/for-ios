@@ -18,9 +18,12 @@
 "Add one use" = "사용 1회 추가";
 "Add two active items to compare" = "비교하려면 사용 중인 항목을 두 개 추가하세요";
 "Adjust to explore past days" = "조정하여 과거 일별 비용 확인";
+"All 5 poster templates" = "포스터 템플릿 5종 전체";
+"All 8 themes" = "테마 8종 전체";
 "All milestones reached" = "모든 이정표 달성";
 "Already below %@ / day" = "이미 %@ / 일 이하";
 "Appearance" = "외관";
+"Approximate — rounded for display." = "대략값 — 표시용으로 반올림했습니다.";
 "Archived" = "보관됨";
 "Avg Days" = "평균 일수";
 "Basics" = "기본 정보";
@@ -48,6 +51,8 @@
 "Days held" = "보유 일수";
 "Days to %@ / day" = "%@ / 일까지 남은 일수";
 "Default Currency" = "기본 통화";
+"Delete" = "삭제";
+"Delete this item?" = "이 항목을 삭제할까요?";
 "Depreciation curve" = "감가상각 곡선";
 "Details" = "세부 정보";
 "Dust Collector" = "먼지 쌓는 것";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "이제 하루 비용이 %@보다 낮습니다";
 "OK" = "확인";
 "One-time purchase, no subscription" = "한 번 구매, 구독 없음";
+"Page %lld / %lld" = "%lld / %lld 페이지";
 "Photo" = "사진";
 "Preview Share Card" = "공유 카드 미리보기";
 "Price" = "가격";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "기기에서 생성된 개인 자산 목록";
 "Private iCloud sync across devices" = "기기 간 개인 iCloud 동기화";
 "Pro is already unlocked" = "Pro가 이미 잠금 해제됨";
+"Pro itself: %@ / day over a year" = "Pro 자체: 1년 기준 하루 %@";
 "Pro unlocked" = "Pro 잠금 해제됨";
 "Pro unlocks every share template." = "Pro는 모든 공유 템플릿을 잠금 해제합니다.";
 "Progress" = "진행률";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "판매 회수금";
 "Resale" = "재판매";
 "Restore Purchase" = "구매 복원";
+"Restore to Active" = "활성으로 복원";
+"Retire this item?" = "이 항목을 사용 종료로 표시할까요?";
+"Sample · Pro" = "샘플 · Pro";
 "Save" = "저장";
 "Save Sharing Card" = "공유 카드 저장";
 "Serial" = "시리얼 번호";

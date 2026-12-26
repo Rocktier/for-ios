@@ -18,9 +18,12 @@
 "Add one use" = "1回使用を記録";
 "Add two active items to compare" = "比較するには使用中のアイテムを2件追加してください";
 "Adjust to explore past days" = "調整して過去の日割りコストを確認";
+"All 5 poster templates" = "全 5 種類のポスターテンプレート";
+"All 8 themes" = "全 8 テーマ";
 "All milestones reached" = "すべてのマイルストーン達成";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "外観";
+"Approximate — rounded for display." = "概算 — 表示用に四捨五入しています。";
 "Archived" = "アーカイブ済み";
 "Avg Days" = "平均日数";
 "Basics" = "基本情報";
@@ -48,6 +51,8 @@
 "Days held" = "保有日数";
 "Days to %@ / day" = "%@ / 日までの日数";
 "Default Currency" = "デフォルト通貨";
+"Delete" = "削除";
+"Delete this item?" = "このアイテムを削除しますか？";
 "Depreciation curve" = "減価曲線";
 "Details" = "詳細";
 "Dust Collector" = "埃をかぶる";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "1日あたりのコストが%@より低くなりました";
 "OK" = "OK";
 "One-time purchase, no subscription" = "一度きりの購入、サブスクなし";
+"Page %lld / %lld" = "%lld / %lld ページ";
 "Photo" = "写真";
 "Preview Share Card" = "シェアカードをプレビュー";
 "Price" = "価格";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "端末で生成されたプライベート資産リスト";
 "Private iCloud sync across devices" = "デバイス間のプライベート iCloud 同期";
 "Pro is already unlocked" = "Pro はすでに解除済み";
+"Pro itself: %@ / day over a year" = "Pro 本体：1 年で 1 日あたり %@";
 "Pro unlocked" = "Pro 解除済み";
 "Pro unlocks every share template." = "Pro で全ての共有テンプレートが使えます。";
 "Progress" = "進捗";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "売却での回収額";
 "Resale" = "リセール";
 "Restore Purchase" = "購入を復元";
+"Restore to Active" = "使用中に戻す";
+"Retire this item?" = "このアイテムを使用終了にしますか？";
+"Sample · Pro" = "サンプル · Pro";
 "Save" = "保存";
 "Save Sharing Card" = "シェアカードを保存";
 "Serial" = "シリアル番号";

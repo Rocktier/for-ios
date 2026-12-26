@@ -11,6 +11,9 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var systemScheme
 
     @State private var sellItem: OwnedItem?
+    /// 付费墙只在根部唯一呈现；被 sheet 盖住时先关 sheet，再在 onDismiss 弹墙。
+    @State private var pendingPaywallAfterAdd = false
+    @State private var pendingPaywallAfterShare = false
 
     private var theme: Theme { themeController.resolve(for: systemScheme) }
 
@@ -33,31 +36,58 @@ struct ContentView: View {
             Text(model.limitMessage ?? "")
         }
         // Pro 主题门控的另一半：光在选择器里画锁不够，已选中的状态也要跟着权益收敛。
-        .task { themeController.syncEntitlement(with: store.state) }
+        .task {
+            themeController.syncEntitlement(with: store.state)
+            if store.state == .purchased {
+                await handleUnlocked()
+            }
+        }
         .onChange(of: store.state) { _, state in
             themeController.syncEntitlement(with: state)
+            if state == .purchased {
+                Task { await handleUnlocked() }
+            }
         }
-        // 单一付费墙 presenter：普通路径全部走这里；Add sheet 与根部分享 sheet
-        // 被自身盖住时，由各自的内部 presenter 弹出。
-        .sheet(isPresented: $model.showingPaywall) {
+        // 单一付费墙 presenter：全 App 只此一处弹 paywall。Add / 根部分享
+        // 等 sheet 遮挡时先收 sheet，在 onDismiss 里再弹墙，避免嵌套 sheet 竞态。
+        .sheet(isPresented: $model.showingPaywall, onDismiss: {
+            model.pendingDraft = nil
+            model.limitPreview = nil
+        }) {
             paywallSheet(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
                 .applyTheme(theme)
         }
-        .sheet(isPresented: $model.showingAdd) {
-            addSheetContent(
-                showingPaywall: $model.showingPaywall,
-                limitMessage: $model.limitMessage
+        .sheet(isPresented: $model.showingAdd, onDismiss: {
+            if pendingPaywallAfterAdd {
+                pendingPaywallAfterAdd = false
+                model.showingPaywall = true
+            }
+        }) {
+            AddItemSheet(
+                defaultCurrency: model.currencyCode,
+                canSave: true,
+                onSave: { saveDraft($0, editing: nil) },
+                onLimitReached: reachedLimit,
+                onClose: { model.showingAdd = false }
             )
             .applyTheme(theme)
         }
-        .sheet(item: $model.rootShareTemplate) { template in
+        .sheet(item: $model.rootShareTemplate, onDismiss: {
+            if pendingPaywallAfterShare {
+                pendingPaywallAfterShare = false
+                model.showingPaywall = true
+            }
+        }) { template in
             NavigationStack {
                 shareStudioView(
                     template: template,
                     initialItemId: model.shareItemId,
                     onProTemplateLocked: {
                         model.limitMessage = String(localized: "Pro unlocks every share template.")
-                        model.showingPaywall = true
+                        model.rootShareTemplate = nil
+                        model.shareItemId = nil
+                        model.shareResaleEstimate = nil
+                        pendingPaywallAfterShare = true
                     },
                     onClose: {
                         model.rootShareTemplate = nil
@@ -67,10 +97,6 @@ struct ContentView: View {
                 )
             }
             .applyTheme(theme)
-            .sheet(isPresented: $model.showingPaywall) {
-                paywallSheet(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
-                    .applyTheme(theme)
-            }
         }
         .sheet(item: $model.exportFile) { file in
             exportSheet(file)
@@ -104,11 +130,11 @@ struct ContentView: View {
                     model.shareResaleEstimate = nil
                     model.rootShareTemplate = .singleItem
                 },
+                onDelete: { item in Task { await model.delete(item) } },
                 onLoadSamples: { Task { await model.loadSampleItems() } }
             )
             .navigationDestination(item: $model.selectedItem) { item in
                 detailView(item)
-                    .navigationBarBackButtonHidden(true)
                     .navigationDestination(item: $model.editingItem) { editing in
                         AddItemSheet(
                             editing: editing,
@@ -133,7 +159,6 @@ struct ContentView: View {
                                 model.shareResaleEstimate = nil
                             }
                         )
-                        .navigationBarBackButtonHidden(true)
                     }
             }
             .alert(String(localized: "Sold Price"), isPresented: Binding(
@@ -181,31 +206,13 @@ struct ContentView: View {
                 onCurrency: { model.currencyCode = $0 },
                 onExportCSV: { if store.isUnlocked { model.exportCSV() } else { showingPaywall.wrappedValue = true } },
                 onExportJSON: { if store.isUnlocked { model.exportJSON() } else { showingPaywall.wrappedValue = true } },
-                onExportPDF: { if store.isUnlocked { model.exportPDF() } else { showingPaywall.wrappedValue = true } },
+                onExportPDF: { if store.isUnlocked { model.exportPDF(theme: theme) } else { showingPaywall.wrappedValue = true } },
                 onPro: { showingPaywall.wrappedValue = true }
             )
         }
         .tabItem {
             Label(String(localized: "Settings"), systemImage: "gearshape")
                 .accessibilityIdentifier("tab.settings")
-        }
-    }
-
-    @ViewBuilder
-    private func addSheetContent(
-        showingPaywall: Binding<Bool>,
-        limitMessage: Binding<String?>
-    ) -> some View {
-        AddItemSheet(
-            defaultCurrency: model.currencyCode,
-            canSave: true,
-            onSave: { saveDraft($0, editing: nil) },
-            onLimitReached: reachedLimit,
-            onClose: { model.showingAdd = false }
-        )
-        .sheet(isPresented: showingPaywall) {
-            paywallSheet(showingPaywall: showingPaywall, limitMessage: limitMessage)
-                .applyTheme(theme)
         }
     }
 
@@ -242,7 +249,10 @@ struct ContentView: View {
                     estimatedDailyCost: OwnershipEngine.dailyCost(of: draftItem),
                     currencyCode: draft.currencyCode
                 )
-                model.showingPaywall = true
+                // 暂存草稿：买完 Pro 自动落库；先收 Add sheet，再由 onDismiss 弹唯一付费墙。
+                model.pendingDraft = draft
+                model.showingAdd = false
+                pendingPaywallAfterAdd = true
                 return
             }
             await model.add(draft: draft)
@@ -252,7 +262,25 @@ struct ContentView: View {
 
     private func reachedLimit() {
         model.limitMessage = String(localized: "Free plan holds 3 active items. Archive one or unlock Pro.")
-        model.showingPaywall = true
+        if model.showingAdd {
+            model.showingAdd = false
+            pendingPaywallAfterAdd = true
+        } else {
+            model.showingPaywall = true
+        }
+    }
+
+    /// Entitlement just became purchased: clean the demo sample and flush any
+    /// draft staged behind the paywall.
+    private func handleUnlocked() async {
+        await model.cleanupProSampleIfNeeded()
+        guard let draft = model.pendingDraft else { return }
+        model.pendingDraft = nil
+        model.limitPreview = nil
+        await model.add(draft: draft)
+        if model.showingPaywall {
+            model.showingPaywall = false
+        }
     }
 
     private func comparisonItem(for item: OwnedItem) -> OwnedItem? {
@@ -272,6 +300,8 @@ struct ContentView: View {
             onRetire: { Task { await model.markRetired(item) } },
             onSold: { sellItem = item },
             onEdit: { model.editingItem = item },
+            onDelete: { Task { await model.delete(item) } },
+            onRestore: { Task { await model.restoreToActive(item) } },
             onShare: {
                 model.shareItemId = item.id
                 model.shareResaleEstimate = nil
@@ -381,6 +411,7 @@ struct ContentView: View {
     private func paywallSheet(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
         paywall(onClose: {
             showingPaywall.wrappedValue = false
+            model.pendingDraft = nil
             model.limitPreview = nil
         })
             .alert(

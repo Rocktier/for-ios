@@ -30,6 +30,7 @@ public struct ShareStudioView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
 
     private let items: [OwnedItem]
     private let summary: OwnershipSummary
@@ -263,7 +264,7 @@ public struct ShareStudioView: View {
                             .scaledToFill()
                             .blur(radius: 24)
                             .opacity(0.65)
-                        Color.black.opacity(0.16)
+                        Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.16)
                         // 商品照片完整入画，不裁切主体；留白由模糊底自然补足。
                         Image(decorative: cgImage, scale: 1)
                             .resizable()
@@ -272,7 +273,7 @@ public struct ShareStudioView: View {
                 }
                 .clipped()
             LinearGradient(
-                colors: [.clear, .black.opacity(0.15), .black.opacity(0.85)],
+                colors: [.clear, Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.15), Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.85)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -361,7 +362,7 @@ public struct ShareStudioView: View {
                 } else {
                     HStack(spacing: 8) {
                         Text(first).font(.title2).foregroundStyle(.secondary).monospacedDigit()
-                        Image(systemName: "arrow.right")
+                        Image(systemName: "arrow.forward")
                         Text(now).font(.title.weight(.bold)).monospacedDigit()
                     }
                 }
@@ -598,12 +599,10 @@ public struct ShareStudioView: View {
     private func render() {
         let size = CGSize(width: 1080, height: tall ? 1920 : 1440)
         let scheme: ColorScheme = theme.appearance == .dark ? .dark : .light
-        let direction: LayoutDirection = Locale.current.language.languageCode?.identifier == "ar"
-            ? .rightToLeft : .leftToRight
         let renderer = ImageRenderer(content: poster
             .frame(width: size.width, height: size.height)
             .environment(\.colorScheme, scheme)
-            .environment(\.layoutDirection, direction)
+            .environment(\.layoutDirection, layoutDirection)
             .environment(\.theme, theme)
         )
         guard let image = renderer.cgImage else { return }

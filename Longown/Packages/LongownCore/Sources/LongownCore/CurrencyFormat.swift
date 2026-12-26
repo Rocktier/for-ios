@@ -4,7 +4,7 @@ import Foundation
 public enum CurrencyFormat {
     /// ISO 4217 codes with no meaningful fraction (used by JP/KR/VN etc.).
     public static let zeroDecimalCodes: Set<String> = [
-        "JPY", "KRW", "VND", "CLP", "ISK", "BIF", "DJF",
+        "JPY", "KRW", "VND", "IDR", "CLP", "ISK", "BIF", "DJF",
         "GNF", "KMF", "PYG", "RWF", "UGX", "VUV", "XAF", "XOF", "XPF",
     ]
 
@@ -22,6 +22,7 @@ public enum CurrencyFormat {
         case "JPY": return 100
         case "KRW": return 1_000
         case "VND": return 10_000
+        case "IDR": return 10_000
         default: return 1
         }
     }

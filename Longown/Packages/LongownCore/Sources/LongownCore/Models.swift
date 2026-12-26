@@ -1,5 +1,11 @@
 import Foundation
 
+/// Fixed identities for first-run sample rows that are product demos rather than
+/// user assets. Shared so the App and the Widget strip them from money totals.
+public enum SampleCatalog {
+    public static let proItemID = UUID(uuidString: "4640EF1D-ED67-4486-9690-B860F319E698")!
+}
+
 public enum ItemCategory: String, Codable, Sendable, CaseIterable, Identifiable {
     case tech
     case gear

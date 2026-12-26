@@ -70,8 +70,10 @@ public enum OwnershipEngine {
         guard !active.isEmpty else {
             return OwnershipSummary(activeCount: 0, totalHeld: 0, dailyBurn: 0, avgDaysHeld: 0)
         }
-        let totalHeld = active.reduce(0) { $0 + max(0, $1.price) }
-        let dailyBurn = active.reduce(0) { $0 + effectiveCost(of: $1, at: now, calendar: calendar) }
+        // 「Longown Pro」示例元商品是产品演示行，不计入资产总额与日均成本。
+        let billable = active.filter { $0.id != SampleCatalog.proItemID }
+        let totalHeld = billable.reduce(0) { $0 + max(0, $1.price) }
+        let dailyBurn = billable.reduce(0) { $0 + effectiveCost(of: $1, at: now, calendar: calendar) }
         let totalDays = active.reduce(0) { $0 + daysHeld(of: $1, at: now, calendar: calendar) }
         return OwnershipSummary(
             activeCount: active.count,

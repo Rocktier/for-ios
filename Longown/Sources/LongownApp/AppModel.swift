@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import Observation
 import SwiftUI
 import WidgetKit
@@ -25,7 +26,7 @@ struct LimitPreview: Identifiable, Equatable {
 final class AppModel {
     /// 「Longown Pro」元商品的固定身份：免费额度靠它把这条演示记录排除在外，
     /// 用户手动删掉也就删掉了，不需要额外字段进库。
-    static let proItemID = UUID(uuidString: "4640EF1D-ED67-4486-9690-B860F319E698")!
+    static let proItemID = SampleCatalog.proItemID
 
     private let repository: SwiftDataItemRepository
 
@@ -53,6 +54,9 @@ final class AppModel {
     var shareFile: ShareFile?
     var limitMessage: String?
     var soldPriceInput = ""
+    /// Draft staged while the paywall is up (e.g. 4th-free-item limit); saved
+    /// automatically once the purchase unlocks Pro, discarded on cancel.
+    var pendingDraft: OwnedItemDraft?
 
     init(repository: SwiftDataItemRepository) {
         self.repository = repository
@@ -93,6 +97,7 @@ final class AppModel {
                 }
             }
             photos = loaded
+            await cleanupProSampleIfNeeded()
             writeSnapshot()
         } catch {
             items = []
@@ -177,6 +182,22 @@ final class AppModel {
         }
     }
 
+    func restoreToActive(_ item: OwnedItem) async {
+        var updated = item
+        updated.statusRaw = ItemStatus.active.rawValue
+        updated.endedAt = nil
+        updated.soldPrice = nil
+        await update(updated)
+    }
+
+    /// Once Pro is bought the `Longown Pro` sample row is just a redundant demo,
+    /// so remove it from the ledger automatically.
+    func cleanupProSampleIfNeeded() async {
+        guard store?.isUnlocked == true,
+              let sample = items.first(where: { $0.id == Self.proItemID }) else { return }
+        await delete(sample)
+    }
+
     /// Deterministic demo data for CI screenshot walkthroughs.
     func seedDemoIfNeeded() async {
         guard items.isEmpty else { return }
@@ -217,10 +238,15 @@ final class AppModel {
                           note: String(localized: "One-time purchase, no subscription"))
             )
         }
+        // 示例跟随当前展示币种与量级，避免非 USD 用户的示例被总额过滤后归零。
+        let scale = CurrencyFormat.milestoneScale(currencyCode)
+        let displayCurrency = currencyCode
         samples.append(contentsOf: [
-            OwnedItem(name: "MacBook Pro", category: .tech, price: 1999,
+            OwnedItem(name: "MacBook Pro", category: .tech, price: 1999 * scale,
+                      currencyCode: displayCurrency,
                       purchasedAt: now.addingTimeInterval(-420 * day)),
-            OwnedItem(name: "Noise-Cancelling Headphones", category: .tech, price: 349,
+            OwnedItem(name: "Noise-Cancelling Headphones", category: .tech, price: 349 * scale,
+                      currencyCode: displayCurrency,
                       purchasedAt: now.addingTimeInterval(-260 * day)),
         ])
         for item in samples { try? await repository.add(item) }
@@ -241,11 +267,34 @@ final class AppModel {
         exportFile = ShareFile(url: url)
     }
 
-    func exportPDF() {
-        let document = AssetInventoryDocument(items: items, photos: photos, currencyCode: currencyCode)
-        let renderer = ImageRenderer(content: document.frame(width: 595, height: 842))
-        guard let image = renderer.cgImage,
-              let pdf = PDFAssetExporter.export(pages: [image]) else { return }
+    func exportPDF(theme: Theme) {
+        let perPage = AssetInventoryDocument.itemsPerPage
+        let chunks: [[OwnedItem]]
+        if items.isEmpty {
+            chunks = [[]]
+        } else {
+            chunks = stride(from: 0, to: items.count, by: perPage).map { start in
+                Array(items[start..<min(start + perPage, items.count)])
+            }
+        }
+        var pageImages: [CGImage] = []
+        for (index, chunk) in chunks.enumerated() {
+            let content = AssetInventoryDocument(
+                items: chunk,
+                photos: photos,
+                currencyCode: currencyCode,
+                pageIndex: index,
+                pageCount: chunks.count
+            )
+            .frame(width: PDFAssetExporter.pageWidth, height: PDFAssetExporter.pageHeight)
+            .environment(\.theme, theme)
+            let renderer = ImageRenderer(content: content)
+            if let image = renderer.cgImage {
+                pageImages.append(image)
+            }
+        }
+        guard !pageImages.isEmpty,
+              let pdf = PDFAssetExporter.export(pages: pageImages) else { return }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("longown-assets.pdf")
         try? pdf.write(to: url)
         exportFile = ShareFile(url: url)
@@ -265,7 +314,8 @@ final class AppModel {
                 name: $0.name,
                 dailyCost: OwnershipEngine.effectiveCost(of: $0),
                 daysHeld: OwnershipEngine.daysHeld(of: $0),
-                currencyCode: $0.currencyCode
+                currencyCode: $0.currencyCode,
+                trackingMode: $0.trackingModeRaw
             )
         }
         let snapshot = WidgetSnapshot(

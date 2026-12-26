@@ -132,10 +132,10 @@ public struct AddItemSheet: View {
             VStack(spacing: 14) {
                 photoSection
                 basicsSection
+                previewSection
                 categorySection
                 warrantySection
                 noteSection
-                previewSection
             }
             .padding()
         }
@@ -144,7 +144,6 @@ public struct AddItemSheet: View {
         .scrollDismissesKeyboard(.interactively)
         #endif
         .navigationTitle(String(localized: isEditing ? "Edit Item" : "New Item"))
-        .navigationBarBackButtonHidden(embedded)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -213,7 +212,7 @@ public struct AddItemSheet: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(.black.opacity(0.55), in: Capsule())
+                        .background(Color(red: 0.08, green: 0.08, blue: 0.08).opacity(0.55), in: Capsule())
                         .padding(.bottom, 10)
                 }
         } else {
@@ -339,17 +338,30 @@ public struct AddItemSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 SectionTitle(String(localized: "Note"))
                 TextEditor(text: $note)
+                    .scrollContentBackground(.hidden)
                     .frame(minHeight: 60)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
+    /// Preview the real held-rate using the draft's price and purchase date.
+    private var previewDailyCost: Double {
+        let draft = OwnedItem(
+            name: name,
+            category: category,
+            price: price,
+            currencyCode: currencyCode,
+            purchasedAt: purchasedAt
+        )
+        return OwnershipEngine.dailyCost(of: draft)
+    }
+
     private var previewSection: some View {
         CardSurface {
             VStack(alignment: .leading, spacing: 6) {
                 SectionTitle(String(localized: "Starting Rate"))
-                CostRateText(rate: price, currencyCode: currencyCode)
+                CostRateText(rate: previewDailyCost, currencyCode: currencyCode)
                 if !canSave {
                     Text(String(localized: "Free plan holds 3 active items. Archive one or unlock Pro."))
                         .font(.caption)
@@ -358,6 +370,7 @@ public struct AddItemSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityIdentifier("add.preview")
     }
 
     private func save() {

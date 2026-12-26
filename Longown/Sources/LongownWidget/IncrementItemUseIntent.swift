@@ -29,6 +29,8 @@ struct IncrementItemUseIntent: AppIntent {
             predicate: #Predicate { $0.id == id }
         )
         guard let entity = try context.fetch(descriptor).first else { return .result() }
+        // Per-day rates ignore usageCount; only mutate per-use items.
+        guard entity.trackingModeRaw == TrackingMode.perUse.rawValue else { return .result() }
 
         entity.usageCount += 1
         try context.save()
@@ -49,7 +51,8 @@ struct IncrementItemUseIntent: AppIntent {
                     name: $0.name,
                     dailyCost: OwnershipEngine.effectiveCost(of: $0),
                     daysHeld: OwnershipEngine.daysHeld(of: $0),
-                    currencyCode: $0.currencyCode
+                    currencyCode: $0.currencyCode,
+                    trackingMode: $0.trackingModeRaw
                 )
             }
         )

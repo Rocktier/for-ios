@@ -18,9 +18,12 @@
 "Add one use" = "Añadir un uso";
 "Add two active items to compare" = "Añade dos artículos activos para comparar";
 "Adjust to explore past days" = "Ajusta para explorar días pasados";
+"All 5 poster templates" = "Las 5 plantillas de póster";
+"All 8 themes" = "Los 8 temas";
 "All milestones reached" = "Todos los hitos alcanzados";
 "Already below %@ / day" = "Ya por debajo de %@ / día";
 "Appearance" = "Apariencia";
+"Approximate — rounded for display." = "Aproximado: redondeado para mostrar.";
 "Archived" = "Archivado";
 "Avg Days" = "Días promedio";
 "Basics" = "Datos básicos";
@@ -48,6 +51,8 @@
 "Days held" = "Días de uso";
 "Days to %@ / day" = "Días hasta %@ / día";
 "Default Currency" = "Moneda predeterminada";
+"Delete" = "Eliminar";
+"Delete this item?" = "¿Eliminar este artículo?";
 "Depreciation curve" = "Curva de depreciación";
 "Details" = "Detalles";
 "Dust Collector" = "Acumulador de polvo";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "Ahora cuesta menos al día que %@";
 "OK" = "Aceptar";
 "One-time purchase, no subscription" = "Compra única, sin suscripción";
+"Page %lld / %lld" = "Página %lld / %lld";
 "Photo" = "Foto";
 "Preview Share Card" = "Vista previa de tarjeta";
 "Price" = "Precio";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "Inventario privado generado en el dispositivo";
 "Private iCloud sync across devices" = "Sincronización privada en iCloud entre dispositivos";
 "Pro is already unlocked" = "Pro ya está desbloqueado";
+"Pro itself: %@ / day over a year" = "Pro en sí: %@ / día durante un año";
 "Pro unlocked" = "Pro desbloqueado";
 "Pro unlocks every share template." = "Pro desbloquea todas las plantillas para compartir.";
 "Progress" = "Progreso";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "Recuperado por venta";
 "Resale" = "Reventa";
 "Restore Purchase" = "Restaurar compra";
+"Restore to Active" = "Restaurar a activo";
+"Retire this item?" = "¿Marcar este artículo como retirado?";
+"Sample · Pro" = "Ejemplo · Pro";
 "Save" = "Guardar";
 "Save Sharing Card" = "Guardar tarjeta";
 "Serial" = "Número de serie";

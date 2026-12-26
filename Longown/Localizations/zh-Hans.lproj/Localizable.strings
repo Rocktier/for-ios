@@ -18,9 +18,12 @@
 "Add one use" = "记录一次使用";
 "Add two active items to compare" = "添加两件在役物品即可对比";
 "Adjust to explore past days" = "调整以查看过去的每日成本";
+"All 5 poster templates" = "全部 5 种海报模板";
+"All 8 themes" = "全部 8 套主题";
 "All milestones reached" = "已达成全部里程碑";
 "Already below %@ / day" = "已低于 %@ / 天";
 "Appearance" = "外观";
+"Approximate — rounded for display." = "近似值 — 仅为显示四舍五入。";
 "Archived" = "已归档";
 "Avg Days" = "平均天数";
 "Basics" = "基本信息";
@@ -48,6 +51,8 @@
 "Days held" = "持有天数";
 "Days to %@ / day" = "距 %@ / 天还有几天";
 "Default Currency" = "默认货币";
+"Delete" = "删除";
+"Delete this item?" = "删除此物品？";
 "Depreciation curve" = "折旧曲线";
 "Details" = "详情";
 "Dust Collector" = "吃灰神器";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "现在每天的成本已低于%@";
 "OK" = "好";
 "One-time purchase, no subscription" = "一次买断，无订阅";
+"Page %lld / %lld" = "第 %lld / %lld 页";
 "Photo" = "照片";
 "Preview Share Card" = "预览分享卡";
 "Price" = "价格";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "设备上生成的私密资产清单";
 "Private iCloud sync across devices" = "跨设备私有 iCloud 同步";
 "Pro is already unlocked" = "Pro 已解锁";
+"Pro itself: %@ / day over a year" = "Pro 本身：按一年计每天 %@";
 "Pro unlocked" = "Pro 已解锁";
 "Pro unlocks every share template." = "Pro 解锁全部分享模板。";
 "Progress" = "进度";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "出售回收金额";
 "Resale" = "二手转售";
 "Restore Purchase" = "恢复购买";
+"Restore to Active" = "恢复为使用中";
+"Retire this item?" = "将此物品标记为退役？";
+"Sample · Pro" = "示例 · Pro";
 "Save" = "保存";
 "Save Sharing Card" = "保存分享卡";
 "Serial" = "序列号";

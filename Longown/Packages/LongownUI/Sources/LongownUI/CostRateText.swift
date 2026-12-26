@@ -53,15 +53,33 @@ public struct CostRateText: View {
         let text = CurrencyFormat.string(rate, code: currencyCode)
         let separator = Locale.current.decimalSeparator ?? "."
         let split = text.range(of: separator, options: .backwards)
+        // Keep trailing currency symbols (e.g. "€", "₫", "ر.س") at full size:
+        // only the decimal separator + fractional digits get the small treatment.
+        let lastDigit = text.lastIndex(where: { $0.isNumber })
+        let decimalRange: Range<String.Index>? = {
+            guard let split, let lastDigit, split.lowerBound < lastDigit else { return nil }
+            return split.lowerBound..<text.index(after: lastDigit)
+        }()
+        let suffixStart = lastDigit.map { text.index(after: $0) } ?? text.endIndex
+        let suffix = String(text[suffixStart...])
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(String(text[..<(split?.lowerBound ?? text.endIndex)]))
-                .font(.system(size: resolvedSize, weight: .semibold))
-                .minimumScaleFactor(0.55)
-                .contentTransition(.numericText(countsDown: true))
-            if let split {
-                Text(String(text[split.lowerBound...]))
+            if let decimalRange {
+                Text(String(text[..<decimalRange.lowerBound]))
+                    .font(.system(size: resolvedSize, weight: .semibold))
+                    .minimumScaleFactor(0.55)
+                    .contentTransition(.numericText(countsDown: true))
+                Text(String(text[decimalRange]))
                     .font(.system(size: resolvedSize * 0.7, weight: .semibold))
                     .opacity(0.75)
+                    .minimumScaleFactor(0.55)
+                    .contentTransition(.numericText(countsDown: true))
+                if !suffix.isEmpty {
+                    Text(suffix)
+                        .font(.system(size: resolvedSize, weight: .semibold))
+                }
+            } else {
+                Text(text)
+                    .font(.system(size: resolvedSize, weight: .semibold))
                     .minimumScaleFactor(0.55)
                     .contentTransition(.numericText(countsDown: true))
             }

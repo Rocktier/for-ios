@@ -18,9 +18,12 @@
 "Add one use" = "إضافة استخدام واحد";
 "Add two active items to compare" = "أضف عنصرين نشطين للمقارنة";
 "Adjust to explore past days" = "اضبط لاستكشاف الأيام السابقة";
+"All 5 poster templates" = "جميع قوالب الملصقات الخمسة";
+"All 8 themes" = "جميع السمات الثماني";
 "All milestones reached" = "All milestones reached";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "Appearance";
+"Approximate — rounded for display." = "تقريبي — مُقرَّب للعرض.";
 "Archived" = "مؤرشف";
 "Avg Days" = "متوسط الأيام";
 "Basics" = "Basics";
@@ -48,6 +51,8 @@
 "Days held" = "Days held";
 "Days to %@ / day" = "الأيام حتى %@ / يوم";
 "Default Currency" = "Default Currency";
+"Delete" = "حذف";
+"Delete this item?" = "حذف هذا العنصر؟";
 "Depreciation curve" = "منحنى الاستهلاك";
 "Details" = "التفاصيل";
 "Dust Collector" = "جامع الغبار";
@@ -98,6 +103,7 @@
 "Now costs less per day than %@" = "الآن التكلفة اليومية أقل من %@";
 "OK" = "OK";
 "One-time purchase, no subscription" = "One-time purchase, no subscription";
+"Page %lld / %lld" = "الصفحة %lld / %lld";
 "Photo" = "الصورة";
 "Preview Share Card" = "معاينة بطاقة المشاركة";
 "Price" = "السعر";
@@ -105,6 +111,7 @@
 "Private home inventory — generated on device" = "قائمة أصول خاصة — تُنشأ على الجهاز";
 "Private iCloud sync across devices" = "Private iCloud sync across devices";
 "Pro is already unlocked" = "Pro is already unlocked";
+"Pro itself: %@ / day over a year" = "Pro نفسه: %@ / يوم خلال سنة";
 "Pro unlocked" = "Pro unlocked";
 "Pro unlocks every share template." = "يفتح Pro جميع قوالب المشاركة.";
 "Progress" = "Progress";
@@ -112,6 +119,9 @@
 "Recovered by Selling" = "Recovered by Selling";
 "Resale" = "إعادة البيع";
 "Restore Purchase" = "Restore Purchase";
+"Restore to Active" = "استعادة إلى النشط";
+"Retire this item?" = "تقاعد هذا العنصر؟";
+"Sample · Pro" = "عيّنة · Pro";
 "Save" = "حفظ";
 "Save Sharing Card" = "Save Sharing Card";
 "Serial" = "رقم المسلسل";

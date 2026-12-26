@@ -1,4 +1,5 @@
 import Foundation
+import LongownCore
 
 /// Compact values the app writes to App Group UserDefaults. The Widget never
 /// builds a CloudKit container; it only decodes this snapshot.
@@ -9,13 +10,28 @@ public struct WidgetItemSnapshot: Codable, Sendable, Equatable, Identifiable {
     public var daysHeld: Int
     /// Optional so snapshots written before the per-item currency field still decode.
     public var currencyCode: String?
+    /// Optional raw tracking mode; legacy snapshots fall back to per-day (no +1 button).
+    public var trackingMode: String?
 
-    public init(id: UUID, name: String, dailyCost: Double, daysHeld: Int, currencyCode: String? = nil) {
+    public init(
+        id: UUID,
+        name: String,
+        dailyCost: Double,
+        daysHeld: Int,
+        currencyCode: String? = nil,
+        trackingMode: String? = nil
+    ) {
         self.id = id
         self.name = name
         self.dailyCost = dailyCost
         self.daysHeld = daysHeld
         self.currencyCode = currencyCode
+        self.trackingMode = trackingMode
+    }
+
+    /// Only per-use items change their rate when usageCount increments.
+    public var supportsUseIncrement: Bool {
+        trackingMode == TrackingMode.perUse.rawValue
     }
 }
 
