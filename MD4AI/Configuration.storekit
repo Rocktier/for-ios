@@ -1,0 +1,33 @@
+{
+  "identifier" : "B0D4A1E2-7C3F-4A56-9E10-2F6C8D4B9A31",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Unlimited OCR pages, full A1–A7 audit with one-click fix, and batch Pack for AI.",
+          "displayName" : "md4ai Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.rocktier.md4ai.pro",
+      "referenceName" : "md4ai Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [ ]
+  },
+  "subscriptionGroups" : [ ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0,
+    "patch" : 0
+  }
+}

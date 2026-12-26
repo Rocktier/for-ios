@@ -55,14 +55,30 @@ public struct ConversionHistoryEntry: Codable, Equatable, Sendable {
     public var markdown: String
     public var createdAt: Date
     public var approxTokens: Int
+    public var passedChecks: Int?
+    public var totalChecks: Int?
+    public var issueCount: Int?
 
-    public init(id: String, sourceName: String, sourceFormat: String, markdown: String, createdAt: Date, approxTokens: Int) {
+    public init(
+        id: String,
+        sourceName: String,
+        sourceFormat: String,
+        markdown: String,
+        createdAt: Date,
+        approxTokens: Int,
+        passedChecks: Int? = nil,
+        totalChecks: Int? = nil,
+        issueCount: Int? = nil
+    ) {
         self.id = id
         self.sourceName = sourceName
         self.sourceFormat = sourceFormat
         self.markdown = markdown
         self.createdAt = createdAt
         self.approxTokens = approxTokens
+        self.passedChecks = passedChecks
+        self.totalChecks = totalChecks
+        self.issueCount = issueCount
     }
 }
 
