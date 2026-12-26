@@ -9,6 +9,8 @@ struct ShareCardView: View {
     let glyphs: [Glyph]
     // 卡片主题只属于工作台预览：切主题不再回写全局 @AppStorage 主题。
     @State private var cardTheme: BnInkTheme
+    // 工作台外壳（导航栏、控件、付费墙）跟随全局主题；卡片主题只在预览卡与导出图里生效。
+    @Environment(\.bnInkTheme) private var shellTheme
     @Environment(StoreManager.self) private var store
     enum ShareStyle: String, CaseIterable, Identifiable {
         case illustrated
@@ -74,14 +76,14 @@ struct ShareCardView: View {
                 controls
                     .sheet(isPresented: $showingPaywall) {
                         PaywallView(glyphs: glyphs)
-                            .applyTheme(cardTheme)
+                            .applyTheme(shellTheme)
                     }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .background(cardTheme.background.ignoresSafeArea())
+        .background(shellTheme.background.ignoresSafeArea())
         .sheet(isPresented: Binding(
             get: { !self.shareItems.isEmpty },
             set: { presented in if !presented { self.shareItems = [] } }
@@ -90,7 +92,7 @@ struct ShareCardView: View {
                 // 只有用户真的完成了分享才记一次索评计数；点取消不算。
                 if completed { ReviewGate.recordShare() }
             }
-            .applyTheme(cardTheme)
+            .applyTheme(shellTheme)
         }
     }
 
@@ -299,20 +301,23 @@ struct ShareCardView: View {
 
     private var tattooControls: some View {
         VStack(spacing: 12) {
-            Picker("Era", selection: $tattooEra) {
-                Text("Oracle").tag(GlyphEra.oracle)
-                Text("Seal").tag(GlyphEra.seal)
-                Text("Modern").tag(GlyphEra.modern)
-            }
-            .pickerStyle(.segmented)
+            CapsuleSegmentedPicker(
+                options: [
+                    CapsuleOption(value: GlyphEra.oracle, title: "Oracle"),
+                    CapsuleOption(value: GlyphEra.seal, title: "Seal"),
+                    CapsuleOption(value: GlyphEra.modern, title: "Modern"),
+                ],
+                selection: $tattooEra,
+                theme: shellTheme
+            )
             HStack(spacing: 10) {
                 Image(systemName: "minus.magnifyingglass")
-                    .foregroundStyle(cardTheme.inkSecondary)
+                    .foregroundStyle(shellTheme.inkSecondary)
                 Slider(value: $zoom, in: 0.75...1.5)
-                    .tint(cardTheme.cinnabar)
+                    .tint(shellTheme.cinnabar)
                     .accessibilityLabel("Glyph size")
                 Image(systemName: "plus.magnifyingglass")
-                    .foregroundStyle(cardTheme.inkSecondary)
+                    .foregroundStyle(shellTheme.inkSecondary)
             }
         }
     }
@@ -541,14 +546,14 @@ struct ShareCardView: View {
             CapsuleSegmentedPicker(
                 options: ShareStyle.allCases.map { CapsuleOption(value: $0, title: $0.title) },
                 selection: $style,
-                theme: cardTheme
+                theme: shellTheme
             )
             switch style {
             case .pureInk:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Full-Screen Pure Ink Wallpaper")
                         .font(.caption)
-                        .foregroundStyle(cardTheme.inkSecondary)
+                        .foregroundStyle(shellTheme.inkSecondary)
                     if !store.isUnlocked {
                         Button {
                             showingPaywall = true
@@ -558,7 +563,7 @@ struct ShareCardView: View {
                                 Text("Remove watermark with Pro")
                             }
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(cardTheme.cinnabar)
+                            .foregroundStyle(shellTheme.cinnabar)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
@@ -570,7 +575,7 @@ struct ShareCardView: View {
             case .illustrated:
                 Text("Illustration with the oracle form laid over it")
                     .font(.caption)
-                    .foregroundStyle(cardTheme.inkSecondary)
+                    .foregroundStyle(shellTheme.inkSecondary)
             case .study:
                 CapsuleSegmentedPicker(
                     options: [
@@ -578,13 +583,14 @@ struct ShareCardView: View {
                         CapsuleOption(value: true, title: "9:16"),
                     ],
                     selection: $tall,
-                    theme: cardTheme
+                    theme: shellTheme
                 )
             }
+            // 主题选择器本身仍是工作台控件，用外壳主题渲染；选中的值只改 cardTheme。
             CapsuleSegmentedPicker(
                 options: BnInkTheme.all.map { CapsuleOption(value: $0, title: LocalizedStringKey($0.name)) },
                 selection: $cardTheme,
-                theme: cardTheme
+                theme: shellTheme
             )
             Button {
                 guard let glyph else { return }
@@ -600,12 +606,12 @@ struct ShareCardView: View {
                 .padding(.vertical, 14)
             }
             .buttonStyle(PressScaleButtonStyle())
-            .foregroundStyle(cardTheme.cinnabarButtonForeground)
-            .background(cardTheme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+            .foregroundStyle(shellTheme.cinnabarButtonForeground)
+            .background(shellTheme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
 
             Text(exportCaption)
                 .font(.caption2)
-                .foregroundStyle(cardTheme.inkSecondary)
+                .foregroundStyle(shellTheme.inkSecondary)
         }
     }
 }

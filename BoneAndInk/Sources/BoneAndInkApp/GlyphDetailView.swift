@@ -388,19 +388,8 @@ struct GlyphDetailView: View {
             Text(glyph.poemEcho.author)
                 .font(.caption2)
                 .foregroundStyle(theme.cinnabar)
-            // 频谱是「正在读」的指示器，和朗读按钮同一行同一点击区：整行 ≥44pt。
-            Button(action: speakGlyph) {
-                HStack(spacing: 12) {
-                    Label("Listen · \(glyph.pinyin)", systemImage: "speaker.wave.2")
-                        .font(.subheadline)
-                    Spacer(minLength: 8)
-                    ListenSpectrum(isPlaying: isPlaying)
-                }
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressScaleButtonStyle())
-            .foregroundStyle(theme.celadon)
+            // 朗读入口只在首屏 compactHeader 保留一处：speakGlyph 只读本字字音，不读诗句，
+            // 诗句区再放一枚同名按钮会让用户以为这里读的是引文。
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -667,15 +656,15 @@ private struct InkBreathingRings: View {
             let base = min(geo.size.width, geo.size.height) / 2
             let breath: Double = reduceMotion ? 0 : (breathing ? 1 : -1)
             let ringOpacity = 0.07 + 0.03 * breath          // 0.04 … 0.10
-            let ringScale = 1.0 + 0.015 * breath
+            let ringScale = CGFloat(1.0 + 0.015 * breath)
             ZStack {
                 ForEach(Array(Self.rings.enumerated()), id: \.offset) { _, ring in
+                    // 固定 frame，只对 GPU 合成的 scaleEffect / opacity 做动画，避免每帧重算布局。
                     Circle()
-                        .stroke(theme.ink.opacity(ringOpacity), lineWidth: ring.lineWidth)
-                        .frame(
-                            width: base * 2 * ring.factor * CGFloat(ringScale),
-                            height: base * 2 * ring.factor * CGFloat(ringScale)
-                        )
+                        .stroke(theme.ink, lineWidth: ring.lineWidth)
+                        .frame(width: base * 2 * ring.factor, height: base * 2 * ring.factor)
+                        .scaleEffect(ringScale)
+                        .opacity(ringOpacity)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)

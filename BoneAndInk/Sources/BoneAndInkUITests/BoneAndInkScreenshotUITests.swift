@@ -43,17 +43,31 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
         }
     }
 
+    /// 详情页的 Share Card、设置页的解锁横幅都在首屏之下：元素存在于可访问性树里但
+    /// isHittable 为 false。先向上轻扫直到进入视口，再按元素自身 frame 点击。
+    /// 最多 8 次，避免目标确实不存在时把页面一路扫到底。
+    @discardableResult
+    private func scrollToHittable(_ element: XCUIElement, _ label: String, maxSwipes: Int = 8) -> Bool {
+        guard wait(element, timeout: 8) else {
+            log("\(label): element missing")
+            return false
+        }
+        var swipes = 0
+        while !element.isHittable && swipes < maxSwipes {
+            app.swipeUp()
+            sleep(1)
+            swipes += 1
+        }
+        log("\(label): frame=\(element.frame) hittable=\(element.isHittable) swipes=\(swipes)")
+        return element.isHittable
+    }
+
     /// tap() 会先 scroll-to-visible，落点却可能按滚动前的帧算：实测首页 hero 被点成了下面
     /// 那张 "Find your character" 卡，sheet 一压上来后面每一屏都塌。改用元素自身 frame 的
     /// 归一化坐标点击绕开那次滚动，并记下 frame 与落点屏，落错就留实拍 + 可访问性树。
     @discardableResult
     private func tap(_ element: XCUIElement, _ label: String, landing: XCUIElement? = nil) -> Bool {
-        guard wait(element, timeout: 8) else {
-            log("\(label): element missing")
-            return false
-        }
-        log("\(label): frame=\(element.frame) hittable=\(element.isHittable)")
-        guard element.isHittable else {
+        guard scrollToHittable(element, label) else {
             log("\(label): not hittable — \(app.debugDescription.prefix(3000))")
             return false
         }

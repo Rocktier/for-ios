@@ -117,9 +117,10 @@ struct GlyphHomeView: View {
                     Text("Find your character")
                         .font(.headline)
                         .foregroundStyle(theme.ink)
-                    Text("Three questions · one of 80 Chinese characters")
+                    Text(finderSubtitle)
                         .font(.caption)
                         .foregroundStyle(theme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "sparkles")
@@ -131,6 +132,14 @@ struct GlyphHomeView: View {
             .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
         }
         .buttonStyle(PressScaleButtonStyle())
+    }
+
+    /// 与测验页同一口径：免费档只从 15 个免费字匹配，Pro 才匹配全部 80 字。
+    private var finderSubtitle: LocalizedStringKey {
+        if store.isUnlocked {
+            return "Three questions · matched from all 80 characters"
+        }
+        return "Three questions · matched from the 15 free characters · Pro matches all 80"
     }
 
     private var hero: some View {

@@ -314,7 +314,7 @@ struct ComparisonView: View {
             )
         }
         .buttonStyle(PressScaleButtonStyle())
-        .accessibilityLabel("\(root.hanzi), \(root.meaning) — target")
+        .accessibilityLabel(Text("\(root.hanzi), \(root.meaning) — target"))
         .accessibilityHint("Combine the selected radical chip")
     }
 
@@ -428,18 +428,22 @@ struct ComparisonView: View {
 
     private func familySection(root: Glyph, proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 22) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("SAME FAMILY · \(root.hanzi)")
-                    .font(.caption.weight(.semibold))
-                    .tracking(1.4)
-                    .foregroundStyle(theme.inkSecondary)
-                if family.isEmpty {
-                    BnInkEmptyHint(glyph: root.hanzi, message: "No derived characters indexed yet.")
-                } else {
-                    // 原来这行只是朱砂色文字，看着能点、点了没反应；改成真正的芯片网格。
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: familyChipSize), spacing: 8)], alignment: .leading, spacing: 8) {
-                        ForEach(family, id: \.id) { glyph in
-                            familyGlyphChip(glyph, proxy: proxy)
+            // 独体字的派生字已在 singleRootSandbox 展示同一数据源，不再同屏重复；
+            // BROWSE ALL 保留，否则选中独体字后无法再切到其他字。
+            if root.formula.count != 1 {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("SAME FAMILY · \(root.hanzi)")
+                        .font(.caption.weight(.semibold))
+                        .tracking(1.4)
+                        .foregroundStyle(theme.inkSecondary)
+                    if family.isEmpty {
+                        BnInkEmptyHint(glyph: root.hanzi, message: "No derived characters indexed yet.")
+                    } else {
+                        // 原来这行只是朱砂色文字，看着能点、点了没反应；改成真正的芯片网格。
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: familyChipSize), spacing: 8)], alignment: .leading, spacing: 8) {
+                            ForEach(family, id: \.id) { glyph in
+                                familyGlyphChip(glyph, proxy: proxy)
+                            }
                         }
                     }
                 }

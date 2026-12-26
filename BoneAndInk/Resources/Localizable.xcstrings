@@ -4620,6 +4620,182 @@
           }
         }
       }
+    },
+    "Glyph of the Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の一字"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日一字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日一字"
+          }
+        }
+      }
+    },
+    "One Chinese character a day, from oracle bone to modern.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "甲骨文から現代まで、1日ひとつの漢字。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天一个汉字，从甲骨文到楷书。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天一個漢字，從甲骨文到楷書。"
+          }
+        }
+      }
+    },
+    "%@, %@ — locked": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、%@ — ロック中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@ — 已锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@ — 已鎖定"
+          }
+        }
+      }
+    },
+    "%@, %@ — target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、%@ — ターゲット"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@ — 目标字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@ — 目標字"
+          }
+        }
+      }
+    },
+    "Three quiet questions · matched from all 80 characters": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静かな3つの質問 · 全80字から選びます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道安静的小题 · 从全部 80 字中匹配"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道安靜的小題 · 從全部 80 字中配對"
+          }
+        }
+      }
+    },
+    "Three quiet questions · matched from the 15 free characters · Pro matches all 80": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静かな3つの質問 · 無料の15字から選びます · Proは全80字対応"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道安静的小题 · 从 15 个免费字中匹配 · Pro 可匹配全部 80 字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道安靜的小題 · 從 15 個免費字中配對 · Pro 可配對全部 80 字"
+          }
+        }
+      }
+    },
+    "Three questions · matched from all 80 characters": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3つの質問 · 全80字から選びます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道题 · 从全部 80 字中匹配"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道題 · 從全部 80 字中配對"
+          }
+        }
+      }
+    },
+    "Three questions · matched from the 15 free characters · Pro matches all 80": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3つの質問 · 無料の15字から選びます · Proは全80字対応"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道题 · 从 15 个免费字中匹配 · Pro 可匹配全部 80 字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三道題 · 從 15 個免費字中配對 · Pro 可配對全部 80 字"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

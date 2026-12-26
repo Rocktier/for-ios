@@ -56,9 +56,10 @@ struct FindYourGlyphView: View {
                         .font(.caption.weight(.semibold))
                         .tracking(1.4)
                         .foregroundStyle(theme.cinnabar)
-                    Text("Three quiet questions. One of 80 characters.")
+                    Text(headerSubtitle)
                         .font(.subheadline)
                         .foregroundStyle(theme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Button {
@@ -80,6 +81,14 @@ struct FindYourGlyphView: View {
     }
 
     // MARK: - 问题
+
+    /// 免费档只匹配 15 个免费字、Pro 匹配全部 80 字：入口与结果共用同一句诚实说明。
+    private var headerSubtitle: LocalizedStringKey {
+        if store.isUnlocked {
+            return "Three quiet questions · matched from all 80 characters"
+        }
+        return "Three quiet questions · matched from the 15 free characters · Pro matches all 80"
+    }
 
     private func questionCard(_ question: QuizQuestion, index: Int) -> some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -192,7 +201,7 @@ struct FindYourGlyphView: View {
                 .foregroundStyle(theme.inkSecondary)
                 .multilineTextAlignment(.center)
 
-            Text("\(glyph.category.displayName.uppercased()) · \(glyph.formula.map(\.hanzi).joined(separator: " + "))")
+            Text(verbatim: "\(Self.categoryLabel(glyph.category).uppercased()) · \(glyph.formula.map(\.hanzi).joined(separator: " + "))")
                 .font(.caption2.weight(.semibold))
                 .tracking(1.0)
                 .foregroundStyle(theme.inkSecondary)
@@ -296,6 +305,17 @@ struct FindYourGlyphView: View {
         case .oracle: return "ORACLE"
         case .seal: return "SEAL"
         case .modern: return "MODERN"
+        }
+    }
+
+    /// 主题名走 LocalizedStringKey 同源的四语译文，避免中/日文界面露出英文 Nature。
+    private static func categoryLabel(_ category: GlyphCategory) -> String {
+        switch category {
+        case .nature: return String(localized: "Nature")
+        case .human: return String(localized: "Human")
+        case .craft: return String(localized: "Home & Craft")
+        case .philosophy: return String(localized: "Philosophy")
+        case .seasons: return String(localized: "Seasons")
         }
     }
 

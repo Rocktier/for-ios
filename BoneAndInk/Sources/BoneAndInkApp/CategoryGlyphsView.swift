@@ -63,6 +63,7 @@ struct CategoryGlyphsView: View {
                     .frame(height: glyphHeight)
                 Text(glyph.meaning)
                     .font(.caption2)
+                    .foregroundStyle(theme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(glyph.pinyin)
@@ -84,8 +85,8 @@ struct CategoryGlyphsView: View {
         }
         .buttonStyle(PressScaleButtonStyle())
         .accessibilityLabel(unlocked
-                           ? "\(glyph.hanzi), \(glyph.pinyin), \(glyph.meaning)"
-                           : "\(glyph.hanzi), \(glyph.meaning) — locked")
+                           ? Text("\(glyph.hanzi), \(glyph.pinyin), \(glyph.meaning)")
+                           : Text("\(glyph.hanzi), \(glyph.meaning) — locked"))
     }
 
     private var unlockedCount: Int {
