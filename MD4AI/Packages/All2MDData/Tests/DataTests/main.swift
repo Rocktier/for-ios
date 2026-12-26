@@ -38,4 +38,6 @@ do {
     }
 }
 
+await runPipelineTests()
+
 TestRunner.finish()

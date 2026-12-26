@@ -14,6 +14,7 @@ on:
 
 jobs:
   core-tests:
+    # Fast Linux feedback for the platform-neutral core (Foundation only, no SwiftUI/StoreKit).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,16 +28,77 @@ jobs:
           set -o pipefail
           swift run --package-path Packages/All2MDCore CoreTests 2>&1 | tee /tmp/md4ai-core-tests.log
 
-      - name: Run DataTests
-        working-directory: MD4AI
-        run: |
-          set -o pipefail
-          swift run --package-path Packages/All2MDData DataTests 2>&1 | tee /tmp/md4ai-data-tests.log
-
       - name: Surface test logs on failure
         if: failure()
         run: |
           echo '--- CoreTests ---'
           tail -120 /tmp/md4ai-core-tests.log 2>/dev/null || true
-          echo '--- DataTests ---'
+
+  ios-build-and-test:
+    # Local machine has no Xcode, so the iOS app, Share Extension, unit tests and UI test compile/test here.
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: MD4AI
+        run: brew install xcodegen
+
+      - name: Check localization tables match the catalog
+        # Localizations/*.lproj/Localizable.strings are generated from Resources/Localizable.xcstrings.
+        # A missing regeneration ships missing translations while the build stays green.
+        working-directory: MD4AI
+        run: python3 scripts/sync_localizations.py --check
+
+      - name: Run pure-Swift unit tests (Core + Data)
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          swift run --package-path Packages/All2MDCore CoreTests 2>&1 | tee /tmp/md4ai-core-tests.log
+          swift run --package-path Packages/All2MDData DataTests 2>&1 | tee /tmp/md4ai-data-tests.log
+
+      - name: Generate Xcode project
+        working-directory: MD4AI
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iOS simulator
+        working-directory: MD4AI
+        run: scripts/prepare-ci-simulator.sh latest ci-iphone "iPhone 17 Pro Max" boot
+
+      - name: Build and test on iOS Simulator
+        timeout-minutes: 25
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project MD4AI.xcodeproj \
+            -scheme All2MDApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath TestResults.xcresult \
+            2>&1 | tee /tmp/md4ai-xcodebuild-test.log | tail -100
+
+      - name: Surface failure details
+        if: failure()
+        run: |
+          echo '--- Swift tests ---'
+          tail -120 /tmp/md4ai-core-tests.log 2>/dev/null || true
           tail -120 /tmp/md4ai-data-tests.log 2>/dev/null || true
+          echo '--- xcodebuild errors ---'
+          grep -nE 'error:|warning: .*deprecated|TEST FAILED|BUILD FAILED|The following build commands failed|failed -' /tmp/md4ai-xcodebuild-test.log 2>/dev/null | head -200 || true
+          echo '--- xcodebuild tail ---'
+          tail -400 /tmp/md4ai-xcodebuild-test.log 2>/dev/null || true
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-test-results-failure
+          path: |
+            MD4AI/TestResults.xcresult
+            /tmp/md4ai-xcodebuild-test.log
+          if-no-files-found: warn
+          retention-days: 7
