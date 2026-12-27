@@ -27,10 +27,16 @@ enum Format {
         return String(format: "%02d:%02d", m, sec)
     }
 
-    /// 倒计时：mm:ss（Deep Mode 剩余时间）。
+    /// 倒计时：>= 60 分钟为 h:mm:ss，否则 mm:ss（告别 90:00）。
     static func countdown(_ seconds: TimeInterval) -> String {
         let s = max(0, Int(seconds.rounded()))
-        return String(format: "%02d:%02d", s / 60, s % 60)
+        let h = s / 3600
+        let m = (s % 3600) / 60
+        let sec = s % 60
+        if h > 0 {
+            return String(format: "%d:%02d:%02d", h, m, sec)
+        }
+        return String(format: "%02d:%02d", m, sec)
     }
 
     /// 短时长："45 min" / "1 h 05 min"。

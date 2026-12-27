@@ -25,15 +25,18 @@ final class AppModel {
     /// 同样只是一次性展示状态：出现一次、不沉淀成成就墙。开始下一次会话即清空。
     private(set) var justReachedMilestone: MilestoneHit?
 
-    /// 付费墙弹出语境（视图据此呈现 sheet）。enum + Identifiable 便于 sheet(item:)。
+    /// 付费墙弹出语境（视图据此呈现差异化首屏）。enum + Identifiable 便于 sheet(item:)。
     enum PaywallContext: String, Identifiable {
         case createProject
         case fullHistory
+        case annualRing
         case export
         case soundscape
         var id: String { rawValue }
     }
     var paywallContext: PaywallContext?
+    /// 索评触发计数：由 ReviewGate 递增，ContentView 通过 `@Environment(\.requestReview)` 响应。
+    private(set) var reviewRequestTick = 0
     /// 外部入口（桌面小组件的「Start」深链）请求打开计时页。
     /// HomeView 消费一次后置回 false，避免重复弹出。
     var wantsTimerPresented = false
@@ -315,29 +318,67 @@ final class AppModel {
         Aggregation.evidenceCard(sessions: insightsSessions, at: now)
     }
 
-    /// 温和连续天数（R1Q4 / R2Q7）：有投入（≥1 分钟）的自然日连续数，
-    /// 今天没练不打断（从昨天起算），永不「断签羞辱」。
-    func streakDays(for project: Project) -> Int {
-        let cal = Calendar.current
-        let days = Set(
-            sessions
-                .filter { $0.projectId == project.id && TimerEngine.totalSeconds(of: $0, at: now) >= 60 }
-                .map { cal.startOfDay(for: $0.endedAt ?? $0.startedAt) }
+    /// 零摩擦续练的最近 Focus 建议项（含累计时长与上一次反思，用于计时页与 Deep Mode Sheet）。
+    struct FocusSuggestion: Identifiable, Equatable {
+        var id: String { title.lowercased() }
+        let title: String
+        let totalSeconds: TimeInterval
+        let sessionCount: Int
+        let lastReflection: String?
+    }
+
+    /// 某项目最近的 Focus 建议（最多 `limit` 条，按最近练习倒序）。
+    func recentFocusSuggestions(for project: Project, limit: Int = 3) -> [FocusSuggestion] {
+        Aggregation.focusSeries(for: project.id, in: sessions, at: now)
+            .prefix(max(0, limit))
+            .map { point in
+                FocusSuggestion(
+                    title: point.focus,
+                    totalSeconds: point.totalHours * 3600,
+                    sessionCount: point.sessionCount,
+                    lastReflection: point.latestNote
+                )
+            }
+    }
+
+    /// 某项目的刻意练习档案本（Dossier 视图）。
+    func focusSeries(for project: Project) -> [FocusSeriesPoint] {
+        Aggregation.focusSeries(for: project.id, in: sessions, at: now)
+    }
+
+    /// 四时段专注深度与 Deep Mode 兑现率（Insights 黄金象限）。
+    func timeOfDayDepth() -> [TimeOfDay: TimeOfDayDepth] {
+        Aggregation.timeOfDayDepth(
+            sessions: sessions,
+            days: cadenceWindowDays,
+            calendar: .current,
+            now: now
         )
-        guard !days.isEmpty else { return 0 }
-        var day = cal.startOfDay(for: now)
-        if !days.contains(day) {
-            guard let yesterday = cal.date(byAdding: .day, value: -1, to: day),
-                  days.contains(yesterday) else { return 0 }
-            day = yesterday
-        }
-        var streak = 0
-        while days.contains(day) {
-            streak += 1
-            guard let prev = cal.date(byAdding: .day, value: -1, to: day) else { break }
-            day = prev
-        }
-        return streak
+    }
+
+    /// 历史会话覆盖到的全部年份（倒序，始终包含当前年份）。
+    func availableYears() -> [Int] {
+        let currentYear = Calendar.current.component(.year, from: now)
+        return Aggregation.availableYears(in: sessions, calendar: .current, fallbackYear: currentYear)
+    }
+
+    /// 指定年份的逐日年轮数据（含当日主 Focus）。
+    func annualRingDays(for year: Int) -> [AnnualRingDay] {
+        Aggregation.annualRings(year: year, sessions: sessions, calendar: .current, now: now)
+    }
+
+    /// 某项目的诚实活跃天数（只数有 ≥ 1 分钟投入的自然日数，绝不做断签羞辱）。
+    func activeDays(for project: Project) -> Int {
+        let projectSessions = sessions.filter { $0.projectId == project.id }
+        return Aggregation.activeDays(sessions: projectSessions, calendar: .current, now: now)
+    }
+
+    /// 某项目的平均单次时长（分钟）。
+    func averageSessionMinutes(for project: Project) -> Double {
+        let completed = sessions.filter { $0.projectId == project.id && $0.endedAt != nil }
+        guard !completed.isEmpty else { return 0 }
+        let total = completed.reduce(0.0) { $0 + TimerEngine.totalSeconds(of: $1, at: now) }
+        return (total / 60) / Double(completed.count)
     }
 
     // MARK: - Actions
@@ -607,7 +648,9 @@ final class AppModel {
         updateWidgetSnapshot()
         notifier.cancel()
         detectMilestone(for: session)
-        ReviewGate.recordDeepMode(session)
+        if ReviewGate.recordSession(session, now: t) {
+            reviewRequestTick += 1
+        }
         Haptics.play(.complete)
         // 会话结束：环境音立即停，不把白噪音带出计时场景。
         AmbientSoundEngine.shared.scheduleDeadline(nil)
@@ -685,11 +728,18 @@ final class AppModel {
         updateWidgetSnapshot()
     }
 
-    /// 编辑历史会话的起止时间（保留 id / 创建时间 / 专注模式标记）。
+    /// 编辑历史会话的起止时间与可选焦点/反思（保留 id / 创建时间 / 专注模式标记）。
     ///
-    /// 与 `updateSession` 的区别：这条自己拼新值并校验，UI 只需要交两个 Date。
+    /// 与 `updateSession` 的区别：这条自己拼新值并校验，UI 只需要交字段值。
     @discardableResult
-    func editSession(_ session: PracticeSession, start: Date, end: Date) async -> SessionEditIssue? {
+    func editSession(
+        _ session: PracticeSession,
+        start: Date,
+        end: Date,
+        focus: String? = nil,
+        note: String? = nil,
+        updateTextFields: Bool = false
+    ) async -> SessionEditIssue? {
         if let issue = SessionEditing.validate(start: start, end: end, now: now) {
             return issue
         }
@@ -701,6 +751,10 @@ final class AppModel {
         // 留着会让中断判定凭空生效。清掉，让这条记录退回「一段确定的时间」。
         updated.leftAppAt = nil
         updated.lastResumedAt = nil
+        if updateTextFields {
+            updated.focus = normalized(focus)
+            updated.note = normalized(note)
+        }
         await updateSession(updated)
         return nil
     }
@@ -955,7 +1009,9 @@ final class AppModel {
         replace(finished)
         justCompletedDeepMode = finished
         detectMilestone(for: finished)
-        ReviewGate.recordDeepMode(finished)
+        if ReviewGate.recordSession(finished, now: deadline) {
+            reviewRequestTick += 1
+        }
         ticker?.cancel()
         ticker = nil
         updateWidgetSnapshot()
@@ -1096,66 +1152,16 @@ final class AppModel {
         (projects.map(\.sortOrder).max() ?? -1) + 1
     }
 
-    /// Widget 快照（Task 10）：当前项目 + 时长摘要写入 App Group；
-    /// 无 entitlement 时 suite 为 nil，静默跳过（开发环境不崩）。
+    /// Widget 快照（Task 10 / 2.0 统一写入器）：与所有 AppIntents 共用唯一共享函数，
+    /// 彻底杜绝 App 与桌面组件之间的状态断层。
     private func updateWidgetSnapshot() {
-        guard let defaults = UserDefaults(suiteName: "group.com.rocktier.deeplog"),
-              let project = currentProject else { return }
-        let annual = annualRingSnapshot()
-        let snapshot = WidgetSnapshot(
-            projectTitle: project.title,
-            projectHours: totalHours(of: project),
-            targetHours: project.targetHours,
-            todayHours: todayHours(of: project),
-            isRunning: runningSession != nil,
-            weekHours: weekHoursSeries(),
-            recent: recentForWidget(),
-            totalHours: projects.reduce(0) { $0 + totalHours(of: $1) },
-            annualYear: annual.year,
-            annualHours: annual.hours,
-            annualActiveDays: annual.activeDays,
-            annualDayHours: annual.dayHours
+        WidgetSnapshotBuilder.persist(
+            projects: projects,
+            sessions: sessions,
+            preferredProjectId: currentProject?.id,
+            calendar: .current,
+            now: now
         )
-        if let data = try? JSONEncoder().encode(snapshot) {
-            defaults.set(data, forKey: "widgetSnapshot")
-            WidgetCenter.shared.reloadAllTimelines()
-        }
-    }
-
-    /// 当年专注年轮快照（给锁屏年轮小组件用）：逐日小时数 + 年度总时长 / 活跃天数。
-    /// 与 Insights 的年轮同一份 `Aggregation.annualRings` 口径，只统计已结束会话。
-    private func annualRingSnapshot() -> (year: Int, hours: Double, activeDays: Int, dayHours: [Double]) {
-        let year = Calendar.current.component(.year, from: now)
-        let days = Aggregation.annualRings(year: year, sessions: sessions, calendar: .current, now: now)
-        let hours = days.reduce(0) { $0 + $1.hours }
-        let active = days.filter { $0.hours > 0 }.count
-        return (year, hours, active, days.map(\.hours))
-    }
-
-    /// 近 7 天每日小时数（旧 → 新）。复用热力图聚合，避免两处口径不一致。
-    private func weekHoursSeries() -> [Double] {
-        let map = Aggregation.heatmap(sessions: sessions, days: 7, calendar: .current, now: now)
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: now)
-        return (0..<7).reversed().map { offset in
-            let day = cal.date(byAdding: .day, value: -offset, to: today)!
-            return (map[day] ?? 0) / 3600
-        }
-    }
-
-    /// 最近三条已结束记录（新 → 旧），给大尺寸组件用。
-    private func recentForWidget() -> [WidgetRecentSession] {
-        sessions
-            .filter { $0.endedAt != nil }
-            .prefix(3)
-            .map { session in
-                WidgetRecentSession(
-                    id: session.id,
-                    projectTitle: projects.first { $0.id == session.projectId }?.title ?? "",
-                    seconds: session.accumulatedSeconds,
-                    endedAt: session.endedAt ?? session.startedAt
-                )
-            }
     }
 }
 

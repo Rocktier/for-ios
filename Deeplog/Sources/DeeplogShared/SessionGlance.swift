@@ -18,7 +18,7 @@ struct SessionGlance {
 
     var iconName: String {
         if isFinished { return "checkmark.circle.fill" }
-        return isDeepMode ? "brain.head.profile" : "figure.run"
+        return isDeepMode ? "dial.medium" : "circle.inset.filled"
     }
 
     /// 状态行。返回 String（`Text(String)` 不查表），所以这里逐句显式取译文。
@@ -100,10 +100,20 @@ struct SessionGlanceView: View {
                     .multilineTextAlignment(.trailing)
             }
 
-            // 锁屏原地控制：暂停 / 结束并保存。结束态保留回顾卡，不再显示动作。
+            // 锁屏原地控制：暂停 / 恢复 / 结束并保存。结束态保留回顾卡，不再显示动作。
             if showsActions, !glance.isFinished {
                 HStack(spacing: 8) {
-                    if !glance.isPaused {
+                    if glance.isPaused {
+                        Button(intent: ResumeLiveActivityIntent()) {
+                            Label("Resume", systemImage: "play.fill")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity, minHeight: 32)
+                        }
+                        .buttonStyle(.plain)
+                        .background(Capsule().fill(Color.white.opacity(0.16)))
+                        .foregroundStyle(.white)
+                    } else if !glance.isDeepMode {
                         Button(intent: PauseLiveActivityIntent()) {
                             Label("Pause", systemImage: "pause.fill")
                                 .font(.caption.weight(.semibold))

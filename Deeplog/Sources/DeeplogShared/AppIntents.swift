@@ -68,11 +68,11 @@ struct DeeplogProjectQuery: EntityQuery {
     }
 }
 
-/// 开始练习：暂停既有运行会话（全局最多一个），为新项目开新会话。
+/// 开始练习：按主 App 同口径结束既有未结束会话（全局最多一条），为新项目开新会话。
 struct StartPracticeIntent: AppIntent {
     static let title: LocalizedStringResource = "Start practice"
     static let description = IntentDescription(
-        "Start a practice session for a project. Any running session is paused."
+        "Start a practice session for a project. Any active session is saved and closed."
     )
 
     @Parameter(title: "Project", default: nil)
@@ -89,10 +89,11 @@ struct StartPracticeIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date()
         let sessions = try await IntentStore.repository.allSessions()
-        // 暂停所有运行中的会话（正常情况最多一个）
-        for var running in sessions where running.lastResumedAt != nil {
-            TimerEngine.pause(&running, at: now)
-            try await IntentStore.repository.save(session: running)
+        // 与 AppModel.closeOtherOpenSessions 口径完全一致：所有未结束会话（运行中或暂停中）统一结束落账，
+        // 避免残留永远关不掉的孤儿暂停会话。
+        for var open in sessions where open.endedAt == nil {
+            TimerEngine.end(&open, at: now)
+            try await IntentStore.repository.save(session: open)
         }
         // 目标项目：参数优先，否则第一个活跃项目
         let projects = try await IntentStore.repository.allProjects()
@@ -110,7 +111,11 @@ struct StartPracticeIntent: AppIntent {
             focus: (trimmed?.isEmpty ?? true) ? nil : trimmed
         )
         try await IntentStore.repository.save(session: session)
-        WidgetCenter.shared.reloadAllTimelines()
+        await WidgetSnapshotBuilder.rebuildAndPersist(
+            from: IntentStore.repository,
+            preferredProjectId: project.id,
+            now: now
+        )
         let today = try Self.todayHours(sessions: try await IntentStore.repository.allSessions(), at: now)
         return .result(dialog: "Started \(project.title). \(Format.naturalDuration(hours: today)) logged today.")
     }
@@ -123,7 +128,7 @@ struct StartPracticeIntent: AppIntent {
     }
 }
 
-/// 结束会话：结束当前运行会话（等同 End sheet 的 Save，无备注）。
+/// 结束会话：结束当前运行或暂停中的未结束会话（等同 End sheet 的 Save，无备注）。
 struct FinishSessionIntent: AppIntent {
     static let title: LocalizedStringResource = "Finish session"
     static let description = IntentDescription(
@@ -134,13 +139,44 @@ struct FinishSessionIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date()
         let sessions = try await IntentStore.repository.allSessions()
-        guard var running = sessions.first(where: { $0.lastResumedAt != nil }) else {
+        guard var open = sessions.first(where: { $0.lastResumedAt != nil })
+            ?? sessions.first(where: { $0.endedAt == nil })
+        else {
             return .result(dialog: "No session is running right now.")
         }
-        TimerEngine.end(&running, at: now)
-        try await IntentStore.repository.save(session: running)
-        WidgetCenter.shared.reloadAllTimelines()
-        return .result(dialog: "Session saved — \(Format.shortDuration(running.accumulatedSeconds)).")
+        TimerEngine.end(&open, at: now)
+        try await IntentStore.repository.save(session: open)
+        await WidgetSnapshotBuilder.rebuildAndPersist(
+            from: IntentStore.repository,
+            preferredProjectId: open.projectId,
+            now: now
+        )
+        return .result(dialog: "Session saved — \(Format.shortDuration(open.accumulatedSeconds)).")
+    }
+}
+
+/// 恢复暂停中的会话（供锁屏 Live Activity 暂停态 Resume 按钮与快捷指令使用）。
+struct ResumeSessionIntent: AppIntent {
+    static let title: LocalizedStringResource = "Resume practice"
+    static let description = IntentDescription(
+        "Resume the paused practice session."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        let sessions = try await IntentStore.repository.allSessions()
+        guard var paused = sessions.first(where: { $0.endedAt == nil && $0.lastResumedAt == nil }) else {
+            return .result(dialog: "No session is running right now.")
+        }
+        TimerEngine.start(&paused, at: now)
+        try await IntentStore.repository.save(session: paused)
+        await WidgetSnapshotBuilder.rebuildAndPersist(
+            from: IntentStore.repository,
+            preferredProjectId: paused.projectId,
+            now: now
+        )
+        return .result(dialog: "Resumed at \(Format.clock(paused.accumulatedSeconds)).")
     }
 }
 
@@ -179,7 +215,11 @@ struct PauseSessionIntent: AppIntent {
         }
         TimerEngine.pause(&running, at: now)
         try await IntentStore.repository.save(session: running)
-        WidgetCenter.shared.reloadAllTimelines()
+        await WidgetSnapshotBuilder.rebuildAndPersist(
+            from: IntentStore.repository,
+            preferredProjectId: running.projectId,
+            now: now
+        )
         // 文案只用已有格式化，不引入新词条：intent 的对话是 String 直出，
         // 新 key 不进目录就会静默回落英文，反而不如报个数。
         return .result(dialog: "Paused at \(Format.clock(running.accumulatedSeconds)).")
@@ -209,6 +249,29 @@ struct PauseLiveActivityIntent: LiveActivityIntent {
             await LiveActivitySync.pause(
                 accumulatedSeconds: TimerEngine.totalSeconds(of: open, at: now),
                 interrupted: TimerEngine.isInterrupted(open)
+            )
+        }
+        return .result()
+    }
+}
+
+/// 锁屏 / 灵动岛 Live Activity 的「恢复」按钮：把暂停中的会话重新走表并同步锁屏卡片。
+struct ResumeLiveActivityIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Resume practice"
+    static let description = IntentDescription(
+        "Resume the paused practice session from the Lock Screen."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        _ = try await ResumeSessionIntent().perform()
+        let now = Date()
+        let sessions = (try? await IntentStore.repository.allSessions()) ?? []
+        if let running = sessions.first(where: { $0.lastResumedAt != nil }) {
+            await LiveActivitySync.resume(
+                accumulatedSeconds: running.accumulatedSeconds,
+                lastResumedAt: running.lastResumedAt ?? now,
+                interrupted: TimerEngine.isInterrupted(running)
             )
         }
         return .result()
@@ -252,6 +315,19 @@ private enum LiveActivitySync {
             let state = DeeplogSessionAttributes.ContentState(
                 accumulatedSeconds: accumulatedSeconds,
                 lastResumedAt: nil,
+                interrupted: interrupted,
+                finished: false
+            )
+            let boxed = BoxedActivity(value: activity)
+            await boxed.value.update(.init(state: state, staleDate: nil))
+        }
+    }
+
+    static func resume(accumulatedSeconds: TimeInterval, lastResumedAt: Date, interrupted: Bool) async {
+        for activity in Activity<DeeplogSessionAttributes>.activities {
+            let state = DeeplogSessionAttributes.ContentState(
+                accumulatedSeconds: accumulatedSeconds,
+                lastResumedAt: lastResumedAt,
                 interrupted: interrupted,
                 finished: false
             )

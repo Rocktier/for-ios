@@ -12,7 +12,6 @@ struct DeepModeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let session: PracticeSession
-    var isPaused: Bool = false
     /// 提前结束选「Save & Share」时，交给 TimerView 弹海报——会话结束后本视图会被移出层级，
     /// 自己持有的 sheet 来不及呈现。
     var onShare: ((EndedPosterData) -> Void)? = nil
@@ -113,8 +112,16 @@ struct DeepModeView: View {
 
     /// 倒计时态：进度环（elapsed/planned）+ 剩余时间 + focus 行。
     private var countdownView: some View {
-        VStack(spacing: 0) {
-            ImmersiveRing(accent: theme.accent, progress: progress, thermalProgress: progress) {
+        let projectDialAccent = app.projects
+            .first { $0.id == session.projectId }
+            .map { ProjectAccent.resolved($0.accentKey).color }
+        return VStack(spacing: 0) {
+            ImmersiveRing(
+                accent: theme.accent,
+                indicatorAccent: projectDialAccent,
+                progress: progress,
+                thermalProgress: progress
+            ) {
                 VStack(spacing: 8) {
                     Text(Format.countdown(remaining))
                         .font(.system(size: min(countdownSize, 72), weight: .semibold))
@@ -146,13 +153,6 @@ struct DeepModeView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
-
-            if isPaused {
-                Text("paused")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 4)
-            }
         }
     }
 
@@ -438,7 +438,7 @@ struct DeepModeSheet: View {
         NavigationStack {
             sheetContent
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
     private var sheetContent: some View {
@@ -462,7 +462,19 @@ struct DeepModeSheet: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 16)
 
-                // 时长四档（25 / 45 / 60 / 自定义）
+                // 60 刻度物理表圈旋钮（15–180m，5m 棘轮微震动）
+                if !isCustom {
+                    RotaryBezelDial(
+                        minutes: $minutes,
+                        accent: theme.accent,
+                        foreground: theme.foreground
+                    )
+                    .frame(width: 184, height: 184)
+                    .padding(.top, 16)
+                    .accessibilityIdentifier("deepmode-rotary-bezel")
+                }
+
+                // 快捷档位与数字输入兜底（25 / 45 / 60 / 自定义）
                 HStack(spacing: 10) {
                     ForEach(presets, id: \.self) { m in
                         tierButton("\(m)m", minutes: m)
@@ -470,7 +482,7 @@ struct DeepModeSheet: View {
                     customTierButton
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 24)
+                .padding(.top, 18)
 
                 if isCustom {
                     HStack {
@@ -516,7 +528,20 @@ struct DeepModeSheet: View {
                     .padding(.horizontal, 24)
                     .padding(.top, 16)
 
-                Spacer()
+                if let project = app.currentProject {
+                    let suggestions = app.recentFocusSuggestions(for: project, limit: 3)
+                    if !suggestions.isEmpty {
+                        FocusSuggestionsStrip(
+                            suggestions: suggestions,
+                            focusText: $focus,
+                            theme: theme
+                        )
+                        .padding(.horizontal, 24)
+                        .padding(.top, 10)
+                    }
+                }
+
+                Spacer(minLength: 20)
 
                 Button {
                     guard let chosen = selectedMinutes else { return }

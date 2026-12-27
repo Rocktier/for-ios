@@ -39,6 +39,8 @@ private func radialTicksPath(
 /// 连续动效全部受 Reduce Motion 守卫；`content`（时钟数字）永不挂动画。
 struct ImmersiveRing<Content: View>: View {
     let accent: Color
+    /// 项目专属指针/刻度端头色（nil 时沿用 accent）。
+    let indicatorAccent: Color?
     let trackOpacity: Double
     /// nil = 只画轨道（自由计时没有固定比例）；有值则画进度弧。
     let progress: Double?
@@ -54,6 +56,7 @@ struct ImmersiveRing<Content: View>: View {
 
     init(
         accent: Color,
+        indicatorAccent: Color? = nil,
         trackOpacity: Double = 0.18,
         progress: Double? = nil,
         breathes: Bool = false,
@@ -61,12 +64,15 @@ struct ImmersiveRing<Content: View>: View {
         @ViewBuilder content: () -> Content
     ) {
         self.accent = accent
+        self.indicatorAccent = indicatorAccent
         self.trackOpacity = trackOpacity
         self.progress = progress
         self.breathes = breathes
         self.thermalProgress = thermalProgress
         self.content = content()
     }
+
+    private var tipAccent: Color { indicatorAccent ?? accent }
 
     private var diameter: CGFloat { min(scaledSize, 340) }
     private var lineWidth: CGFloat { 12 }
@@ -163,20 +169,30 @@ struct ImmersiveRing<Content: View>: View {
                 ZStack {
                     Circle()
                         .fill(RadialGradient(
-                            colors: [accent.opacity(0.24), accent.opacity(0)],
+                            colors: [tipAccent.opacity(0.28), tipAccent.opacity(0)],
                             center: .center,
                             startRadius: 0,
                             endRadius: 14
                         ))
                         .frame(width: 28, height: 28)
                     Circle()
-                        .fill(accent.opacity(0.25))
+                        .fill(tipAccent.opacity(0.30))
                         .frame(width: 10, height: 10)
                     Circle()
-                        .fill(accent)
-                        .frame(width: 3, height: 3)
+                        .fill(tipAccent)
+                        .frame(width: 4, height: 4)
                 }
                 .position(point)
+            }
+            .allowsHitTesting(false)
+        } else if indicatorAccent != nil {
+            // 自由计时态：在 12 点钟表圈基准点呈现项目辨识光点
+            GeometryReader { geo in
+                let radius = min(geo.size.width, geo.size.height) / 2 - ringInset
+                Circle()
+                    .fill(tipAccent)
+                    .frame(width: 5, height: 5)
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2 - radius)
             }
             .allowsHitTesting(false)
         }
@@ -634,5 +650,226 @@ struct EmptyStateView: View {
             .buttonStyle(PressableProminentStyle(tint: theme.accent, textColor: theme.buttonText))
         }
         .padding(24)
+    }
+}
+
+// MARK: - 60 刻度天文台表圈旋钮（Deep Mode 时长选择）
+
+/// 物理表圈旋钮：60 枚精密刻度，沿圆周单指拖动计算 `atan2(dy, dx)`，
+/// 每步进 5 分钟（15–180 分钟，支持跨圈）触发 `Haptics.play(.selection)` 棘轮微震动。
+struct RotaryBezelDial: View {
+    @Binding var minutes: Int
+    let accent: Color
+    let foreground: Color
+    var minMinutes: Int = 15
+    var maxMinutes: Int = 180
+    var stepMinutes: Int = 5
+
+    @State private var lastDragAngle: Double?
+    @State private var accumulatedDelta: Double = 0
+    @State private var dragStartMinutes: Int?
+
+    /// 单圈映射 60 分钟，180 分钟共 3 圈；表盘主弧展示当前圈进度（满 60m 为一整圈）。
+    private var dialFraction: Double {
+        let clamped = max(minMinutes, min(maxMinutes, minutes))
+        let mod = clamped % 60
+        return mod == 0 ? 1.0 : Double(mod) / 60.0
+    }
+
+    private var turnCount: Int {
+        max(1, (minutes - 1) / 60 + 1)
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = min(geo.size.width, geo.size.height)
+            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            let outerRadius = size / 2 - 4
+            let trackRadius = outerRadius - 14
+
+            ZStack {
+                // 60 枚表圈刻度（每 5 格加长加亮，对应 5 分钟棘轮）
+                Canvas { context, canvasSize in
+                    let c = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+                    let r = min(canvasSize.width, canvasSize.height) / 2 - 4
+                    for i in 0..<60 {
+                        let isMajor = i % 5 == 0
+                        let angle = Double(i) / 60.0 * 2 * .pi - .pi / 2
+                        let inner = r - (isMajor ? 9 : 5)
+                        let outer = r
+                        var tick = Path()
+                        tick.move(to: CGPoint(x: c.x + cos(angle) * inner, y: c.y + sin(angle) * inner))
+                        tick.addLine(to: CGPoint(x: c.x + cos(angle) * outer, y: c.y + sin(angle) * outer))
+                        context.stroke(
+                            tick,
+                            with: .color(isMajor ? foreground.opacity(0.45) : foreground.opacity(0.18)),
+                            lineWidth: isMajor ? 1.2 : 0.7
+                        )
+                    }
+                }
+                .allowsHitTesting(false)
+
+                // 轨道底圈
+                Circle()
+                    .stroke(accent.opacity(0.14), lineWidth: 8)
+                    .frame(width: trackRadius * 2, height: trackRadius * 2)
+
+                // 活跃弧线
+                Circle()
+                    .trim(from: 0, to: dialFraction)
+                    .stroke(accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: trackRadius * 2, height: trackRadius * 2)
+
+                // 表圈端头旋钮点
+                let knobAngle = dialFraction * 2 * .pi - .pi / 2
+                Circle()
+                    .fill(accent)
+                    .frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(foreground.opacity(0.18), lineWidth: 1))
+                    .position(
+                        x: center.x + cos(knobAngle) * trackRadius,
+                        y: center.y + sin(knobAngle) * trackRadius
+                    )
+
+                // 环心等宽时间读数
+                VStack(spacing: 2) {
+                    Text("\(minutes)")
+                        .font(.system(size: 36, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(foreground)
+                    Text("Minutes")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    if turnCount > 1 {
+                        Text(verbatim: Format.shortDuration(Double(minutes * 60)))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(accent)
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+            .contentShape(Circle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let dx = value.location.x - center.x
+                        let dy = value.location.y - center.y
+                        guard hypot(dx, dy) > 16 else { return }
+                        let angle = atan2(dy, dx)
+                        if let prev = lastDragAngle, let base = dragStartMinutes {
+                            var diff = angle - prev
+                            if diff > .pi { diff -= 2 * .pi }
+                            if diff < -.pi { diff += 2 * .pi }
+                            accumulatedDelta += diff
+                            let deltaMinutes = (accumulatedDelta / (2 * .pi)) * 60.0
+                            let steps = ((Double(base) + deltaMinutes) / Double(stepMinutes)).rounded()
+                            let snapped = Int(steps) * stepMinutes
+                            let clamped = max(minMinutes, min(maxMinutes, snapped))
+                            if clamped != minutes {
+                                minutes = clamped
+                                Haptics.play(.selection)
+                            }
+                        } else {
+                            dragStartMinutes = minutes
+                            accumulatedDelta = 0
+                        }
+                        lastDragAngle = angle
+                    }
+                    .onEnded { _ in
+                        lastDragAngle = nil
+                        dragStartMinutes = nil
+                        accumulatedDelta = 0
+                    }
+            )
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Duration dial"))
+        .accessibilityValue(Text("\(minutes) min"))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment:
+                minutes = min(maxMinutes, minutes + stepMinutes)
+                Haptics.play(.selection)
+            case .decrement:
+                minutes = max(minMinutes, minutes - stepMinutes)
+                Haptics.play(.selection)
+            @unknown default:
+                break
+            }
+        }
+    }
+}
+
+// MARK: - 零摩擦续练 Focus 建议条（计时页与 Deep Mode Sheet 共用）
+
+/// 最近活跃 Focus 胶囊（最多 3 枚，含累计小时），点选即填入并静默浮现上次自己留下的 1 行反思。
+struct FocusSuggestionsStrip: View {
+    let suggestions: [AppModel.FocusSuggestion]
+    @Binding var focusText: String
+    let theme: Theme
+    var onSelect: ((AppModel.FocusSuggestion) -> Void)? = nil
+
+    private var matchedReflection: String? {
+        let trimmed = focusText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return suggestions.first {
+            $0.title.caseInsensitiveCompare(trimmed) == .orderedSame
+        }?.lastReflection
+    }
+
+    var body: some View {
+        if !suggestions.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(suggestions) { item in
+                            let selected = focusText.trimmingCharacters(in: .whitespacesAndNewlines)
+                                .caseInsensitiveCompare(item.title) == .orderedSame
+                            Button {
+                                focusText = item.title
+                                Haptics.play(.selection)
+                                onSelect?(item)
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Text(item.title)
+                                        .font(.caption.weight(.medium))
+                                        .lineLimit(1)
+                                    Text(Format.naturalDuration(hours: item.totalSeconds / 3600))
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(selected ? theme.buttonText.opacity(0.8) : .secondary)
+                                        .lineLimit(1)
+                                }
+                                .foregroundStyle(selected ? theme.buttonText : theme.foreground.opacity(0.84))
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 6)
+                                .frame(minHeight: 34)
+                                .background(
+                                    Capsule().fill(selected ? theme.accent : theme.foreground.opacity(0.06))
+                                )
+                                .overlay(
+                                    Capsule().stroke(
+                                        selected ? Color.clear : theme.foreground.opacity(0.08),
+                                        lineWidth: 1
+                                    )
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("focus-chip-\(item.title)")
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+
+                if let reflection = matchedReflection {
+                    Text("Last note · “\(reflection)”")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("focus-last-reflection")
+                }
+            }
+        }
     }
 }

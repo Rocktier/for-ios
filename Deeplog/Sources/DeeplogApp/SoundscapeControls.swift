@@ -9,6 +9,7 @@ extension SoundTrack {
         case .wind: return "Wind"
         case .fireplace: return "Fireplace"
         case .pulse: return "Soft pulse"
+        case .escapement: return "Escapement"
         }
     }
 
@@ -16,7 +17,7 @@ extension SoundTrack {
         switch self {
         case .rain: return "dl-scene-rain"
         case .brown, .wind: return "dl-scene-idle"
-        case .fireplace, .pulse: return "dl-scene-pulse"
+        case .fireplace, .pulse, .escapement: return "dl-scene-pulse"
         }
     }
 }
@@ -105,7 +106,8 @@ struct CompactSoundscapeBar: View {
                 accent: theme.accent,
                 isPlaying: ambient.isPlaying,
                 animating: animatesSpectrum,
-                energy: ambient.mixEnergy
+                energy: ambient.mixEnergy,
+                liveEnergyProvider: { ambient.liveAudioEnergy }
             )
             .frame(width: waveformWidth, height: 32)
             .allowsHitTesting(false)
@@ -117,13 +119,6 @@ struct CompactSoundscapeBar: View {
                     .foregroundStyle(theme.foreground.opacity(0.86))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                if reduceMotion && ambient.isTrackActive(.pulse) {
-                    Text("Paused under Reduce Motion")
-                        .font(.caption2)
-                        .foregroundStyle(theme.foreground.opacity(0.58))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -343,7 +338,8 @@ struct AmbientSoundControl: View {
                     accent: theme.accent,
                     isPlaying: ambient.isPlaying,
                     animating: animatesSpectrum,
-                    energy: ambient.mixEnergy
+                    energy: ambient.mixEnergy,
+                    liveEnergyProvider: { ambient.liveAudioEnergy }
                 )
                 .frame(width: compact ? 72 : 120, height: compact ? 36 : 46)
                 .allowsHitTesting(false)
@@ -392,7 +388,6 @@ struct AmbientSoundControl: View {
         let active = ambient.isTrackActive(track)
         let locked = track.isPro && !unlocked
         let dimmedAtLimit = !active && !locked && atMixLimit
-        let pausedByReduceMotion = reduceMotion && track == .pulse
         return Button {
             if locked {
                 app.paywallContext = .soundscape
@@ -403,26 +398,16 @@ struct AmbientSoundControl: View {
             }
             _ = ambient.toggleTrack(track)
         } label: {
-            VStack(spacing: 1) {
-                HStack(spacing: 4) {
-                    if locked {
-                        Image(systemName: "lock.fill")
-                            .font(.system(size: 9, weight: .semibold))
-                    }
-                    Text(track.titleKey)
-                        .font(.caption2.weight(.medium))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.75)
-                        .multilineTextAlignment(.leading)
+            HStack(spacing: 4) {
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 9, weight: .semibold))
                 }
-                if pausedByReduceMotion {
-                    Text("Paused under Reduce Motion")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(secondaryText)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.75)
-                        .multilineTextAlignment(.center)
-                }
+                Text(track.titleKey)
+                    .font(.caption2.weight(.medium))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.leading)
             }
             .foregroundStyle(active ? accentTextOnSurface : (locked ? secondaryText : foreground.opacity(0.72)))
             .padding(.horizontal, 9)
@@ -439,7 +424,6 @@ struct AmbientSoundControl: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(track.titleKey))
-        .accessibilityValue(pausedByReduceMotion ? Text("Paused under Reduce Motion") : Text(verbatim: ""))
         .accessibilityHint(dimmedAtLimit ? Text("Mix full — tapping a track replaces the earliest one.") : Text(verbatim: ""))
         .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityIdentifier("sound-track-\(track.rawValue)")
@@ -454,7 +438,6 @@ struct AmbientSoundControl: View {
     }
 
     private func trackVolumeRow(_ track: SoundTrack) -> some View {
-        let pausedByReduceMotion = reduceMotion && track == .pulse
         let percent = Int((ambient.volume(for: track) * 100).rounded())
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
@@ -464,14 +447,6 @@ struct AmbientSoundControl: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
-                if pausedByReduceMotion {
-                    Text("Paused under Reduce Motion")
-                        .font(.caption2)
-                        .foregroundStyle(secondaryText)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 Spacer(minLength: 8)
                 Text("\(percent)%")
                     .font(.caption2.monospacedDigit())
@@ -485,13 +460,10 @@ struct AmbientSoundControl: View {
                 in: AmbientSoundEngine.minimumTrackVolume...1
             )
             .tint(theme.accent)
-            .disabled(pausedByReduceMotion)
-            .opacity(pausedByReduceMotion ? 0.45 : 1)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
             .accessibilityLabel(Text(track.titleKey))
             .accessibilityValue(Text("\(percent)%"))
-            .accessibilityHint(pausedByReduceMotion ? Text("Paused under Reduce Motion") : Text(verbatim: ""))
             .accessibilityIdentifier("sound-volume-\(track.rawValue)")
         }
     }
@@ -615,6 +587,8 @@ struct SpectrumWaveform: View {
     let isPlaying: Bool
     let animating: Bool
     var energy: Double = 0.6
+    /// 实时音频回调 RMS 电平读取闭包（主线程无锁读取，Reduce Motion 时回落静态均衡柱）。
+    var liveEnergyProvider: (() -> Double)? = nil
 
     private static let lineWidth: CGFloat = 1.5
     private static let spacing: CGFloat = 2
@@ -624,12 +598,15 @@ struct SpectrumWaveform: View {
         TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !animating)) { timeline in
             Canvas { context, size in
                 let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
-                drawSpectrum(in: &context, size: size, time: time)
+                let effectiveEnergy = (animating && isPlaying)
+                    ? (liveEnergyProvider?() ?? energy)
+                    : energy
+                drawSpectrum(in: &context, size: size, time: time, energy: effectiveEnergy)
             }
         }
     }
 
-    private func drawSpectrum(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {
+    private func drawSpectrum(in context: inout GraphicsContext, size: CGSize, time: TimeInterval, energy: Double) {
         let pitch = Self.lineWidth + Self.spacing
         let count = max(1, Int((size.width + Self.spacing) / pitch))
         let totalWidth = CGFloat(count) * Self.lineWidth + CGFloat(count - 1) * Self.spacing

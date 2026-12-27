@@ -8,6 +8,8 @@ public struct ProgressRing: View {
     let hours: Double
     let targetHours: Double?
     let accent: Color
+    /// 活跃进度端头指针色（项目专属辨识色；nil 时沿用 accent）。
+    let indicatorAccent: Color?
     var lineWidth: CGFloat
     var numberFont: Font
     /// 环心数字的字号。小数阶梯排版（小数位缩至 70%）要靠它推算，Font 本身取不出 size。
@@ -19,6 +21,7 @@ public struct ProgressRing: View {
         hours: Double,
         targetHours: Double?,
         accent: Color,
+        indicatorAccent: Color? = nil,
         lineWidth: CGFloat = 14,
         numberFont: Font = .system(size: 34, weight: .semibold),
         numberSize: CGFloat = 34,
@@ -27,11 +30,14 @@ public struct ProgressRing: View {
         self.hours = hours
         self.targetHours = targetHours
         self.accent = accent
+        self.indicatorAccent = indicatorAccent
         self.lineWidth = lineWidth
         self.numberFont = numberFont
         self.numberSize = numberSize
         self.showsSubtitle = showsSubtitle
     }
+
+    private var tipColor: Color { indicatorAccent ?? accent }
 
     private var hasTarget: Bool {
         guard let t = targetHours, t > 0 else { return false }
@@ -105,27 +111,9 @@ public struct ProgressRing: View {
             RingTicksShape(accent: accent, lineWidth: lineWidth)
                 .allowsHitTesting(false)
         }
-        // 进度末端微光：10% 强调色的径向衰减，只在有目标且真在推进时出现。
+        // 进度末端微光与项目辨识端头光点：让每个长期项目在表盘上有专属指针。
         .overlay {
-            if hasTarget && progress > 0 {
-                GeometryReader { geo in
-                    let radius = min(geo.size.width, geo.size.height) / 2 - lineWidth / 2
-                    let angle = progress * 2 * .pi - .pi / 2
-                    Circle()
-                        .fill(RadialGradient(
-                            colors: [accent.opacity(0.10), accent.opacity(0)],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: lineWidth * 2
-                        ))
-                        .frame(width: lineWidth * 4, height: lineWidth * 4)
-                        .position(
-                            x: geo.size.width / 2 + cos(angle) * radius,
-                            y: geo.size.height / 2 + sin(angle) * radius
-                        )
-                }
-                .allowsHitTesting(false)
-            }
+            endpointOverlay
         }
         .padding()
         .accessibilityElement(children: .ignore)
@@ -134,6 +122,44 @@ public struct ProgressRing: View {
                 ? "Accumulated \(hoursLabel) hours"
                 : "Accumulated \(hoursLabel) of \(Int(targetHours ?? 0)) hours"
         )
+    }
+
+    @ViewBuilder
+    private var endpointOverlay: some View {
+        if hasTarget && progress > 0 {
+            GeometryReader { geo in
+                let radius = min(geo.size.width, geo.size.height) / 2 - lineWidth / 2
+                let angle = progress * 2 * .pi - .pi / 2
+                let point = CGPoint(
+                    x: geo.size.width / 2 + CGFloat(cos(angle)) * radius,
+                    y: geo.size.height / 2 + CGFloat(sin(angle)) * radius
+                )
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(
+                            colors: [tipColor.opacity(0.24), tipColor.opacity(0)],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: lineWidth * 1.8
+                        ))
+                        .frame(width: lineWidth * 3.6, height: lineWidth * 3.6)
+                    Circle()
+                        .fill(tipColor)
+                        .frame(width: max(4, lineWidth * 0.42), height: max(4, lineWidth * 0.42))
+                }
+                .position(point)
+            }
+            .allowsHitTesting(false)
+        } else if !hasTarget, indicatorAccent != nil {
+            GeometryReader { geo in
+                let radius = min(geo.size.width, geo.size.height) / 2 - lineWidth / 2
+                Circle()
+                    .fill(tipColor)
+                    .frame(width: max(4, lineWidth * 0.42), height: max(4, lineWidth * 0.42))
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2 - radius)
+            }
+            .allowsHitTesting(false)
+        }
     }
 }
 

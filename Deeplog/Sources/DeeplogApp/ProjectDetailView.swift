@@ -20,10 +20,17 @@ struct ProjectDetailView: View {
         app.projects.first { $0.id == seed.id } ?? seed
     }
 
+    private enum DetailMode: String, CaseIterable {
+        case timeline
+        case dossier
+    }
+
+    @State private var detailMode: DetailMode = .timeline
     @State private var showManual = false
     @State private var showEdit = false
     @State private var confirmArchive = false
     @State private var showShare = false
+    @State private var craftReceiptToShare: CraftReceiptData?
     /// 正在微调的历史会话（点行或左滑 Edit 都会进这里）。
     @State private var editingSession: PracticeSession?
     /// 等待确认删除的会话（左滑 Delete 触发，先问再删）。
@@ -38,7 +45,12 @@ struct ProjectDetailView: View {
         List {
             headerSection
             statsSection
-            timelineSection
+            modeSwitcherSection
+            if detailMode == .timeline {
+                timelineSection
+            } else {
+                dossierSection
+            }
         }
         .scrollContentBackground(.hidden)
         .background(theme.background)
@@ -92,7 +104,21 @@ struct ProjectDetailView: View {
                 targetHours: project.targetHours,
                 focusLine: posterFocusLine,
                 dateText: Format.posterStamp(Date()),
-                evidence: app.evidenceCard()
+                evidence: app.insightsEvidenceCard(),
+                evidenceWindowDays: app.insightsWindowDays
+            )
+            .applyTheme(theme)
+        }
+        .sheet(item: $craftReceiptToShare) { receipt in
+            SharePosterSheet(
+                theme: theme,
+                title: receipt.focusTitle,
+                hours: receipt.totalHours,
+                targetHours: nil,
+                focusLine: receipt.latestReflection,
+                dateText: Format.posterStamp(app.now),
+                craftReceipt: receipt,
+                initialTemplate: .craftReceipt
             )
             .applyTheme(theme)
         }
@@ -162,6 +188,7 @@ struct ProjectDetailView: View {
                     hours: app.totalHours(of: project),
                     targetHours: project.targetHours,
                     accent: theme.accent,
+                    indicatorAccent: ProjectAccent.resolved(project.accentKey).dialColor(for: theme),
                     lineWidth: 8,
                     numberFont: .system(size: 20, weight: .semibold),
                     numberSize: 20,
@@ -173,7 +200,7 @@ struct ProjectDetailView: View {
         }
     }
 
-    // MARK: ② 统计行：总 / 本月 / 连续（温和 streak）
+    // MARK: ② 统计行：总 / 本月 / 活跃天数（诚实账本口径，彻底移除反模式 Streak）
 
     private var statsSection: some View {
         Section {
@@ -182,9 +209,127 @@ struct ProjectDetailView: View {
             TripleStatsRow(values: [
                 (Format.naturalDuration(hours: app.totalHours(of: project)), String(localized: "Total")),
                 (Format.naturalDuration(hours: monthHours), String(localized: "This month")),
-                ("\(app.streakDays(for: project)) d", String(localized: "Streak")),
+                ("\(app.activeDays(for: project))", String(localized: "Active days")),
             ])
             .padding(.vertical, 6)
+        }
+    }
+
+    // MARK: ②b 双视图切换：Timeline | Dossier
+
+    private var modeSwitcherSection: some View {
+        Section {
+            Picker("Project view", selection: $detailMode) {
+                Text("Timeline").tag(DetailMode.timeline)
+                Text("Dossier").tag(DetailMode.dossier)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("project-detail-mode")
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    // MARK: ③b 刻意练习档案本（Dossier）
+
+    private var dossierSection: some View {
+        let series = app.focusSeries(for: project)
+        return Section {
+            if series.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("No practice focuses yet")
+                        .font(.subheadline.weight(.medium))
+                    Text("Add a focus when you start or edit a session to group hours and reflections by piece or skill.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 8)
+            } else {
+                ForEach(series) { item in
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(item.focus)
+                                .font(.headline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(2)
+                            Spacer(minLength: 8)
+                            Text(Format.naturalDuration(hours: item.totalHours))
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(theme.accentText)
+                        }
+
+                        HStack(spacing: 12) {
+                            Text("\(item.sessionCount) sessions")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if let ratio = item.unbrokenRatio {
+                                let pct = "\(Int((ratio * 100).rounded()))%"
+                                Text("·")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text("\(pct) unbroken")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                            Text(Format.dayStamp(item.lastPracticedAt, now: app.now))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        if !item.reflections.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ForEach(item.reflections.prefix(4)) { entry in
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Circle()
+                                            .fill(theme.accent.opacity(0.6))
+                                            .frame(width: 5, height: 5)
+                                            .padding(.top, 5)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(entry.note)
+                                                .font(.caption)
+                                                .foregroundStyle(.primary.opacity(0.86))
+                                            Text(Format.dayStamp(entry.date, now: app.now))
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(.top, 2)
+                        }
+
+                        Button {
+                            craftReceiptToShare = CraftReceiptData(
+                                projectTitle: project.title,
+                                focusTitle: item.focus,
+                                totalHours: item.totalHours,
+                                sessionCount: item.sessionCount,
+                                unbrokenRatio: item.unbrokenRatio,
+                                latestReflection: item.latestNote,
+                                lastPracticedAt: item.lastPracticedAt
+                            )
+                        } label: {
+                            Label("Share Craft Receipt", systemImage: "doc.text.image")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(theme.accentText)
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(theme.accent.opacity(0.10))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("dossier-share-\(item.focus)")
+                    }
+                    .padding(.vertical, 6)
+                }
+            }
+        } header: {
+            Text("PRACTICE DOSSIER")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -356,6 +501,8 @@ struct EditSessionSheet: View {
 
     @State private var start: Date
     @State private var end: Date
+    @State private var focus: String
+    @State private var note: String
     @State private var serverIssue: SessionEditIssue?
     @State private var confirmDelete = false
 
@@ -366,6 +513,8 @@ struct EditSessionSheet: View {
         let e = session.endedAt ?? s.addingTimeInterval(max(session.accumulatedSeconds, 60))
         _start = State(initialValue: s)
         _end = State(initialValue: e)
+        _focus = State(initialValue: session.focus ?? "")
+        _note = State(initialValue: session.note ?? "")
     }
 
     private var liveIssue: SessionEditIssue? {
@@ -390,19 +539,14 @@ struct EditSessionSheet: View {
                             .foregroundStyle(.orange)
                     }
                 }
-                if let focus = session.focus {
-                    Section("Session focus") {
-                        Text(focus)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                Section("Session focus") {
+                    TextField("What's today's focus?", text: $focus)
+                        .accessibilityIdentifier("edit-session-focus")
                 }
-                if let note = session.note {
-                    Section("Note") {
-                        Text(note)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                Section("Note") {
+                    TextEditor(text: $note)
+                        .frame(minHeight: 84)
+                        .accessibilityIdentifier("edit-session-note")
                 }
                 Section {
                     Button("Delete session", role: .destructive) { confirmDelete = true }
@@ -419,7 +563,14 @@ struct EditSessionSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         Task {
-                            let issue = await app.editSession(session, start: start, end: end)
+                            let issue = await app.editSession(
+                                session,
+                                start: start,
+                                end: end,
+                                focus: focus,
+                                note: note,
+                                updateTextFields: true
+                            )
                             if let issue {
                                 serverIssue = issue
                             } else {

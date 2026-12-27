@@ -935,4 +935,97 @@ do {
     )
 }
 
+// MARK: - Deeplog 2.0：六轨实时流式立体声 DSP + 问表提示音 + 档案本与跨年年轮
+
+do {
+    print("[Deeplog 2.0 DSP & FocusInsights]")
+
+    // 1. 全部 6 轨（含 Escapement）10 秒离线渲染：无 NaN/Inf、无削波（<=1.0）、非静音、真立体声（|corr| < 0.95）
+    for kind in SoundTrackKind.allCases {
+        let rendered = SoundscapeDSP.renderTrack(kind, seconds: 10.0, sampleRate: 44_100, binaural: false)
+        var allFinite = true
+        var peakL: Float = 0
+        var peakR: Float = 0
+        for i in 0..<rendered.left.count {
+            let l = rendered.left[i]
+            let r = rendered.right[i]
+            if !l.isFinite || !r.isFinite {
+                allFinite = false
+                break
+            }
+            peakL = max(peakL, abs(l))
+            peakR = max(peakR, abs(r))
+        }
+        TestRunner.check(allFinite, "DSP \(kind.rawValue) 10s 无 NaN/Inf")
+        TestRunner.check(peakL > 0.03 && peakR > 0.03, "DSP \(kind.rawValue) 双声道非静音")
+        TestRunner.check(peakL <= 1.0 && peakR <= 1.0, "DSP \(kind.rawValue) 双声道无削波")
+        let corr = abs(SoundscapeDSP.pearsonCorrelation(left: rendered.left, right: rendered.right))
+        TestRunner.check(corr < 0.95, "DSP \(kind.rawValue) 真立体声相关度 < 0.95（实测 \(String(format: "%.3f", corr))）")
+    }
+
+    // 2. 连续 20 秒非周期重复验证（前 10s 与后 10s 不可硬循环一致）
+    for kind in SoundTrackKind.allCases {
+        let rendered = SoundscapeDSP.renderTrack(kind, seconds: 20.0, sampleRate: 16_000, binaural: false)
+        let half = rendered.left.count / 2
+        var maxDiff: Float = 0
+        for i in 0..<half {
+            maxDiff = max(maxDiff, abs(rendered.left[i] - rendered.left[i + half]))
+        }
+        TestRunner.check(maxDiff > 0.005, "DSP \(kind.rawValue) 连续 20s 无周期重复断层")
+    }
+
+    // 3. 问表三谐波提示音（Minute Repeater）
+    let chime = SoundscapeDSP.renderMinuteRepeater(sampleRate: 44_100)
+    var chimeFinite = true
+    var chimePeak: Float = 0
+    for i in 0..<chime.left.count {
+        let l = chime.left[i]
+        let r = chime.right[i]
+        if !l.isFinite || !r.isFinite { chimeFinite = false; break }
+        chimePeak = max(chimePeak, max(abs(l), abs(r)))
+    }
+    let chimeCorr = abs(SoundscapeDSP.pearsonCorrelation(left: chime.left, right: chime.right))
+    TestRunner.check(chimeFinite && chimePeak > 0.08 && chimePeak <= 1.0, "问表 Minute Repeater 无 NaN、非静音、无削波")
+    TestRunner.check(chimeCorr < 0.95, "问表 Minute Repeater 具立体声空间感")
+
+    // 4. 跨年年份列表 + 年轮当日主 Focus + 档案本反思轴与未中断率
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(secondsFromGMT: 0)!
+    let pid = UUID()
+    let d2025 = utc.date(from: DateComponents(year: 2025, month: 6, day: 15, hour: 10))!
+    let d2026a = utc.date(from: DateComponents(year: 2026, month: 3, day: 8, hour: 9))!
+    let d2026b = utc.date(from: DateComponents(year: 2026, month: 3, day: 8, hour: 14))!
+    let sessions = [
+        PracticeSession(
+            projectId: pid, startedAt: d2025, endedAt: d2025.addingTimeInterval(3600),
+            accumulatedSeconds: 3600, note: "2025 baseline", focus: "Etude Op.10",
+            deepMode: true, plannedMinutes: 60
+        ),
+        PracticeSession(
+            projectId: pid, startedAt: d2026a, endedAt: d2026a.addingTimeInterval(1800),
+            accumulatedSeconds: 1800, note: "slow hands", focus: "Scales"
+        ),
+        PracticeSession(
+            projectId: pid, startedAt: d2026b, endedAt: d2026b.addingTimeInterval(3600),
+            accumulatedSeconds: 3600, note: "clean phrasing", focus: "Etude Op.10",
+            deepMode: true, plannedMinutes: 60, leftAppAt: d2026b.addingTimeInterval(600)
+        ),
+    ]
+
+    let years = Aggregation.availableYears(in: sessions, calendar: utc, fallbackYear: 2026)
+    TestRunner.check(years == [2026, 2025], "跨年 availableYears 返回倒序 [2026, 2025]")
+
+    let ring2026 = Aggregation.annualRings(year: 2026, sessions: sessions, calendar: utc, now: d2026b.addingTimeInterval(3600))
+    let mar8 = ring2026.first { utc.component(.month, from: $0.date) == 3 && utc.component(.day, from: $0.date) == 8 }
+    TestRunner.check(mar8?.primaryFocus == "Etude Op.10", "年轮同日多 Focus 取投入最长者作为当日主 Focus")
+
+    let dossier = Aggregation.focusSeries(for: pid, in: sessions, at: d2026b.addingTimeInterval(3600))
+    let etude = dossier.first { $0.focus == "Etude Op.10" }
+    TestRunner.check(etude?.deepModeSessions == 2, "档案本统计 Deep Mode 次数")
+    TestRunner.check(etude?.unbrokenDeepSessions == 1, "档案本统计未中断次数")
+    TestRunner.check(TestRunner.almostEqual(etude?.unbrokenRatio ?? 0, 0.5), "档案本未中断率 50%")
+    TestRunner.check(etude?.reflections.count == 2, "档案本保留完整反思时间轴")
+    TestRunner.check(etude?.reflections.first?.note == "clean phrasing", "档案本反思按最新倒序")
+}
+
 TestRunner.finish()

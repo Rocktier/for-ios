@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import DeeplogCore
 import DeeplogData
@@ -14,6 +15,7 @@ struct ContentView: View {
     @Environment(ThemeController.self) private var themeController
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
 
     /// Home 的大环与计时页的大环共用它：一个源、一个目标。
     @Namespace private var timerNamespace
@@ -60,8 +62,13 @@ struct ContentView: View {
         .onChange(of: app.isUnlocked) { _, unlocked in
             AmbientSoundEngine.shared.setProUnlocked(unlocked)
         }
-        .sheet(item: $app.paywallContext) { _ in
-            PaywallView()
+        .onChange(of: app.reviewRequestTick) { _, tick in
+            if tick > 0 {
+                requestReview()
+            }
+        }
+        .sheet(item: $app.paywallContext) { context in
+            PaywallView(context: context)
                 .applyTheme(theme, followSystem: themeController.followSystem)
         }
         .alert("Something went wrong", isPresented: .init(

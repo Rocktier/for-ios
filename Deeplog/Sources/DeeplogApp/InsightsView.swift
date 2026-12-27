@@ -11,6 +11,9 @@ struct InsightsView: View {
     @State private var showMonthlyPoster = false
     @State private var showAnnualPoster = false
     @State private var showEvidenceCard = false
+    @State private var selectedYear: Int = Calendar.current.component(.year, from: Date())
+    @State private var comparePreviousYear = false
+    @State private var scrubbedRingDay: AnnualRingDay?
 
     /// 图表进场动效：ReduceMotion 与 UI 走查下直接落位。
     private var chartAnimated: Bool {
@@ -146,69 +149,160 @@ struct InsightsView: View {
 
     @ViewBuilder
     private var annualRingSection: some View {
-        let year = Calendar.current.component(.year, from: app.now)
-        let days = Aggregation.annualRings(year: year, sessions: app.sessions, calendar: .current, now: app.now)
+        let years = app.availableYears()
+        let activeYear = years.contains(selectedYear)
+            ? selectedYear
+            : (years.first ?? Calendar.current.component(.year, from: app.now))
+        let days = app.annualRingDays(for: activeYear)
+        let prevDays: [AnnualRingDay]? = (app.isUnlocked && comparePreviousYear)
+            ? app.annualRingDays(for: activeYear - 1)
+            : nil
         let activeDays = days.filter { $0.hours > 0 }.count
-        if activeDays > 0 {
-            // 免费版只放开热力图那 30 天，年轮取同一段：格架照旧画满一年（否则
-            // 看不出少了什么），窗口外的日子留空；限制提示统一由顶部单条 banner 承担。
+        let yearTotalHours = days.reduce(0.0) { $0 + $1.hours }
+
+        if activeDays > 0 || years.count > 1 {
             let window = app.isUnlocked ? days : Array(days.suffix(PlanLimits.free.heatmapDays ?? 30))
-            VStack(alignment: .leading, spacing: 10) {
-                // 标题栏不再放 Share：正下方整张年卡本身就是同一个动作，
-                // 两个相邻控件干同一件事只会让人怀疑点错了。
-                sectionHeader("Annual focus rings")
-                Button {
-                    // 此前这里是免费可用的：同一份全年历史，热力图锁着、年轮却画满
-                    // 整年还能一键导出高清海报，等于把付费项白送一遍。口径统一到闸门。
-                    if app.isUnlocked {
-                        showAnnualPoster = true
-                    } else {
-                        app.paywallContext = .fullHistory
+            let visibleDays = app.isUnlocked ? days : blanked(days, keeping: window)
+            VStack(alignment: .leading, spacing: 12) {
+                sectionHeader("Annual focus rings") {
+                    Button {
+                        if app.isUnlocked {
+                            showAnnualPoster = true
+                        } else {
+                            app.paywallContext = .annualRing
+                        }
+                    } label: {
+                        Image(systemName: app.isUnlocked ? "square.and.arrow.up" : "lock.open")
+                            .font(.caption.weight(.semibold))
                     }
-                } label: {
-                    HStack(spacing: 16) {
-                        AnnualRingCanvas(
-                            days: app.isUnlocked ? days : blanked(days, keeping: window),
-                            accent: theme.accent,
-                            lineWidth: 1.5
-                        )
-                        .frame(width: 112, height: 112)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(String(year))
-                                .font(.caption.weight(.semibold))
+                    .buttonStyle(HeaderActionStyle(tint: theme.accentText))
+                    .accessibilityLabel(Text(app.isUnlocked ? LocalizedStringKey("Share poster") : LocalizedStringKey("Unlock Deeplog Pro")))
+                }
+
+                VStack(spacing: 14) {
+                    // 跨年切换条 + 去年淡影叠加开关
+                    HStack(spacing: 8) {
+                        if years.count > 1 {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(years, id: \.self) { year in
+                                        let isCurrent = year == activeYear
+                                        Button {
+                                            if !app.isUnlocked && year != Calendar.current.component(.year, from: app.now) {
+                                                app.paywallContext = .annualRing
+                                                return
+                                            }
+                                            selectedYear = year
+                                            scrubbedRingDay = nil
+                                            Haptics.play(.selection)
+                                        } label: {
+                                            Text(String(year))
+                                                .font(.caption.weight(.semibold).monospacedDigit())
+                                                .foregroundStyle(isCurrent ? theme.buttonText : .secondary)
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 5)
+                                                .background(
+                                                    Capsule().fill(isCurrent ? theme.accent : theme.foreground.opacity(0.06))
+                                                )
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                            }
+                        } else {
+                            Text(String(activeYear))
+                                .font(.caption.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(.secondary)
-                            Text("Your year in focus")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.primary)
+                        }
+                        Spacer(minLength: 8)
+                        Button {
                             if app.isUnlocked {
-                                Text("\(activeDays) days")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                comparePreviousYear.toggle()
+                                Haptics.play(.selection)
                             } else {
-                                Text("Showing the last \(PlanLimits.free.heatmapDays ?? 30) days — unlock for full history.")
-                                    .font(.caption)
+                                app.paywallContext = .annualRing
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: comparePreviousYear ? "checkmark.circle.fill" : "circle.dashed")
+                                    .font(.caption2)
+                                Text("Compare previous year")
+                                    .font(.caption2.weight(.medium))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .foregroundStyle(comparePreviousYear ? theme.accentText : .secondary)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(
+                                Capsule().fill(comparePreviousYear ? theme.accent.opacity(0.14) : theme.foreground.opacity(0.05))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("annual-compare-toggle")
+                    }
+
+                    // 交互式年轮仪：沿环带 Scrub 读出当日日期、时长与主 Focus
+                    ZStack {
+                        AnnualRingCanvas(
+                            days: visibleDays,
+                            accent: theme.accent,
+                            lineWidth: 2.0,
+                            comparisonDays: prevDays,
+                            onScrubChange: { day in
+                                if day?.dayOfYear != scrubbedRingDay?.dayOfYear, day != nil {
+                                    Haptics.play(.selection)
+                                }
+                                scrubbedRingDay = day
+                            }
+                        )
+                        .frame(width: 224, height: 224)
+
+                        // 环心实时读数（松手恢复年度总时长与活跃天数）
+                        VStack(spacing: 2) {
+                            if let day = scrubbedRingDay {
+                                Text(day.date.formatted(.dateTime.month(.abbreviated).day()))
+                                    .font(.caption2.weight(.semibold))
                                     .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(Format.naturalDuration(hours: day.hours))
+                                    .font(.subheadline.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.primary)
+                                if let focus = day.primaryFocus {
+                                    Text(focus)
+                                        .font(.caption2)
+                                        .foregroundStyle(theme.accentText)
+                                        .lineLimit(1)
+                                        .frame(maxWidth: 94)
+                                }
+                            } else {
+                                Text(Format.naturalDuration(hours: yearTotalHours))
+                                    .font(.subheadline.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.primary)
+                                Text("\(activeDays) days")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
                             }
                         }
-                        Spacer(minLength: 0)
-                        // 卡片点下去是出海报，不是进详情页：用分享符号，
-                        // 不写 chevron（那代表「还有一层页面」，也正是刚才那个标题按钮的活）。
-                        // 免费版换成锁：它点开的本来就是 Paywall，不是海报。
-                        Image(systemName: app.isUnlocked ? "square.and.arrow.up" : "lock.open")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(theme.accentText)
+                        .multilineTextAlignment(.center)
+                        .allowsHitTesting(false)
                     }
-                    .padding(14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(theme.foreground.opacity(0.05))
-                    )
-                    .contentShape(Rectangle())
+
+                    if !app.isUnlocked {
+                        Text("Showing the last \(PlanLimits.free.heatmapDays ?? 30) days — unlock for full history.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .buttonStyle(.plain)
-                // 不加 accessibilityValue("Locked")：锁图标 + 那句 30 天说明本来就在
-                // 按钮的朗读内容里，再补一个键还得翻 8 语。
+                .padding(16)
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.foreground.opacity(0.05))
+                )
             }
         }
     }
@@ -217,15 +311,22 @@ struct InsightsView: View {
     /// 直接截断数组会让整圈环挤进 30 天，看着像数据坏了而不是权限到了边界。
     private func blanked(_ days: [AnnualRingDay], keeping window: [AnnualRingDay]) -> [AnnualRingDay] {
         let visible = Set(window.map(\.dayOfYear))
-        return days.map { visible.contains($0.dayOfYear) ? $0 : AnnualRingDay(date: $0.date, dayOfYear: $0.dayOfYear, hours: 0) }
+        return days.map {
+            visible.contains($0.dayOfYear)
+                ? $0
+                : AnnualRingDay(date: $0.date, dayOfYear: $0.dayOfYear, hours: 0, primaryFocus: nil)
+        }
     }
 
     /// 年轮海报复用海报分享 sheet：模板默认落在年轮，可切回会话海报，
     /// 并直接 ShareLink / 存入相册导出。数据全部来自真实会话。
     @ViewBuilder
     private var annualPosterSheet: some View {
-        let year = Calendar.current.component(.year, from: app.now)
-        let days = Aggregation.annualRings(year: year, sessions: app.sessions, calendar: .current, now: app.now)
+        let years = app.availableYears()
+        let year = years.contains(selectedYear)
+            ? selectedYear
+            : Calendar.current.component(.year, from: app.now)
+        let days = app.annualRingDays(for: year)
         let total = days.reduce(0) { $0 + $1.hours }
         let active = days.filter { $0.hours > 0 }.count
         SharePosterSheet(
@@ -333,7 +434,12 @@ struct InsightsView: View {
                 accent: theme.accent,
                 days: app.isUnlocked ? (showYear ? 365 : 30) : 365,
                 lockedDays: app.lockedHeatmapDays,
-                animated: chartAnimated
+                animated: chartAnimated,
+                onCellChange: { day in
+                    if day != nil {
+                        Haptics.play(.selection)
+                    }
+                }
             )
             .frame(height: 7 * 13)
         }
@@ -403,7 +509,11 @@ struct InsightsView: View {
         let window = app.cadenceWindowDays
         let dominant = app.dominantTimeOfDay()
         let commitment = app.deepModeCommitment()
-        return VStack(alignment: .leading, spacing: 10) {
+        let depthMap = app.timeOfDayDepth()
+        let maxAvg = max(depthMap.values.map(\.averageMinutes).max() ?? 0, 1)
+        let hasAnyDepth = depthMap.values.contains { $0.sessionCount > 0 }
+
+        return VStack(alignment: .leading, spacing: 12) {
             sectionHeader("RHYTHM")
             if let dominant {
                 Text("You log most of your time in the \(dominant.label.lowercased()).")
@@ -414,6 +524,60 @@ struct InsightsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            // 4 象限心流深度刻度条（早 / 午 / 晚 / 深夜：平均单次时长 + Deep Mode 兑现率）
+            if hasAnyDepth {
+                VStack(spacing: 10) {
+                    ForEach(TimeOfDay.allCases, id: \.self) { slot in
+                        let stats = depthMap[slot]
+                        let avg = stats?.averageMinutes ?? 0
+                        let count = stats?.sessionCount ?? 0
+                        let commitRatio = stats?.deepModeCommitment.ratio
+                        let barFraction = count > 0 ? min(1, max(0.08, avg / maxAvg)) : 0
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(slot.label)
+                                    .font(.caption.weight(slot == dominant ? .semibold : .medium))
+                                    .foregroundStyle(slot == dominant ? .primary : .secondary)
+                                Spacer(minLength: 4)
+                                if count > 0 {
+                                    Text("\(Int(avg.rounded())) min avg")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.primary.opacity(0.82))
+                                    if let commitRatio {
+                                        let pct = "\(Int((commitRatio * 100).rounded()))%"
+                                        Text("· \(pct) kept")
+                                            .font(.caption2.monospacedDigit())
+                                            .foregroundStyle(theme.accentText)
+                                    }
+                                } else {
+                                    Text("—")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary.opacity(0.6))
+                                }
+                            }
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule()
+                                        .fill(theme.foreground.opacity(0.07))
+                                    if barFraction > 0 {
+                                        Capsule()
+                                            .fill(slot == dominant ? theme.accent : theme.accent.opacity(0.45))
+                                            .frame(width: max(4, geo.size.width * barFraction))
+                                    }
+                                }
+                            }
+                            .frame(height: 5)
+                        }
+                    }
+                }
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(theme.foreground.opacity(0.04))
+                )
+            }
+
             // 只给账本数字：完成几次、中断几次。不给分数、不加评语。
             if commitment.total > 0 {
                 Text("Deep Mode in the last \(window) days: \(commitment.completed) completed · \(commitment.interrupted) ended early.")

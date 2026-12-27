@@ -6,21 +6,55 @@ import Foundation
 
 // MARK: - 练习档案本（Focus Series）
 
+/// 单条带时间戳的练习反思（用于 Dossier 档案本时间轴）。
+public struct FocusReflection: Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let date: Date
+    public let note: String
+    public let durationSeconds: TimeInterval
+
+    public init(id: UUID = UUID(), date: Date, note: String, durationSeconds: TimeInterval) {
+        self.id = id
+        self.date = date
+        self.note = note
+        self.durationSeconds = durationSeconds
+    }
+}
+
 /// 同一练习焦点（曲目 / 技能点）的纵向复盘。
-public struct FocusSeriesPoint: Sendable, Equatable {
+public struct FocusSeriesPoint: Sendable, Equatable, Identifiable {
+    public var id: String { focus.lowercased() }
     public let focus: String
     public let sessionCount: Int
     public let totalHours: Double
     public let lastPracticedAt: Date
     public let latestNote: String?
+    public let deepModeSessions: Int
+    public let unbrokenDeepSessions: Int
+    public let reflections: [FocusReflection]
 
-    public init(focus: String, sessionCount: Int, totalHours: Double,
-                lastPracticedAt: Date, latestNote: String?) {
+    public var unbrokenRatio: Double? {
+        deepModeSessions > 0 ? Double(unbrokenDeepSessions) / Double(deepModeSessions) : nil
+    }
+
+    public init(
+        focus: String,
+        sessionCount: Int,
+        totalHours: Double,
+        lastPracticedAt: Date,
+        latestNote: String?,
+        deepModeSessions: Int = 0,
+        unbrokenDeepSessions: Int = 0,
+        reflections: [FocusReflection] = []
+    ) {
         self.focus = focus
         self.sessionCount = sessionCount
         self.totalHours = totalHours
         self.lastPracticedAt = lastPracticedAt
         self.latestNote = latestNote
+        self.deepModeSessions = deepModeSessions
+        self.unbrokenDeepSessions = unbrokenDeepSessions
+        self.reflections = reflections
     }
 }
 
@@ -40,6 +74,9 @@ extension Aggregation {
             var seconds: TimeInterval
             var latestNote: String?
             var noteAt: Date
+            var deepCount: Int
+            var unbrokenCount: Int
+            var reflections: [FocusReflection]
         }
 
         var buckets: [String: Bucket] = [:]
@@ -57,7 +94,8 @@ extension Aggregation {
 
             var bucket = buckets[key] ?? Bucket(
                 display: display, latest: activity, count: 0,
-                seconds: 0, latestNote: nil, noteAt: .distantPast
+                seconds: 0, latestNote: nil, noteAt: .distantPast,
+                deepCount: 0, unbrokenCount: 0, reflections: []
             )
             bucket.count += 1
             bucket.seconds += seconds
@@ -65,10 +103,21 @@ extension Aggregation {
                 bucket.latest = activity
                 bucket.display = display
             }
+            if session.deepMode, session.endedAt != nil {
+                bucket.deepCount += 1
+                if !TimerEngine.isInterrupted(session) {
+                    bucket.unbrokenCount += 1
+                }
+            }
             if let note = session.note?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !note.isEmpty, activity >= bucket.noteAt {
-                bucket.latestNote = note
-                bucket.noteAt = activity
+               !note.isEmpty {
+                bucket.reflections.append(
+                    FocusReflection(id: session.id, date: activity, note: note, durationSeconds: seconds)
+                )
+                if activity >= bucket.noteAt {
+                    bucket.latestNote = note
+                    bucket.noteAt = activity
+                }
             }
             buckets[key] = bucket
         }
@@ -85,7 +134,10 @@ extension Aggregation {
                     sessionCount: bucket.count,
                     totalHours: bucket.seconds / 3600,
                     lastPracticedAt: bucket.latest,
-                    latestNote: bucket.latestNote
+                    latestNote: bucket.latestNote,
+                    deepModeSessions: bucket.deepCount,
+                    unbrokenDeepSessions: bucket.unbrokenCount,
+                    reflections: bucket.reflections.sorted { $0.date > $1.date }
                 )
             }
     }
@@ -98,16 +150,33 @@ public struct AnnualRingDay: Sendable, Equatable {
     public let date: Date
     public let dayOfYear: Int
     public let hours: Double
+    /// 当天投入时间最长的练习焦点（用于年轮仪 Scrub 时在环心读出）。
+    public let primaryFocus: String?
 
-    public init(date: Date, dayOfYear: Int, hours: Double) {
+    public init(date: Date, dayOfYear: Int, hours: Double, primaryFocus: String? = nil) {
         self.date = date
         self.dayOfYear = dayOfYear
         self.hours = hours
+        self.primaryFocus = primaryFocus
     }
 }
 
 extension Aggregation {
-    /// 指定年份的逐日小时数（含闰年 366 天）。
+    /// 会话覆盖到的全部年份（倒序），至少包含 `fallbackYear`（通常为当年）。
+    public static func availableYears(
+        in sessions: [PracticeSession],
+        calendar: Calendar,
+        fallbackYear: Int
+    ) -> [Int] {
+        var years: Set<Int> = [fallbackYear]
+        for session in sessions {
+            guard let ended = session.endedAt else { continue }
+            years.insert(calendar.component(.year, from: ended))
+        }
+        return years.sorted(by: >)
+    }
+
+    /// 指定年份的逐日小时数（含闰年 366 天）与当日主 Focus。
     /// 只统计已结束会话，按 `endedAt` 落入当天；与热力图同一口径。
     public static func annualRings(
         year: Int,
@@ -121,22 +190,40 @@ extension Aggregation {
 
         let dayCount = calendar.range(of: .day, in: .year, for: start)?.count ?? 365
         var hoursByDay: [Date: TimeInterval] = [:]
+        var focusTotalsByDay: [Date: [String: (display: String, seconds: TimeInterval)]] = [:]
         for session in sessions {
             guard let ended = session.endedAt,
                   ended >= interval.start, ended < interval.end
             else { continue }
             let day = calendar.startOfDay(for: ended)
-            hoursByDay[day, default: 0] += TimerEngine.totalSeconds(of: session, at: now)
+            let seconds = TimerEngine.totalSeconds(of: session, at: now)
+            hoursByDay[day, default: 0] += seconds
+            if let rawFocus = session.focus?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !rawFocus.isEmpty {
+                let norm = rawFocus.lowercased()
+                var perDay = focusTotalsByDay[day] ?? [:]
+                let prev = perDay[norm]
+                perDay[norm] = (display: rawFocus, seconds: (prev?.seconds ?? 0) + seconds)
+                focusTotalsByDay[day] = perDay
+            }
         }
 
         return (0..<dayCount).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: interval.start) else {
                 return nil
             }
+            let primary = focusTotalsByDay[day]?.values
+                .max { lhs, rhs in
+                    lhs.seconds == rhs.seconds
+                        ? lhs.display > rhs.display
+                        : lhs.seconds < rhs.seconds
+                }?
+                .display
             return AnnualRingDay(
                 date: day,
                 dayOfYear: offset + 1,
-                hours: (hoursByDay[day] ?? 0) / 3600
+                hours: (hoursByDay[day] ?? 0) / 3600,
+                primaryFocus: primary
             )
         }
     }

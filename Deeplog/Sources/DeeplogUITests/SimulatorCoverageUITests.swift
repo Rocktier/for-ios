@@ -136,6 +136,14 @@ final class SimulatorCoverageUITests: XCTestCase {
 
         XCTAssertTrue(addManual.waitForExistence(timeout: 10), "提交后应回到详情页")
         XCTAssertTrue(app.staticTexts["SESSIONS"].waitForExistence(timeout: 10), "详情页应显示会话时间线")
+        XCTAssertFalse(app.staticTexts["Streak"].exists, "2.0 详情页不得再出现反模式 Streak 文案")
+
+        // 切换至 Dossier 档案本视图并验证刚补录的 Focus 可见
+        let dossierButton = app.buttons["Dossier"]
+        if dossierButton.waitForExistence(timeout: 5) {
+            dossierButton.tap()
+            XCTAssertTrue(app.staticTexts["PRACTICE DOSSIER"].waitForExistence(timeout: 8), "切换到 Dossier 应呈现刻意练习档案本")
+        }
     }
 
     /// 把 `mm:ss` 或 `h:mm:ss` 转成秒数。

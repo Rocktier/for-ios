@@ -48,12 +48,7 @@ struct TimerView: View {
                     content(session)
                 }
             } else if let open = app.openPausedSession {
-                if open.deepMode {
-                    DeepModeView(session: open, isPaused: true, onShare: { posterData = $0 })
-                        .transition(.opacity)
-                } else {
-                    content(open, isPaused: true)
-                }
+                content(open, isPaused: true)
             } else if let completed = app.justCompletedDeepMode {
                 // Deep Mode 到点已自动收尾（数据已按承诺时刻落盘）：
                 // 停留展示完成态，等用户 Done，而不是把人踢回 Home
@@ -200,9 +195,11 @@ struct TimerView: View {
     }
 
     private func ringSection(session: PracticeSession, project: Project?, elapsed: TimeInterval, isPaused: Bool) -> some View {
-        VStack(spacing: 0) {
+        let projectDialAccent = project.map { ProjectAccent.resolved($0.accentKey).dialColor(for: theme) }
+        return VStack(spacing: 0) {
             ImmersiveRing(
                 accent: theme.accent,
+                indicatorAccent: projectDialAccent,
                 trackOpacity: isPaused ? 0.12 : 0.18,
                 breathes: !isPaused
             ) {
@@ -294,6 +291,21 @@ struct TimerView: View {
                     }
                 }
                 .accessibilityLabel(Text("Session focus"))
+
+            if let project {
+                let suggestions = app.recentFocusSuggestions(for: project, limit: 3)
+                if !suggestions.isEmpty {
+                    FocusSuggestionsStrip(
+                        suggestions: suggestions,
+                        focusText: $focusText,
+                        theme: theme
+                    ) { selected in
+                        Task { await app.updateFocus(selected.title) }
+                    }
+                    .padding(.horizontal, 36)
+                    .padding(.top, 8)
+                }
+            }
 
             CompactSoundscapeBar(ambient: AmbientSoundEngine.shared, theme: theme) {
                 showSoundMixer = true

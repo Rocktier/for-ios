@@ -128,4 +128,44 @@ final class TimerFlowTests: XCTestCase {
         XCTAssertNotNil(pausedFirst.endedAt, "旧会话被结束，而不是挂起")
         XCTAssertNil(pausedFirst.lastResumedAt, "结束后不再有运行标记")
     }
+
+    func testCountdownFormatsHoursAboveSixtyMinutes() {
+        XCTAssertEqual(Format.countdown(45 * 60), "45:00")
+        XCTAssertEqual(Format.countdown(60 * 60), "1:00:00")
+        XCTAssertEqual(Format.countdown(90 * 60), "1:30:00")
+        XCTAssertEqual(Format.countdown(2 * 3600 + 5 * 60 + 9), "2:05:09")
+    }
+
+    func testRecentFocusSuggestionsAndEditingFocusNote() async throws {
+        let (model, projectRepo) = await makeModel()
+        let project = await makeProject(projectRepo)
+        await model.load()
+
+        let now = Date()
+        let issue = await model.addManualSession(
+            project: project,
+            start: now.addingTimeInterval(-3600),
+            end: now.addingTimeInterval(-1800),
+            note: "bar 12 left hand rushes",
+            focus: "Chopin Op.9 No.2"
+        )
+        XCTAssertNil(issue)
+
+        let suggestions = model.recentFocusSuggestions(for: project, limit: 3)
+        XCTAssertEqual(suggestions.count, 1)
+        XCTAssertEqual(suggestions.first?.title, "Chopin Op.9 No.2")
+        XCTAssertEqual(suggestions.first?.lastReflection, "bar 12 left hand rushes")
+
+        let stored = try XCTUnwrap(model.sessions.first)
+        let editIssue = await model.editSession(
+            stored,
+            start: stored.startedAt,
+            end: stored.endedAt ?? now,
+            focus: "Chopin Op.9 No.2",
+            note: "metronome 72 bpm steady",
+            updateTextFields: true
+        )
+        XCTAssertNil(editIssue)
+        XCTAssertEqual(model.recentFocusSuggestions(for: project).first?.lastReflection, "metronome 72 bpm steady")
+    }
 }

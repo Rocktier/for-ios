@@ -4,12 +4,14 @@ import Photos
 import DeeplogCore
 import DeeplogUI
 
-/// 海报模板。年轮数据到位时，sheet 内可切换到年轮模板并导出。
+/// 海报模板。年轮 / 总账 / 单作品工时小票数据到位时，sheet 内可切换对应模板并导出。
 enum PosterTemplate: Hashable {
     case session
     case annual
     /// Master Receipt / Honest Evidence Card：总账式证据卡，所有数字来自真实会话。
     case evidence
+    /// Craft Receipt：单个练习作品/技能点的诚实工时凭证。
+    case craftReceipt
 }
 
 /// 年轮海报所需的数据，由 InsightsView 从真实会话聚合后传入。
@@ -18,6 +20,18 @@ struct AnnualPosterData {
     let days: [AnnualRingDay]
     let totalHours: Double
     let activeDays: Int
+}
+
+/// 单作品工时小票（Craft Receipt）所需的数据，由 ProjectDetailView Dossier 聚合传入。
+struct CraftReceiptData: Identifiable {
+    let id = UUID()
+    let projectTitle: String
+    let focusTitle: String
+    let totalHours: Double
+    let sessionCount: Int
+    let unbrokenRatio: Double?
+    let latestReflection: String?
+    let lastPracticedAt: Date
 }
 
 /// 分享海报（Phase 2，定调 record for yourself）：
@@ -309,10 +323,132 @@ struct EvidenceCardPoster: View {
     }
 }
 
+/// Craft Receipt：单作品/单技能点的诚实工时凭证小票（600×800，scale 3 → 1800×2400）。
+struct CraftReceiptPoster: View {
+    let data: CraftReceiptData
+    let theme: Theme
+    let dateText: String
+    var includeReflection: Bool = true
+    var hideBranding: Bool = false
+
+    private var unbrokenText: String {
+        guard let ratio = data.unbrokenRatio else { return "—" }
+        return "\(Int((ratio * 100).rounded()))%"
+    }
+
+    var body: some View {
+        ZStack {
+            theme.background
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("CRAFT RECEIPT")
+                        .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                        .kerning(3.5)
+                        .foregroundStyle(theme.accentText)
+                    Spacer()
+                    Text(dateText.uppercased())
+                        .font(.system(size: 16, weight: .medium, design: .monospaced))
+                        .foregroundStyle(theme.foreground.opacity(0.55))
+                }
+
+                Text(data.projectTitle.uppercased())
+                    .font(.system(size: 18, weight: .medium))
+                    .kerning(2.5)
+                    .foregroundStyle(theme.foreground.opacity(0.55))
+                    .padding(.top, 22)
+
+                Text(data.focusTitle)
+                    .font(.system(size: 52, weight: .bold))
+                    .foregroundStyle(theme.foreground)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.58)
+                    .padding(.top, 6)
+
+                dashedRule
+                    .padding(.vertical, 24)
+
+                VStack(spacing: 16) {
+                    metricRow(label: "Hours invested", value: "\(Format.hours(data.totalHours)) h", prominent: true)
+                    metricRow(label: "Sessions", value: "\(data.sessionCount)")
+                    metricRow(label: "Unbroken focus", value: unbrokenText)
+                    metricRow(label: "Record integrity", value: String(localized: "100% logged offline"))
+                }
+
+                if includeReflection, let note = data.latestReflection, !note.isEmpty {
+                    dashedRule
+                        .padding(.vertical, 24)
+
+                    Text("LATEST REFLECTION")
+                        .font(.system(size: 14, weight: .semibold))
+                        .kerning(2.4)
+                        .foregroundStyle(theme.foreground.opacity(0.5))
+
+                    HStack(alignment: .top, spacing: 14) {
+                        Capsule().fill(theme.accent).frame(width: 4)
+                        Text("“\(note)”")
+                            .font(.system(size: 25, weight: .medium).italic())
+                            .foregroundStyle(theme.foreground.opacity(0.84))
+                            .lineLimit(3)
+                    }
+                    .padding(.top, 12)
+                }
+
+                Spacer(minLength: 20)
+
+                if !hideBranding {
+                    dashedRule
+                        .padding(.bottom, 16)
+                    HStack {
+                        Text("record for yourself")
+                            .font(.system(size: 20, weight: .medium).italic())
+                            .foregroundStyle(theme.foreground.opacity(0.55))
+                        Spacer()
+                        Text(verbatim: "DEEPLOG")
+                            .font(.system(size: 18, weight: .semibold))
+                            .kerning(5)
+                            .foregroundStyle(theme.foreground.opacity(0.85))
+                    }
+                }
+            }
+            .padding(48)
+        }
+        .frame(width: 600, height: 800)
+    }
+
+    private var dashedRule: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: .zero)
+                path.addLine(to: CGPoint(x: geo.size.width, y: 0))
+            }
+            .stroke(theme.foreground.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
+        }
+        .frame(height: 1.5)
+    }
+
+    private func metricRow(label: LocalizedStringKey, value: String, prominent: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(theme.foreground.opacity(0.62))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 8)
+            Text(verbatim: value)
+                .font(.system(size: prominent ? 36 : 22, weight: .semibold, design: .monospaced))
+                .monospacedDigit()
+                .foregroundStyle(prominent ? theme.accentText : theme.foreground)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+}
+
 /// 海报分享 sheet：预览 + ShareLink + 存入相册。
 @MainActor
 struct SharePosterSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
     let theme: Theme
     let title: String
     let hours: Double
@@ -330,9 +466,13 @@ struct SharePosterSheet: View {
     let evidence: EvidenceCard?
     /// 证据卡的数据窗口（nil = 全部历史；免费版传 30，让标题与预览口径一致）。
     let evidenceWindowDays: Int?
+    /// 单作品工时小票数据（Craft Receipt）。nil 时不提供该模板。
+    let craftReceipt: CraftReceiptData?
 
     @State private var posterImage: UIImage?
     @State private var template: PosterTemplate
+    @State private var includeCraftReflection = true
+    @State private var hideCraftBranding = false
     @State private var saveState: SaveState = .idle
     @State private var saveError: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -343,7 +483,7 @@ struct SharePosterSheet: View {
         case idle, saving, saved, failed
     }
 
-    /// 保留原有调用点；传入 annual 时默认直接落在年轮模板，省去用户再切一次。
+    /// 保留原有调用点；传入 annual 时默认直接落在年轮模板，传入 craftReceipt 默认落在单作品小票。
     init(
         theme: Theme,
         title: String,
@@ -356,6 +496,7 @@ struct SharePosterSheet: View {
         annual: AnnualPosterData? = nil,
         evidence: EvidenceCard? = nil,
         evidenceWindowDays: Int? = nil,
+        craftReceipt: CraftReceiptData? = nil,
         initialTemplate: PosterTemplate? = nil
     ) {
         self.theme = theme
@@ -369,7 +510,15 @@ struct SharePosterSheet: View {
         self.annual = annual
         self.evidence = evidence
         self.evidenceWindowDays = evidenceWindowDays
-        let defaultTemplate: PosterTemplate = annual == nil ? .session : .annual
+        self.craftReceipt = craftReceipt
+        let defaultTemplate: PosterTemplate
+        if craftReceipt != nil {
+            defaultTemplate = .craftReceipt
+        } else if annual != nil {
+            defaultTemplate = .annual
+        } else {
+            defaultTemplate = .session
+        }
         _template = State(initialValue: initialTemplate ?? defaultTemplate)
     }
 
@@ -428,6 +577,8 @@ struct SharePosterSheet: View {
                             .accessibilityLabel(Text(
                                 template == .annual
                                     ? LocalizedStringKey("Annual focus rings")
+                                    : template == .craftReceipt
+                                        ? LocalizedStringKey("Craft receipt")
                                     : template == .evidence
                                         ? (evidenceWindowDays == nil
                                             ? LocalizedStringKey("Your full record")
@@ -435,9 +586,12 @@ struct SharePosterSheet: View {
                                         : LocalizedStringKey("Practice poster preview")
                             ))
 
-                        if annual != nil || evidence != nil {
+                        if annual != nil || evidence != nil || craftReceipt != nil {
                             Picker("Share poster", selection: $template) {
                                 Text("Session poster").tag(PosterTemplate.session)
+                                if craftReceipt != nil {
+                                    Text("Craft receipt").tag(PosterTemplate.craftReceipt)
+                                }
                                 if annual != nil {
                                     Text("Annual focus rings").tag(PosterTemplate.annual)
                                 }
@@ -451,6 +605,22 @@ struct SharePosterSheet: View {
                             .pickerStyle(.segmented)
                             .labelsHidden()
                             .padding(.horizontal, 20)
+                        }
+
+                        if template == .craftReceipt, let craftReceipt {
+                            VStack(spacing: 8) {
+                                if let note = craftReceipt.latestReflection, !note.isEmpty {
+                                    Toggle("Include latest reflection", isOn: $includeCraftReflection)
+                                        .font(.caption.weight(.medium))
+                                        .tint(theme.accent)
+                                }
+                                if app.isUnlocked {
+                                    Toggle("Clean footer", isOn: $hideCraftBranding)
+                                        .font(.caption.weight(.medium))
+                                        .tint(theme.accent)
+                                }
+                            }
+                            .padding(.horizontal, 24)
                         }
 
                         if let milestoneLine, template != .session {
@@ -518,13 +688,27 @@ struct SharePosterSheet: View {
             }
             .onAppear { renderPoster() }
             .onChange(of: template) { _, _ in renderPoster() }
+            .onChange(of: includeCraftReflection) { _, _ in renderPoster() }
+            .onChange(of: hideCraftBranding) { _, _ in renderPoster() }
         }
         .preferredColorScheme(theme.appearance == .dark ? .dark : .light)
     }
 
     private func renderPoster() {
         let image: UIImage?
-        if template == .annual, let annual {
+        if template == .craftReceipt, let craftReceipt {
+            let renderer = ImageRenderer(
+                content: CraftReceiptPoster(
+                    data: craftReceipt,
+                    theme: theme,
+                    dateText: dateText,
+                    includeReflection: includeCraftReflection,
+                    hideBranding: app.isUnlocked && hideCraftBranding
+                )
+            )
+            renderer.scale = 3
+            image = renderer.uiImage
+        } else if template == .annual, let annual {
             let renderer = ImageRenderer(
                 content: AnnualRingPoster(
                     year: annual.year,

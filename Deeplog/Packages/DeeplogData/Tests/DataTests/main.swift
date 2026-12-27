@@ -456,4 +456,77 @@ do {
     )
 }
 
+// MARK: - WidgetSnapshot.build（AppModel 与 AppIntents 共享状态机一致性）
+
+do {
+    print("[WidgetSnapshot.build]")
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(secondsFromGMT: 0)!
+    let now = utc.date(from: DateComponents(year: 2026, month: 5, day: 20, hour: 15, minute: 0))!
+    let p1 = Project(title: "Piano", targetHours: 100, sortOrder: 0)
+    let p2 = Project(title: "Writing", targetHours: 50, sortOrder: 1)
+
+    // 1. Start：运行中会话自动置顶当前项目且 isRunning = true，并实时计入今日时长
+    let running = PracticeSession(
+        projectId: p2.id,
+        startedAt: now.addingTimeInterval(-1800),
+        accumulatedSeconds: 0,
+        lastResumedAt: now.addingTimeInterval(-1800)
+    )
+    let snapRunning = WidgetSnapshot.build(
+        projects: [p1, p2],
+        sessions: [running],
+        preferredProjectId: p1.id,
+        calendar: utc,
+        now: now
+    )
+    TestRunner.check(snapRunning?.projectTitle == "Writing", "运行中会话所属项目优先于 preferredProject")
+    TestRunner.check(snapRunning?.isRunning == true, "Start 后 isRunning = true")
+    TestRunner.check(TestRunner.almostEqual(snapRunning?.todayHours ?? 0, 0.5), "运行中段实时计入今日小时")
+
+    // 2. Pause：isRunning = false，但暂停会话所属项目仍为当前项目
+    var paused = running
+    TimerEngine.pause(&paused, at: now)
+    let snapPaused = WidgetSnapshot.build(
+        projects: [p1, p2],
+        sessions: [paused],
+        preferredProjectId: p1.id,
+        calendar: utc,
+        now: now
+    )
+    TestRunner.check(snapPaused?.projectTitle == "Writing", "Pause 后仍展示该未结束项目")
+    TestRunner.check(snapPaused?.isRunning == false, "Pause 后 isRunning = false")
+
+    // 3. Finish：endedAt 落盘后进入 recent 与年轮快照
+    var ended = paused
+    TimerEngine.end(&ended, at: now)
+    let snapFinished = WidgetSnapshot.build(
+        projects: [p1, p2],
+        sessions: [ended],
+        calendar: utc,
+        now: now
+    )
+    TestRunner.check(snapFinished?.isRunning == false, "Finish 后 isRunning = false")
+    TestRunner.check(snapFinished?.recent?.count == 1, "Finish 后写入 recent")
+    TestRunner.check(snapFinished?.annualYear == 2026, "快照带当年年轮年份")
+    TestRunner.check(snapFinished?.annualActiveDays == 1, "Finish 后年轮活跃天数 = 1")
+    TestRunner.check(TestRunner.almostEqual(snapFinished?.annualHours ?? 0, 0.5), "Finish 后年轮小时数 = 0.5")
+
+    // 4. 切换项目后（旧会话结束，新会话开始）：快照立即切到新项目且仅一条运行
+    let switched = PracticeSession(
+        projectId: p1.id,
+        startedAt: now,
+        accumulatedSeconds: 0,
+        lastResumedAt: now
+    )
+    let snapSwitched = WidgetSnapshot.build(
+        projects: [p1, p2],
+        sessions: [ended, switched],
+        calendar: utc,
+        now: now.addingTimeInterval(600)
+    )
+    TestRunner.check(snapSwitched?.projectTitle == "Piano", "切项目后快照立即切至新项目")
+    TestRunner.check(snapSwitched?.isRunning == true, "切项目后 isRunning = true")
+}
+
 TestRunner.finish()

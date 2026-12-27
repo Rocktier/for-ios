@@ -109,14 +109,15 @@ struct HomeView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
 
-                // 大进度环（点按进入计时页）
+                // 大进度环（点按进入计时页；端头指针继承当前项目辨识色）
                 Button {
                     presentTimer()
                 } label: {
                     ProgressRing(
                         hours: app.totalHours(of: project),
                         targetHours: project.targetHours,
-                        accent: theme.accent
+                        accent: theme.accent,
+                        indicatorAccent: ProjectAccent.resolved(project.accentKey).dialColor(for: theme)
                     )
                     .frame(width: 240, height: 240)
                     // 转场的「源」：整块环（含环内数字）从这儿长到计时页的尺寸。

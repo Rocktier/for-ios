@@ -1,11 +1,10 @@
 import XCTest
 import AVFoundation
+import DeeplogCore
 @testable import DeeplogApp
 
-/// 声音引擎的机器可验部分：提示音默认关、5 轨合成缓冲非静音且峰值受控、
-/// 双耳节拍左右耳频率差、以及打断/拔耳机策略映射。
-///
-/// 真实听感（音量、音色是否招人烦）仍要真机；这里守的是「静音回归 / 削波 / 映射写反」。
+/// 声音引擎的机器可验部分：提示音默认关、6 轨实时流式立体声 DSP 合成非静音/无 NaN/无削波/真立体声相关度 < 0.95、
+/// 连续 20 秒非周期重复、三谐波问表提示音（Minute Repeater）、Reduce Motion 不静音音频、以及打断/拔耳机策略映射。
 @MainActor
 final class SoundscapeTests: XCTestCase {
     override func setUpWithError() throws {
@@ -18,20 +17,18 @@ final class SoundscapeTests: XCTestCase {
         try super.tearDownWithError()
     }
 
-    /// 单例引擎在用例间共享：把 deadline、Pro 状态与 5 轨音量清回基线，
-    /// 避免上一条用例留下的轨序 / 锁定状态影响下一条。
-    /// 只能在 `@MainActor` 用例方法内调用——`setUpWithError`/`tearDownWithError`
-    /// 是非隔离覆盖，从那里调会报 "Sending 'self' risks causing data races"。
     private func resetAmbientState() {
         let engine = AmbientSoundEngine.shared
+        engine.stopPreview()
         engine.scheduleDeadline(nil)
         engine.setProUnlocked(true)
+        engine.setReduceMotion(false)
         for track in SoundTrack.allCases {
             engine.setTrackVolume(0, for: track)
         }
     }
 
-    // MARK: - 到点提示音
+    // MARK: - 问表到点提示音（Minute Repeater）
 
     func testCompletionChimeDefaultSwitchIsOff() {
         XCTAssertFalse(
@@ -48,145 +45,101 @@ final class SoundscapeTests: XCTestCase {
         XCTAssertFalse(AmbientSoundEngine.isCompletionChimeEnabled)
     }
 
-    func testChimeBufferIsNonSilent() throws {
+    func testMinuteRepeaterChimeIsStereoBoundedAndNonSilent() throws {
         let buffer = try XCTUnwrap(AmbientSoundEngine.makeChimeBuffer(), "合成缓冲不能为 nil")
         let sampleRate = buffer.format.sampleRate
         XCTAssertEqual(sampleRate, 44_100, accuracy: 0.5)
+        XCTAssertEqual(Int(buffer.format.channelCount), 2, "问表提示音为立体声金属音簧")
 
         let duration = Double(buffer.frameLength) / sampleRate
-        XCTAssertEqual(duration, 0.6, accuracy: 0.01, "一条清响应当约 600ms，太长会拖住收尾手感")
+        XCTAssertGreaterThanOrEqual(duration, 0.9)
+        XCTAssertLessThanOrEqual(duration, 1.4)
 
-        let channel = try XCTUnwrap(buffer.floatChannelData?[0], "缺少单声道数据")
+        let leftPtr = try XCTUnwrap(buffer.floatChannelData?[0])
+        let rightPtr = try XCTUnwrap(buffer.floatChannelData?[1])
+        let count = Int(buffer.frameLength)
+        var left = [Float](repeating: 0, count: count)
+        var right = [Float](repeating: 0, count: count)
         var peak: Float = 0
-        for frame in 0..<Int(buffer.frameLength) {
-            peak = max(peak, abs(channel[frame]))
+        for i in 0..<count {
+            let l = leftPtr[i]
+            let r = rightPtr[i]
+            XCTAssertTrue(l.isFinite && r.isFinite, "问表音出现 NaN/Inf")
+            peak = max(peak, max(abs(l), abs(r)))
+            left[i] = l
+            right[i] = r
         }
-        XCTAssertGreaterThan(peak, 0.05, "峰值接近 0 等于静音回归")
-        XCTAssertLessThanOrEqual(peak, 0.5 + 0.001, "包络上限 0.5，超过会削波")
+        XCTAssertGreaterThan(peak, 0.08, "峰值接近 0 等于静音回归")
+        XCTAssertLessThanOrEqual(peak, 1.0, "不得削波")
+        let corr = abs(SoundscapeDSP.pearsonCorrelation(left: left, right: right))
+        XCTAssertLessThan(corr, 0.95, "问表音应有自然立体声空间感，相关度 \(corr)")
     }
 
     func testPlayCompletionChimeIfEnabledStaysSilentAndSafeWhenOff() {
-        // 开关关着：不建音频会话、不启动引擎，纯 no-op，绝不能崩
         AmbientSoundEngine.shared.playCompletionChimeIfEnabled()
         XCTAssertFalse(AmbientSoundEngine.isCompletionChimeEnabled)
     }
 
-    // MARK: - 五轨合成
+    // MARK: - 六轨实时流式立体声 DSP 门禁（10s 安全 + 真立体声 + 20s 无周期断层）
 
-    private func assertBuffer(
-        _ buffer: AVAudioPCMBuffer?,
-        channels: Int,
-        duration: Double,
-        peak: Float,
-        peakAccuracy: Float,
-        label: String
-    ) throws {
-        let buffer = try XCTUnwrap(buffer, "\(label) 合成缓冲不能为 nil")
-        XCTAssertEqual(Int(buffer.format.channelCount), channels, "\(label) 声道数")
-        XCTAssertEqual(buffer.format.sampleRate, 44_100, accuracy: 0.5, "\(label) 采样率")
-        XCTAssertEqual(
-            Double(buffer.frameLength) / buffer.format.sampleRate,
-            duration,
-            accuracy: 0.02,
-            "\(label) 时长"
-        )
-        guard let data = buffer.floatChannelData else {
-            return XCTFail("\(label) 缺少浮点数据")
-        }
-        for c in 0..<channels {
-            var observedPeak: Float = 0
-            for frame in 0..<Int(buffer.frameLength) {
-                let value = data[c][frame]
-                XCTAssertTrue(value.isFinite, "\(label) 第 \(frame) 帧出现 NaN/Inf")
-                observedPeak = max(observedPeak, abs(value))
+    func testAllSixTracks10SecondStereoDSPSafety() throws {
+        for kind in SoundTrackKind.allCases {
+            let rendered = SoundscapeDSP.renderTrack(kind, seconds: 10.0, sampleRate: 44_100, binaural: false)
+            XCTAssertEqual(rendered.left.count, 441_000, "\(kind.rawValue) 10 秒采样数")
+            var peakL: Float = 0
+            var peakR: Float = 0
+            for i in 0..<rendered.left.count {
+                let l = rendered.left[i]
+                let r = rendered.right[i]
+                XCTAssertTrue(l.isFinite && r.isFinite, "\(kind.rawValue) 出现 NaN/Inf")
+                peakL = max(peakL, abs(l))
+                peakR = max(peakR, abs(r))
             }
-            XCTAssertGreaterThan(observedPeak, 0.05, "\(label) 峰值接近 0 等于静音回归")
-            XCTAssertEqual(observedPeak, peak, accuracy: peakAccuracy, "\(label) 峰值应收敛到目标，防削波")
-            if channels == 1 {
-                XCTAssertEqual(abs(data[c][0]), 0, accuracy: 0.001, "\(label) 首帧应淡入到 0，防循环爆音")
+            XCTAssertGreaterThan(peakL, 0.03, "\(kind.rawValue) 左声道不得静音")
+            XCTAssertGreaterThan(peakR, 0.03, "\(kind.rawValue) 右声道不得静音")
+            XCTAssertLessThanOrEqual(peakL, 1.0, "\(kind.rawValue) 左声道不得削波")
+            XCTAssertLessThanOrEqual(peakR, 1.0, "\(kind.rawValue) 右声道不得削波")
+
+            let corr = abs(SoundscapeDSP.pearsonCorrelation(left: rendered.left, right: rendered.right))
+            XCTAssertLessThan(corr, 0.95, "\(kind.rawValue) 必须为真立体声（|corr| = \(corr)）")
+        }
+    }
+
+    func testStreaming20SecondsIsNonRepeatingAcrossAllTracks() {
+        for kind in SoundTrackKind.allCases {
+            let rendered = SoundscapeDSP.renderTrack(kind, seconds: 20.0, sampleRate: 22_050, binaural: false)
+            let half = rendered.left.count / 2
+            var maxDiff: Float = 0
+            for i in 0..<half {
+                maxDiff = max(maxDiff, abs(rendered.left[i] - rendered.left[i + half]))
             }
+            XCTAssertGreaterThan(maxDiff, 0.005, "\(kind.rawValue) 连续 20 秒不得硬循环重复")
         }
-    }
-
-    func testRainBufferIsNonSilentAndBounded() throws {
-        try assertBuffer(
-            AmbientSoundEngine.makeRainBuffer(),
-            channels: 1,
-            duration: 4.0,
-            peak: 0.55,
-            peakAccuracy: 0.02,
-            label: "Rain"
-        )
-    }
-
-    func testBrownBufferIsNonSilentAndBounded() throws {
-        try assertBuffer(
-            AmbientSoundEngine.makeBrownBuffer(),
-            channels: 1,
-            duration: 4.0,
-            peak: 0.5,
-            peakAccuracy: 0.02,
-            label: "Brown"
-        )
-    }
-
-    func testWindBufferIsNonSilentAndBounded() throws {
-        try assertBuffer(
-            AmbientSoundEngine.makeWindBuffer(),
-            channels: 1,
-            duration: 6.0,
-            peak: 0.5,
-            peakAccuracy: 0.02,
-            label: "Wind"
-        )
-    }
-
-    func testFireplaceBufferIsNonSilentAndBounded() throws {
-        try assertBuffer(
-            AmbientSoundEngine.makeFireplaceBuffer(),
-            channels: 1,
-            duration: 4.0,
-            peak: 0.5,
-            peakAccuracy: 0.02,
-            label: "Fireplace"
-        )
-    }
-
-    func testPulseBufferHasExpectedShape() throws {
-        let buffer = try XCTUnwrap(
-            AmbientSoundEngine.makePulseBuffer(sampleRate: 44_100, bpm: 60, beats: 2, binaural: false)
-        )
-        XCTAssertEqual(Int(buffer.format.channelCount), 2, "Soft Pulse 必须是立体声（双耳节拍需要左右独立声道）")
-        XCTAssertEqual(Double(buffer.frameLength) / 44_100, 2.0, accuracy: 0.01)
-        let left = try XCTUnwrap(buffer.floatChannelData?[0])
-        let right = try XCTUnwrap(buffer.floatChannelData?[1])
-        var peak: Float = 0
-        var maxDiff: Float = 0
-        for frame in 0..<Int(buffer.frameLength) {
-            peak = max(peak, abs(left[frame]))
-            maxDiff = max(maxDiff, abs(left[frame] - right[frame]))
-        }
-        XCTAssertGreaterThan(peak, 0.05, "脉冲不能是静音")
-        XCTAssertLessThanOrEqual(peak, 0.16 + 0.001, "脉冲振幅上限 0.16")
-        XCTAssertEqual(maxDiff, 0, accuracy: 0.0001, "关闭双耳节拍时左右声道必须一致")
     }
 
     func testBinauralPulseSeparatesChannelsByTenHertz() throws {
-        let mono = try XCTUnwrap(AmbientSoundEngine.makePulseBuffer(bpm: 60, beats: 2, binaural: false))
+        let regular = try XCTUnwrap(AmbientSoundEngine.makePulseBuffer(bpm: 60, beats: 2, binaural: false))
         let binaural = try XCTUnwrap(AmbientSoundEngine.makePulseBuffer(bpm: 60, beats: 2, binaural: true))
-        let monoLeft = try XCTUnwrap(mono.floatChannelData?[0])
-        let binauralLeft = try XCTUnwrap(binaural.floatChannelData?[0])
-        let binauralRight = try XCTUnwrap(binaural.floatChannelData?[1])
+        let regRight = try XCTUnwrap(regular.floatChannelData?[1])
+        let binRight = try XCTUnwrap(binaural.floatChannelData?[1])
 
-        var maxLeftDiff: Float = 0
-        var maxStereoDiff: Float = 0
-        for frame in 0..<min(Int(mono.frameLength), Int(binaural.frameLength)) {
-            maxLeftDiff = max(maxLeftDiff, abs(monoLeft[frame] - binauralLeft[frame]))
-            maxStereoDiff = max(maxStereoDiff, abs(binauralLeft[frame] - binauralRight[frame]))
+        var maxDiff: Float = 0
+        for frame in 0..<min(Int(regular.frameLength), Int(binaural.frameLength)) {
+            maxDiff = max(maxDiff, abs(regRight[frame] - binRight[frame]))
         }
-        XCTAssertEqual(maxLeftDiff, 0, accuracy: 0.0001, "开启双耳节拍不应改变左耳载波")
-        XCTAssertGreaterThan(maxStereoDiff, 0.05, "右耳应偏移 10 Hz（Δf = 10 Hz）")
+        XCTAssertGreaterThan(maxDiff, 0.05, "开启 10Hz 双耳节拍后右耳波形必须明显变化")
         XCTAssertEqual(AmbientSoundEngine.binauralBeatHz, 10, accuracy: 0.0001)
+    }
+
+    func testReduceMotionDoesNotMutePulseAudioEnergy() {
+        resetAmbientState()
+        defer { resetAmbientState() }
+        let engine = AmbientSoundEngine.shared
+        engine.setTrackVolume(0.40, for: .pulse)
+        let energyNormal = engine.mixEnergy
+        engine.setReduceMotion(true)
+        let energyReduced = engine.mixEnergy
+        XCTAssertEqual(energyNormal, energyReduced, accuracy: 0.0001, "减弱动态效果只停视觉波形动画，不得静音听觉 Soft Pulse")
     }
 
     // MARK: - 会话策略
@@ -226,9 +179,10 @@ final class SoundscapeTests: XCTestCase {
     // MARK: - 轨道与预设约束
 
     func testFreeTracksAndPresetIntegrity() {
-        XCTAssertTrue(SoundTrack.rain.isPro == false)
-        XCTAssertTrue(SoundTrack.brown.isPro == false)
-        for track in [SoundTrack.wind, .fireplace, .pulse] {
+        XCTAssertEqual(SoundTrack.allCases.count, 6, "2.0 共 6 条实时流式音轨（含 Escapement）")
+        XCTAssertFalse(SoundTrack.rain.isPro)
+        XCTAssertFalse(SoundTrack.brown.isPro)
+        for track in [SoundTrack.wind, .fireplace, .pulse, .escapement] {
             XCTAssertTrue(track.isPro, "\(track.rawValue) 应为 Pro 轨")
         }
         XCTAssertEqual(SoundScenePreset.all.count, 4, "4 张 dl-scene-* 插画对应 4 个场景")
@@ -245,22 +199,23 @@ final class SoundscapeTests: XCTestCase {
             }
         }
         XCTAssertEqual(Set(SoundScenePreset.all.map(\.artName)).count, 4, "4 张插画各用一次")
+        let watchPreset = SoundScenePreset.all.first { $0.id == "watch-escapement" }
+        XCTAssertNotNil(watchPreset?.mix[.escapement], "watch-escapement 预设应包含 Escapement 轨")
     }
 
     // MARK: - 混音逻辑（纯逻辑 / 单例状态机回归）
 
     func testClampedVolume() {
         XCTAssertEqual(AmbientSoundEngine.clampedVolume(0), 0, accuracy: 0.0001)
-        XCTAssertEqual(AmbientSoundEngine.clampedVolume(-2), 0, accuracy: 0.0001, "负值视为关闭")
-        XCTAssertEqual(AmbientSoundEngine.clampedVolume(0.001), 0, accuracy: 0.0001, "≤0.001 等价于关闭")
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(-2), 0, accuracy: 0.0001)
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(0.001), 0, accuracy: 0.0001)
         XCTAssertEqual(
             AmbientSoundEngine.clampedVolume(0.02),
             AmbientSoundEngine.minimumTrackVolume,
-            accuracy: 0.0001,
-            "低于下限的非零音量应抬到 0.05，滑块拖 0 不会误删轨"
+            accuracy: 0.0001
         )
         XCTAssertEqual(AmbientSoundEngine.clampedVolume(0.4), 0.4, accuracy: 0.0001)
-        XCTAssertEqual(AmbientSoundEngine.clampedVolume(5), 1, accuracy: 0.0001, "超过 1 必须钳制")
+        XCTAssertEqual(AmbientSoundEngine.clampedVolume(5), 1, accuracy: 0.0001)
     }
 
     func testReplacementCandidatePicksEarliestActivatedTrack() {
@@ -270,11 +225,11 @@ final class SoundscapeTests: XCTestCase {
         engine.setTrackVolume(0.30, for: .rain)
         engine.setTrackVolume(0.40, for: .brown)
         engine.setTrackVolume(0.90, for: .wind)
-        XCTAssertEqual(engine.replacementCandidate(), .rain, "应替换最早点开的活跃轨，而不是音量最低的轨")
+        XCTAssertEqual(engine.replacementCandidate(), .rain)
 
         engine.setTrackVolume(0, for: .rain)
-        engine.setTrackVolume(0.25, for: .fireplace)
-        XCTAssertEqual(engine.replacementCandidate(), .brown, "最早轨被关掉后，应由下一个最早点开的轨接替")
+        engine.setTrackVolume(0.25, for: .escapement)
+        XCTAssertEqual(engine.replacementCandidate(), .brown)
     }
 
     func testProMixFullReplacementSwapsEarliestTrack() {
@@ -287,12 +242,12 @@ final class SoundscapeTests: XCTestCase {
         XCTAssertTrue(engine.toggleTrack(.wind))
         XCTAssertEqual(engine.activeTrackCount, SoundTrack.proMixLimit)
 
-        XCTAssertTrue(engine.toggleTrack(.fireplace))
-        XCTAssertEqual(engine.activeTrackCount, SoundTrack.proMixLimit, "满员替换后仍应停在 3 轨上限")
-        XCTAssertFalse(engine.isTrackActive(.rain), "满员替换应关掉最早点开的 rain")
+        XCTAssertTrue(engine.toggleTrack(.escapement))
+        XCTAssertEqual(engine.activeTrackCount, SoundTrack.proMixLimit)
+        XCTAssertFalse(engine.isTrackActive(.rain))
         XCTAssertTrue(engine.isTrackActive(.brown))
         XCTAssertTrue(engine.isTrackActive(.wind))
-        XCTAssertTrue(engine.isTrackActive(.fireplace))
+        XCTAssertTrue(engine.isTrackActive(.escapement))
     }
 
     func testFreePlanLockedTrackIsRejectedWithoutReplacingOpenTracks() {
@@ -304,8 +259,8 @@ final class SoundscapeTests: XCTestCase {
         XCTAssertTrue(engine.toggleTrack(.brown))
         XCTAssertEqual(engine.activeTrackCount, SoundTrack.freeMixLimit)
 
-        XCTAssertFalse(engine.toggleTrack(.wind), "免费版点击 Pro 轨必须被拒绝，不能替换已开的免费轨")
-        XCTAssertFalse(engine.isTrackActive(.wind))
+        XCTAssertFalse(engine.toggleTrack(.escapement), "免费版点击 Pro 轨 Escapement 必须被拒绝")
+        XCTAssertFalse(engine.isTrackActive(.escapement))
         XCTAssertTrue(engine.isTrackActive(.rain))
         XCTAssertTrue(engine.isTrackActive(.brown))
     }
@@ -321,17 +276,10 @@ final class SoundscapeTests: XCTestCase {
         XCTAssertGreaterThan(generation, 0)
 
         engine.setFadeLevelForTesting(0.42)
-        // 前后台切换 / load 会反复同步同一个 deadline：不得重建任务，也不得把淡出炸回 1。
         engine.scheduleDeadline(deadline)
-        XCTAssertEqual(engine.deadlineTaskGeneration, generation, "同一未触发 deadline 不应重建后台任务")
-        XCTAssertEqual(
-            engine.currentFadeLevel,
-            0.42,
-            accuracy: 0.0001,
-            "重复登记不能把正在淡出的音量重置回 100%"
-        )
+        XCTAssertEqual(engine.deadlineTaskGeneration, generation)
+        XCTAssertEqual(engine.currentFadeLevel, 0.42, accuracy: 0.0001)
 
-        // 换了新 deadline 才允许重建，并从满音量重新开始。
         let later = deadline.addingTimeInterval(60)
         engine.scheduleDeadline(later)
         XCTAssertNotEqual(engine.deadlineTaskGeneration, generation)

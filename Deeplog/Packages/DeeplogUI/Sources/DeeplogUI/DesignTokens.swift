@@ -174,6 +174,18 @@ public enum ProjectAccent: String, CaseIterable, Sendable {
         }
     }
 
+    /// 适配当前明暗主题的表盘指针/刻度端点色（浅色底压深保证对比度 ≥ 4.5:1，深色底保持清亮低饱和）。
+    public func dialColor(for theme: Theme) -> Color {
+        guard theme.appearance == .light else { return color }
+        switch self {
+        case .sage:     return Color(red: 0.24, green: 0.42, blue: 0.24)
+        case .glacier:  return Color(red: 0.14, green: 0.36, blue: 0.52)
+        case .clay:     return Color(red: 0.56, green: 0.27, blue: 0.20)
+        case .lavender: return Color(red: 0.34, green: 0.28, blue: 0.56)
+        case .slate:    return Color(red: 0.24, green: 0.34, blue: 0.44)
+        }
+    }
+
     /// 容错解析：未知 key 回落到默认鼠尾草绿。
     public static func resolved(_ key: String) -> ProjectAccent {
         ProjectAccent(rawValue: key) ?? .sage

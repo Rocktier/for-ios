@@ -115,10 +115,13 @@ public struct HeatmapView: View {
                 }
             }
             .coordinateSpace(name: "heatmapGrid")
+            // 长按后拖动 Scrub：轻划横向滚动永远优先，不抢 ScrollView 手势。
             .gesture(
-                DragGesture(minimumDistance: 0, coordinateSpace: .named("heatmapGrid"))
+                LongPressGesture(minimumDuration: 0.22)
+                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("heatmapGrid")))
                     .onChanged { value in
-                        let index = cellIndex(at: value.location)
+                        guard case .second(true, let drag?) = value else { return }
+                        let index = cellIndex(at: drag.location)
                         let dayIndex = index - leadingBlanks
                         guard dayIndex >= lockedDays, dayIndex < ordered.count else { return }
                         let day = ordered[dayIndex]

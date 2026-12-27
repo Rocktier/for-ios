@@ -79,7 +79,7 @@ struct DeeplogSessionActivityWidget: Widget {
 
     private func iconName(_ attributes: DeeplogSessionAttributes, finished: Bool) -> String {
         if finished { return "checkmark.circle.fill" }
-        return attributes.deepMode ? "brain.head.profile" : "figure.run"
+        return attributes.deepMode ? "dial.medium" : "circle.inset.filled"
     }
 
     /// 状态行：完成 > 中断 > 承诺说明。

@@ -113,55 +113,74 @@ struct WidgetEntryView: View {
 
 // MARK: - StandBy / 床头模式
 
-/// 床头横放时的组件。系统在这里会剥掉容器背景、整体走 vibrancy，
-/// 所以：不画底色、只用白 + 强调色、字放大、内容居中。
-/// `accentOnly`（`.accented` 渲染模式）下，白与强调色会被系统重映射、透明度差被压缩，
-/// 所以这里把次级文字的不透明度从 0.6 提到 0.8，主次主要靠字号与字重撑住。
+/// 床头横放时的天文台计时表盘。系统在这里会剥掉容器背景、整体走 vibrancy，
+/// 所以：不画底色、零刺眼纯白（暖象牙白适配夜间红/暖白主题）、字放大、大字距、严格水平居中。
+/// `accentOnly`（`.accented` 渲染模式）下，系统重映射并压缩透明度差，
+/// 所以把次级文字的不透明度提到 0.82，主次由字号与字重撑住。
 struct StandByView: View {
     let snapshot: WidgetSnapshot?
     let accent: Color
     var accentOnly = false
 
+    /// 零刺眼纯白：暖白床头夜视色温，在夜间红/琥珀 StandBy 下尤为温和。
+    private var primaryInk: Color {
+        Color(red: 0.965, green: 0.945, blue: 0.905)
+    }
+
     private var secondary: Color {
-        accentOnly ? .white.opacity(0.8) : .white.opacity(0.6)
+        accentOnly ? primaryInk.opacity(0.82) : primaryInk.opacity(0.62)
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             if let snapshot {
-                Text(snapshot.projectTitle)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(secondary)
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Image(systemName: snapshot.isRunning ? "circle.inset.filled" : "dial.medium")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(accent)
+                    Text(snapshot.projectTitle.uppercased())
+                        .font(.caption.weight(.semibold))
+                        .tracking(2.2)
+                        .foregroundStyle(secondary)
+                        .lineLimit(1)
+                }
 
-                // 数字单独一行、不带任何兄弟视图：单位若跟在同一行，
-                // HStack 会把「数字 + 单位」整体居中，数字本身就被推到中线左边
-                // （渲染图 widget-standby 实测偏左约 40pt）。床头三步之外只认那个数字，
-                // 所以单位与状态降成它下面的一行——与锁屏/床头的会话卡片同一种读法。
+                // 精密数字独占一行、严格水平居中：三步之外只认这个数字。
                 Text(WidgetFormat.hourValue(snapshot.todayHours))
-                    .font(.system(size: 52, weight: .light, design: .rounded))
+                    .font(.system(size: 56, weight: .light, design: .rounded))
+                    .tracking(1.5)
                     .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(primaryInk)
 
                 HStack(spacing: 6) {
                     Text("h today")
-                        .font(.footnote)
+                        .font(.footnote.weight(.medium))
+                        .tracking(0.6)
                         .foregroundStyle(secondary)
                     if snapshot.isRunning {
                         Text("·")
                             .font(.footnote)
                             .foregroundStyle(secondary.opacity(0.6))
                         Text("running")
-                            .font(.footnote.weight(.medium))
+                            .font(.footnote.weight(.semibold))
+                            .tracking(0.6)
                             .foregroundStyle(accent)
+                    } else if let target = snapshot.targetHours, target > 0 {
+                        Text("·")
+                            .font(.footnote)
+                            .foregroundStyle(secondary.opacity(0.6))
+                        Text(verbatim: "\(WidgetFormat.hourValue(snapshot.projectHours))/\(WidgetFormat.whole(target)) h")
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(secondary)
                     }
                 }
             } else {
-                Image(systemName: "circle.dashed")
+                Image(systemName: "dial.medium")
                     .font(.title3)
                     .foregroundStyle(accent)
                 Text("Open Deeplog to start")
                     .font(.caption2)
+                    .tracking(0.8)
                     .foregroundStyle(secondary)
             }
         }
