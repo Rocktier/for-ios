@@ -266,8 +266,33 @@ public final class MDAppModel {
         guard !didBootstrap else { return }
         didBootstrap = true
         history = historyStore.load()
+        if ProcessInfo.processInfo.arguments.contains("-uiTestSeed") {
+            seedScreenshotDemoIfNeeded()
+        }
         syncPackOrder()
         await store.configure()
+    }
+
+    private func seedScreenshotDemoIfNeeded() {
+        let seedID = "screenshot-demo-q3-review"
+        guard !history.contains(where: { $0.id == seedID }) else { return }
+        let execution = SampleReport.execution(sourceName: "Q3 Operating Review.md")
+        let report = execution.report ?? auditDocument(execution.blocks, markdown: execution.markdown)
+        let entry = ConversionHistoryEntry(
+            id: seedID,
+            sourceName: execution.sourceName,
+            sourceFormat: execution.formatTag,
+            markdown: execution.markdown,
+            createdAt: Date(),
+            approxTokens: execution.approxTokens,
+            passedChecks: report.passedCount,
+            totalChecks: report.totalCount,
+            issueCount: report.results.reduce(0) { partial, result in
+                partial + (result.severity == .pass ? 0 : max(1, result.count))
+            }
+        )
+        try? historyStore.add(entry)
+        history = historyStore.load()
     }
 
     public func setAppearance(_ preference: AppearancePreference) {
