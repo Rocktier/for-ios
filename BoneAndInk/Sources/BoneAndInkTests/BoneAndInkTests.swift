@@ -83,6 +83,25 @@ final class BoneAndInkTests: XCTestCase {
         let best = try XCTUnwrap(forward)
         XCTAssertEqual(best, reversed)
         XCTAssertGreaterThan(FindYourGlyphView.score(best, answers: answers), 0)
+
+        // 64 组合分布防坍缩回归：免费 15 字池覆 ≥10 字，Pro 80 字池覆 ≥30 字。
+        let freePool = catalog.filter(\.free)
+        var freeHits = Set<String>()
+        var proHits = Set<String>()
+        for o0 in FindYourGlyphView.questions[0].options {
+            for o1 in FindYourGlyphView.questions[1].options {
+                for o2 in FindYourGlyphView.questions[2].options {
+                    if let f = FindYourGlyphView.bestGlyph(in: freePool, answers: [o0, o1, o2]) {
+                        freeHits.insert(f.id)
+                    }
+                    if let p = FindYourGlyphView.bestGlyph(in: catalog, answers: [o0, o1, o2]) {
+                        proHits.insert(p.id)
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThanOrEqual(freeHits.count, 10, "free quiz pool collapsed to \(freeHits.count) distinct glyphs")
+        XCTAssertGreaterThanOrEqual(proHits.count, 30, "pro quiz pool collapsed to \(proHits.count) distinct glyphs")
     }
 
     // MARK: - 索评计数

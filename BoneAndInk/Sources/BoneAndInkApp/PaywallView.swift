@@ -14,7 +14,12 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showAll = false
 
-    private var priceText: String { store.product?.displayPrice ?? "$7.99" }
+    private var buyButtonLabel: LocalizedStringKey {
+        if let price = store.product?.displayPrice {
+            return "\(price) — Buy Once"
+        }
+        return "Buy Once"
+    }
 
     private let benefits: [LocalizedStringKey] = [
         "All 80 characters, three eras each",
@@ -53,7 +58,7 @@ struct PaywallView: View {
                 } label: {
                     HStack(spacing: 10) {
                         if purchasing { ProgressView().tint(theme.cinnabarButtonForeground) }
-                        Text("\(priceText) — Buy Once")
+                        Text(buyButtonLabel)
                             .font(.headline)
                     }
                     .frame(maxWidth: .infinity)

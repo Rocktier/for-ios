@@ -71,7 +71,7 @@
     "pinyinAlt": [],
     "meaning": "Moon · Month",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "月",
@@ -263,7 +263,7 @@
     "pinyinAlt": [],
     "meaning": "Fire",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "火",
@@ -327,7 +327,7 @@
     "pinyinAlt": [],
     "meaning": "Tree · Wood",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "木",
@@ -392,7 +392,7 @@
     "pinyinAlt": [],
     "meaning": "Forest · Grove",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "木",
@@ -460,7 +460,7 @@
     "pinyinAlt": [],
     "meaning": "Deep Forest",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "木",
@@ -531,7 +531,7 @@
     "pinyinAlt": [],
     "meaning": "Rain",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "雨",
@@ -595,7 +595,7 @@
     "pinyinAlt": [],
     "meaning": "Cloud",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "云",
@@ -660,7 +660,7 @@
     "pinyinAlt": [],
     "meaning": "Wind",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "凡",
@@ -729,7 +729,7 @@
     "pinyinAlt": [],
     "meaning": "Star",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "晶",
@@ -797,7 +797,7 @@
     "pinyinAlt": [],
     "meaning": "River · Stream",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "川",
@@ -861,7 +861,7 @@
     "pinyinAlt": [],
     "meaning": "Stone · Rock",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "厂",
@@ -929,7 +929,7 @@
     "pinyinAlt": [],
     "meaning": "Earth · Soil",
     "category": "nature",
-    "free": true,
+    "free": false,
     "formula": [
       {
         "hanzi": "土",
@@ -993,7 +993,7 @@
     "pinyinAlt": [],
     "meaning": "Person · Human",
     "category": "human",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "人",
@@ -1190,7 +1190,7 @@
     "pinyinAlt": [],
     "meaning": "Rest · Pause",
     "category": "human",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "人",
@@ -1538,7 +1538,7 @@
     "pinyinAlt": [],
     "meaning": "Heart · Mind",
     "category": "human",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "心",
@@ -1931,7 +1931,7 @@
     "pinyinAlt": [],
     "meaning": "Gate · Door",
     "category": "craft",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "门",
@@ -1996,7 +1996,7 @@
     "pinyinAlt": [],
     "meaning": "Home · Family",
     "category": "craft",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "宀",
@@ -2132,7 +2132,7 @@
     "pinyinAlt": [],
     "meaning": "Boat",
     "category": "craft",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "舟",
@@ -2719,7 +2719,7 @@
     "pinyinAlt": [],
     "meaning": "Bright · Clarity",
     "category": "philosophy",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "日",
@@ -2931,7 +2931,7 @@
     ],
     "meaning": "Harmony",
     "category": "philosophy",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "禾",
@@ -3135,7 +3135,7 @@
     "pinyinAlt": [],
     "meaning": "Dream",
     "category": "philosophy",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "林",
@@ -3272,7 +3272,7 @@
     "pinyinAlt": [],
     "meaning": "Spring",
     "category": "seasons",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "𡗗",
@@ -3341,7 +3341,7 @@
     "pinyinAlt": [],
     "meaning": "Autumn",
     "category": "seasons",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "禾",
@@ -3409,7 +3409,7 @@
     "pinyinAlt": [],
     "meaning": "Dawn",
     "category": "seasons",
-    "free": false,
+    "free": true,
     "formula": [
       {
         "hanzi": "日",

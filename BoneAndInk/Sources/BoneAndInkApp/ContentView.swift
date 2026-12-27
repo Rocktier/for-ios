@@ -24,13 +24,15 @@ struct ContentView: View {
     private let limits = BnInkPlanLimits()
 
     private var freeGlyphs: [Glyph] { glyphs.filter(\.free) }
+    /// Pro 买断解锁全 80 字 Daily Glyph 轮转；免费层轮转 5 主题均衡 15 字。
+    private var dailyPool: [Glyph] { store.isUnlocked ? glyphs : freeGlyphs }
 
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack {
                 GlyphHomeView(
                     glyphs: glyphs,
-                    dailyGlyph: GlyphAggregation.dailyGlyph(in: freeGlyphs, on: Date()),
+                    dailyGlyph: GlyphAggregation.dailyGlyph(in: dailyPool, on: Date()),
                     selectedGlyph: $exploreGlyph,
                     showingPaywall: $showingPaywall,
                     showingSettings: $showingSettings

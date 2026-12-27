@@ -11,8 +11,28 @@ struct ComparisonView: View {
     @Environment(\.bnInkTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(StoreManager.self) private var store
-    // 默认用免费合体字 林（木+木），不再从独体字 木 自指成 [木] → [木]。
-    @State private var rootId = "lin"
+    private enum WorkspaceMode: String, CaseIterable, Identifiable {
+        case alchemy
+        case browse
+        var id: String { rawValue }
+        var title: LocalizedStringKey {
+            switch self {
+            case .alchemy: return "Alchemy"
+            case .browse: return "Browse"
+            }
+        }
+    }
+
+    @State private var workspaceMode: WorkspaceMode = .alchemy
+    @State private var placedRadicals: [String] = []
+    @State private var alchemyUseOracleFont = false
+    @State private var alchemyShowHints = false
+    @State private var discoveredGlyph: Glyph?
+    @State private var alchemyMismatch = false
+    @AppStorage("boneandink.alchemy.discovered") private var discoveredIDsRaw: String = ""
+
+    // 默认用免费合体字 休（人+木）
+    @State private var rootId = "xiu"
     @State private var showingPaywall = false
     @State private var browseCategory: GlyphCategory?
     @State private var browseStructure: BrowseStructure = .all
@@ -83,7 +103,12 @@ struct ComparisonView: View {
                             .foregroundStyle(theme.inkSecondary)
                     }
                     .id("radicalTop")
-                    if let root {
+
+                    workspaceModePicker
+
+                    if workspaceMode == .alchemy {
+                        alchemyWorkspace
+                    } else if let root {
                         sandbox(for: root, proxy: proxy)
                         familySection(root: root, proxy: proxy)
                     }
@@ -103,6 +128,292 @@ struct ComparisonView: View {
         .sheet(isPresented: $showingPaywall) {
             PaywallView(glyphs: glyphs)
                 .applyTheme(theme)
+        }
+    }
+
+    // MARK: - 造字砚台（Radical Alchemy）
+
+    private var discoveredIDs: Set<String> {
+        Set(discoveredIDsRaw.split(separator: ",").map(String.init))
+    }
+
+    private var craftableCount: Int {
+        RadicalAlchemyEngine.craftableGlyphs(in: glyphs).count
+    }
+
+    private var paletteRadicals: [String] {
+        RadicalAlchemyEngine.paletteRadicals(in: glyphs)
+    }
+
+    private var compatiblePartners: Set<String> {
+        guard alchemyShowHints, !placedRadicals.isEmpty else { return [] }
+        return RadicalAlchemyEngine.compatiblePartners(for: placedRadicals, in: glyphs)
+    }
+
+    private var workspaceModePicker: some View {
+        HStack(spacing: 4) {
+            ForEach(WorkspaceMode.allCases) { mode in
+                let isOn = workspaceMode == mode
+                Button {
+                    guard !isOn else { return }
+                    workspaceMode = mode
+                    GlyphHaptics.shared.ratchet()
+                } label: {
+                    Text(mode.title)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(isOn ? theme.background : theme.inkSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(isOn ? theme.ink : Color.clear, in: Capsule())
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(theme.card, in: Capsule())
+        .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+    }
+
+    private var alchemyWorkspace: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            // 砚台区：放置 2–3 枚部件进行真实探索合字
+            VStack(spacing: 14) {
+                HStack {
+                    Text("INKSTONE · 造字砚台")
+                        .font(.caption.weight(.semibold))
+                        .tracking(1.4)
+                        .foregroundStyle(theme.cinnabar)
+                    Spacer()
+                    Text("Discovered \(discoveredIDs.count) / \(craftableCount)")
+                        .font(.caption2.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(theme.inkSecondary)
+                }
+
+                // 3 槽宣纸砚台（严格按索引标识，绝不因 木+木+木 碰撞）
+                HStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { slot in
+                        if placedRadicals.indices.contains(slot) {
+                            let part = placedRadicals[slot]
+                            Button {
+                                removePlacedRadical(at: slot)
+                            } label: {
+                                Text(part)
+                                    .font(alchemyUseOracleFont ? .custom("Oracular", size: 32) : .custom("BnInkKai", size: 32))
+                                    .foregroundStyle(theme.ink)
+                                    .frame(width: 68, height: 68)
+                                    .background(theme.background, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: BnInkRadius.chip)
+                                            .stroke(theme.cinnabar.opacity(0.65), lineWidth: 1)
+                                    )
+                            }
+                            .buttonStyle(PressScaleButtonStyle())
+                            .accessibilityLabel("Remove \(part)")
+                        } else {
+                            RoundedRectangle(cornerRadius: BnInkRadius.chip)
+                                .strokeBorder(theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                .frame(width: 68, height: 68)
+                                .overlay {
+                                    Text(slot < 2 ? "+" : "·")
+                                        .font(.title3)
+                                        .foregroundStyle(theme.inkSecondary.opacity(0.45))
+                                }
+                        }
+                    }
+                }
+                .padding(.vertical, 6)
+
+                if let found = discoveredGlyph {
+                    alchemyDiscoveryCard(found)
+                } else if alchemyMismatch {
+                    Text("No classical character combines these parts — try another pairing.")
+                        .font(.caption)
+                        .foregroundStyle(theme.cinnabar)
+                        .multilineTextAlignment(.center)
+                } else {
+                    Text(placedRadicals.isEmpty
+                         ? "Tap 2 or 3 radical blocks below to craft a real character."
+                         : "Add another radical — or tap a placed block to remove it.")
+                        .font(.caption)
+                        .foregroundStyle(theme.inkSecondary)
+                        .multilineTextAlignment(.center)
+                }
+
+                HStack(spacing: 10) {
+                    Button {
+                        alchemyShowHints.toggle()
+                        GlyphHaptics.shared.ratchet()
+                    } label: {
+                        Label(alchemyShowHints ? "Hide Hint" : "Hint", systemImage: "lightbulb")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(alchemyShowHints ? theme.background : theme.celadon)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 40)
+                            .background(alchemyShowHints ? theme.celadon : theme.background, in: Capsule())
+                            .overlay(Capsule().stroke(theme.celadon.opacity(0.45), lineWidth: 0.75))
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .disabled(placedRadicals.isEmpty)
+
+                    Button {
+                        alchemyUseOracleFont.toggle()
+                        GlyphHaptics.shared.ratchet()
+                    } label: {
+                        Text(alchemyUseOracleFont ? "Modern Script" : "Oracle Script")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.inkSecondary)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 40)
+                            .background(theme.background, in: Capsule())
+                            .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+
+                    Spacer(minLength: 0)
+
+                    if !placedRadicals.isEmpty {
+                        Button {
+                            clearInkstone()
+                        } label: {
+                            Text("Clear")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(theme.cinnabar)
+                                .frame(minWidth: 44, minHeight: 40)
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                    }
+                }
+            }
+            .padding(16)
+            .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
+
+            // 部首印块盘（全部支持单手轻点放置，无障碍友好）
+            VStack(alignment: .leading, spacing: 10) {
+                Text("RADICAL BLOCKS")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.4)
+                    .foregroundStyle(theme.inkSecondary)
+
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 8)], spacing: 8) {
+                    ForEach(Array(paletteRadicals.enumerated()), id: \.offset) { _, radical in
+                        let hinted = compatiblePartners.contains(radical)
+                        Button {
+                            placeRadical(radical)
+                        } label: {
+                            Text(radical)
+                                .font(alchemyUseOracleFont ? .custom("Oracular", size: 24) : .custom("BnInkKai", size: 24))
+                                .foregroundStyle(hinted ? theme.celadon : theme.ink)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .background(
+                                    hinted ? theme.celadon.opacity(0.14) : theme.card,
+                                    in: RoundedRectangle(cornerRadius: BnInkRadius.chip)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: BnInkRadius.chip)
+                                        .stroke(hinted ? theme.celadon : theme.hairline, lineWidth: hinted ? 1.2 : 0.5)
+                                )
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .disabled(placedRadicals.count >= 3)
+                        .accessibilityLabel("Place radical \(radical)")
+                    }
+                }
+            }
+        }
+    }
+
+    private func alchemyDiscoveryCard(_ glyph: Glyph) -> some View {
+        let unlocked = limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked)
+        return VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Text(glyph.hanzi)
+                    .font(.custom("BnInkKai", size: 46))
+                    .foregroundStyle(theme.cinnabar)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("CRAFTED · 已得")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.3)
+                        .foregroundStyle(theme.cinnabar)
+                    Text("\(glyph.pinyin) · \(glyph.meaning)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.ink)
+                    Text(glyph.formula.map(\.hanzi).joined(separator: " + ") + " = " + glyph.hanzi)
+                        .font(.caption2)
+                        .foregroundStyle(theme.inkSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            Text(glyph.insight)
+                .font(.caption)
+                .foregroundStyle(theme.inkSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                if unlocked {
+                    selectedGlyph = glyph
+                } else {
+                    showingPaywall = true
+                }
+            } label: {
+                Label(
+                    unlocked ? "Open \(glyph.hanzi) · full evolution" : "Unlock \(glyph.hanzi) · full evolution",
+                    systemImage: unlocked ? "arrow.up.right" : "lock.fill"
+                )
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(theme.cinnabarButtonForeground)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.chip))
+            }
+            .buttonStyle(PressScaleButtonStyle())
+        }
+        .padding(14)
+        .background(theme.background, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+        .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.cinnabar.opacity(0.45), lineWidth: 1))
+    }
+
+    private func placeRadical(_ radical: String) {
+        guard placedRadicals.count < 3 else { return }
+        placedRadicals.append(radical)
+        alchemyMismatch = false
+        evaluateInkstone()
+    }
+
+    private func removePlacedRadical(at index: Int) {
+        guard placedRadicals.indices.contains(index) else { return }
+        placedRadicals.remove(at: index)
+        alchemyMismatch = false
+        discoveredGlyph = nil
+        evaluateInkstone()
+    }
+
+    private func clearInkstone() {
+        placedRadicals = []
+        discoveredGlyph = nil
+        alchemyMismatch = false
+        alchemyShowHints = false
+    }
+
+    private func evaluateInkstone() {
+        guard placedRadicals.count >= 2 else {
+            discoveredGlyph = nil
+            return
+        }
+        if let matched = RadicalAlchemyEngine.match(components: placedRadicals, in: glyphs) {
+            discoveredGlyph = matched
+            alchemyMismatch = false
+            GlyphHaptics.shared.ratchet()
+            var saved = discoveredIDs
+            if saved.insert(matched.id).inserted {
+                discoveredIDsRaw = saved.sorted().joined(separator: ",")
+            }
+        } else if placedRadicals.count >= 3 {
+            discoveredGlyph = nil
+            alchemyMismatch = true
+        } else {
+            discoveredGlyph = nil
+            let partners = RadicalAlchemyEngine.compatiblePartners(for: placedRadicals, in: glyphs)
+            alchemyMismatch = partners.isEmpty
         }
     }
 

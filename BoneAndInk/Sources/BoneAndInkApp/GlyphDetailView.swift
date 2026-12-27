@@ -1,7 +1,9 @@
 import SwiftUI
 import AVFoundation
+import CoreText
 import UIKit
 import BoneAndInkCore
+import BoneAndInkData
 import BoneAndInkUI
 
 struct GlyphDetailView: View {
@@ -9,6 +11,8 @@ struct GlyphDetailView: View {
     let glyphs: [Glyph]
     @Binding var theme: BnInkTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(StoreManager.self) private var store
+    @AppStorage("boneandink.favorites") private var favoriteIDsRaw: String = ""
     @State private var position: Double = 0
     @State private var dragFraction: Double?
     @State private var isScrubbingTimeline = false
@@ -18,21 +22,28 @@ struct GlyphDetailView: View {
     @State private var audioDelegate: GlyphAudioDelegate?
     @State private var isPlaying = false
     @State private var showArtwork = false
+    /// 墨层透视（Ink X-Ray）：在 Artwork 模式下叠加真实甲骨/小篆矢量描线（0 = 纯水墨，1 = 完整透视）。
+    @State private var xrayAmount: Double = 0.0
+    @State private var shuowenExpanded = false
+    @State private var linkedGlyph: Glyph?
+    @State private var showingPaywall = false
     @State private var exportMode: ExportMode?
     // 换幕仪式：墨洗过场（淡入淡出 + 缩放），状态全在本地。
     @State private var stageOpacity: Double = 1
     @State private var stageScale: CGFloat = 1
     @State private var washProgress: CGFloat = 1
+    private let limits = BnInkPlanLimits()
 
-    /// 详情页直达的三种导出物（见 HANDOFF §20：分享是看到某字后的瞬时下游动作）。
+    /// 详情页直达的四种导出物。
     enum ExportMode: String, Identifiable {
-        case card, wallpaper, tattoo
+        case card, wallpaper, tattoo, reel
         var id: String { rawValue }
         var title: LocalizedStringKey {
             switch self {
             case .card: return "Share Card"
             case .wallpaper: return "Pure Ink Wallpaper"
             case .tattoo: return "Tattoo Stencil"
+            case .reel: return "4s Evolution Reel"
             }
         }
         var systemImage: String {
@@ -40,15 +51,39 @@ struct GlyphDetailView: View {
             case .card: return "square.and.arrow.up"
             case .wallpaper: return "photo"
             case .tattoo: return "hand.draw"
+            case .reel: return "film"
             }
         }
-        /// 按钮写着什么，工作台就打开什么样式；三个入口都落插画卡等于让前两个按钮撒谎。
         var shareStyle: ShareCardView.ShareStyle {
             switch self {
             case .card: return .illustrated
             case .wallpaper: return .pureInk
             case .tattoo: return .tattoo
+            case .reel: return .reel
             }
+        }
+    }
+
+    private var isFavorite: Bool {
+        favoriteIDsRaw.split(separator: ",").contains(Substring(glyph.id))
+    }
+
+    private func toggleFavorite() {
+        var list = favoriteIDsRaw.split(separator: ",").map(String.init)
+        if let idx = list.firstIndex(of: glyph.id) {
+            list.remove(at: idx)
+        } else {
+            list.append(glyph.id)
+        }
+        favoriteIDsRaw = list.joined(separator: ",")
+        GlyphHaptics.shared.ratchet()
+    }
+
+    private func openLinkedGlyph(_ target: Glyph) {
+        if limits.isUnlocked(glyph: target, proUnlocked: store.isUnlocked) {
+            linkedGlyph = target
+        } else {
+            showingPaywall = true
         }
     }
 
@@ -71,12 +106,17 @@ struct GlyphDetailView: View {
                     compactHeader
                     if artworkImage != nil {
                         artworkSwitch
+                        if showArtwork {
+                            inkXRaySlider
+                        }
                     }
                 }
                 timeline
+                insightCard
                 formula
                 poem
-                // 先读完字形、拆字与出处，再落到导出动作；导出不插断阅读流。
+                relatedSection
+                // 先读完字形、字源洞察、拆字与出处，再落到导出动作；导出不插断阅读流。
                 exportActions
                 tattooNote
             }
@@ -100,6 +140,13 @@ struct GlyphDetailView: View {
             }
             .applyTheme(theme)
         }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView(glyphs: glyphs)
+                .applyTheme(theme)
+        }
+        .navigationDestination(item: $linkedGlyph) { target in
+            GlyphDetailView(glyph: target, glyphs: glyphs, theme: $theme)
+        }
         .onAppear { ReviewGate.recordGlyphViewed(glyph.id) }
         .onChange(of: lowerIndex) { _, _ in
             runStageRitual()
@@ -108,6 +155,19 @@ struct GlyphDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         // root tab 隐藏了导航栏，推入页必须显式要回来，否则标题和返回按钮一起消失。
         .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    toggleFavorite()
+                } label: {
+                    Image(systemName: isFavorite ? "star.fill" : "star")
+                        .foregroundStyle(isFavorite ? theme.cinnabar : theme.inkSecondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(isFavorite ? "Remove from saved" : "Save character")
+            }
+        }
     }
 
     /// 墨洗换幕：旧形随淡出收拢，新形自淡墨中舒展显现，并伴一声轻棘轮。
@@ -153,14 +213,38 @@ struct GlyphDetailView: View {
         return UIImage(named: name)
     }
 
-    /// 首屏紧凑字头：拼音 · 释义 + 发声钮；不用滚到诗句区才知道这个字怎么读。
+    /// 首屏紧凑字头：拼音（含全部多音读法）· 释义 + 简繁对照标签 + 发声钮。
     private var compactHeader: some View {
-        HStack(spacing: 12) {
-            Text("\(glyph.pinyin) · \(glyph.meaning)")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(theme.inkSecondary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text("\(glyph.pinyin) · \(glyph.meaning)")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(theme.inkSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if glyph.traditional != glyph.hanzi || !glyph.pinyinAlt.isEmpty {
+                    HStack(spacing: 8) {
+                        if glyph.traditional != glyph.hanzi {
+                            Text("Trad. \(glyph.traditional)")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(theme.cinnabar)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(theme.cinnabar.opacity(0.10), in: Capsule())
+                        }
+                        if !glyph.pinyinAlt.isEmpty {
+                            Text("Alt: \(glyph.pinyinAlt.joined(separator: " · "))")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(theme.celadon)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(theme.celadon.opacity(0.12), in: Capsule())
+                        }
+                    }
+                }
+            }
 
             Spacer(minLength: 8)
 
@@ -214,6 +298,20 @@ struct GlyphDetailView: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
+    private var inkXRaySlider: some View {
+        HStack(spacing: 10) {
+            Label("Ink X-Ray", systemImage: "viewfinder")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(xrayAmount > 0.05 ? theme.cinnabar : theme.inkSecondary)
+            Slider(value: $xrayAmount, in: 0...1)
+                .tint(theme.cinnabar)
+                .accessibilityLabel("Ink X-Ray overlay")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .bnInkCardSurface(theme, cornerRadius: BnInkRadius.chip)
+    }
+
     private var stageCanvas: some View {
         ZStack(alignment: .topTrailing) {
             // 背景层：4s 低频同心淡墨呼吸环，仅动背景，主字形与文字保持绝对静止。
@@ -223,11 +321,31 @@ struct GlyphDetailView: View {
 
             Group {
                 if showArtwork, let artworkImage {
-                    Image(uiImage: artworkImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .clipped()
+                    ZStack {
+                        Image(uiImage: artworkImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .clipped()
+                            .opacity(1.0 - xrayAmount * 0.42)
+
+                        // 墨层透视：从随包 Oracular / ShuowenSeal 字体提取真实 CoreText 矢量笔画路径，
+                        // 随滑动以朱砂墨线浮现在水墨画意象之上（reduceMotion 下改纯透明度渐显）。
+                        if xrayAmount > 0.02 {
+                            let era = currentStage?.era ?? .oracle
+                            let targetFont = fontName(for: era) ?? "Oracular"
+                            let targetText = glyph.fontText(for: era)
+                            GlyphVectorOutlineView(
+                                text: targetText,
+                                fontName: targetFont,
+                                progress: reduceMotion ? 1.0 : xrayAmount,
+                                opacity: reduceMotion ? xrayAmount : min(1, 0.25 + xrayAmount * 0.75),
+                                strokeColor: theme.cinnabar
+                            )
+                            .padding(24)
+                            .allowsHitTesting(false)
+                        }
+                    }
                 } else {
                     GlyphPathCanvas(
                         stage: currentStage,
@@ -333,33 +451,145 @@ struct GlyphDetailView: View {
         }
     }
 
-    /// 说文来源压成 DECOMPOSITION 底下的一行注记：三颗胶囊看着能点、其实点不动，
-    /// 而「Old form 川」用的是今字（79 条字头里 20 条是繁体/异体），交代不了任何东西。
-    /// 完整来源与授权在 设置 → About。
-    private var formula: some View {
+    /// 释放已入库 80/80 的 `glyph.insight` 核心文化洞察，告别数据埋没。
+    private var insightCard: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Text("ETYMOLOGY INSIGHT")
+                .font(.caption.weight(.semibold))
+                .tracking(1.4)
+                .foregroundStyle(theme.cinnabar)
+            Text(glyph.insight)
+                .font(.subheadline)
+                .foregroundStyle(theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
+    }
+
+    private var formula: some View {
+        VStack(alignment: .leading, spacing: 10) {
             Text("DECOMPOSITION")
                 .font(.caption.weight(.semibold))
                 .tracking(1.4)
                 .foregroundStyle(theme.inkSecondary)
             FlowLayout(spacing: 8) {
                 ForEach(Array(glyph.formula.enumerated()), id: \.offset) { _, part in
-                    Text("\(part.hanzi) · \(part.meaning)")
-                        .font(.subheadline)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(theme.card, in: Capsule())
-                        .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+                    if let target = glyphs.first(where: { $0.hanzi == part.hanzi && $0.id != glyph.id }) {
+                        let unlocked = limits.isUnlocked(glyph: target, proUnlocked: store.isUnlocked)
+                        Button {
+                            openLinkedGlyph(target)
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text("\(part.hanzi) · \(part.meaning)")
+                                Image(systemName: unlocked ? "arrow.up.right" : "lock.fill")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(unlocked ? theme.celadon : theme.inkSecondary)
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(theme.ink)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .frame(minHeight: 36)
+                            .background(theme.card, in: Capsule())
+                            .overlay(Capsule().stroke(theme.celadon.opacity(0.45), lineWidth: 0.75))
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                    } else {
+                        Text("\(part.hanzi) · \(part.meaning)")
+                            .font(.subheadline)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(theme.card, in: Capsule())
+                            .overlay(Capsule().stroke(theme.hairline, lineWidth: 0.5))
+                    }
                 }
             }
             if let sw = glyph.shuowen {
-                Text("\(sw.liushuGloss) · \(String(localized: "recorded in the Shuowen Jiezi, 121 CE"))")
-                    .font(.caption2.italic())
-                    .foregroundStyle(theme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                DisclosureGroup(isExpanded: $shuowenExpanded) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(sw.text)
+                            .font(.system(.subheadline, design: .serif))
+                            .foregroundStyle(theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 12) {
+                            Text("Radical: \(sw.radical)")
+                            Text("Fanqie: \(sw.fanqie)")
+                            Text(sw.liushuGloss)
+                        }
+                        .font(.caption2)
+                        .foregroundStyle(theme.inkSecondary)
+                    }
+                    .padding(.top, 6)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("SHUOWEN JIEZI · 121 CE")
+                            .font(.caption2.weight(.semibold))
+                            .tracking(1.1)
+                            .foregroundStyle(theme.cinnabar)
+                        Text("· \(sw.liushuGloss)")
+                            .font(.caption2)
+                            .foregroundStyle(theme.inkSecondary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .tint(theme.cinnabar)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .bnInkCardSurface(theme, cornerRadius: BnInkRadius.chip)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// 关联字横向可点卡片，直连 `glyph.related` 中存在目录里的同源家族字。
+    @ViewBuilder
+    private var relatedSection: some View {
+        let linked = glyph.related.compactMap { ch in
+            glyphs.first { ($0.hanzi == ch || $0.traditional == ch) && $0.id != glyph.id }
+        }
+        if !linked.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("RELATED CHARACTERS")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.4)
+                    .foregroundStyle(theme.inkSecondary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(linked, id: \.id) { target in
+                            let unlocked = limits.isUnlocked(glyph: target, proUnlocked: store.isUnlocked)
+                            Button {
+                                openLinkedGlyph(target)
+                            } label: {
+                                VStack(spacing: 4) {
+                                    Text(target.hanzi)
+                                        .font(.system(size: 26, weight: .light, design: .serif))
+                                        .foregroundStyle(theme.ink)
+                                    Text(target.meaning)
+                                        .font(.caption2)
+                                        .foregroundStyle(theme.inkSecondary)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 78, height: 74)
+                                .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
+                                .overlay(alignment: .topTrailing) {
+                                    if !unlocked {
+                                        Image(systemName: "lock.fill")
+                                            .font(.caption2)
+                                            .foregroundStyle(theme.inkSecondary)
+                                            .padding(6)
+                                    }
+                                }
+                            }
+                            .buttonStyle(PressScaleButtonStyle())
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func fontName(for era: GlyphEra?) -> String? {
@@ -474,7 +704,7 @@ struct GlyphDetailView: View {
             .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
 
             HStack(spacing: 10) {
-                ForEach([ExportMode.wallpaper, .tattoo]) { mode in
+                ForEach([ExportMode.wallpaper, .tattoo, .reel]) { mode in
                     Button { exportMode = mode } label: {
                         VStack(spacing: 5) {
                             Image(systemName: mode.systemImage)
@@ -482,7 +712,7 @@ struct GlyphDetailView: View {
                             Text(mode.title)
                                 .font(.caption.weight(.semibold))
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                                .minimumScaleFactor(0.75)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -776,5 +1006,52 @@ private struct FlowLayout: Layout {
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
+    }
+}
+
+/// CoreText 真矢量描线层（Ink X-Ray）：用 `CTFontCreatePathForGlyph` 直接提取随包古字体路径并按进度描线。
+private struct GlyphVectorOutlineView: View {
+    let text: String
+    let fontName: String
+    let progress: Double
+    let opacity: Double
+    let strokeColor: Color
+
+    var body: some View {
+        GlyphOutlineShape(text: text, fontName: fontName)
+            .trim(from: 0, to: CGFloat(max(0, min(1, progress))))
+            .stroke(
+                strokeColor.opacity(opacity),
+                style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round)
+            )
+    }
+}
+
+private struct GlyphOutlineShape: Shape {
+    let text: String
+    let fontName: String
+
+    func path(in rect: CGRect) -> Path {
+        guard let font = BoneFontRegistrar.makeFont(fontName, size: 120) else { return Path() }
+        let units = Array(text.utf16)
+        guard !units.isEmpty else { return Path() }
+        var glyphs = [CGGlyph](repeating: 0, count: units.count)
+        guard CTFontGetGlyphsForCharacters(font, units, &glyphs, units.count),
+              let first = glyphs.first, first != 0,
+              let cgPath = CTFontCreatePathForGlyph(font, first, nil) else {
+            return Path()
+        }
+        let bbox = cgPath.boundingBoxOfPath
+        guard bbox.width > 0, bbox.height > 0 else { return Path() }
+        let scale = min(rect.width / bbox.width, rect.height / bbox.height) * 0.86
+        var transform = CGAffineTransform.identity
+        // CoreText 字形坐标 Y 轴向上，需翻转到 SwiftUI 坐标系并居中对齐。
+        transform = transform.translatedBy(x: rect.midX, y: rect.midY)
+        transform = transform.scaledBy(x: scale, y: -scale)
+        transform = transform.translatedBy(x: -bbox.midX, y: -bbox.midY)
+        if let fitted = cgPath.copy(using: &transform) {
+            return Path(fitted)
+        }
+        return Path(cgPath)
     }
 }

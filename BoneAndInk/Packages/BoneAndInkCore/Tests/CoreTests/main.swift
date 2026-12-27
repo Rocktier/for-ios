@@ -108,4 +108,29 @@ let sep = GlyphPathParser.parse("M10 20L-3.5,4")
 checkEqual("space-separated commands", sep.count, 2)
 checkEqual("negative value kept", sep[1].values, [-3.5, 4])
 
+// ---- 7. 造字砚台 RadicalAlchemyEngine ----
+
+print("RadicalAlchemyEngine")
+var xiu = glyph("xiu", category: .human, free: true)
+xiu.hanzi = "休"
+xiu.formula = [FormulaPart(hanzi: "人", meaning: "person"), FormulaPart(hanzi: "木", meaning: "tree")]
+var lin = glyph("lin", category: .nature, free: false)
+lin.hanzi = "林"
+lin.formula = [FormulaPart(hanzi: "木", meaning: "tree"), FormulaPart(hanzi: "木", meaning: "tree")]
+var sen = glyph("sen", category: .nature, free: false)
+sen.hanzi = "森"
+sen.formula = [
+    FormulaPart(hanzi: "木", meaning: "tree"),
+    FormulaPart(hanzi: "木", meaning: "tree"),
+    FormulaPart(hanzi: "木", meaning: "tree"),
+]
+let alchemyCatalog = [xiu, lin, sen, glyph("ri", category: .nature, free: true)]
+checkEqual("craftable count excludes 1-part glyphs", RadicalAlchemyEngine.craftableGlyphs(in: alchemyCatalog).count, 3)
+checkEqual("order-independent 2-part match (木+人 -> 休)", RadicalAlchemyEngine.match(components: ["木", "人"], in: alchemyCatalog)?.id, "xiu")
+checkEqual("2-duplicate match (木+木 -> 林)", RadicalAlchemyEngine.match(components: ["木", "木"], in: alchemyCatalog)?.id, "lin")
+checkEqual("3-duplicate match (木+木+木 -> 森)", RadicalAlchemyEngine.match(components: ["木", "木", "木"], in: alchemyCatalog)?.id, "sen")
+check("invalid combo returns nil", RadicalAlchemyEngine.match(components: ["人", "人"], in: alchemyCatalog) == nil)
+let partners = RadicalAlchemyEngine.compatiblePartners(for: ["木"], in: alchemyCatalog)
+check("compatible partners of 木 includes 人 and 木", partners.contains("人") && partners.contains("木"))
+
 reportAndExit("CoreTests")

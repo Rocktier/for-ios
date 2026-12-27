@@ -49,7 +49,30 @@ private struct DailyGlyphWidgetView: View {
     var body: some View {
         Group {
             if let glyph = entry.glyph {
-                if family == .systemMedium {
+                if family == .accessoryCircular {
+                    ZStack {
+                        AccessoryWidgetBackground()
+                        Text(glyph.fontText(for: .oracle))
+                            .font(.custom("Oracular", size: 30))
+                            .minimumScaleFactor(0.6)
+                    }
+                } else if family == .accessoryRectangular {
+                    HStack(spacing: 8) {
+                        Text(glyph.fontText(for: .oracle))
+                            .font(.custom("Oracular", size: 32))
+                            .frame(width: 34)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(glyph.hanzi) · \(glyph.pinyin)")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                            Text(glyph.meaning)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                } else if family == .systemMedium {
                     HStack(spacing: 16) {
                         Text(glyph.hanzi)
                             .font(.custom("BnInkKai", size: 64))
@@ -128,6 +151,6 @@ struct BoneAndInkWidget: Widget {
         }
         .configurationDisplayName("Glyph of the Day")
         .description("One Chinese character a day, from oracle bone to modern.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }

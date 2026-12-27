@@ -15,6 +15,10 @@ struct GlyphHomeView: View {
     @Environment(StoreManager.self) private var store
     @State private var showingFinder = false
     @State private var pendingQuizGlyph: Glyph?
+    @State private var searchQuery = ""
+    @State private var showingSearch = false
+    @State private var showFavoritesOnly = false
+    @AppStorage("boneandink.favorites") private var favoriteIDsRaw: String = ""
     /// reduceMotion 下冻结色温迁移所用的时刻快照（进入页面时取一次，避免每秒重算）。
     @State private var frozenHour: Double = 12
     @ScaledMetric(relativeTo: .title2) private var brandTitleSize: CGFloat = 26
@@ -24,6 +28,23 @@ struct GlyphHomeView: View {
     private let gridCategories: [GlyphCategory] = [.nature, .human, .craft, .seasons]
     private let featuredCategory: GlyphCategory = .philosophy
     private let limits = BnInkPlanLimits()
+
+    private var favoriteIDs: Set<String> {
+        Set(favoriteIDsRaw.split(separator: ",").map(String.init))
+    }
+
+    private var searchMatches: [Glyph] {
+        let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let base = showFavoritesOnly ? glyphs.filter { favoriteIDs.contains($0.id) } : glyphs
+        guard !q.isEmpty else { return showFavoritesOnly ? base : [] }
+        return base.filter { g in
+            g.hanzi.contains(q)
+                || g.traditional.contains(q)
+                || g.meaning.lowercased().contains(q)
+                || FindYourGlyphView.foldedPinyin(g.pinyin).contains(q)
+                || g.pinyinAlt.contains { FindYourGlyphView.foldedPinyin($0).contains(q) }
+        }
+    }
 
     /// 详情页是付费字的唯一入口：免费档碰到 65 个付费字先弹墙，不留本地暗门。
     private func openDetail(_ glyph: Glyph) {
@@ -38,11 +59,15 @@ struct GlyphHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 brandHeader
-                hero
-                findCharacterEntry
-                bento
-                if !store.isUnlocked { unlockBanner }
-                statusLine
+                if showingSearch || showFavoritesOnly {
+                    searchAndFavoritesSection
+                } else {
+                    hero
+                    findCharacterEntry
+                    bento
+                    if !store.isUnlocked { unlockBanner }
+                    statusLine
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
@@ -95,18 +120,116 @@ struct GlyphHomeView: View {
                 }
             }
             Spacer(minLength: 4)
-            Button { showingSettings = true } label: {
-                Image(systemName: "gearshape")
-                    .font(.body)
-                    .foregroundStyle(theme.inkSecondary)
-                    .frame(width: 44, height: 44)
-                    .background(theme.card, in: Circle())
-                    .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
-                    .contentShape(Circle())
+            HStack(spacing: 8) {
+                Button {
+                    showFavoritesOnly.toggle()
+                    if showFavoritesOnly { showingSearch = false }
+                } label: {
+                    Image(systemName: showFavoritesOnly ? "star.fill" : "star")
+                        .font(.body)
+                        .foregroundStyle(showFavoritesOnly ? theme.cinnabar : theme.inkSecondary)
+                        .frame(width: 44, height: 44)
+                        .background(theme.card, in: Circle())
+                        .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("Saved characters")
+
+                Button {
+                    showingSearch.toggle()
+                    if showingSearch { showFavoritesOnly = false } else { searchQuery = "" }
+                } label: {
+                    Image(systemName: showingSearch ? "xmark" : "magnifyingglass")
+                        .font(.body)
+                        .foregroundStyle(showingSearch ? theme.cinnabar : theme.inkSecondary)
+                        .frame(width: 44, height: 44)
+                        .background(theme.card, in: Circle())
+                        .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("Search characters")
+
+                Button { showingSettings = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(.body)
+                        .foregroundStyle(theme.inkSecondary)
+                        .frame(width: 44, height: 44)
+                        .background(theme.card, in: Circle())
+                        .overlay(Circle().stroke(theme.hairline, lineWidth: 0.5))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier("settingsGear")
             }
-            .buttonStyle(PressScaleButtonStyle())
-            .accessibilityLabel("Settings")
-            .accessibilityIdentifier("settingsGear")
+        }
+    }
+
+    private var searchAndFavoritesSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if showingSearch {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(theme.inkSecondary)
+                    TextField("Search hanzi, pinyin, or meaning", text: $searchQuery)
+                        .foregroundStyle(theme.ink)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
+            } else {
+                Text("SAVED CHARACTERS")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1.4)
+                    .foregroundStyle(theme.cinnabar)
+            }
+
+            if searchMatches.isEmpty {
+                BnInkEmptyHint(
+                    glyph: showFavoritesOnly ? "心" : "字",
+                    message: showFavoritesOnly
+                        ? "Tap the star on any character page to save it here."
+                        : "Type a character, pinyin (e.g. ming), or English meaning."
+                )
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 94), spacing: 10)], spacing: 10) {
+                    ForEach(searchMatches, id: \.id) { glyph in
+                        let unlocked = limits.isUnlocked(glyph: glyph, proUnlocked: store.isUnlocked)
+                        Button {
+                            openDetail(glyph)
+                        } label: {
+                            VStack(spacing: 4) {
+                                Text(glyph.hanzi)
+                                    .font(.system(size: 32, weight: .light, design: .serif))
+                                    .foregroundStyle(theme.ink)
+                                Text(glyph.pinyin)
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(theme.cinnabar)
+                                Text(glyph.meaning)
+                                    .font(.caption2)
+                                    .foregroundStyle(theme.inkSecondary)
+                                    .lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .bnInkCardSurface(theme, cornerRadius: BnInkRadius.card)
+                            .overlay(alignment: .topTrailing) {
+                                if !unlocked {
+                                    Image(systemName: "lock.fill")
+                                        .font(.caption2)
+                                        .foregroundStyle(theme.inkSecondary)
+                                        .padding(6)
+                                }
+                            }
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                    }
+                }
+            }
         }
     }
 

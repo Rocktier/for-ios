@@ -18,6 +18,7 @@ struct FindYourGlyphView: View {
     @State private var step = 0
     @State private var answers: [QuizOption] = []
     @State private var result: Glyph?
+    @State private var sharingResultGlyph: Glyph?
 
     var body: some View {
         ScrollView {
@@ -44,6 +45,17 @@ struct FindYourGlyphView: View {
             .padding(.bottom, 32)
         }
         .background(theme.background.ignoresSafeArea())
+        .sheet(item: $sharingResultGlyph) { glyph in
+            NavigationStack {
+                ShareCardView(glyphs: glyphs, theme: theme, initialGlyph: glyph, initialStyle: .illustrated)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { sharingResultGlyph = nil }
+                        }
+                    }
+            }
+            .applyTheme(theme)
+        }
     }
 
     // MARK: - 头部
@@ -234,6 +246,18 @@ struct FindYourGlyphView: View {
             .buttonStyle(PressScaleButtonStyle())
             .foregroundStyle(theme.cinnabarButtonForeground)
             .background(theme.cinnabar, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+
+            Button {
+                sharingResultGlyph = glyph
+            } label: {
+                Label("Share My Character", systemImage: "square.and.arrow.up")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .foregroundStyle(theme.ink)
+            .background(theme.background, in: RoundedRectangle(cornerRadius: BnInkRadius.card))
+            .overlay(RoundedRectangle(cornerRadius: BnInkRadius.card).stroke(theme.hairline, lineWidth: 0.5))
 
             HStack(spacing: 12) {
                 Button {
@@ -514,18 +538,25 @@ struct FindYourGlyphView: View {
         return total
     }
 
-    /// 最高分字；同分按 id 字典序取先者，保证结果确定。
+    /// 确定性多维分配：保留语义高分候选池（最高分 ±3 分以内），再用三题答案组合哈希选出
+    /// 稳定唯一的匹配字，消除按 id 字典序截断导致的“an 霸占 25% 结果”坍缩现象。
     static func bestGlyph(in glyphs: [Glyph], answers: [QuizOption]) -> Glyph? {
-        var best: Glyph?
-        var bestScore = -1
-        for glyph in glyphs.sorted(by: { $0.id < $1.id }) {
-            let value = score(glyph, answers: answers)
-            if value > bestScore {
-                bestScore = value
-                best = glyph
-            }
+        let sorted = glyphs.sorted { $0.id < $1.id }
+        guard !sorted.isEmpty else { return nil }
+        let scored = sorted.map { (glyph: $0, score: score($0, answers: answers)) }
+        let maxScore = scored.map(\.score).max() ?? 0
+        // 当候选池足够大时，在最高分附近的语义相关档（Δ ≤ 3）内按组合指纹均衡选字，
+        // 既保持结果与三题高度契合，又避免 64 种组合坍缩到少数几个字母靠前的字。
+        let band = max(0, maxScore - 3)
+        var candidates = scored.filter { $0.score >= band }.map(\.glyph)
+        if candidates.isEmpty { candidates = sorted }
+        let key = answers.map(\.id).joined(separator: "|")
+        var hash: UInt64 = 14695981039346656037
+        for byte in key.utf8 {
+            hash ^= UInt64(byte)
+            hash &*= 1099511628211
         }
-        return best
+        return candidates[Int(hash % UInt64(candidates.count))]
     }
 
     static func foldedPinyin(_ raw: String) -> String {

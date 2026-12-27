@@ -43,6 +43,9 @@ final class StoreManager {
 
     func purchase() async {
         lastError = nil
+        if product == nil {
+            await loadProduct()
+        }
         guard let product else {
             lastError = "Product is not available yet."
             return

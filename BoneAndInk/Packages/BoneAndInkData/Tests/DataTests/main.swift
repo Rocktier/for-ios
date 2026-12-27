@@ -42,10 +42,12 @@ if !catalog.isEmpty {
     checkEqual("philosophy 20", counts[.philosophy], 20)
     checkEqual("seasons 15", counts[.seasons], 15)
 
-    // 免费层合同：恰好 15 个，且全部来自 nature（核心基础字）
+    // 免费层合同：恰好 15 个，且跨 5 大主题均衡分布（每主题恰好 3 字）
     let free = catalog.filter(\.free)
     checkEqual("free = 15", free.count, 15)
-    check("free glyphs are all nature", free.allSatisfy { $0.category == .nature })
+    for cat in GlyphCategory.allCases {
+        checkEqual("free count in \(cat.rawValue) == 3", free.filter { $0.category == cat }.count, 3)
+    }
 
     // 多音字合同：人工校音确认 6 字带 alt（长/朝/好/行/和/乐）；单音字为空数组。
     let multi = catalog.filter { !$0.pinyinAlt.isEmpty }
@@ -91,13 +93,13 @@ if !catalog.isEmpty {
     check("daily glyph resolves on free tier", today != nil)
     check("daily glyph is a free-tier glyph", (today?.free ?? false))
 
-    // PlanLimits
+    // PlanLimits（安仍为 Pro 付费字，日为免费字）
     let limits = BnInkPlanLimits()
-    let unlocked = catalog.first { $0.id == "ming" }!
-    check("pro-unlocked sees paid glyph", limits.isUnlocked(glyph: unlocked, proUnlocked: true))
-    check("non-free glyph locked for free user", !limits.isUnlocked(glyph: unlocked, proUnlocked: false))
-    let natureGlyph = catalog.first { $0.free }!
-    check("free glyph visible without pro", limits.isUnlocked(glyph: natureGlyph, proUnlocked: false))
+    let lockedSample = catalog.first { !$0.free }!
+    check("pro-unlocked sees paid glyph", limits.isUnlocked(glyph: lockedSample, proUnlocked: true))
+    check("non-free glyph locked for free user", !limits.isUnlocked(glyph: lockedSample, proUnlocked: false))
+    let freeSample = catalog.first { $0.free }!
+    check("free glyph visible without pro", limits.isUnlocked(glyph: freeSample, proUnlocked: false))
     check("status line format", limits.freeStatusLine(in: catalog) == "15 of 80 characters free")
 }
 
