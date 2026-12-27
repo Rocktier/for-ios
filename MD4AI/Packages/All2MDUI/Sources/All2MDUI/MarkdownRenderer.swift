@@ -356,7 +356,7 @@ private struct TableBlockView: View {
         } else {
             let widths = columnWidths(header: header, rows: rows, cols: cols)
             ScrollView(.horizontal, showsIndicators: true) {
-                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
+                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
                     if !header.isEmpty {
                         GridRow {
                             ForEach(0..<cols, id: \.self) { column in
@@ -438,7 +438,7 @@ private struct TableBlockView: View {
             for row in rows where row.count > column {
                 maxUnits = max(maxUnits, displayUnits(row[column]))
             }
-            return max(68, maxUnits * 8.6 + 16)
+            return max(62, maxUnits * 8.2 + 14)
         }
     }
 

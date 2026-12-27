@@ -276,7 +276,7 @@ public final class MDAppModel {
     private func seedScreenshotDemoIfNeeded() {
         let seedID = "screenshot-demo-q3-review"
         guard !history.contains(where: { $0.id == seedID }) else { return }
-        let execution = SampleReport.execution(sourceName: "Q3 Operating Review.md")
+        let execution = SampleReport.execution(sourceName: "Q3 Review.md")
         let report = execution.report ?? auditDocument(execution.blocks, markdown: execution.markdown)
         let entry = ConversionHistoryEntry(
             id: seedID,
