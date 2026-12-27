@@ -413,3 +413,95 @@ Votre calcul de coût par jour ne change pas — cette version ne touche que l'a
 الحالة الفارغة وختم «تقاعد» أصبح لهما رسم خاص أيضًا.
 لا يتغير حساب التكلفة اليومية — هذا التحديث للمظهر فقط.
 ```
+
+---
+
+## What's New — 1.3
+
+### en-US
+
+```
+Before you buy, try the new Calibrator: enter a price, expected years of use and resale value to see the projected cost per day, the date it drops under 1 per day, and how it compares with what you already own. Save an idea to a 7-day watchlist to revisit it later.
+The home screen widget now recalculates at midnight and shows today's drop, with a lock screen countdown to your next milestone and optional local reminders when you reach one. Track items by day or by use, and log maintenance, upgrades and warranty claims on a service timeline.
+Longown Pro exports a searchable vector PDF: a home inventory for insurance or a resale provenance dossier for one item. You can also import a JSON backup, search and filter your list, and share sharper posters.
+```
+
+### zh-Hans
+
+```
+买之前先用新的「买前校准器」算一算：输入价格、预期使用年数和残值，立刻看到预计日均成本、日均降到 1 以下的日期，以及和已持有物品的对比。还可以放进 7 天冷静期观察单，过几天再决定。
+桌面小组件现在会在午夜自动重算并显示今天的降价；锁屏能看到下一个里程碑倒计时，达成的里程碑也会发本地提醒。新增按天/按次两种记录方式，并可为物品记录维修、升级和保修时间轴。
+Longown Pro 支持导出可搜索的矢量 PDF：家庭财产保险清单，或单品的二手转卖履历书。也可以导入 JSON 备份、搜索排序筛选列表，分享海报更清晰。
+```
+
+### zh-Hant
+
+```
+買之前先用新的「買前校準器」算一算：輸入價格、預期使用年數與殘值，立刻看到預計日均成本、日均降到 1 以下的日期，以及和已持有物品的比較。還可以放進 7 天冷靜期觀察單，過幾天再決定。
+桌面小工具現在會在午夜自動重算並顯示今天的降價；鎖定畫面能看到下一個里程碑倒數，達成的里程碑也會發出本機提醒。新增按日／按次兩種記錄方式，並可為物品記錄維修、升級與保固時間軸。
+Longown Pro 支援匯出可搜尋的向量 PDF：家庭財產保險清單，或單品的二手轉賣履歷書。也可以匯入 JSON 備份、搜尋排序篩選清單，分享海報更清晰。
+```
+
+### ja
+
+```
+買う前に新機能「買前キャリブレーター」で試算：価格・想定使用年数・残価を入れると、予想される1日あたりコスト、1日あたり1を下回る日、すでに記録しているモノとの比較がすぐに分かります。7日間の様子見リストに入れて、後で見直すこともできます。
+ホーム画面ウィジェットは深夜0時に自動で再計算し、今日の値下がりを表示。ロック画面には次のマイルストーンまでのカウントダウンが並び、達成時にはローカル通知で知らせます。日割り／回数制の両方に対応し、メンテナンス・アップグレード・保証の履歴をタイムラインで記録できます。
+Longown Pro は検索可能なベクターPDFを書き出せます：保険用の家財目録、または単品の売却用来歴書。JSONバックアップの読み込み、検索・並べ替え・絞り込み、より鮮明な共有ポスターも使えます。
+```
+
+### ko
+
+```
+구매 전에 새 보정기로 미리 계산해 보세요. 가격, 예상 사용 연수, 잔존 가치를 입력하면 예상 일일 비용과 일일 비용이 1 아래로 떨어지는 날짜, 이미 가진 물건과의 비교가 바로 보입니다. 7일 고민 목록에 담아 두고 나중에 다시 판단할 수 있습니다.
+홈 화면 위젯은 이제 자정에 자동으로 다시 계산해 오늘의 하락분을 보여 주며, 잠금 화면에는 다음 마일스톤까지의 남은 날짜가 표시되고, 달성하면 로컬 알림으로 알려 줍니다. 일 단위·사용 횟수 단위 기록을 모두 지원하고, 수리·업그레이드·보증 내역을 타임라인으로 남길 수 있습니다.
+Longown Pro는 검색 가능한 벡터 PDF를 내보냅니다. 보험용 가정 용품 목록이나 단일 품목의 중고 거래 이력서를 만들 수 있습니다. JSON 백업 가져오기, 목록 검색·정렬·필터, 더 선명한 공유 포스터도 지원합니다.
+```
+
+### de
+
+```
+Vor dem Kauf hilft der neue Kalibrator: Preis, erwartete Nutzungsdauer und Restwert eingeben und sehen, welche Tageskosten zu erwarten sind, ab wann sie unter 1 pro Tag fallen und wie das Objekt im Vergleich zu Ihrem Bestand abschneidet. Ideen lassen sich 7 Tage auf einer Beobachtungsliste parken.
+Das Home-Bildschirm-Widget rechnet jetzt um Mitternacht neu und zeigt den heutigen Rückgang; auf dem Sperrbildschirm läuft der Countdown zum nächsten Meilenstein, und erreichte Meilensteine lösen lokale Erinnerungen aus. Erfassen Sie täglich oder pro Nutzung und dokumentieren Sie Wartung, Upgrades und Garantiefälle in einer Zeitleiste.
+Longown Pro exportiert durchsuchbare Vektor-PDFs: ein Hausratsverzeichnis für die Versicherung oder eine Verkaufschronik für einen einzelnen Gegenstand. Außerdem: JSON-Backup importieren, Liste durchsuchen und filtern, schärfere Share-Poster.
+```
+
+### es-ES
+
+```
+Antes de comprar, prueba el nuevo Calibrador: introduce el precio, los años de uso previstos y el valor residual para ver el coste diario estimado, la fecha en que baja de 1 al día y cómo se compara con lo que ya tienes. Guarda una idea en la lista de observación de 7 días para decidir más tarde.
+El widget de inicio ahora recalcula a medianoche y muestra la bajada de hoy, con una cuenta atrás en la pantalla de bloqueo hasta el próximo hito y avisos locales opcionales al alcanzarlo. Registra por día o por uso, y anota mantenimiento, mejoras y garantías en una línea de tiempo.
+Longown Pro exporta PDF vectoriales con texto buscable: un inventario del hogar para el seguro o un historial de procedencia para un artículo. También puedes importar una copia JSON, buscar y filtrar la lista, y compartir pósters más nítidos.
+```
+
+### es-MX
+
+```
+Antes de comprar, prueba el nuevo Calibrador: escribe el precio, los años de uso esperados y el valor de reventa para ver el costo diario estimado, la fecha en que baja de 1 al día y cómo se compara con lo que ya tienes. Guarda una idea en la lista de observación de 7 días para decidir después.
+El widget de inicio ahora recalcula a medianoche y muestra la bajada de hoy, con una cuenta regresiva en la pantalla de bloqueo hasta el próximo hito y avisos locales opcionales al lograrlo. Registra por día o por uso, y anota mantenimiento, mejoras y garantías en una línea de tiempo.
+Longown Pro exporta PDF vectoriales con texto buscable: un inventario del hogar para el seguro o un historial de procedencia para un artículo. También puedes importar una copia JSON, buscar y filtrar la lista, y compartir pósters más nítidos.
+```
+
+### pt-BR
+
+```
+Antes de comprar, experimente o novo Calibrador: informe o preço, os anos de uso esperados e o valor de revenda para ver o custo diário projetado, a data em que ele cai abaixo de 1 por dia e como se compara ao que você já tem. Salve uma ideia em uma lista de observação de 7 dias para decidir depois.
+O widget da tela de início agora recalcula à meia-noite e mostra a queda de hoje, com uma contagem regressiva na tela de bloqueio até o próximo marco e lembretes locais opcionais quando você o alcança. Registre por dia ou por uso e anote manutenção, upgrades e garantias em uma linha do tempo.
+O Longown Pro exporta PDFs vetoriais com texto pesquisável: um inventário da casa para o seguro ou um histórico de procedência para um item. Você também pode importar um backup JSON, buscar e filtrar a lista, e compartilhar pôsteres mais nítidos.
+```
+
+### fr-FR
+
+```
+Avant d'acheter, essayez le nouveau Calibreur : saisissez le prix, la durée d'usage prévue et la valeur de revente pour voir le coût par jour estimé, la date à laquelle il passe sous 1 par jour et la comparaison avec ce que vous possédez déjà. Enregistrez une idée dans la liste d'observation de 7 jours pour y revenir plus tard.
+Le widget de l'écran d'accueil se recalcule désormais à minuit et affiche la baisse du jour ; sur l'écran verrouillé, un compte à rebours mène au prochain jalon, et des rappels locaux optionnels vous préviennent quand vous l'atteignez. Suivez par jour ou par usage, et consignez entretien, mises à niveau et garanties dans une chronologie.
+Longown Pro exporte des PDF vectoriels avec texte sélectionnable : un inventaire du foyer pour l'assurance ou un dossier de provenance pour un objet. Vous pouvez aussi importer une sauvegarde JSON, rechercher et filtrer la liste, et partager des affiches plus nettes.
+```
+
+### ar-SA
+
+```
+قبل الشراء، جرّب المقياس الجديد: أدخل السعر وسنوات الاستخدام المتوقعة وقيمة إعادة البيع لترى التكلفة اليومية المتوقعة، وتاريخ انخفاضها تحت 1 في اليوم، ومقارنتها بما تملكه بالفعل. احفظ الفكرة في قائمة مراقبة لمدة 7 أيام لتعود إليها لاحقًا.
+يعيد ويدجت الشاشة الرئيسية الحساب الآن عند منتصف الليل ويعرض انخفاض اليوم، مع عدّاد تنازلي على شاشة القفل حتى المحطة التالية، وتنبيهات محلية اختيارية عند بلوغها. سجّل باليوم أو بالاستخدام، ودوّن الصيانة والترقيات والضمان في خط زمني.
+يصدّر Longown Pro ملفات PDF متجهة قابلة للبحث: جرد منزل للتأمين أو سجل تتبّع لعنصر واحد. يمكنك أيضًا استيراد نسخة JSON الاحتياطية، والبحث في القائمة وفرزها وتصفيتها، ومشاركة ملصقات أكثر وضوحًا.
+```
