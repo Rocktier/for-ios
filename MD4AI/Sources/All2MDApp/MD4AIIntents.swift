@@ -18,6 +18,13 @@ enum MDIntentError: Swift.Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
+@MainActor
+private func mdIntentIsPro() async -> Bool {
+    let store = MDStoreManager()
+    await store.configure(loadProduct: false)
+    return store.isUnlocked
+}
+
 struct ConvertFileToMarkdownIntent: AppIntent {
     static let title: LocalizedStringResource = "Convert File to AI Markdown"
     static let description = IntentDescription("Converts a PDF, Office file, CSV, text file, or image into clean Markdown 100% offline.")
@@ -27,11 +34,7 @@ struct ConvertFileToMarkdownIntent: AppIntent {
     var file: IntentFile
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let isPro = await MainActor.run { () async -> Bool in
-            let store = MDStoreManager()
-            await store.configure(loadProduct: false)
-            return store.isUnlocked
-        }
+        let isPro = await mdIntentIsPro()
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("md4ai-intent-\(UUID().uuidString)-\(file.filename)")
         try file.data.write(to: tempURL, options: .atomic)
@@ -55,11 +58,7 @@ struct AuditAndFixMarkdownIntent: AppIntent {
     var markdown: String
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let isPro = await MainActor.run { () async -> Bool in
-            let store = MDStoreManager()
-            await store.configure(loadProduct: false)
-            return store.isUnlocked
-        }
+        let isPro = await mdIntentIsPro()
         guard isPro else { throw MDIntentError.proRequired }
         let parsed = parseMarkdown(markdown, sourceName: "shortcut.md")
         let fixed = autoFixDocumentExtended(parsed.blocks, markdown: markdown)
@@ -76,11 +75,7 @@ struct RedactMarkdownForAIIntent: AppIntent {
     var markdown: String
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let isPro = await MainActor.run { () async -> Bool in
-            let store = MDStoreManager()
-            await store.configure(loadProduct: false)
-            return store.isUnlocked
-        }
+        let isPro = await mdIntentIsPro()
         guard isPro else { throw MDIntentError.proRequired }
         let parsed = parseMarkdown(markdown, sourceName: "shortcut.md")
         let matches = PrivacyRedactor.scan(blocks: parsed.blocks, ner: PlatformNER.extract)
