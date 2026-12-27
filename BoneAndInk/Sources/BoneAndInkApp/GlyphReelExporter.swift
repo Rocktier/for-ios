@@ -7,6 +7,13 @@ import SwiftUI
 import BoneAndInkCore
 import BoneAndInkUI
 
+private enum ReelSpec {
+    static let width = 1080
+    static let height = 1920
+    static let fps: Int32 = 30
+    static let totalFrames = 120 // 4.0 seconds
+}
+
 /// 4 秒 9:16「3,000 Years」汉字演变竖屏短片离线合成器：
 /// 全程在后台线程通过 `AVAssetWriter` + 纯 CoreGraphics / CoreText 渲染 1080×1920 @ 30fps（120 帧），
 /// 零主线程卡顿、零内存飙升；若随包 `Resources/Audio/glyph_<id>.m4a` 存在则自动混入人声朗读，缺失静默退化为静音短片。
@@ -35,11 +42,6 @@ final class GlyphReelExporter {
             }
         }
     }
-
-    private static let width = 1080
-    private static let height = 1920
-    private static let fps: Int32 = 30
-    private static let totalFrames = 120 // 4.0 seconds
 
     func exportMP4(
         config: Configuration,
@@ -82,7 +84,7 @@ final class GlyphReelExporter {
 
     // MARK: - 后台纯 CoreGraphics 120 帧渲染
 
-    private static func renderVideoTrack(
+    nonisolated private static func renderVideoTrack(
         to outputURL: URL,
         config: Configuration,
         artwork: CGImage?,
@@ -92,16 +94,16 @@ final class GlyphReelExporter {
         let writer = try AVAssetWriter(outputURL: outputURL, fileType: .mp4)
         let videoSettings: [String: Any] = [
             AVVideoCodecKey: AVVideoCodecType.h264,
-            AVVideoWidthKey: width,
-            AVVideoHeightKey: height,
+            AVVideoWidthKey: ReelSpec.width,
+            AVVideoHeightKey: ReelSpec.height,
         ]
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
         input.expectsMediaDataInRealTime = false
 
         let pixelAttrs: [String: Any] = [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: width,
-            kCVPixelBufferHeightKey as String: height,
+            kCVPixelBufferWidthKey as String: ReelSpec.width,
+            kCVPixelBufferHeightKey as String: ReelSpec.height,
         ]
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(
             assetWriterInput: input,
@@ -115,7 +117,7 @@ final class GlyphReelExporter {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
 
-        for frameIndex in 0..<totalFrames {
+        for frameIndex in 0..<ReelSpec.totalFrames {
             if Task.isCancelled {
                 writer.cancelWriting()
                 throw ExportError.cancelled
@@ -133,21 +135,21 @@ final class GlyphReelExporter {
             CVPixelBufferLockBaseAddress(pixelBuffer, [])
             if let ctx = CGContext(
                 data: CVPixelBufferGetBaseAddress(pixelBuffer),
-                width: width,
-                height: height,
+                width: ReelSpec.width,
+                height: ReelSpec.height,
                 bitsPerComponent: 8,
                 bytesPerRow: CVPixelBufferGetBytesPerRow(pixelBuffer),
                 space: colorSpace,
                 bitmapInfo: bitmapInfo
             ) {
-                let t = Double(frameIndex) / Double(fps) // 0.0 ... 4.0s
+                let t = Double(frameIndex) / Double(ReelSpec.fps) // 0.0 ... 4.0s
                 drawFrame(in: ctx, at: t, config: config, artwork: artwork)
             }
             CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
 
-            let pts = CMTime(value: CMTimeValue(frameIndex), timescale: fps)
+            let pts = CMTime(value: CMTimeValue(frameIndex), timescale: ReelSpec.fps)
             adaptor.append(pixelBuffer, withPresentationTime: pts)
-            progress(Double(frameIndex + 1) / Double(totalFrames) * 0.92)
+            progress(Double(frameIndex + 1) / Double(ReelSpec.totalFrames) * 0.92)
         }
 
         input.markAsFinished()
@@ -161,9 +163,9 @@ final class GlyphReelExporter {
     /// 确定性 4 秒分镜帧绘制：
     /// 0–1s 宣纸展开 + 水墨画渐显；1–2s 甲骨文 (~1200 BCE) 叠透；
     /// 2–3s 小篆 (~220 BCE) + 拆字公式；3–4s 楷书 (Today) + 字源洞察 + 朱砂印章。
-    private static func drawFrame(in ctx: CGContext, at t: Double, config: Configuration, artwork: CGImage?) {
-        let w = CGFloat(width)
-        let h = CGFloat(height)
+    nonisolated private static func drawFrame(in ctx: CGContext, at t: Double, config: Configuration, artwork: CGImage?) {
+        let w = CGFloat(ReelSpec.width)
+        let h = CGFloat(ReelSpec.height)
         let bg = config.isDark
             ? CGColor(red: 0.067, green: 0.071, blue: 0.063, alpha: 1) // #111210
             : CGColor(red: 0.969, green: 0.953, blue: 0.918, alpha: 1) // #F7F3EA
@@ -296,7 +298,7 @@ final class GlyphReelExporter {
         }
     }
 
-    private static func drawGlyphStage(
+    nonisolated private static func drawGlyphStage(
         text: String,
         fontName: String,
         fallbackFont: String,
@@ -343,7 +345,7 @@ final class GlyphReelExporter {
         ctx.restoreGState()
     }
 
-    private static func drawCenteredText(
+    nonisolated private static func drawCenteredText(
         _ text: String,
         fontName: String,
         size: CGFloat,
@@ -364,7 +366,7 @@ final class GlyphReelExporter {
         CTLineDraw(line, ctx)
     }
 
-    private static func drawWrappedText(
+    nonisolated private static func drawWrappedText(
         _ text: String,
         fontName: String,
         size: CGFloat,
@@ -384,12 +386,12 @@ final class GlyphReelExporter {
         CTFrameDraw(frame, ctx)
     }
 
-    private static func smoothstep(_ x: Double) -> Double {
+    nonisolated private static func smoothstep(_ x: Double) -> Double {
         let c = max(0, min(1, x))
         return c * c * (3 - 2 * c)
     }
 
-    private static func fadeBell(_ t: Double, start: Double, peakIn: Double, peakOut: Double, end: Double) -> Double {
+    nonisolated private static func fadeBell(_ t: Double, start: Double, peakIn: Double, peakOut: Double, end: Double) -> Double {
         if t < start || t > end { return 0 }
         if t < peakIn { return smoothstep((t - start) / max(0.001, peakIn - start)) }
         if t > peakOut { return 1.0 - smoothstep((t - peakOut) / max(0.001, end - peakOut)) }
