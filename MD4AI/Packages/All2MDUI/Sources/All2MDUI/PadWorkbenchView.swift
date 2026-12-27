@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import All2MDCore
 import All2MDData
 
@@ -26,18 +27,22 @@ struct PadWorkbenchView: View {
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 360)
+                .navigationSplitViewColumnWidth(min: 270, ideal: 310, max: 350)
         } content: {
+            // 解除 max: 620 死锁，让 13" iPad 横屏 Split 双栏自然伸展
             middleColumn
-                .navigationSplitViewColumnWidth(min: 360, ideal: 460, max: 620)
+                .navigationSplitViewColumnWidth(min: 420, ideal: 680)
         } detail: {
             detailColumn
-                .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 440)
+                .navigationSplitViewColumnWidth(min: 310, ideal: 350, max: 420)
         }
         .navigationSplitViewStyle(.balanced)
+        .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in
+            handleDrop(providers: providers)
+        }
         .mdFileImporter(
             isPresented: $showImporter,
-            onPicked: { model.convertFile(at: $0) },
+            onPickedMultiple: { model.convertFiles(at: $0) },
             onFailed: { model.pickerFailed($0) }
         )
         .sheet(isPresented: $showPack) {
@@ -65,6 +70,37 @@ struct PadWorkbenchView: View {
             Button(L10n.t("OK"), role: .cancel) { model.errorMessage = nil }
         } message: {
             Text(model.errorMessage ?? "")
+        }
+    }
+
+    private func handleDrop(providers: [NSItemProvider]) -> Bool {
+        let valid = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
+        guard !valid.isEmpty else { return false }
+        Task { @MainActor in
+            var urls: [URL] = []
+            for provider in valid {
+                if let url = await Self.loadDroppedURL(from: provider) {
+                    urls.append(url)
+                }
+            }
+            if !urls.isEmpty {
+                model.convertFiles(at: urls)
+            }
+        }
+        return true
+    }
+
+    private static func loadDroppedURL(from provider: NSItemProvider) async -> URL? {
+        await withCheckedContinuation { continuation in
+            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+                if let url = item as? URL {
+                    continuation.resume(returning: url)
+                } else if let data = item as? Data, let str = String(data: data, encoding: .utf8), let url = URL(string: str) {
+                    continuation.resume(returning: url)
+                } else {
+                    continuation.resume(returning: nil)
+                }
+            }
         }
     }
 
@@ -203,6 +239,13 @@ struct PadWorkbenchView: View {
                             PadFileRow(entry: entry, isSelected: model.activeRecord?.id == entry.id)
                         }
                         .buttonStyle(PressScaleButtonStyle(scale: 0.99))
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                model.removeHistoryEntry(entry.id)
+                            } label: {
+                                Label(L10n.t("Delete"), systemImage: "trash")
+                            }
+                        }
                         .accessibilityIdentifier("pad.file.\(index)")
                     }
                 }
@@ -313,6 +356,7 @@ struct PadWorkbenchView: View {
     @ViewBuilder
     private var middleColumn: some View {
         if let record = model.activeRecord {
+            let effectiveMD = model.effectiveMarkdown(for: record)
             ReaderContent(
                 model: model,
                 record: record,
@@ -323,12 +367,13 @@ struct PadWorkbenchView: View {
             )
             .fileExporter(
                 isPresented: $showExporter,
-                document: MarkdownFileDocument(text: record.markdown),
+                document: MarkdownFileDocument(text: effectiveMD),
                 contentType: MarkdownFileDocument.readableContentTypes.first ?? .plainText,
                 defaultFilename: ReaderScreen.exportFilename(for: record)
             ) { result in
                 switch result {
                 case .success:
+                    MDHaptics.success()
                     model.showToast(L10n.t("Saved .md"))
                 case .failure(let error):
                     if (error as NSError).code == NSUserCancelledError { return }
@@ -336,12 +381,13 @@ struct PadWorkbenchView: View {
                 }
             }
             .sheet(isPresented: $showOutline) {
-                OutlineSheet(
-                    entries: buildOutline(record.blocks),
+                OutlineSlicerSheet(
+                    model: model,
+                    record: record,
                     onClose: { showOutline = false },
-                    onSelect: { index in
-                        padMode = .rendered
-                        model.highlightedBlock = index
+                    onJump: { index in
+                        model.jump(toBlock: index)
+                        showOutline = false
                     }
                 )
                 .applyTheme(theme)
@@ -351,7 +397,7 @@ struct PadWorkbenchView: View {
                 MDEmptyState(
                     systemImage: "doc.text",
                     title: L10n.t("No document open"),
-                    message: L10n.t("Pick a file from the left or convert a new one.")
+                    message: L10n.t("Pick a file from the left, drop a file here, or convert a new one.")
                 )
                 MDSecondaryButton(
                     title: L10n.t("Try sample report"),
@@ -458,9 +504,13 @@ struct AuditReportPanel: View {
                     AuditReportContent(
                         record: record,
                         isPro: model.store.isUnlocked,
+                        sensitiveCount: model.activeRedactionCount,
+                        isRedacted: model.isRedactionEnabled,
                         onApplyFix: { _ = model.applyAutoFix() },
+                        onApplyRuleFix: { _ = model.applyRuleFix($0) },
                         onRequestPaywall: { model.showPaywall($0) },
-                        onJump: { model.highlightedBlock = $0 }
+                        onToggleRedaction: { model.toggleRedaction() },
+                        onJump: { model.jump(toBlock: $0) }
                     )
                 }
                 .padding(.horizontal, 20)
@@ -474,7 +524,9 @@ struct AuditReportPanel: View {
                     .frame(height: 1)
                 VStack(spacing: 8) {
                     MDSecondaryButton(
-                        title: L10n.t("Copy Fixed Markdown"),
+                        title: model.store.isUnlocked && record.hasIssues
+                            ? L10n.t("Copy Fixed Markdown")
+                            : L10n.t("Copy MD"),
                         systemImage: "doc.on.doc",
                         identifier: "audit.copyFixed"
                     ) {

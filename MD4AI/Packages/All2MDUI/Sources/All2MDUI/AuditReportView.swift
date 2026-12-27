@@ -2,7 +2,7 @@ import SwiftUI
 import All2MDCore
 
 enum MDAuditCopy {
-    static let autoFixableRuleIDs: Set<String> = ["A2", "A5", "A6", "A7"]
+    static let autoFixableRuleIDs: Set<String> = ["A1", "A2", "A3", "A5", "A6", "A7"]
 
     static func title(for ruleID: String) -> String {
         switch ruleID {
@@ -43,6 +43,18 @@ enum MDAuditCopy {
         }
     }
 
+    static func microFixTitle(for ruleID: String) -> String? {
+        switch ruleID {
+        case "A1": return L10n.t("Normalize Levels")
+        case "A2": return L10n.t("Pad Table Grid")
+        case "A3": return L10n.t("Auto-Tag Language")
+        case "A5": return L10n.t("Remove Noise")
+        case "A6": return L10n.t("Strip Invisible")
+        case "A7": return L10n.t("Clean Empty")
+        default: return nil
+        }
+    }
+
     static func safeFixCount(in report: AuditReport) -> Int {
         report.results
             .filter { autoFixableRuleIDs.contains($0.meta.id) && $0.severity != .pass }
@@ -63,6 +75,7 @@ struct MDAuditDiff: Equatable {
     var afterNote: String? = nil
 }
 
+/// 严格按单条规则隔离生成 Before/After Diff（绝不再出现 A5/A6/A7 重复显示 A2 Diff 的串行事故）
 enum MDAuditDiffBuilder {
     static func diff(for result: AuditRuleResult, record: ReaderRecord) -> MDAuditDiff? {
         let idx = result.findings.first(where: { $0.blockIndex >= 0 })?.blockIndex ?? result.firstBlockIndex
@@ -70,8 +83,8 @@ enum MDAuditDiffBuilder {
         case "A2":
             guard idx >= 0, idx < record.blocks.count else { return nil }
             return tableDiff(block: record.blocks[idx])
-        case "A5", "A6", "A7":
-            return lineDiff(record: record)
+        case "A1", "A3", "A5", "A6", "A7":
+            return isolatedLineDiff(ruleID: result.meta.id, record: record)
         default:
             return nil
         }
@@ -98,8 +111,9 @@ enum MDAuditDiffBuilder {
         )
     }
 
-    private static func lineDiff(record: ReaderRecord) -> MDAuditDiff? {
-        let fixed = autoFixDocument(record.blocks, markdown: record.markdown)
+    private static func isolatedLineDiff(ruleID: String, record: ReaderRecord) -> MDAuditDiff? {
+        let fixed = autoFixRule(ruleID, blocks: record.blocks, markdown: record.markdown)
+        guard !fixed.actions.isEmpty else { return nil }
         let beforeLines = record.markdown.components(separatedBy: "\n")
         let afterLines = fixed.markdown.components(separatedBy: "\n")
         let count = max(beforeLines.count, afterLines.count)
@@ -142,8 +156,12 @@ enum MDAuditDiffBuilder {
 struct AuditReportContent: View {
     let record: ReaderRecord
     let isPro: Bool
+    let sensitiveCount: Int
+    let isRedacted: Bool
     let onApplyFix: () -> Void
+    var onApplyRuleFix: ((String) -> Void)?
     let onRequestPaywall: (MDAppModel.PaywallReason) -> Void
+    var onToggleRedaction: (() -> Void)?
     var onJump: ((Int) -> Void)?
     @Environment(\.mdTheme) private var theme
 
@@ -166,6 +184,7 @@ struct AuditReportContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             summaryHeader
+            privacyShieldCard
 
             if failingResults.isEmpty {
                 MDCard(padding: 14) {
@@ -192,7 +211,7 @@ struct AuditReportContent: View {
                 if safeFixCount > 0 {
                     applyFixSection
                 } else {
-                    Text(L10n.t("These findings need a manual edit. Open the block and adjust it."))
+                    Text(L10n.t("Review the flagged blocks above before pasting into AI."))
                         .font(.system(size: 13, weight: .regular))
                         .foregroundStyle(theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -205,6 +224,53 @@ struct AuditReportContent: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A8 隐私扫描卡：免费版直接显示检出敏感项条数，点击一键离线脱敏（Pro）
+    private var privacyShieldCard: some View {
+        MDCard(padding: 14) {
+            HStack(alignment: .center, spacing: 10) {
+                Text("A8")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(sensitiveCount > 0 && !isRedacted ? theme.amber : theme.success)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule().fill(sensitiveCount > 0 && !isRedacted ? theme.amberSoft : theme.successSoft)
+                    )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(
+                        sensitiveCount > 0
+                            ? (isRedacted
+                                ? L10n.t("%lld sensitive items redacted locally", sensitiveCount)
+                                : L10n.t("%lld potential sensitive items found", sensitiveCount))
+                            : L10n.t("No obvious PII or secrets detected")
+                    )
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(theme.ink)
+                    Text(L10n.t("Emails, phones, API keys, names & organizations stay on device."))
+                        .font(.system(size: 12))
+                        .foregroundStyle(theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 6)
+                if let onToggleRedaction {
+                    Button(action: onToggleRedaction) {
+                        Text(isRedacted ? L10n.t("Original") : L10n.t("Redact"))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(isRedacted ? theme.secondary : theme.accentText)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 36)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(isRedacted ? theme.sunken : theme.accent)
+                            )
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityIdentifier("audit.redact")
+                }
+            }
+        }
     }
 
     private var summaryHeader: some View {
@@ -281,6 +347,7 @@ struct AuditReportContent: View {
     private func failingRuleCard(_ result: AuditRuleResult) -> some View {
         let ruleID = result.meta.id
         let dismissibleBlock = result.findings.first(where: { $0.blockIndex >= 0 })?.blockIndex ?? result.firstBlockIndex
+        let diff = MDAuditDiffBuilder.diff(for: result, record: record)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 10) {
                 Text(ruleID)
@@ -308,10 +375,12 @@ struct AuditReportContent: View {
                 .foregroundStyle(theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if isPro {
-                if let diff = MDAuditDiffBuilder.diff(for: result, record: record) {
-                    MDAuditDiffView(diff: diff)
-                }
+            // 对齐原型 03/06：免费态直接露出 Before/After Diff 制造价值可见瞬间，仅将「应用修复」挂 Pro 门控
+            if let diff {
+                MDAuditDiffView(diff: diff)
+            }
+
+            HStack(spacing: 8) {
                 if let onJump, dismissibleBlock >= 0 {
                     Button {
                         onJump(dismissibleBlock)
@@ -333,35 +402,49 @@ struct AuditReportContent: View {
                     .buttonStyle(PressScaleButtonStyle())
                     .accessibilityIdentifier("audit.jump.\(ruleID)")
                 }
-            } else {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(theme.accent)
-                        .padding(.top, 2)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L10n.t("Full findings and Before/After diff are part of Pro."))
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(theme.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button {
-                            onRequestPaywall(.fullAudit)
-                        } label: {
-                            Text(L10n.t("Unlock full audit"))
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(theme.accent)
-                                .frame(minHeight: 44, alignment: .leading)
+
+                if let fixTitle = MDAuditCopy.microFixTitle(for: ruleID), diff != nil {
+                    Button {
+                        if isPro {
+                            onApplyRuleFix?(ruleID)
+                        } else {
+                            onRequestPaywall(.oneClickFix)
                         }
-                        .buttonStyle(PressScaleButtonStyle())
-                        .accessibilityIdentifier("audit.unlock")
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: isPro ? "wand.and.stars" : "lock.fill")
+                                .font(.system(size: 11, weight: .semibold))
+                            Text(fixTitle)
+                                .font(.system(size: 13, weight: .semibold))
+                        }
+                        .foregroundStyle(theme.accentText)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(theme.accent)
+                        )
                     }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityIdentifier("audit.fix.\(ruleID)")
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(theme.sunken)
-                )
+            }
+
+            if !isPro {
+                Button {
+                    onRequestPaywall(.fullAudit)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text(L10n.t("Unlock one-click fixes with Pro"))
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                    .foregroundStyle(theme.accent)
+                    .frame(minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityIdentifier("audit.unlock")
             }
         }
         .padding(14)
@@ -513,8 +596,12 @@ struct AuditReportScreen: View {
                     AuditReportContent(
                         record: record,
                         isPro: model.store.isUnlocked,
+                        sensitiveCount: model.activeRedactionCount,
+                        isRedacted: model.isRedactionEnabled,
                         onApplyFix: { _ = model.applyAutoFix() },
+                        onApplyRuleFix: { _ = model.applyRuleFix($0) },
                         onRequestPaywall: { model.showPaywall($0) },
+                        onToggleRedaction: { model.toggleRedaction() },
                         onJump: { model.jumpToBlockFromAudit($0) }
                     )
                     .padding(.horizontal, 20)
@@ -524,7 +611,7 @@ struct AuditReportScreen: View {
                 .mdInlineTitle(L10n.t("Audit Report"))
                 .toolbar {
                     ToolbarItemGroup(placement: .primaryAction) {
-                        ShareLink(item: record.markdown) {
+                        ShareLink(item: model.effectiveMarkdown(for: record)) {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel(L10n.t("Share Markdown"))

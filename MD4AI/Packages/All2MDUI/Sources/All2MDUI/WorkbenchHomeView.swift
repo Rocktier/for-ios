@@ -27,6 +27,9 @@ struct WorkbenchHomeView: View {
                     header
                     paperDropCard
                     privacyLine
+                    if model.store.isUnlocked && model.redactionSession != nil {
+                        unmaskShortcutCard
+                    }
                     if !model.history.isEmpty {
                         recentCard
                     }
@@ -41,7 +44,7 @@ struct WorkbenchHomeView: View {
         .mdHideNavigationBar()
         .mdFileImporter(
             isPresented: $showImporter,
-            onPicked: { model.convertFile(at: $0) },
+            onPickedMultiple: { model.convertFiles(at: $0) },
             onFailed: { model.pickerFailed($0) }
         )
         .alert(
@@ -116,11 +119,28 @@ struct WorkbenchHomeView: View {
                 }
 
                 if model.isConverting {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         ProgressView().controlSize(.small)
-                        Text(L10n.t("Converting on device…"))
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(theme.secondary)
+                        if let progress = model.conversionProgress, progress.total > 0 {
+                            Text(L10n.t("Converting page %lld of %lld…", progress.current, progress.total))
+                                .font(.system(size: 13, weight: .medium, design: .monospaced))
+                                .foregroundStyle(theme.secondary)
+                        } else {
+                            Text(L10n.t("Converting on device…"))
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(theme.secondary)
+                        }
+                        Spacer()
+                        Button {
+                            model.cancelConversion()
+                        } label: {
+                            Text(L10n.t("Cancel"))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.accent)
+                                .frame(minHeight: 36)
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .accessibilityIdentifier("home.cancelConvert")
                     }
                 }
 
@@ -151,6 +171,34 @@ struct WorkbenchHomeView: View {
         .padding(.horizontal, 4)
     }
 
+    private var unmaskShortcutCard: some View {
+        Button {
+            model.openUnmaskSheet()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.uturn.backward.circle")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    MDKicker(text: L10n.t("PRIVACY SHIELD"))
+                    Text(L10n.t("Unmask an AI reply locally"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.ink)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(theme.tertiary)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(theme.elevated))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(theme.hairline, lineWidth: 1))
+        }
+        .buttonStyle(PressScaleButtonStyle(scale: 0.99))
+        .accessibilityIdentifier("home.unmask")
+    }
+
     private var recentCard: some View {
         let entries = Array(model.history.prefix(5))
         return MDCard(padding: 16) {
@@ -158,11 +206,22 @@ struct WorkbenchHomeView: View {
                 HStack {
                     MDKicker(text: L10n.t("RECENT"))
                     Spacer()
-                    if model.history.count > entries.count {
-                        Text(L10n.t("%lld files", model.history.count))
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(theme.tertiary)
+                    Button {
+                        model.openHistory()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(L10n.t("See all"))
+                                .font(.system(size: 13, weight: .semibold))
+                            if model.history.count > entries.count {
+                                Text("(\(model.history.count))")
+                                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            }
+                        }
+                        .foregroundStyle(theme.accent)
+                        .frame(minHeight: 36)
                     }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityIdentifier("home.seeAll")
                 }
                 ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                     Button {
@@ -171,6 +230,13 @@ struct WorkbenchHomeView: View {
                         RecentRow(entry: entry)
                     }
                     .buttonStyle(PressScaleButtonStyle(scale: 0.99))
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            model.removeHistoryEntry(entry.id)
+                        } label: {
+                            Label(L10n.t("Delete"), systemImage: "trash")
+                        }
+                    }
                     .accessibilityIdentifier("home.recent.\(index)")
                     if index < entries.count - 1 {
                         Rectangle()

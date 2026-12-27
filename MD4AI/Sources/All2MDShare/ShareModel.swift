@@ -42,17 +42,46 @@ final class ShareModel {
             await store.configure(loadProduct: false)
             let isPro = store.isUnlocked
 
-            if let fileProvider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }) {
-                guard let url = await Self.loadURL(from: fileProvider) else {
+            let fileProviders = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
+            if !fileProviders.isEmpty {
+                var executions: [ConversionExecution] = []
+                for provider in fileProviders.prefix(10) {
+                    guard let url = await Self.loadURL(from: provider) else { continue }
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    let execution = await engine.convert(.file(url), isPro: isPro)
+                    if scoped {
+                        url.stopAccessingSecurityScopedResource()
+                    }
+                    if execution.ok || !execution.markdown.isEmpty {
+                        executions.append(execution)
+                    } else if fileProviders.count == 1 {
+                        finish(execution)
+                        return
+                    }
+                }
+                guard let first = executions.first else {
                     phase = .failed(L10n.t("Couldn’t read this file. Try sharing it again."))
                     return
                 }
-                let scoped = url.startAccessingSecurityScopedResource()
-                let execution = await engine.convert(.file(url), isPro: isPro)
-                if scoped {
-                    url.stopAccessingSecurityScopedResource()
+                if executions.count == 1 {
+                    finish(first)
+                } else {
+                    let packItems = executions.map {
+                        PackItem(name: $0.sourceName, markdown: $0.markdown, sourceKind: $0.formatTag)
+                    }
+                    let packed = buildContextPack(items: packItems, title: "md4ai Context Pack", format: .xmlDocument)
+                    let parsed = parseMarkdown(packed.markdown, sourceName: "context.md")
+                    let report = auditDocument(parsed.blocks, markdown: packed.markdown)
+                    let combined = ConversionExecution(
+                        outcome: first.outcome,
+                        markdown: packed.markdown,
+                        blocks: parsed.blocks,
+                        report: report,
+                        sourceName: L10n.t("%lld files · context.md", executions.count),
+                        formatTag: "md"
+                    )
+                    finish(combined)
                 }
-                finish(execution)
                 return
             }
 

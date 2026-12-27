@@ -39,8 +39,10 @@ public struct MDAppRootView: View {
                 MDToast(message: toast)
                     .padding(.horizontal, 20)
                     .padding(.bottom, horizontalSizeClass == .regular ? 24 : 96)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .animation(.easeOut(duration: 0.2), value: model.toast)
         .task {
             await model.bootstrap()
         }
@@ -57,6 +59,8 @@ public struct MDAppRootView: View {
                         AuditReportScreen(model: model)
                     case .pack:
                         PackForAIView(model: model)
+                    case .history:
+                        HistoryListScreen(model: model)
                     case .settings:
                         SettingsView(model: model)
                     }
@@ -86,9 +90,17 @@ public struct MDAppRootView: View {
                 onClose: { model.closeSheet() },
                 onUnlocked: {
                     model.closeSheet()
+                    MDHaptics.success()
                     model.showToast(L10n.t("Pro unlocked. Thank you!"))
+                    Task {
+                        await model.resumePendingOCRAfterUnlock()
+                    }
                 }
             )
+        case .unmaskReply:
+            UnmaskReplySheet(model: model, onClose: { model.closeSheet() })
+        case .redactionInspector:
+            RedactionInspectorSheet(model: model, onClose: { model.closeSheet() })
         }
     }
 }

@@ -4,11 +4,13 @@ import All2MDCore
 public struct MarkdownBlocksView: View {
     let blocks: [DocBlock]
     var highlightBlock: Int?
+    var onSelectBlock: ((Int) -> Void)?
     @Environment(\.mdTheme) private var theme
 
-    public init(blocks: [DocBlock], highlightBlock: Int? = nil) {
+    public init(blocks: [DocBlock], highlightBlock: Int? = nil, onSelectBlock: ((Int) -> Void)? = nil) {
         self.blocks = blocks
         self.highlightBlock = highlightBlock
+        self.onSelectBlock = onSelectBlock
     }
 
     public var body: some View {
@@ -16,37 +18,115 @@ public struct MarkdownBlocksView: View {
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
                 BlockView(block: block, index: index, highlight: highlightBlock == index)
                     .id(index)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        onSelectBlock?(index)
+                    }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
+/// 源码视图：支持按行高亮（接通 blockStartLines）与轻度 Markdown 语法着色
 public struct MarkdownSourceView: View {
     let markdown: String
+    var highlightLine: Int?
     @Environment(\.mdTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(markdown: String) {
+    public init(markdown: String, highlightLine: Int? = nil) {
         self.markdown = markdown
+        self.highlightLine = highlightLine
     }
 
     public var body: some View {
-        Text(markdown)
-            .font(.system(size: 13, weight: .regular, design: .monospaced))
-            .foregroundStyle(theme.sourceText)
-            .lineSpacing(4)
-            .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(theme.sourceBackground)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(theme.hairline, lineWidth: 1)
-            )
-            .accessibilityIdentifier("markdown.source")
+        if let highlightLine, highlightLine > 0 {
+            let lines = markdown.components(separatedBy: "\n")
+            ScrollViewReader { proxy in
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { offset, line in
+                        let lineNumber = offset + 1
+                        let isHighlighted = lineNumber == highlightLine
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("\(lineNumber)")
+                                .font(.system(size: 11, weight: .regular, design: .monospaced))
+                                .foregroundStyle(isHighlighted ? theme.amber : theme.tertiary.opacity(0.65))
+                                .frame(width: 28, alignment: .trailing)
+                            Text(line.isEmpty ? " " : line)
+                                .font(.system(size: 13, weight: line.hasPrefix("#") ? .semibold : .regular, design: .monospaced))
+                                .foregroundStyle(sourceColor(for: line))
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(isHighlighted ? theme.amberSoft : Color.clear)
+                        )
+                        .id(lineNumber)
+                    }
+                }
+                .padding(.vertical, 12)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.sourceBackground)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(theme.hairline, lineWidth: 1)
+                )
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("markdown.source")
+                .onAppear {
+                    scrollTo(line: highlightLine, proxy: proxy)
+                }
+                .onChange(of: highlightLine) { _, next in
+                    scrollTo(line: next, proxy: proxy)
+                }
+            }
+        } else {
+            Text(markdown)
+                .font(.system(size: 13, weight: .regular, design: .monospaced))
+                .foregroundStyle(theme.sourceText)
+                .lineSpacing(4)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.sourceBackground)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(theme.hairline, lineWidth: 1)
+                )
+                .accessibilityIdentifier("markdown.source")
+        }
+    }
+
+    private func scrollTo(line: Int, proxy: ScrollViewProxy) {
+        if reduceMotion {
+            proxy.scrollTo(line, anchor: .center)
+        } else {
+            withAnimation(.easeInOut(duration: 0.22)) {
+                proxy.scrollTo(line, anchor: .center)
+            }
+        }
+    }
+
+    private func sourceColor(for line: String) -> Color {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        if trimmed.hasPrefix("#") || trimmed.hasPrefix("```") {
+            return theme.accent
+        }
+        if trimmed.hasPrefix("|") {
+            return theme.ink
+        }
+        return theme.sourceText
     }
 }
 
@@ -67,26 +147,66 @@ struct InlineText: View {
     private var attributed: AttributedString {
         var out = AttributedString()
         for inline in inlines {
-            var piece = AttributedString(inline.text)
-            switch inline.kind {
-            case .bold:
-                piece.font = font.bold()
-            case .italic:
-                piece.font = font.italic()
-            case .code:
-                piece.font = .system(size: 14, weight: .regular, design: .monospaced)
-                piece.foregroundColor = theme.accent
-            case .link:
-                piece.foregroundColor = theme.accent
-                if let href = inline.href, let url = URL(string: href) {
-                    piece.link = url
-                }
-            case .text:
-                break
-            }
-            out.append(piece)
+            let styled = styledRedactionRuns(in: inline.text, kind: inline.kind, href: inline.href)
+            out.append(styled)
         }
         return out
+    }
+
+    /// 将脱敏占位符 `[COMPANY_1]` / `[PERSON_1]` 渲染为瑞士印刷黑底反色印章
+    private func styledRedactionRuns(in text: String, kind: InlineKind, href: String?) -> AttributedString {
+        guard text.contains("[") && text.contains("_") && text.contains("]") else {
+            return makePiece(text, kind: kind, href: href)
+        }
+        let pattern = "\\[(?:PERSON|COMPANY|EMAIL|PHONE|KEY|AMOUNT|TERM)_\\d+\\]"
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            return makePiece(text, kind: kind, href: href)
+        }
+        let nsRange = NSRange(text.startIndex..., in: text)
+        let matches = regex.matches(in: text, range: nsRange)
+        guard !matches.isEmpty else {
+            return makePiece(text, kind: kind, href: href)
+        }
+
+        var result = AttributedString()
+        var cursor = text.startIndex
+        for match in matches {
+            guard let range = Range(match.range, in: text) else { continue }
+            if cursor < range.lowerBound {
+                result.append(makePiece(String(text[cursor..<range.lowerBound]), kind: kind, href: href))
+            }
+            var badge = AttributedString(" \(text[range]) ")
+            badge.font = .system(size: 12, weight: .bold, design: .monospaced)
+            badge.foregroundColor = theme.elevated
+            badge.backgroundColor = theme.ink
+            result.append(badge)
+            cursor = range.upperBound
+        }
+        if cursor < text.endIndex {
+            result.append(makePiece(String(text[cursor..<text.endIndex]), kind: kind, href: href))
+        }
+        return result
+    }
+
+    private func makePiece(_ text: String, kind: InlineKind, href: String?) -> AttributedString {
+        var piece = AttributedString(text)
+        switch kind {
+        case .bold:
+            piece.font = font.bold()
+        case .italic:
+            piece.font = font.italic()
+        case .code:
+            piece.font = .system(size: 14, weight: .regular, design: .monospaced)
+            piece.foregroundColor = theme.accent
+        case .link:
+            piece.foregroundColor = theme.accent
+            if let href, let url = URL(string: href) {
+                piece.link = url
+            }
+        case .text:
+            break
+        }
+        return piece
     }
 }
 
@@ -222,6 +342,7 @@ private struct ListBlockView: View {
     }
 }
 
+/// 出版级无框排印表格（对齐原型 02）：使用 SwiftUI Grid、CJK 双倍字符宽度考量、支持行内样式、无 lineLimit 静默截断
 private struct TableBlockView: View {
     let block: DocBlock
     @Environment(\.mdTheme) private var theme
@@ -235,46 +356,89 @@ private struct TableBlockView: View {
         } else {
             let widths = columnWidths(header: header, rows: rows, cols: cols)
             ScrollView(.horizontal, showsIndicators: true) {
-                VStack(alignment: .leading, spacing: 0) {
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
                     if !header.isEmpty {
-                        rowView(cells: header, widths: widths, aligns: block.aligns, isHeader: true, effectiveColumns: cols)
+                        GridRow {
+                            ForEach(0..<cols, id: \.self) { column in
+                                let text = column < header.count ? header[column] : ""
+                                Text(text.uppercased())
+                                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                    .tracking(0.6)
+                                    .foregroundStyle(theme.tertiary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(minWidth: widths[column], alignment: alignment(for: column))
+                                    .padding(.vertical, 8)
+                            }
+                        }
                         Rectangle()
                             .fill(theme.hairline)
                             .frame(height: 1)
+                            .gridCellUnsizedAxes(.horizontal)
                     }
-                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                        rowView(cells: row, widths: widths, aligns: block.aligns, isHeader: false, effectiveColumns: cols)
-                        if index < rows.count - 1 {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
+                        GridRow {
+                            ForEach(0..<cols, id: \.self) { column in
+                                let text = column < row.count ? row[column] : ""
+                                cellText(text, isNumeric: looksNumeric(text))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(minWidth: widths[column], maxWidth: 260, alignment: alignment(for: column))
+                                    .padding(.vertical, 9)
+                            }
+                        }
+                        if rowIndex < rows.count - 1 {
                             Rectangle()
-                                .fill(theme.hairline.opacity(0.65))
+                                .fill(theme.hairline.opacity(0.6))
                                 .frame(height: 1)
+                                .gridCellUnsizedAxes(.horizontal)
                         }
                     }
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 4)
             }
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(theme.sunken.opacity(theme.isDark ? 0.55 : 0.45))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(theme.hairline, lineWidth: 1)
-            )
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("table.scroll")
         }
     }
 
+    @ViewBuilder
+    private func cellText(_ raw: String, isNumeric: Bool) -> some View {
+        let parsed = (try? AttributedString(markdown: raw)) ?? AttributedString(raw)
+        Text(parsed)
+            .font(
+                isNumeric
+                    ? .system(size: 14, weight: .medium, design: .monospaced)
+                    : .system(size: 14, weight: .regular)
+            )
+            .monospacedDigit()
+            .foregroundStyle(raw.hasPrefix("+") ? theme.success : theme.ink)
+    }
+
+    private func looksNumeric(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        let allowed = CharacterSet(charactersIn: "0123456789.,+-%$€£¥KMBkmb ")
+        return trimmed.unicodeScalars.allSatisfy { allowed.contains($0) }
+    }
+
+    private func displayUnits(_ text: String) -> CGFloat {
+        var units: CGFloat = 0
+        for scalar in text.unicodeScalars {
+            // CJK 全角字符按 ~1.8 宽估算，避免中文列截断
+            units += scalar.value >= 0x2E80 ? 1.85 : 1.0
+        }
+        return min(units, 28)
+    }
+
     private func columnWidths(header: [String], rows: [[String]], cols: Int) -> [CGFloat] {
         (0..<cols).map { column in
-            var maxChars = 6
+            var maxUnits: CGFloat = 6
             if header.count > column {
-                maxChars = max(maxChars, min(header[column].count, 30))
+                maxUnits = max(maxUnits, displayUnits(header[column]))
             }
             for row in rows where row.count > column {
-                maxChars = max(maxChars, min(row[column].count, 30))
+                maxUnits = max(maxUnits, displayUnits(row[column]))
             }
-            return max(78, CGFloat(maxChars) * 8.2 + 26)
+            return max(68, maxUnits * 8.6 + 16)
         }
     }
 
@@ -286,33 +450,6 @@ private struct TableBlockView: View {
         case .center: return .center
         case .left, .none: return .leading
         }
-    }
-
-    private func rowView(
-        cells: [String],
-        widths: [CGFloat],
-        aligns: [TableAlign]?,
-        isHeader: Bool,
-        effectiveColumns: Int
-    ) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(0..<effectiveColumns, id: \.self) { column in
-                let text = column < cells.count ? cells[column] : ""
-                Text(text)
-                    .font(
-                        isHeader
-                            ? .system(size: 12, weight: .semibold, design: .monospaced)
-                            : .system(size: 14, weight: .regular)
-                    )
-                    .foregroundStyle(isHeader ? theme.tertiary : theme.ink)
-                    .lineLimit(isHeader ? 1 : 3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: widths[column], alignment: alignment(for: column))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, isHeader ? 6 : 8)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

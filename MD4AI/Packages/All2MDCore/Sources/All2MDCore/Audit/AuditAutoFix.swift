@@ -74,6 +74,209 @@ public func autoFixDocument(_ blocks: [DocBlock], markdown: String? = nil, optio
     return AuditFixResult(blocks: fixedDoc, markdown: output, actions: actions, report: report)
 }
 
+/// 单规则精准修复：用于 Audit Diff 逐条隔离展示，以及 A1 标题归正 / A3 代码语言启发式微修
+public func autoFixRule(_ ruleId: String, blocks: [DocBlock], markdown: String? = nil, options: WriteOptions? = nil) -> AuditFixResult {
+    var actions: [AuditFixAction] = []
+    var working = blocks
+
+    switch ruleId {
+    case "A1":
+        working = fixA1HeadingHierarchy(working, actions: &actions)
+    case "A2":
+        for i in working.indices {
+            working[i] = fixA2(working[i], index: i, actions: &actions)
+        }
+    case "A3":
+        working = fixA3CodeLanguage(working, actions: &actions)
+    case "A5":
+        working = removeA5Noise(working, actions: &actions)
+    case "A6":
+        for i in working.indices {
+            working[i] = fixA6(working[i], index: i, actions: &actions)
+        }
+    case "A7":
+        working = removeA7Empty(working, actions: &actions)
+        if let markdown, markdown.contains("\n\n\n") {
+            actions.append(AuditFixAction(ruleId: "A7", blockIndex: -1, message: "Compressed repeated blank lines"))
+        }
+    default:
+        break
+    }
+
+    let fixedDoc = working.filter { block in
+        if block.kind == .quote {
+            return !(block.children ?? []).isEmpty
+        }
+        return true
+    }
+    let output = writeMarkdown(fixedDoc, options: options)
+    let report = auditDocument(fixedDoc, markdown: output)
+    return AuditFixResult(blocks: fixedDoc, markdown: output, actions: actions, report: report)
+}
+
+/// 扩展版全量安全修复（在 A2/A5/A6/A7 基础上可选附带 A1 标题层级归正与 A3 启发式代码语言推断）
+public func autoFixDocumentExtended(
+    _ blocks: [DocBlock],
+    markdown: String? = nil,
+    includeHeadingNormalize: Bool = true,
+    includeCodeLanguageInference: Bool = true,
+    options: WriteOptions? = nil
+) -> AuditFixResult {
+    var actions: [AuditFixAction] = []
+    var working = blocks
+
+    if includeHeadingNormalize {
+        working = fixA1HeadingHierarchy(working, actions: &actions)
+    }
+    for i in working.indices {
+        working[i] = fixA2(working[i], index: i, actions: &actions)
+        working[i] = fixA6(working[i], index: i, actions: &actions)
+    }
+    if includeCodeLanguageInference {
+        working = fixA3CodeLanguage(working, actions: &actions)
+    }
+    working = removeA5Noise(working, actions: &actions)
+    working = removeA7Empty(working, actions: &actions)
+
+    if let markdown, markdown.contains("\n\n\n") {
+        actions.append(AuditFixAction(ruleId: "A7", blockIndex: -1, message: "Compressed repeated blank lines"))
+    }
+
+    let fixedDoc = working.filter { block in
+        if block.kind == .quote {
+            return !(block.children ?? []).isEmpty
+        }
+        return true
+    }
+    let output = writeMarkdown(fixedDoc, options: options)
+    let report = auditDocument(fixedDoc, markdown: output)
+    return AuditFixResult(blocks: fixedDoc, markdown: output, actions: actions, report: report)
+}
+
+/// A1 标题层级安全归正：消除跳级（如 H1 → H4 压平为 H1 → H2）并保持相对层级关系
+public func fixA1HeadingHierarchy(_ blocks: [DocBlock], actions: inout [AuditFixAction]) -> [DocBlock] {
+    var out = blocks
+    var prevLevel = 0
+    var seenFirst = false
+    for i in out.indices where out[i].kind == .heading {
+        let level = max(1, min(6, out[i].level ?? 1))
+        if !seenFirst {
+            seenFirst = true
+            if level > 1 {
+                out[i].level = 1
+                actions.append(AuditFixAction(ruleId: "A1", blockIndex: i, message: "Promoted opening heading h\(level) to h1"))
+                prevLevel = 1
+            } else {
+                prevLevel = level
+            }
+            continue
+        }
+        if level > prevLevel + 1 {
+            let target = min(6, prevLevel + 1)
+            out[i].level = target
+            actions.append(AuditFixAction(ruleId: "A1", blockIndex: i, message: "Normalized heading h\(level) to h\(target)"))
+            prevLevel = target
+        } else {
+            prevLevel = level
+        }
+    }
+    return out
+}
+
+/// A3 纯离线启发式代码语言推断（不确定时返回 nil，绝不乱猜）
+public func inferCodeLanguage(_ code: String) -> String? {
+    let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard trimmed.count >= 4 else { return nil }
+
+    // JSON
+    if (trimmed.hasPrefix("{") && trimmed.hasSuffix("}")) || (trimmed.hasPrefix("[") && trimmed.hasSuffix("]")) {
+        if let data = trimmed.data(using: .utf8),
+           (try? JSONSerialization.jsonObject(with: data)) != nil {
+            return "json"
+        }
+    }
+
+    let lower = trimmed.lowercased()
+    let lines = trimmed.components(separatedBy: .newlines)
+
+    // Bash / Shell
+    if trimmed.hasPrefix("#!/bin/") || trimmed.hasPrefix("#!/usr/bin/env bash") || trimmed.hasPrefix("#!/usr/bin/env sh") {
+        return "bash"
+    }
+    if lines.contains(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("export ") || $0.trimmingCharacters(in: .whitespaces).hasPrefix("curl ") }) {
+        return "bash"
+    }
+
+    // SQL
+    if (lower.contains("select ") && lower.contains(" from ")) ||
+        lower.hasPrefix("create table ") ||
+        lower.hasPrefix("insert into ") ||
+        lower.hasPrefix("alter table ") {
+        return "sql"
+    }
+
+    // HTML / XML
+    if trimmed.hasPrefix("<!doctype html") || trimmed.hasPrefix("<html") || trimmed.contains("</div>") {
+        return "html"
+    }
+    if trimmed.hasPrefix("<?xml") {
+        return "xml"
+    }
+
+    // Swift
+    if trimmed.contains("import SwiftUI") || trimmed.contains("import Foundation") ||
+        (trimmed.contains("func ") && trimmed.contains("->")) ||
+        (trimmed.contains("struct ") && trimmed.contains(": View")) ||
+        trimmed.contains("@MainActor") {
+        return "swift"
+    }
+
+    // Python
+    if (trimmed.contains("def ") && trimmed.contains("):")) ||
+        trimmed.contains("if __name__ == ") ||
+        (trimmed.contains("import ") && trimmed.contains("print(") && !trimmed.contains(";")) {
+        return "python"
+    }
+
+    // TypeScript / JavaScript
+    if trimmed.contains("interface ") && (trimmed.contains(": string") || trimmed.contains(": number")) {
+        return "typescript"
+    }
+    if trimmed.contains("const ") || trimmed.contains("console.log(") || trimmed.contains("function ") || trimmed.contains("=> {") {
+        return trimmed.contains(": string") || trimmed.contains(": number") ? "typescript" : "javascript"
+    }
+
+    // CSS
+    if trimmed.contains("{") && trimmed.contains("}") &&
+        (trimmed.contains("color:") || trimmed.contains("display:") || trimmed.contains("font-size:")) {
+        return "css"
+    }
+
+    // YAML（至少 2 行 key: value，且无大括号/分号）
+    let yamlLines = lines.filter { line in
+        let t = line.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty, !t.hasPrefix("#"), !t.contains(";") else { return false }
+        return t.contains(": ") || t.hasSuffix(":")
+    }
+    if yamlLines.count >= 2 && !trimmed.contains("{") && !trimmed.contains(";") {
+        return "yaml"
+    }
+
+    return nil
+}
+
+/// A3 代码块语言安全补全（仅在高置信度推断出语言时写入）
+public func fixA3CodeLanguage(_ blocks: [DocBlock], actions: inout [AuditFixAction]) -> [DocBlock] {
+    var out = blocks
+    for i in out.indices where out[i].kind == .code {
+        let lang = (out[i].lang ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard lang.isEmpty, let inferred = inferCodeLanguage(out[i].code ?? "") else { continue }
+        out[i].lang = inferred
+        actions.append(AuditFixAction(ruleId: "A3", blockIndex: i, message: "Tagged code block as \(inferred)"))
+    }
+    return out
+}
+
 private func fixA2(_ block: DocBlock, index: Int, actions: inout [AuditFixAction]) -> DocBlock {
     guard block.kind == .table else { return block }
     var b = block

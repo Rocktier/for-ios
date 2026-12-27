@@ -64,6 +64,21 @@ public enum DocumentConversionInput: Sendable {
 /// Platform bridge for conversions that need PDFKit / Vision. The UI only sees this protocol.
 public protocol DocumentConversionEngine: Sendable {
     func convert(_ input: DocumentConversionInput, isPro: Bool) async -> ConversionExecution
+    func convert(
+        _ input: DocumentConversionInput,
+        isPro: Bool,
+        onProgress: (@Sendable (Int, Int) -> Void)?
+    ) async -> ConversionExecution
+}
+
+public extension DocumentConversionEngine {
+    func convert(
+        _ input: DocumentConversionInput,
+        isPro: Bool,
+        onProgress: (@Sendable (Int, Int) -> Void)?
+    ) async -> ConversionExecution {
+        await convert(input, isPro: isPro)
+    }
 }
 
 /// File-level conversion that works without UIKit/Vision: Office packages, CSV, TXT, MD.
@@ -81,7 +96,7 @@ public enum LocalDocumentConverter {
             return convertOffice(data, fileName: fileName, format: format)
         }
         guard let text = decodeText(data) else {
-            return .failure(.readError, "无法识别这个文件的文字编码。请另存为 UTF-8 后再试。", format: format, name: fileName)
+            return .failure(.readError, "Unable to decode text encoding. Save as UTF-8 and try again.", format: format, name: fileName)
         }
         let outcome = convertText(text, fileName: fileName, bytes: data.count)
         return execution(from: outcome)
@@ -103,7 +118,7 @@ public enum LocalDocumentConverter {
             }
             return execution(from: outcome)
         } catch {
-            return .failure(.brokenPackage, "这个 Office 文件打不开：压缩包损坏或已加密。", format: format, name: fileName)
+            return .failure(.brokenPackage, "Couldn’t open this Office file. It may be damaged or password-protected.", format: format, name: fileName)
         }
     }
 
@@ -142,34 +157,33 @@ public enum LocalDocumentConverter {
 
     public static func decodeText(_ data: Data) -> String? {
         if data.isEmpty { return "" }
+        // 1. UTF-8 优先
         if let text = String(data: data, encoding: .utf8) {
             return stripLeadingBOM(text)
         }
+        // 2. 仅在明确存在 UTF-16 BOM 时才走 UTF-16，防止偶数长度 GB18030 中文文件被误解为乱码
         if data.count >= 2 {
             let bom = [UInt8](data.prefix(2))
-            if bom == [0xFF, 0xFE] || bom == [0xFE, 0xFF] {
-                if let text = String(data: data, encoding: .utf16) {
-                    return stripLeadingBOM(text)
-                }
+            if bom == [0xFF, 0xFE], let text = String(data: data, encoding: .utf16LittleEndian) {
+                return stripLeadingBOM(text)
+            }
+            if bom == [0xFE, 0xFF], let text = String(data: data, encoding: .utf16BigEndian) {
+                return stripLeadingBOM(text)
             }
         }
-        if let text = String(data: data, encoding: .utf16) {
-            return stripLeadingBOM(text)
-        }
-        if let text = String(data: data, encoding: .utf16LittleEndian) {
-            return stripLeadingBOM(text)
-        }
-        if let text = String(data: data, encoding: .utf16BigEndian) {
-            return stripLeadingBOM(text)
-        }
+        // 3. GB18030 / Shift-JIS（CJK 常见非 UTF-8 编码）
         #if canImport(CoreFoundation)
-        let raw = CFStringConvertEncodingToNSStringEncoding(
+        let gbRaw = CFStringConvertEncodingToNSStringEncoding(
             CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)
         )
-        if let text = String(data: data, encoding: String.Encoding(rawValue: raw)) {
+        if let text = String(data: data, encoding: String.Encoding(rawValue: gbRaw)) {
             return stripLeadingBOM(text)
         }
         #endif
+        if let text = String(data: data, encoding: .shiftJIS) {
+            return stripLeadingBOM(text)
+        }
+        // 4. ISO-8859-1 兜底
         if let text = String(data: data, encoding: .isoLatin1) {
             return stripLeadingBOM(text)
         }

@@ -10,38 +10,13 @@ struct PaywallView: View {
     @State private var isWorking = false
     @State private var localError: String?
 
-    private var totalPages: Int {
-        if case .ocrPageLimit(_, let total, _) = reason {
-            return max(total, 6)
-        }
-        return 42
-    }
-
-    private var freePages: Int {
-        if case .ocrPageLimit(let processed, _, _) = reason {
-            return max(1, min(processed, 5))
-        }
-        return 5
-    }
-
-    private var remainingPages: Int {
-        max(totalPages - freePages, 1)
-    }
-
-    private var fileName: String {
-        if case .ocrPageLimit(_, _, let name) = reason, let name, !name.isEmpty {
-            return name
-        }
-        return "Q3-fiscal-report.pdf"
-    }
-
     var body: some View {
         ZStack {
             theme.background.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     topBar
-                    comparisonCard
+                    contextHeroCard
                     formatStrip
                     benefits
                     priceBlock
@@ -79,17 +54,89 @@ struct PaywallView: View {
         }
     }
 
-    private var comparisonCard: some View {
+    /// 根据真实触发入口渲染对应卡片，绝不伪造固定 "42-page Q3-fiscal-report.pdf"
+    @ViewBuilder
+    private var contextHeroCard: some View {
+        switch reason {
+        case .ocrPageLimit(let processed, let total, let fileName):
+            ocrHeroCard(
+                freePages: max(1, min(processed, 5)),
+                totalPages: max(total, processed + 1),
+                fileName: fileName
+            )
+        case .redaction(let count):
+            contextualHeroCard(
+                kicker: L10n.t("PRIVACY SHIELD"),
+                title: L10n.t("Redact %lld sensitive items offline", max(count, 1)),
+                detail: L10n.t("Replace names, emails, companies, and keys with local placeholders — then restore AI replies in one tap."),
+                systemImage: "eye.slash.fill"
+            )
+        case .slicer:
+            contextualHeroCard(
+                kicker: L10n.t("OUTLINE SLICER"),
+                title: L10n.t("Send only the sections AI needs"),
+                detail: L10n.t("Trim appendices, extract tables only, and cut wasted tokens before pasting."),
+                systemImage: "scissors"
+            )
+        case .batchPack:
+            contextualHeroCard(
+                kicker: L10n.t("PACK FOR AI"),
+                title: L10n.t("Merge files into one context.md"),
+                detail: L10n.t("Combine PDFs, Office docs, and notes with a shared token budget and optional redaction."),
+                systemImage: "square.stack.3d.up.fill"
+            )
+        case .fullAudit, .oneClickFix:
+            contextualHeroCard(
+                kicker: L10n.t("AI-READINESS AUDIT"),
+                title: L10n.t("Fix broken structure in one tap"),
+                detail: L10n.t("Repair tables, heading jumps, code tags, page noise, and invisible characters locally."),
+                systemImage: "wand.and.stars"
+            )
+        case .general:
+            contextualHeroCard(
+                kicker: L10n.t("MD4AI PRO"),
+                title: L10n.t("Complete offline AI prep workbench"),
+                detail: L10n.t("Unlimited OCR, batch context packing, privacy redaction, section slicing, and one-tap fixes."),
+                systemImage: "sparkles"
+            )
+        }
+    }
+
+    private func contextualHeroCard(kicker: String, title: String, detail: String, systemImage: String) -> some View {
         MDCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                    MDKicker(text: kicker)
+                }
+                Text(title)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(detail)
+                    .font(.system(size: 13, weight: .regular))
+                    .foregroundStyle(theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func ocrHeroCard(freePages: Int, totalPages: Int, fileName: String?) -> some View {
+        let remainingPages = max(totalPages - freePages, 1)
+        return MDCard(padding: 16) {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("One %lld-page scan", totalPages))
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(theme.ink)
-                    Text(fileName)
-                        .font(.system(size: 13, weight: .regular, design: .monospaced))
-                        .foregroundStyle(theme.tertiary)
-                        .lineLimit(1)
+                    if let fileName, !fileName.isEmpty {
+                        Text(fileName)
+                            .font(.system(size: 13, weight: .regular, design: .monospaced))
+                            .foregroundStyle(theme.tertiary)
+                            .lineLimit(1)
+                    }
                 }
                 HStack(alignment: .top, spacing: 10) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -159,16 +206,16 @@ struct PaywallView: View {
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 14) {
             benefitRow(
-                title: L10n.t("Unlimited OCR"),
-                detail: L10n.t("Convert every page of long scans and PDFs.")
+                title: L10n.t("Offline Privacy Redactor & Restore"),
+                detail: L10n.t("Mask names, emails, companies & keys locally, then unmask AI replies in one tap.")
             )
             benefitRow(
-                title: L10n.t("Batch Pack & Token Budget"),
-                detail: L10n.t("Merge files into one context.md with a budget window.")
+                title: L10n.t("Unlimited OCR & Outline Slicer"),
+                detail: L10n.t("OCR every page, slice by heading, and extract tables only to save tokens.")
             )
             benefitRow(
-                title: L10n.t("Full Audit & One-Click Fix"),
-                detail: L10n.t("See A1–A7 findings and apply safe fixes in one tap.")
+                title: L10n.t("Batch Pack & One-Click Audit Fix"),
+                detail: L10n.t("Merge files into one context.md and fix A1–A7 structure issues locally.")
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
