@@ -187,6 +187,91 @@ do {
     } else {
         TestRunner.check(false, "PDF export returned nil")
     }
+
+    // 真·矢量多页 PDF：25 件含 300 字备注与序列号
+    let longNote = String(repeating: "Longown BIFL provenance test note for dynamic line wrapping. ", count: 6)
+    let twentyFive: [OwnedItem] = (1...25).map { idx in
+        OwnedItem(
+            name: "Precision Item \(idx)",
+            category: .tech,
+            price: Double(100 * idx),
+            purchasedAt: jan1,
+            note: longNote,
+            serialNumber: "SN-LONGOWN-\(idx)"
+        )
+    }
+    if let vectorPDF = PDFAssetExporter.exportVectorInventory(items: twentyFive, currencyCode: "USD", generatedAt: jan1) {
+        let header = String(bytes: vectorPDF.prefix(5), encoding: .ascii) ?? ""
+        TestRunner.check(header == "%PDF-", "vector inventory PDF has valid header")
+        TestRunner.check(vectorPDF.count > 4000, "vector inventory PDF has multi-page content (\(vectorPDF.count) bytes)")
+    } else {
+        TestRunner.check(false, "vector inventory PDF returned nil")
+    }
+
+    if let dossier = PDFAssetExporter.exportProvenanceDossier(
+        item: twentyFive[0],
+        hidePurchasePrice: true,
+        maskSerialNumber: false,
+        generatedAt: jan1
+    ) {
+        let header = String(bytes: dossier.prefix(5), encoding: .ascii) ?? ""
+        TestRunner.check(header == "%PDF-", "provenance dossier PDF has valid header")
+    } else {
+        TestRunner.check(false, "provenance dossier PDF returned nil")
+    }
+}
+
+// MARK: - Midnight Widget Recalculation & Notifications (1.3)
+
+do {
+    print("[WidgetMidnight & Notifications]")
+    let day10 = jan1.addingTimeInterval(9 * 86_400)
+    let day11 = jan1.addingTimeInterval(10 * 86_400)
+    let snap = WidgetSnapshot(
+        generatedAt: day10,
+        activeCount: 1,
+        dailyBurn: 100,
+        totalHeld: 1000,
+        currencyCode: "USD",
+        topItems: [
+            WidgetItemSnapshot(
+                id: first.id,
+                name: "Camera",
+                dailyCost: 100,
+                daysHeld: 10,
+                currencyCode: "USD",
+                trackingMode: TrackingMode.perDay.rawValue,
+                purchasedAt: jan1,
+                netCost: 1000
+            )
+        ]
+    )
+    let nextDay = snap.recalculated(at: day11, calendar: utcCalendar)
+    TestRunner.check(nextDay.topItems[0].daysHeld == 11, "midnight recalculation increments daysHeld")
+    TestRunner.check(nextDay.dailyBurn < snap.dailyBurn, "midnight recalculation lowers dailyBurn")
+    TestRunner.check((nextDay.todayDrop ?? 0) > 0, "midnight recalculation computes positive todayDrop")
+
+    let upcomingItem = OwnedItem(
+        name: "Camera",
+        price: 100,
+        purchasedAt: jan1,
+        warrantyExpiresAt: jan1.addingTimeInterval(50 * 86_400)
+    )
+    let watchlistItem = OwnedItem(
+        name: "Desk",
+        price: 800,
+        purchasedAt: jan1,
+        status: .considering,
+        coolingOffUntil: jan1.addingTimeInterval(7 * 86_400)
+    )
+    let plans = MilestoneNotificationScheduler.plan(
+        for: [upcomingItem, watchlistItem],
+        now: jan1,
+        calendar: utcCalendar
+    )
+    TestRunner.check(!plans.isEmpty, "scheduler generates local reminder plans")
+    TestRunner.check(plans.count <= MilestoneNotificationScheduler.maxScheduledCount, "scheduler caps at 16 reminders")
+    TestRunner.check(plans.contains { $0.deepLink.hasPrefix("longown://watchlist/") }, "scheduler includes 7-day cooling-off link")
 }
 
 TestRunner.finish()

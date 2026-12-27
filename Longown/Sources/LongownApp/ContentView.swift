@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import UniformTypeIdentifiers
 import LongownCore
 import LongownData
 import LongownUI
@@ -14,12 +15,15 @@ struct ContentView: View {
     /// 付费墙只在根部唯一呈现；被 sheet 盖住时先关 sheet，再在 onDismiss 弹墙。
     @State private var pendingPaywallAfterAdd = false
     @State private var pendingPaywallAfterShare = false
+    @State private var pendingShareThesisAfterCalibrator = false
+    /// 购买/恢复进行中不允许 onDismiss 提前清空 `pendingDraft`，消灭第 4 件草稿丢失竞态。
+    @State private var isPurchasing = false
 
     private var theme: Theme { themeController.resolve(for: systemScheme) }
 
     var body: some View {
         @Bindable var model = model
-        TabView {
+        TabView(selection: $model.selectedTab) {
             tabContent(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
         }
         .applyTheme(theme)
@@ -34,6 +38,36 @@ struct ContentView: View {
             Button(String(localized: "OK"), role: .cancel) { model.limitMessage = nil }
         } message: {
             Text(model.limitMessage ?? "")
+        }
+        .alert(
+            String(localized: "Import JSON Backup"),
+            isPresented: Binding(
+                get: { model.pendingImportItems != nil },
+                set: { if !$0 { model.pendingImportItems = nil } }
+            )
+        ) {
+            Button(String(localized: "Import")) {
+                Task { await model.confirmImportBackup() }
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {
+                model.pendingImportItems = nil
+            }
+        } message: {
+            Text(String(
+                format: NSLocalizedString("Merge %lld items from this backup into your ledger? Newer versions are preserved.", comment: ""),
+                model.pendingImportItems?.count ?? 0
+            ))
+        }
+        .fileImporter(
+            isPresented: $model.showingImportBackup,
+            allowedContentTypes: [.json]
+        ) { result in
+            switch result {
+            case .success(let url):
+                model.prepareImportBackup(from: url)
+            case .failure(let error):
+                model.limitMessage = error.localizedDescription
+            }
         }
         // Pro 主题门控的另一半：光在选择器里画锁不够，已选中的状态也要跟着权益收敛。
         .task {
@@ -51,8 +85,10 @@ struct ContentView: View {
         // 单一付费墙 presenter：全 App 只此一处弹 paywall。Add / 根部分享
         // 等 sheet 遮挡时先收 sheet，在 onDismiss 里再弹墙，避免嵌套 sheet 竞态。
         .sheet(isPresented: $model.showingPaywall, onDismiss: {
-            model.pendingDraft = nil
-            model.limitPreview = nil
+            if !store.isUnlocked && !isPurchasing {
+                model.pendingDraft = nil
+                model.limitPreview = nil
+            }
         }) {
             paywallSheet(showingPaywall: $model.showingPaywall, limitMessage: $model.limitMessage)
                 .applyTheme(theme)
@@ -72,6 +108,35 @@ struct ContentView: View {
             )
             .applyTheme(theme)
         }
+        .sheet(isPresented: $model.showingCalibrator, onDismiss: {
+            if pendingShareThesisAfterCalibrator {
+                pendingShareThesisAfterCalibrator = false
+                model.rootShareTemplate = .purchaseThesis
+            }
+        }) {
+            PreBuyCalibratorSheet(
+                existingItems: model.items,
+                defaultCurrency: model.currencyCode,
+                onSaveWatchlist: { draft, _ in
+                    Task {
+                        await model.add(draft: draft)
+                        model.filter = .watchlist
+                        model.showingCalibrator = false
+                    }
+                },
+                onShareThesis: { name, code, projection in
+                    model.shareThesisName = name
+                    model.shareThesisCurrencyCode = code
+                    model.shareThesisProjection = projection
+                    model.shareItemId = nil
+                    model.shareResaleEstimate = nil
+                    pendingShareThesisAfterCalibrator = true
+                    model.showingCalibrator = false
+                },
+                onClose: { model.showingCalibrator = false }
+            )
+            .applyTheme(theme)
+        }
         .sheet(item: $model.rootShareTemplate, onDismiss: {
             if pendingPaywallAfterShare {
                 pendingPaywallAfterShare = false
@@ -87,12 +152,14 @@ struct ContentView: View {
                         model.rootShareTemplate = nil
                         model.shareItemId = nil
                         model.shareResaleEstimate = nil
+                        model.shareThesisProjection = nil
                         pendingPaywallAfterShare = true
                     },
                     onClose: {
                         model.rootShareTemplate = nil
                         model.shareItemId = nil
                         model.shareResaleEstimate = nil
+                        model.shareThesisProjection = nil
                     }
                 )
             }
@@ -118,19 +185,25 @@ struct ContentView: View {
                 onAdd: {
                     model.showingAdd = true
                 },
+                onCalibrate: {
+                    model.showingCalibrator = true
+                },
                 onSelect: { item in
                     if item.id == AppModel.proItemID {
                         showingPaywall.wrappedValue = true
                     } else {
+                        model.highlightedMilestoneBadge = nil
                         model.selectedItem = item
                     }
                 },
                 onShare: { item in
                     model.shareItemId = item.id
                     model.shareResaleEstimate = nil
+                    model.shareThesisProjection = nil
                     model.rootShareTemplate = .singleItem
                 },
                 onDelete: { item in Task { await model.delete(item) } },
+                onConvertWatchlist: { item in Task { await model.convertConsideringToActive(item) } },
                 onLoadSamples: { Task { await model.loadSampleItems() } }
             )
             .navigationDestination(item: $model.selectedItem) { item in
@@ -139,6 +212,7 @@ struct ContentView: View {
                         AddItemSheet(
                             editing: editing,
                             initialPhotoData: model.photos[editing.id],
+                            initialReceiptPhotoData: model.receiptPhotos[editing.id],
                             canSave: true,
                             onSave: { saveDraft($0, editing: editing) },
                             onLimitReached: reachedLimit,
@@ -180,6 +254,7 @@ struct ContentView: View {
             Label(String(localized: "Items"), systemImage: "square.stack")
                 .accessibilityIdentifier("tab.items")
         }
+        .tag(0)
 
         NavigationStack {
             InsightsView(
@@ -188,7 +263,14 @@ struct ContentView: View {
                 currencyCode: model.currencyCode,
                 onShare: {
                     model.shareResaleEstimate = nil
+                    model.shareThesisProjection = nil
                     model.rootShareTemplate = .collectionSnapshot
+                },
+                onSelect: { item in
+                    model.selectedTab = 0
+                    model.filter = item.status == .active ? .active : .archived
+                    model.highlightedMilestoneBadge = nil
+                    model.selectedItem = item
                 }
             )
         }
@@ -196,16 +278,22 @@ struct ContentView: View {
             Label(String(localized: "Insights"), systemImage: "chart.bar")
                 .accessibilityIdentifier("tab.insights")
         }
+        .tag(1)
 
         NavigationStack {
             SettingsView(
                 themeID: themeController.themeID,
                 currencyCode: model.currencyCode,
                 isPro: store.isUnlocked,
+                notificationsEnabled: model.notificationsEnabled,
                 onTheme: { themeController.themeID = $0 },
                 onCurrency: { model.currencyCode = $0 },
+                onToggleNotifications: { enabled in
+                    Task { await model.setNotificationsEnabled(enabled) }
+                },
                 onExportCSV: { if store.isUnlocked { model.exportCSV() } else { showingPaywall.wrappedValue = true } },
                 onExportJSON: { if store.isUnlocked { model.exportJSON() } else { showingPaywall.wrappedValue = true } },
+                onImportJSON: { model.showingImportBackup = true },
                 onExportPDF: { if store.isUnlocked { model.exportPDF(theme: theme) } else { showingPaywall.wrappedValue = true } },
                 onPro: { showingPaywall.wrappedValue = true }
             )
@@ -214,6 +302,7 @@ struct ContentView: View {
             Label(String(localized: "Settings"), systemImage: "gearshape")
                 .accessibilityIdentifier("tab.settings")
         }
+        .tag(2)
     }
 
     private func saveDraft(_ draft: OwnedItemDraft, editing: OwnedItem?) {
@@ -227,14 +316,23 @@ struct ContentView: View {
                 updated.purchasedAt = draft.purchasedAt
                 updated.warrantyExpiresAt = draft.warrantyExpiresAt
                 updated.note = draft.note
+                updated.trackingModeRaw = draft.trackingMode.rawValue
+                updated.usageCount = draft.usageCount
+                updated.serialNumber = draft.serialNumber
+                if draft.receiptPhotoData != nil {
+                    updated.receiptPhotoFilename = "receipt.jpg"
+                }
                 await model.update(updated)
                 if let data = draft.photoData {
                     try? await model.setPhoto(data, for: updated.id)
                 }
+                if let receipt = draft.receiptPhotoData {
+                    try? await model.setReceiptPhoto(receipt, for: updated.id)
+                }
                 model.editingItem = nil
                 return
             }
-            if !store.isUnlocked && model.quotaCount >= 3 {
+            if draft.status == .active && !store.isUnlocked && model.quotaCount >= 3 {
                 // Fourth-item preview: don't save; show the entered item + blurred
                 // Cost/day estimate above the paywall, then let the user decide.
                 let draftItem = OwnedItem(
@@ -242,11 +340,13 @@ struct ContentView: View {
                     category: draft.category,
                     price: draft.price,
                     currencyCode: draft.currencyCode,
-                    purchasedAt: draft.purchasedAt
+                    purchasedAt: draft.purchasedAt,
+                    trackingMode: draft.trackingMode,
+                    usageCount: draft.usageCount
                 )
                 model.limitPreview = LimitPreview(
                     name: draft.name,
-                    estimatedDailyCost: OwnershipEngine.dailyCost(of: draftItem),
+                    estimatedDailyCost: OwnershipEngine.effectiveCost(of: draftItem),
                     currencyCode: draft.currencyCode
                 )
                 // 暂存草稿：买完 Pro 自动落库；先收 Add sheet，再由 onDismiss 弹唯一付费墙。
@@ -305,6 +405,7 @@ struct ContentView: View {
             onShare: {
                 model.shareItemId = item.id
                 model.shareResaleEstimate = nil
+                model.shareThesisProjection = nil
                 model.shareTemplate = $0
             },
             onAddUse: { Task { await model.addUse(item) } },
@@ -313,8 +414,30 @@ struct ContentView: View {
             onShareResale: { estimate in
                 model.shareItemId = item.id
                 model.shareResaleEstimate = estimate
+                model.shareThesisProjection = nil
                 model.shareTemplate = .resale
-            }
+            },
+            onAddEvent: { event in
+                Task { await model.addLedgerEvent(event, to: item) }
+            },
+            onDeleteEvent: { eventID in
+                Task { await model.removeLedgerEvent(eventID, from: item) }
+            },
+            onExportProvenance: { hidePrice, maskSerial in
+                if store.isUnlocked {
+                    model.exportProvenancePDF(
+                        for: item,
+                        hidePurchasePrice: hidePrice,
+                        maskSerialNumber: maskSerial
+                    )
+                } else {
+                    model.showingPaywall = true
+                }
+            },
+            onConvertToActive: {
+                Task { await model.convertConsideringToActive(item) }
+            },
+            highlightedMilestoneBadge: model.highlightedMilestoneBadge
         )
     }
 
@@ -335,6 +458,9 @@ struct ContentView: View {
             initialTemplate: template,
             initialItemId: initialItemId,
             resaleEstimate: model.shareResaleEstimate,
+            thesisName: model.shareThesisName,
+            thesisCurrencyCode: model.shareThesisCurrencyCode,
+            thesisProjection: model.shareThesisProjection,
             onExport: { model.saveShareImage($0) },
             onClose: onClose
         )
@@ -392,12 +518,16 @@ struct ContentView: View {
             },
             onPurchase: {
                 Task {
+                    isPurchasing = true
+                    defer { isPurchasing = false }
                     do { try await store.purchase() }
                     catch { model.limitMessage = error.localizedDescription }
                 }
             },
             onRestore: {
                 Task {
+                    isPurchasing = true
+                    defer { isPurchasing = false }
                     do { try await store.restore() }
                     catch { model.limitMessage = error.localizedDescription }
                 }

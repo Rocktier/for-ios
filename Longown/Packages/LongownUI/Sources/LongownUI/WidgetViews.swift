@@ -18,6 +18,10 @@ public struct WidgetSmallView: View {
 
     public init(snapshot: WidgetSnapshot) { self.snapshot = snapshot }
 
+    private var dropThreshold: Double {
+        CurrencyFormat.usesZeroDecimals(snapshot.currencyCode) ? 0.5 : 0.005
+    }
+
     public var body: some View {
         let theme = WidgetThemeStore.current()
         VStack(alignment: .leading, spacing: 6) {
@@ -27,9 +31,17 @@ public struct WidgetSmallView: View {
                 currencyCode: snapshot.currencyCode,
                 size: 22
             )
+            if let drop = snapshot.todayDrop, drop >= dropThreshold {
+                Text("↓ \(CurrencyFormat.string(drop, code: snapshot.currencyCode)) \(String(localized: "today"))")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(theme.accentText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
             Text("\(snapshot.activeCount) \(String(localized: "active items"))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,15 +59,31 @@ public struct WidgetLockView: View {
 
     public var body: some View {
         let theme = WidgetThemeStore.current()
+        let first = snapshot.topItems.first
+        let code = first?.currencyCode ?? snapshot.currencyCode
+        let milestone = first?.nextMilestoneSummary(at: snapshot.generatedAt, fallbackCurrency: snapshot.currencyCode)
         HStack(spacing: 8) {
             Image(systemName: "hourglass")
                 .foregroundStyle(theme.accentText)
             VStack(alignment: .leading, spacing: 2) {
-                Text(snapshot.topItems.first?.name ?? "Longown")
+                Text(first?.name ?? "Longown")
                     .font(.caption2)
-                Text(CurrencyFormat.string(snapshot.topItems.first?.dailyCost ?? 0, code: snapshot.topItems.first?.currencyCode ?? snapshot.currencyCode))
+                    .lineLimit(1)
+                if let milestone {
+                    Text(String(
+                        format: NSLocalizedString("%lldd to %@/day", comment: ""),
+                        milestone.daysRemaining,
+                        CurrencyFormat.string(milestone.threshold, code: code)
+                    ))
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
+                    .lineLimit(1)
+                } else {
+                    Text(CurrencyFormat.string(first?.dailyCost ?? 0, code: code))
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -84,14 +112,26 @@ public struct MediumUseWidgetView<IncrementButton: View>: View {
         self.incrementButton = incrementButton
     }
 
+    private var dropThreshold: Double {
+        CurrencyFormat.usesZeroDecimals(snapshot.currencyCode) ? 0.5 : 0.005
+    }
+
     public var body: some View {
         let theme = WidgetThemeStore.current()
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(String(localized: "Daily Burn"))
                     .font(.caption2.weight(.semibold))
                     .tracking(1.2)
                     .foregroundStyle(theme.foreground.opacity(0.5))
+                    .lineLimit(1)
+                if let drop = snapshot.todayDrop, drop >= dropThreshold {
+                    Text("↓\(CurrencyFormat.string(drop, code: snapshot.currencyCode))")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(theme.accentText)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 4)
                 Text(CurrencyFormat.string(snapshot.dailyBurn, code: snapshot.currencyCode))
                     .font(.headline.weight(.semibold))

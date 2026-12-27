@@ -88,31 +88,86 @@ public struct SectionTitle: View {
     }
 }
 
-/// Photo thumbnail or initial badge. Never decodes an uncompressed original.
+/// 线程安全的缩略图解码缓存：使用 `CGImageSourceCreateThumbnailAtIndex` 降采样，
+/// 彻底消灭滚动列表时在主线程反复解码 1200px 原图导致的帧率抖动。
+public final class PhotoThumbnailCache: @unchecked Sendable {
+    public static let shared = PhotoThumbnailCache()
+    private let cache: NSCache<NSString, CGImage> = {
+        let c = NSCache<NSString, CGImage>()
+        c.countLimit = 120
+        return c
+    }()
+
+    public func cachedImage(for data: Data, maxPixelSize: Int) -> CGImage? {
+        cache.object(forKey: Self.key(for: data, maxPixelSize: maxPixelSize))
+    }
+
+    public func decodeThumbnail(data: Data, maxPixelSize: Int) -> CGImage? {
+        let cacheKey = Self.key(for: data, maxPixelSize: maxPixelSize)
+        if let hit = cache.object(forKey: cacheKey) { return hit }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(64, maxPixelSize),
+        ]
+        guard let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        cache.setObject(thumb, forKey: cacheKey)
+        return thumb
+    }
+
+    private static func key(for data: Data, maxPixelSize: Int) -> NSString {
+        // 用字节数 + 首尾样本做极轻指纹，避免大 Data 整块 hash 卡顿
+        let head = data.prefix(16).reduce(0) { ($0 &* 31) &+ Int($1) }
+        let tail = data.suffix(16).reduce(0) { ($0 &* 31) &+ Int($1) }
+        return "\(data.count)-\(head)-\(tail)-\(maxPixelSize)" as NSString
+    }
+}
+
+/// Photo thumbnail or initial badge. Decodes asynchronously at 200px thumbnail size
+/// for scrolling lists, with optional synchronous decode for `ImageRenderer` posters.
 public struct ItemThumb: View {
     private let data: Data?
     private let name: String
     private let accent: Color
     private let artworkName: String?
     private let textColor: Color?
+    private let synchronous: Bool
+    @State private var decoded: CGImage?
 
-    public init(data: Data?, name: String, accent: Color, artworkName: String? = nil, textColor: Color? = nil) {
+    public init(
+        data: Data?,
+        name: String,
+        accent: Color,
+        artworkName: String? = nil,
+        textColor: Color? = nil,
+        synchronous: Bool = false
+    ) {
         self.data = data
         self.name = name
         self.accent = accent
         self.artworkName = artworkName
         self.textColor = textColor
+        self.synchronous = synchronous
     }
 
-    private var cgImage: CGImage? {
+    private var activeImage: CGImage? {
         guard let data else { return nil }
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+        if let hit = PhotoThumbnailCache.shared.cachedImage(for: data, maxPixelSize: 200) {
+            return hit
+        }
+        if synchronous {
+            return PhotoThumbnailCache.shared.decodeThumbnail(data: data, maxPixelSize: 200)
+        }
+        return decoded
     }
 
     public var body: some View {
         Group {
-            if let cgImage {
+            if let cgImage = activeImage {
                 Image(decorative: cgImage, scale: 1)
                     .resizable()
                     .scaledToFill()
@@ -130,6 +185,19 @@ public struct ItemThumb: View {
         .frame(width: 52, height: 52)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityHidden(true)
+        .task(id: data?.count ?? 0) {
+            guard !synchronous, let data else { return }
+            if let hit = PhotoThumbnailCache.shared.cachedImage(for: data, maxPixelSize: 200) {
+                decoded = hit
+                return
+            }
+            let result = await Task.detached(priority: .utility) {
+                PhotoThumbnailCache.shared.decodeThumbnail(data: data, maxPixelSize: 200)
+            }.value
+            if !Task.isCancelled {
+                decoded = result
+            }
+        }
     }
 }
 

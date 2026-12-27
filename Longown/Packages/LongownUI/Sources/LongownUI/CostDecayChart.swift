@@ -16,6 +16,7 @@ public struct CostDecayChart: View {
     private let currencyCode: String
     @State private var trim: CGFloat = 0
     @State private var scrubFraction: CGFloat?
+    @State private var selectedMarker: CostDecayEventMarker?
 
     /// 6s 完整正弦周期（规范 4s–8s），低频、无过冲。
     private static let breathPeriod: Double = 6.0
@@ -32,7 +33,15 @@ public struct CostDecayChart: View {
 
     private var netCost: Double { OwnershipEngine.netCost(of: item) }
     private var todayRate: Double { OwnershipEngine.effectiveCost(of: item) }
-    private var dayOneRate: Double { max(netCost, 1e-9) }
+    private var seriesPoints: [CostDecayPoint] {
+        CostDecaySeries.points(for: item, samples: 41, scale: .squareRoot)
+    }
+    private var markers: [CostDecayEventMarker] {
+        CostDecaySeries.eventMarkers(for: item, scale: .squareRoot)
+    }
+    private var dayOneRate: Double {
+        max(seriesPoints.map(\.rate).max() ?? netCost, 1e-9)
+    }
     private var totalDays: Int { OwnershipEngine.daysHeld(of: item) }
     private var nextThreshold: Double? { MilestoneEngine.progress(for: item).nextThreshold }
 
@@ -61,6 +70,25 @@ public struct CostDecayChart: View {
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(theme.accentText)
                     .monospacedDigit()
+            } else if let selectedMarker {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(theme.accent)
+                        .frame(width: 6, height: 6)
+                    Text(eventBanner(for: selectedMarker))
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(theme.accentText)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Button {
+                        self.selectedMarker = nil
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             GeometryReader { proxy in
                 let size = proxy.size
@@ -76,6 +104,7 @@ public struct CostDecayChart: View {
                             silkEnvelope(curve: curve, size: size)
                             thresholdLine(size: size)
                             mainCurve(curve: curve)
+                            eventPins(size: size)
                             todayDot(size: size, breath: breath)
                             if let scrubFraction {
                                 crosshair(size: size, fraction: scrubFraction)
@@ -89,16 +118,21 @@ public struct CostDecayChart: View {
                     .frame(width: size.width, height: size.height)
                 }
                 .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
+                // 横滑优先接管 scrub，竖滑原样让给外层 ScrollView，绝不卡死页面滚动。
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 10)
                         .onChanged { value in
+                            guard abs(value.translation.width) >= abs(value.translation.height) * 0.85 else {
+                                return
+                            }
+                            selectedMarker = nil
                             scrubFraction = min(1, max(0, value.location.x / max(1, size.width)))
                         }
                         .onEnded { _ in scrubFraction = nil }
                 )
                 .onAppear(perform: startTrim)
             }
-            .frame(height: 110)
+            .frame(height: 118)
 
             HStack {
                 Text(String(localized: "Day 1 → Today"))
@@ -126,9 +160,29 @@ public struct CostDecayChart: View {
         }
     }
 
+    private func eventBanner(for marker: CostDecayEventMarker) -> String {
+        let dateText = marker.event.date.formatted(date: .abbreviated, time: .omitted)
+        let costText = marker.event.cost > 0
+            ? " · +\(CurrencyFormat.string(marker.event.cost, code: currencyCode))"
+            : ""
+        return "\(dateText) · \(marker.event.title)\(costText)"
+    }
+
+    private func rate(atFraction fraction: CGFloat) -> Double {
+        let pts = seriesPoints
+        guard pts.count > 1 else { return todayRate }
+        let clamped = max(0, min(1, Double(fraction)))
+        let pos = clamped * Double(pts.count - 1)
+        let lo = Int(floor(pos))
+        let hi = min(pts.count - 1, lo + 1)
+        let t = pos - Double(lo)
+        return pts[lo].rate * (1 - t) + pts[hi].rate * t
+    }
+
     private var scrubSummary: String {
-        let day = day(at: scrubFraction ?? 1)
-        let rateText = CurrencyFormat.string(rate(atDay: day), code: currencyCode)
+        let fraction = scrubFraction ?? 1
+        let day = day(at: fraction)
+        let rateText = CurrencyFormat.string(rate(atFraction: fraction), code: currencyCode)
         return "\(String(localized: "Day")) \(Int(day.rounded())) · \(rateText)/\(String(localized: "day"))"
     }
 
@@ -138,35 +192,33 @@ public struct CostDecayChart: View {
         return 0.5 + 0.5 * sin(seconds * 2 * .pi / Self.breathPeriod)
     }
 
-    private func rate(atDay day: Double) -> Double {
-        netCost / max(1, day)
-    }
-
     /// 平方根时间轴映射：f ∈ [0,1] → 第 1 天至今天。
     private func day(at fraction: CGFloat) -> Double {
         1 + (Double(fraction) * Double(fraction)) * Double(max(1, totalDays - 1))
     }
 
     private func y(for rate: Double, height: CGFloat) -> CGFloat {
+        let usable = max(1, height - 10)
         let top = dayOneRate
-        let bottom = max(0, min(todayRate, top))
-        guard top > bottom else { return height }
-        let fraction = (top - min(max(rate, bottom), top)) / (top - bottom)
-        return CGFloat(fraction) * height
+        let floorTarget: Double
+        if let nextThreshold, nextThreshold < todayRate {
+            floorTarget = max(0, nextThreshold * 0.85)
+        } else {
+            floorTarget = max(0, min(todayRate, top))
+        }
+        guard top > floorTarget else { return usable }
+        let fraction = (top - min(max(rate, floorTarget), top)) / (top - floorTarget)
+        return 4 + CGFloat(fraction) * usable
     }
 
     private func curvePath(size: CGSize) -> Path {
-        var points: [CGPoint] = []
-        let samples = 40
-        let days = max(2, totalDays)
-        for index in 0...samples {
-            let t = Double(index) / Double(samples)
-            // 平方根时间轴：把 Day 1–30 的剧烈下跌拉开，400+ 天不再压成 L 形。
-            let day = 1 + (t * t) * Double(days - 1)
+        let sampled = seriesPoints
+        guard sampled.count > 1 else { return Path() }
+        let points: [CGPoint] = sampled.enumerated().map { index, point in
+            let t = Double(index) / Double(sampled.count - 1)
             let x = CGFloat(t) * size.width
-            points.append(CGPoint(x: x, y: y(for: rate(atDay: day), height: size.height)))
+            return CGPoint(x: x, y: y(for: point.rate, height: size.height))
         }
-        guard points.count > 1 else { return Path() }
 
         // Catmull-Rom → 三次贝塞尔：让衰减曲线像墨迹一样顺，而不是折线。
         var path = Path()
@@ -191,13 +243,13 @@ public struct CostDecayChart: View {
         .stroke(theme.foreground.opacity(0.10), lineWidth: 1)
     }
 
+    /// 水平裁切遮罩展开填充面积，彻底消除闭合 Path `.trim()` 造成的斜切三角闪影。
     private func areaFill(curve: Path, size: CGSize) -> some View {
         var area = curve
         area.addLine(to: CGPoint(x: size.width, y: size.height))
         area.addLine(to: CGPoint(x: 0, y: size.height))
         area.closeSubpath()
         return area
-            .trim(from: 0, to: trim)
             .fill(
                 LinearGradient(
                     colors: [theme.accent.opacity(0.16), theme.accent.opacity(0.012)],
@@ -205,6 +257,10 @@ public struct CostDecayChart: View {
                     endPoint: .bottom
                 )
             )
+            .mask(alignment: .leading) {
+                Rectangle()
+                    .frame(width: max(0, size.width * trim), height: size.height)
+            }
     }
 
     /// 8–10 条 0.5pt 半透明平行丝线包络，围绕主曲线对称铺开并随主曲线 trim 显影。
@@ -239,6 +295,30 @@ public struct CostDecayChart: View {
             )
     }
 
+    /// 曲线上对应维修/升级事件的精密小圆钉，点击可查看该次养护摘要。
+    @ViewBuilder
+    private func eventPins(size: CGSize) -> some View {
+        if trim > 0.95 && !markers.isEmpty {
+            ForEach(markers) { marker in
+                let x = max(6, min(size.width - 6, CGFloat(marker.fraction) * size.width))
+                let pinY = y(for: marker.rate, height: size.height)
+                let isSelected = selectedMarker?.id == marker.id
+                Button {
+                    selectedMarker = isSelected ? nil : marker
+                } label: {
+                    Circle()
+                        .fill(isSelected ? theme.accent : theme.background)
+                        .frame(width: isSelected ? 9 : 7, height: isSelected ? 9 : 7)
+                        .overlay(Circle().stroke(theme.accent, lineWidth: 1.5))
+                        .frame(width: 28, height: 28)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .position(x: x, y: pinY)
+            }
+        }
+    }
+
     @ViewBuilder
     private func todayDot(size: CGSize, breath: Double) -> some View {
         if trim > 0.98 {
@@ -259,7 +339,7 @@ public struct CostDecayChart: View {
     @ViewBuilder
     private func crosshair(size: CGSize, fraction: CGFloat) -> some View {
         let x = fraction * size.width
-        let anchorY = y(for: rate(atDay: day(at: fraction)), height: size.height)
+        let anchorY = y(for: rate(atFraction: fraction), height: size.height)
         ZStack(alignment: .topLeading) {
             Path { path in
                 path.move(to: CGPoint(x: x, y: 0))
@@ -280,27 +360,32 @@ public struct CostDecayChart: View {
         .allowsHitTesting(false)
     }
 
+    private func thresholdY(in size: CGSize, threshold: Double) -> CGFloat {
+        min(size.height - 10, max(16, y(for: threshold, height: size.height)))
+    }
+
     @ViewBuilder
     private func thresholdLine(size: CGSize) -> some View {
-        if let nextThreshold, nextThreshold < dayOneRate, nextThreshold > todayRate {
-            let lineY = y(for: nextThreshold, height: size.height)
+        if let nextThreshold, nextThreshold < dayOneRate, nextThreshold < todayRate {
+            let lineY = thresholdY(in: size, threshold: nextThreshold)
             Path { path in
                 path.move(to: CGPoint(x: 0, y: lineY))
                 path.addLine(to: CGPoint(x: size.width, y: lineY))
             }
-            .stroke(theme.foreground.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            .stroke(theme.foreground.opacity(0.26), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
         }
     }
 
     @ViewBuilder
     private func thresholdLabel(size: CGSize) -> some View {
-        if let nextThreshold, nextThreshold < dayOneRate, nextThreshold > todayRate {
-            let lineY = y(for: nextThreshold, height: size.height)
+        if let nextThreshold, nextThreshold < dayOneRate, nextThreshold < todayRate {
+            let lineY = thresholdY(in: size, threshold: nextThreshold)
             Text(CurrencyFormat.string(nextThreshold, code: currencyCode))
-                .font(.caption2)
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
+                .monospacedDigit()
                 .frame(width: size.width, alignment: .trailing)
-                .offset(y: lineY - 14)
+                .offset(y: max(0, lineY - 14))
         }
     }
 

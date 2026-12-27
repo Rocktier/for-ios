@@ -26,6 +26,11 @@ final class OwnedItemEntity {
     var usageCount: Int = 0
     var receiptPhotoFilename: String?
     var serialNumber: String?
+    var coolingOffUntil: Date?
+    /// 全生命周期维修/保养事件列表（单字段 JSON 编码，100% 兼容 CloudKit 轻量迁移）。
+    var eventsJSON: Data = Data()
+    /// 压缩后的发票/保修凭证照片，外部存储避免撑大 CloudKit 记录。
+    @Attribute(.externalStorage) var receiptPhotoData: Data?
 
     init(
         id: UUID = UUID(),
@@ -45,7 +50,10 @@ final class OwnedItemEntity {
         trackingModeRaw: String = "perDay",
         usageCount: Int = 0,
         receiptPhotoFilename: String? = nil,
-        serialNumber: String? = nil
+        serialNumber: String? = nil,
+        coolingOffUntil: Date? = nil,
+        eventsJSON: Data = Data(),
+        receiptPhotoData: Data? = nil
     ) {
         self.id = id
         self.name = name
@@ -65,6 +73,9 @@ final class OwnedItemEntity {
         self.usageCount = usageCount
         self.receiptPhotoFilename = receiptPhotoFilename
         self.serialNumber = serialNumber
+        self.coolingOffUntil = coolingOffUntil
+        self.eventsJSON = eventsJSON
+        self.receiptPhotoData = receiptPhotoData
     }
 
     convenience init(_ model: OwnedItem) {
@@ -85,7 +96,9 @@ final class OwnedItemEntity {
             trackingModeRaw: model.trackingModeRaw,
             usageCount: model.usageCount,
             receiptPhotoFilename: model.receiptPhotoFilename,
-            serialNumber: model.serialNumber
+            serialNumber: model.serialNumber,
+            coolingOffUntil: model.coolingOffUntil,
+            eventsJSON: Self.encodeEvents(model.events)
         )
     }
 
@@ -107,11 +120,13 @@ final class OwnedItemEntity {
             trackingMode: TrackingMode(rawValue: trackingModeRaw) ?? .perDay,
             usageCount: usageCount,
             receiptPhotoFilename: receiptPhotoFilename,
-            serialNumber: serialNumber
+            serialNumber: serialNumber,
+            coolingOffUntil: coolingOffUntil,
+            events: Self.decodeEvents(eventsJSON)
         )
     }
 
-    /// Overwrites mutable fields. `photoData` is managed separately by `setPhotoData`.
+    /// Overwrites mutable fields. `photoData` & `receiptPhotoData` are managed separately.
     func apply(_ item: OwnedItem) {
         name = item.name
         categoryRaw = item.categoryRaw
@@ -128,6 +143,23 @@ final class OwnedItemEntity {
         usageCount = item.usageCount
         receiptPhotoFilename = item.receiptPhotoFilename
         serialNumber = item.serialNumber
+        coolingOffUntil = item.coolingOffUntil
+        eventsJSON = Self.encodeEvents(item.events)
+    }
+
+    private static func encodeEvents(_ events: [ItemLedgerEvent]) -> Data {
+        guard !events.isEmpty else { return Data() }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return (try? encoder.encode(events)) ?? Data()
+    }
+
+    /// 解码异常时静默回退为空数组，绝不因历史或同步脏数据崩溃。
+    private static func decodeEvents(_ data: Data) -> [ItemLedgerEvent] {
+        guard !data.isEmpty else { return [] }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode([ItemLedgerEvent].self, from: data)) ?? []
     }
 }
 
@@ -207,6 +239,25 @@ public actor SwiftDataItemRepository: ItemRepository {
         )
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first?.photoData
+    }
+
+    public func setReceiptPhotoData(_ data: Data?, for id: UUID) async throws {
+        let id = id
+        var descriptor = FetchDescriptor<OwnedItemEntity>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+        try modelContext.fetch(descriptor).first?.receiptPhotoData = data
+        try modelContext.save()
+    }
+
+    public func receiptPhotoData(for id: UUID) async throws -> Data? {
+        let id = id
+        var descriptor = FetchDescriptor<OwnedItemEntity>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first?.receiptPhotoData
     }
 }
 

@@ -21,16 +21,53 @@ public enum ItemStatus: String, Codable, Sendable, CaseIterable, Identifiable {
     case active
     case retired
     case sold
+    /// 7-day cooling-off watchlist; excluded from free quota & money totals.
+    case considering
 
     public var id: String { rawValue }
 }
 
-/// Cost basis. `perUse` is reserved for v1.1 Cost Per Wear/Use UI.
+/// Cost basis: per-day amortization vs per-use / per-wear tracking.
 public enum TrackingMode: String, Codable, Sendable, CaseIterable, Identifiable {
     case perDay
     case perUse
 
     public var id: String { rawValue }
+}
+
+/// BIFL 全生命周期维护/升级/保养/保修事件
+public enum LedgerEventKind: String, Codable, Sendable, CaseIterable, Identifiable {
+    case maintenance
+    case upgrade
+    case care
+    case warranty
+
+    public var id: String { rawValue }
+}
+
+public struct ItemLedgerEvent: Codable, Sendable, Equatable, Hashable, Identifiable {
+    public var id: UUID
+    public var date: Date
+    public var kind: LedgerEventKind
+    public var title: String
+    public var cost: Double
+    public var note: String
+
+    public init(
+        id: UUID = UUID(),
+        date: Date = Date(),
+        kind: LedgerEventKind = .maintenance,
+        title: String = "",
+        cost: Double = 0,
+        note: String = ""
+    ) {
+        self.id = id
+        self.date = date
+        self.kind = kind
+        self.title = title
+        self.cost = cost
+        self.note = note
+    }
 }
 
 /// Raw string fields keep Codable decoding tolerant of future enum cases.
@@ -49,11 +86,15 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var note: String?
     public var createdAt: Date
 
-    // Future-proof fields: defaults keep MVP schema stable across migration.
     public var trackingModeRaw: String
     public var usageCount: Int
     public var receiptPhotoFilename: String?
     public var serialNumber: String?
+
+    /// 冷静期观察单截止日期（仅 `.considering` 使用）
+    public var coolingOffUntil: Date?
+    /// 维修、升级、保养履历事件（编码进 CloudKit 单字段 `eventsJSON` 兼容迁移）
+    public var events: [ItemLedgerEvent]
 
     public init(
         id: UUID = UUID(),
@@ -72,7 +113,9 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
         trackingMode: TrackingMode = .perDay,
         usageCount: Int = 0,
         receiptPhotoFilename: String? = nil,
-        serialNumber: String? = nil
+        serialNumber: String? = nil,
+        coolingOffUntil: Date? = nil,
+        events: [ItemLedgerEvent] = []
     ) {
         self.id = id
         self.name = name
@@ -91,6 +134,38 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
         self.usageCount = usageCount
         self.receiptPhotoFilename = receiptPhotoFilename
         self.serialNumber = serialNumber
+        self.coolingOffUntil = coolingOffUntil
+        self.events = events
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, categoryRaw, price, currencyCode, purchasedAt, statusRaw
+        case endedAt, soldPrice, warrantyExpiresAt, photoFilename, note, createdAt
+        case trackingModeRaw, usageCount, receiptPhotoFilename, serialNumber
+        case coolingOffUntil, events
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        categoryRaw = try c.decode(String.self, forKey: .categoryRaw)
+        price = try c.decode(Double.self, forKey: .price)
+        currencyCode = try c.decode(String.self, forKey: .currencyCode)
+        purchasedAt = try c.decode(Date.self, forKey: .purchasedAt)
+        statusRaw = try c.decode(String.self, forKey: .statusRaw)
+        endedAt = try c.decodeIfPresent(Date.self, forKey: .endedAt)
+        soldPrice = try c.decodeIfPresent(Double.self, forKey: .soldPrice)
+        warrantyExpiresAt = try c.decodeIfPresent(Date.self, forKey: .warrantyExpiresAt)
+        photoFilename = try c.decodeIfPresent(String.self, forKey: .photoFilename)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        trackingModeRaw = try c.decodeIfPresent(String.self, forKey: .trackingModeRaw) ?? TrackingMode.perDay.rawValue
+        usageCount = try c.decodeIfPresent(Int.self, forKey: .usageCount) ?? 0
+        receiptPhotoFilename = try c.decodeIfPresent(String.self, forKey: .receiptPhotoFilename)
+        serialNumber = try c.decodeIfPresent(String.self, forKey: .serialNumber)
+        coolingOffUntil = try c.decodeIfPresent(Date.self, forKey: .coolingOffUntil)
+        events = try c.decodeIfPresent([ItemLedgerEvent].self, forKey: .events) ?? []
     }
 
     public var category: ItemCategory {

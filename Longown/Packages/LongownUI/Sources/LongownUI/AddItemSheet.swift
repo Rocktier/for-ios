@@ -15,6 +15,12 @@ public struct OwnedItemDraft: Sendable {
     public let warrantyExpiresAt: Date?
     public let photoData: Data?
     public let note: String?
+    public let trackingMode: TrackingMode
+    public let usageCount: Int
+    public let serialNumber: String?
+    public let receiptPhotoData: Data?
+    public let status: ItemStatus
+    public let coolingOffUntil: Date?
 
     public init(
         name: String,
@@ -24,7 +30,13 @@ public struct OwnedItemDraft: Sendable {
         category: ItemCategory,
         warrantyExpiresAt: Date? = nil,
         photoData: Data? = nil,
-        note: String? = nil
+        note: String? = nil,
+        trackingMode: TrackingMode = .perDay,
+        usageCount: Int = 0,
+        serialNumber: String? = nil,
+        receiptPhotoData: Data? = nil,
+        status: ItemStatus = .active,
+        coolingOffUntil: Date? = nil
     ) {
         self.name = name
         self.price = price
@@ -34,6 +46,12 @@ public struct OwnedItemDraft: Sendable {
         self.warrantyExpiresAt = warrantyExpiresAt
         self.photoData = photoData
         self.note = note
+        self.trackingMode = trackingMode
+        self.usageCount = usageCount
+        self.serialNumber = serialNumber
+        self.receiptPhotoData = receiptPhotoData
+        self.status = status
+        self.coolingOffUntil = coolingOffUntil
     }
 }
 
@@ -53,6 +71,12 @@ public struct AddItemSheet: View {
     @State private var note = ""
     @State private var photoData: Data?
     @State private var pickerItem: PhotosPickerItem?
+    @State private var trackingMode: TrackingMode = .perDay
+    @State private var usageCount: Int = 1
+    @State private var serialNumber = ""
+    @State private var receiptPhotoData: Data?
+    @State private var receiptPickerItem: PhotosPickerItem?
+    @State private var showingCamera = false
     @State private var nameEdited = false
     @State private var priceEdited = false
 
@@ -85,6 +109,7 @@ public struct AddItemSheet: View {
     public init(
         editing item: OwnedItem,
         initialPhotoData: Data? = nil,
+        initialReceiptPhotoData: Data? = nil,
         canSave: Bool,
         onSave: @escaping (OwnedItemDraft) -> Void,
         onLimitReached: @escaping () -> Void,
@@ -100,6 +125,10 @@ public struct AddItemSheet: View {
         _warrantyDate = State(initialValue: item.warrantyExpiresAt ?? Date())
         _note = State(initialValue: item.note ?? "")
         _photoData = State(initialValue: initialPhotoData)
+        _trackingMode = State(initialValue: item.trackingMode)
+        _usageCount = State(initialValue: max(1, item.usageCount))
+        _serialNumber = State(initialValue: item.serialNumber ?? "")
+        _receiptPhotoData = State(initialValue: initialReceiptPhotoData)
         self.canSave = canSave
         self.onSave = onSave
         self.onLimitReached = onLimitReached
@@ -175,7 +204,22 @@ public struct AddItemSheet: View {
     private var photoSection: some View {
         CardSurface {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(String(localized: "Photo"))
+                HStack {
+                    SectionTitle(String(localized: "Photo"))
+                    Spacer()
+                    #if os(iOS)
+                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                        Button {
+                            showingCamera = true
+                        } label: {
+                            Label(String(localized: "Camera"), systemImage: "camera")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .tint(theme.accentText)
+                        .accessibilityIdentifier("add.camera")
+                    }
+                    #endif
+                }
                 #if os(iOS)
                 PhotosPicker(selection: $pickerItem, matching: .images) {
                     photoPickerLabel
@@ -189,6 +233,15 @@ public struct AddItemSheet: View {
                         else { return }
                         photoData = PhotoCompressor.compress(raw)
                     }
+                }
+                .fullScreenCover(isPresented: $showingCamera) {
+                    CameraCaptureView { captured in
+                        if let captured {
+                            photoData = PhotoCompressor.compress(captured)
+                        }
+                        showingCamera = false
+                    }
+                    .ignoresSafeArea()
                 }
                 #endif
             }
@@ -253,6 +306,35 @@ public struct AddItemSheet: View {
         CardSurface {
             VStack(alignment: .leading, spacing: 10) {
                 SectionTitle(String(localized: "Basics"))
+                VStack(alignment: .leading, spacing: 4) {
+                    Picker(String(localized: "Tracking Mode"), selection: $trackingMode) {
+                        Text(String(localized: "By Day")).tag(TrackingMode.perDay)
+                        Text(String(localized: "By Use")).tag(TrackingMode.perUse)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("add.trackingMode")
+                    Text(
+                        trackingMode == .perDay
+                            ? String(localized: "Days since purchase")
+                            : String(localized: "Tap +1 each wear or use")
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                if trackingMode == .perUse {
+                    Stepper(value: $usageCount, in: 1...9999) {
+                        HStack {
+                            Text(String(localized: "Initial Uses"))
+                                .font(.subheadline)
+                            Spacer()
+                            Text("\(usageCount)")
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(theme.accentText)
+                        }
+                    }
+                    .accessibilityIdentifier("add.usageCount")
+                }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(String(localized: "Name"))
                         .font(.caption.weight(.semibold))
@@ -319,7 +401,19 @@ public struct AddItemSheet: View {
     private var warrantySection: some View {
         CardSurface {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(String(localized: "Warranty"))
+                SectionTitle(String(localized: "Warranty & Records"))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "Serial Number"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    TextField(String(localized: "Optional — searchable in PDF export"), text: $serialNumber)
+                        .accessibilityIdentifier("add.serialNumber")
+                        #if os(iOS)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        #endif
+                }
                 Toggle(String(localized: "Has Warranty"), isOn: $hasWarranty)
                 if hasWarranty {
                     DatePicker(
@@ -328,6 +422,30 @@ public struct AddItemSheet: View {
                         displayedComponents: .date
                     )
                 }
+                #if os(iOS)
+                PhotosPicker(selection: $receiptPickerItem, matching: .images) {
+                    HStack {
+                        Image(systemName: receiptPhotoData == nil ? "doc.badge.plus" : "doc.fill")
+                            .foregroundStyle(theme.accentText)
+                        Text(receiptPhotoData == nil
+                             ? String(localized: "Attach Receipt Photo")
+                             : String(localized: "Receipt Attached — Change"))
+                            .font(.subheadline)
+                            .foregroundStyle(theme.foreground)
+                        Spacer()
+                    }
+                    .padding(.vertical, 4)
+                }
+                .buttonStyle(.plain)
+                .onChange(of: receiptPickerItem) { _, item in
+                    Task {
+                        guard let item,
+                              let raw = try? await item.loadTransferable(type: Data.self)
+                        else { return }
+                        receiptPhotoData = PhotoCompressor.compress(raw)
+                    }
+                }
+                #endif
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -345,23 +463,29 @@ public struct AddItemSheet: View {
         }
     }
 
-    /// Preview the real held-rate using the draft's price and purchase date.
+    /// Preview the real held-rate using the draft's price, date, and tracking mode.
     private var previewDailyCost: Double {
         let draft = OwnedItem(
             name: name,
             category: category,
             price: price,
             currencyCode: currencyCode,
-            purchasedAt: purchasedAt
+            purchasedAt: purchasedAt,
+            trackingMode: trackingMode,
+            usageCount: trackingMode == .perUse ? usageCount : 0
         )
-        return OwnershipEngine.dailyCost(of: draft)
+        return OwnershipEngine.effectiveCost(of: draft)
     }
 
     private var previewSection: some View {
         CardSurface {
             VStack(alignment: .leading, spacing: 6) {
                 SectionTitle(String(localized: "Starting Rate"))
-                CostRateText(rate: previewDailyCost, currencyCode: currencyCode)
+                CostRateText(
+                    rate: previewDailyCost,
+                    currencyCode: currencyCode,
+                    unit: trackingMode == .perUse ? String(localized: "use") : String(localized: "day")
+                )
                 if !canSave {
                     Text(String(localized: "Free plan holds 3 active items. Archive one or unlock Pro."))
                         .font(.caption)
@@ -379,6 +503,7 @@ public struct AddItemSheet: View {
             onLimitReached()
             return
         }
+        let cleanedSerial = serialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
         onSave(OwnedItemDraft(
             name: name.trimmingCharacters(in: .whitespaces),
             price: price,
@@ -387,8 +512,46 @@ public struct AddItemSheet: View {
             category: category,
             warrantyExpiresAt: hasWarranty ? warrantyDate : nil,
             photoData: photoData,
-            note: note.isEmpty ? nil : note
+            note: note.isEmpty ? nil : note,
+            trackingMode: trackingMode,
+            usageCount: trackingMode == .perUse ? max(1, usageCount) : 0,
+            serialNumber: cleanedSerial.isEmpty ? nil : cleanedSerial,
+            receiptPhotoData: receiptPhotoData
         ))
         // 宿主在异步保存完成（或触发第 4 件付费墙）后再关闭，避免先 dismiss 丢掉弹窗。
     }
 }
+
+#if os(iOS)
+private struct CameraCaptureView: UIViewControllerRepresentable {
+    let onCapture: (Data?) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onCapture: onCapture) }
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+
+    final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
+        let onCapture: (Data?) -> Void
+        init(onCapture: @escaping (Data?) -> Void) { self.onCapture = onCapture }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            onCapture(nil)
+        }
+
+        func imagePickerController(
+            _ picker: UIImagePickerController,
+            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+        ) {
+            let image = info[.originalImage] as? UIImage
+            onCapture(image?.jpegData(compressionQuality: 0.9))
+        }
+    }
+}
+#endif

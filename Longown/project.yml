@@ -73,6 +73,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # Share Studio save-to-Photos (write access only)
         NSPhotoLibraryAddUsageDescription: Save your sharing card to Photos.
+        # Camera capture for item & receipt photos
+        NSCameraUsageDescription: Take photos of your items and receipts.
         # Widget deep link: longown://add
         CFBundleURLTypes:
           - CFBundleURLName: com.rocktier.longown

@@ -36,9 +36,11 @@ struct IncrementItemUseIntent: AppIntent {
         try context.save()
 
         let all = try context.fetch(FetchDescriptor<OwnedItemEntity>()).map { $0.toModel() }
-        let active = all.filter { $0.status == .active }
+        let active = all.filter { $0.status == .active && $0.id != SampleCatalog.proItemID }
         let currency = WidgetSnapshotStore.read()?.currencyCode ?? "USD"
-        let summary = OwnershipEngine.summary(of: all.filter { $0.currencyCode == currency })
+        let currencyItems = active.filter { $0.currencyCode == currency }
+        let summary = OwnershipEngine.summary(of: currencyItems)
+        let drop = OwnershipEngine.dailyCostDrop(of: currencyItems)
 
         let snapshot = WidgetSnapshot(
             activeCount: active.count,
@@ -52,9 +54,13 @@ struct IncrementItemUseIntent: AppIntent {
                     dailyCost: OwnershipEngine.effectiveCost(of: $0),
                     daysHeld: OwnershipEngine.daysHeld(of: $0),
                     currencyCode: $0.currencyCode,
-                    trackingMode: $0.trackingModeRaw
+                    trackingMode: $0.trackingModeRaw,
+                    purchasedAt: $0.purchasedAt,
+                    netCost: OwnershipEngine.netCost(of: $0),
+                    usageCount: $0.usageCount
                 )
-            }
+            },
+            todayDrop: drop
         )
         WidgetSnapshotStore.write(snapshot)
         WidgetCenter.shared.reloadAllTimelines()

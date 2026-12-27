@@ -154,9 +154,27 @@ do {
         at: now10,
         calendar: utcCalendar
     )
-    TestRunner.check(withPro.activeCount == 2, "summary keeps active count incl. Pro sample")
+    TestRunner.check(withPro.activeCount == 1, "summary excludes Pro sample from activeCount")
     TestRunner.check(TestRunner.almostEqual(withPro.totalHeld, 1000), "summary excludes Pro sample from totalHeld")
     TestRunner.check(TestRunner.almostEqual(withPro.dailyBurn, 100), "summary excludes Pro sample from dailyBurn")
+
+    let perUseItem = OwnedItem(
+        name: "Running Shoes", price: 180, purchasedAt: jan1,
+        trackingMode: .perUse, usageCount: 6
+    )
+    let consideringItem = OwnedItem(
+        name: "Watchlist Lens", price: 900, purchasedAt: jan1,
+        status: .considering, coolingOffUntil: daysLater(jan1, 7)
+    )
+    let mixed = OwnershipEngine.summary(
+        of: [OwnedItem(name: "Laptop", price: 1000, purchasedAt: jan1), perUseItem, consideringItem],
+        at: now10,
+        calendar: utcCalendar
+    )
+    TestRunner.check(mixed.activeCount == 2, "summary excludes .considering from activeCount")
+    TestRunner.check(mixed.perUseCount == 1, "summary counts perUse active items separately")
+    TestRunner.check(TestRunner.almostEqual(mixed.dailyBurn, 100), "dailyBurn never mixes per-use $/use into $/day")
+    TestRunner.check(TestRunner.almostEqual(mixed.totalHeld, 1180), "totalHeld includes active perUse, excludes considering")
 }
 
 // MARK: - Milestones
@@ -170,6 +188,7 @@ do {
     TestRunner.check(progress.nextThreshold == 0.5, "next threshold below 0.7 is 0.5")
     TestRunner.check(progress.daysToNext == 200, "ceil(350/0.5) - 500 = 200 days")
     TestRunner.check(progress.reachedThresholds == [100, 50, 25, 10, 5, 2, 1], "reached ladder at 0.7")
+    TestRunner.check(progress.reachedThresholds.last == 1, "lowest reached threshold is .last ($1)")
 
     let free = OwnedItem(name: "Gift", price: 0, purchasedAt: jan1)
     let freeProgress = MilestoneEngine.progress(for: free, at: now500, calendar: utcCalendar)
@@ -309,6 +328,53 @@ do {
     TestRunner.check(abs(half - 60) < 1e-9, "转手抵扣后净日均 = (1000-400)/10")
     let over = OwnershipEngine.simulatedNetDailyCost(of: item, estimatedResale: 1200, at: now, calendar: cal)
     TestRunner.check(abs(over - 0) < 1e-9, "转手价高于原价时钳制为 0")
+}
+
+// MARK: - Pre-Buy Calibrator & Ledger Events (1.3)
+
+do {
+    print("[PreBuyCalibrator]")
+    let bench = OwnedItem(name: "MacBook Pro", price: 1000, purchasedAt: jan1)
+    let now500 = daysLater(jan1, 499) // $2.00/day
+    let proj = OwnershipEngine.projectAcquisition(
+        price: 1000,
+        expectedYears: 4.0,
+        expectedResaleRatio: 0.25,
+        currencyCode: "USD",
+        existingItems: [bench],
+        at: now500,
+        calendar: utcCalendar
+    )
+    TestRunner.check(TestRunner.almostEqual(proj.projectedNetCost, 750), "projected net cost after 25% resale")
+    TestRunner.check(TestRunner.almostEqual(proj.projectedDailyCost, 750.0 / (4.0 * 365.0), accuracy: 0.001), "projected daily cost")
+    TestRunner.check(proj.dateReachingOnePerDay != nil, "reaches $1/day date computed")
+    TestRunner.check(proj.nearestBenchmarkedItem?.itemName == "MacBook Pro", "nearest benchmark resolved")
+    TestRunner.check((proj.nearestBenchmarkedItem?.deltaRatio ?? 0) < 0, "cheaper than benchmark has negative delta")
+}
+
+do {
+    print("[LedgerEvents]")
+    let batteryEvent = ItemLedgerEvent(
+        date: daysLater(jan1, 50),
+        kind: .maintenance,
+        title: "Battery replacement",
+        cost: 100,
+        note: "Official service"
+    )
+    let phone = OwnedItem(
+        name: "Phone",
+        price: 1000,
+        purchasedAt: jan1,
+        events: [batteryEvent]
+    )
+    let now100 = daysLater(jan1, 99) // 100 days
+    TestRunner.check(TestRunner.almostEqual(OwnershipEngine.maintenanceCost(of: phone), 100), "maintenanceCost sums events")
+    TestRunner.check(TestRunner.almostEqual(OwnershipEngine.netCost(of: phone), 1100), "netCost includes maintenance events")
+    let curve = CostDecaySeries.points(for: phone, at: now100, calendar: utcCalendar, samples: 11, scale: .linear)
+    TestRunner.check(curve.count == 11, "stepped decay curve sample count")
+    TestRunner.check(TestRunner.almostEqual(curve.last?.rate ?? 0, 11.0, accuracy: 0.01), "end rate includes maintenance event (1100/100)")
+    let markers = CostDecaySeries.eventMarkers(for: phone, at: now100, calendar: utcCalendar, scale: .squareRoot)
+    TestRunner.check(markers.count == 1 && markers[0].event.title == "Battery replacement", "event marker emitted")
 }
 
 TestRunner.finish()

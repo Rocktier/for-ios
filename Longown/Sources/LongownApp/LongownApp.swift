@@ -39,8 +39,7 @@ struct LongownApp: App {
                 await store.configure()
             }
             .onOpenURL { url in
-                guard url.scheme == "longown", url.host == "add" else { return }
-                appModel?.showingAdd = true
+                appModel?.handleDeepLink(url)
             }
         }
     }

@@ -12,6 +12,7 @@ final class ThemeController {
         didSet {
             UserDefaults.standard.set(themeID, forKey: themeKey)
             UserDefaults(suiteName: LongownAppGroup.id)?.set(themeID, forKey: themeKey)
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 

@@ -5,10 +5,33 @@ public struct ItemsView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pendingDelete: OwnedItem?
+    @State private var searchText = ""
+    @State private var showingSearch = false
+    @State private var selectedCategory: ItemCategory? = nil
+    @State private var sortOrder: SortOrder = .newest
 
     public enum Filter: String, Sendable {
         case active
         case archived
+        case watchlist
+    }
+
+    public enum SortOrder: String, CaseIterable, Sendable, Identifiable {
+        case newest
+        case lowestCost
+        case highestCost
+        case nextMilestone
+
+        public var id: String { rawValue }
+
+        var label: String {
+            switch self {
+            case .newest: return String(localized: "Newest")
+            case .lowestCost: return String(localized: "Lowest / day")
+            case .highestCost: return String(localized: "Highest / day")
+            case .nextMilestone: return String(localized: "Next milestone")
+            }
+        }
     }
 
     private let items: [OwnedItem]
@@ -18,9 +41,11 @@ public struct ItemsView: View {
     private let photos: [UUID: Data]
     private let onFilter: (Filter) -> Void
     private let onAdd: () -> Void
+    private let onCalibrate: (() -> Void)?
     private let onSelect: (OwnedItem) -> Void
     private let onShare: (OwnedItem) -> Void
     private let onDelete: (OwnedItem) -> Void
+    private let onConvertWatchlist: ((OwnedItem) -> Void)?
     private let onLoadSamples: () -> Void
 
     public init(
@@ -31,9 +56,11 @@ public struct ItemsView: View {
         photos: [UUID: Data] = [:],
         onFilter: @escaping (Filter) -> Void,
         onAdd: @escaping () -> Void,
+        onCalibrate: (() -> Void)? = nil,
         onSelect: @escaping (OwnedItem) -> Void,
         onShare: @escaping (OwnedItem) -> Void = { _ in },
         onDelete: @escaping (OwnedItem) -> Void = { _ in },
+        onConvertWatchlist: ((OwnedItem) -> Void)? = nil,
         onLoadSamples: @escaping () -> Void = {}
     ) {
         self.items = items
@@ -43,14 +70,60 @@ public struct ItemsView: View {
         self.photos = photos
         self.onFilter = onFilter
         self.onAdd = onAdd
+        self.onCalibrate = onCalibrate
         self.onSelect = onSelect
         self.onShare = onShare
         self.onDelete = onDelete
+        self.onConvertWatchlist = onConvertWatchlist
         self.onLoadSamples = onLoadSamples
     }
 
+    private var statusFiltered: [OwnedItem] {
+        items.filter { item in
+            switch filter {
+            case .active: return item.status == .active
+            case .archived: return item.status == .retired || item.status == .sold
+            case .watchlist: return item.status == .considering
+            }
+        }
+    }
+
+    private var availableCategories: [ItemCategory] {
+        let present = Set(statusFiltered.map(\.category))
+        return ItemCategory.allCases.filter { present.contains($0) }
+    }
+
     private var visible: [OwnedItem] {
-        items.filter { filter == .active ? $0.status == .active : $0.status != .active }
+        var result = statusFiltered
+        if let selectedCategory {
+            result = result.filter { $0.category == selectedCategory }
+        }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !query.isEmpty {
+            result = result.filter {
+                $0.name.localizedCaseInsensitiveContains(query)
+                    || ($0.note?.localizedCaseInsensitiveContains(query) ?? false)
+                    || ($0.serialNumber?.localizedCaseInsensitiveContains(query) ?? false)
+            }
+        }
+        switch sortOrder {
+        case .newest:
+            return result.sorted { $0.purchasedAt > $1.purchasedAt }
+        case .lowestCost:
+            return result.sorted { OwnershipEngine.effectiveCost(of: $0) < OwnershipEngine.effectiveCost(of: $1) }
+        case .highestCost:
+            return result.sorted { OwnershipEngine.effectiveCost(of: $0) > OwnershipEngine.effectiveCost(of: $1) }
+        case .nextMilestone:
+            return result.sorted {
+                let d0 = MilestoneEngine.progress(for: $0).daysToNext ?? Int.max
+                let d1 = MilestoneEngine.progress(for: $1).daysToNext ?? Int.max
+                return d0 < d1
+            }
+        }
+    }
+
+    private var watchlistCount: Int {
+        items.filter { $0.status == .considering }.count
     }
 
     private var todayDrop: Double {
@@ -122,13 +195,24 @@ public struct ItemsView: View {
 
                 Picker(String(localized: "Filter"), selection: Binding(
                     get: { filter },
-                    set: { onFilter($0) }
+                    set: {
+                        selectedCategory = nil
+                        onFilter($0)
+                    }
                 )) {
                     Text(String(localized: "Active")).tag(Filter.active)
                     Text(String(localized: "Archived")).tag(Filter.archived)
+                    Text(watchlistCount > 0
+                         ? "\(String(localized: "Watchlist")) (\(watchlistCount))"
+                         : String(localized: "Watchlist"))
+                        .tag(Filter.watchlist)
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("items.filter")
+
+                if !statusFiltered.isEmpty {
+                    filterControlsBar
+                }
 
                 if visible.isEmpty {
                     CardSurface {
@@ -144,15 +228,31 @@ public struct ItemsView: View {
                                     .font(.title)
                                     .foregroundStyle(.secondary)
                             }
-                            Text(String(localized: "No items yet. Add the first one."))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Button(String(localized: "Load Sample Gear")) {
-                                onLoadSamples()
+                            if filter == .watchlist {
+                                Text(String(localized: "Simulate a purchase before buying to track a 7-day cooling-off list."))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                if let onCalibrate {
+                                    Button(String(localized: "Open Pre-Buy Calibrator")) {
+                                        onCalibrate()
+                                    }
+                                    .font(.subheadline.weight(.medium))
+                                    .tint(theme.accentText)
+                                }
+                            } else {
+                                Text(String(localized: "No items yet. Add the first one."))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                if filter == .active && searchText.isEmpty && selectedCategory == nil {
+                                    Button(String(localized: "Load Sample Gear")) {
+                                        onLoadSamples()
+                                    }
+                                    .font(.subheadline.weight(.medium))
+                                    .tint(theme.accentText)
+                                    .accessibilityIdentifier("items.samples")
+                                }
                             }
-                            .font(.subheadline.weight(.medium))
-                            .tint(theme.accentText)
-                            .accessibilityIdentifier("items.samples")
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 20)
@@ -169,6 +269,13 @@ public struct ItemsView: View {
                             }
                             .buttonStyle(TactilePressButtonStyle())
                             .contextMenu {
+                                if item.status == .considering, let onConvertWatchlist {
+                                    Button {
+                                        onConvertWatchlist(item)
+                                    } label: {
+                                        Label(String(localized: "Bought It — Convert to Active"), systemImage: "checkmark.circle")
+                                    }
+                                }
                                 Button {
                                     onShare(item)
                                 } label: {
@@ -214,16 +321,113 @@ public struct ItemsView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .toolbar {
-            Button { onAdd() } label: {
-                Label(String(localized: "Add Item"), systemImage: "plus")
+            ToolbarItemGroup(placement: .primaryAction) {
+                if let onCalibrate {
+                    Button { onCalibrate() } label: {
+                        Label(String(localized: "Calibrate"), systemImage: "gauge.with.dots.needle.33percent")
+                    }
+                    .accessibilityIdentifier("items.calibrate")
+                }
+                Button { onAdd() } label: {
+                    Label(String(localized: "Add Item"), systemImage: "plus")
+                }
+                .accessibilityIdentifier("items.add")
             }
-            .padding(.top, 6)
-            .accessibilityIdentifier("items.add")
         }
         #if os(iOS)
         .toolbarBackground(theme.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         #endif
+    }
+
+    private var filterControlsBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                        showingSearch.toggle()
+                        if !showingSearch { searchText = "" }
+                    }
+                } label: {
+                    Label(
+                        searchText.isEmpty ? String(localized: "Search") : searchText,
+                        systemImage: "magnifyingglass"
+                    )
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(showingSearch || !searchText.isEmpty ? theme.accentText : .secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(theme.foreground.opacity(0.06), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("items.searchToggle")
+
+                Menu {
+                    ForEach(SortOrder.allCases) { option in
+                        Button {
+                            sortOrder = option
+                        } label: {
+                            if sortOrder == option {
+                                Label(option.label, systemImage: "checkmark")
+                            } else {
+                                Text(option.label)
+                            }
+                        }
+                    }
+                } label: {
+                    Label(sortOrder.label, systemImage: "arrow.up.arrow.down")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(theme.foreground.opacity(0.06), in: Capsule())
+                }
+                .accessibilityIdentifier("items.sort")
+
+                Spacer(minLength: 0)
+            }
+
+            if showingSearch {
+                TextField(String(localized: "Search name, note, or serial"), text: $searchText)
+                    .font(.subheadline)
+                    #if os(iOS)
+                    .textFieldStyle(.roundedBorder)
+                    #endif
+                    .accessibilityIdentifier("items.searchField")
+            }
+
+            if availableCategories.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        categoryChip(title: String(localized: "All"), active: selectedCategory == nil) {
+                            selectedCategory = nil
+                        }
+                        ForEach(availableCategories, id: \.self) { category in
+                            categoryChip(
+                                title: category.rawValue.capitalized,
+                                active: selectedCategory == category
+                            ) {
+                                selectedCategory = selectedCategory == category ? nil : category
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func categoryChip(title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(active ? theme.buttonText : .secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    Capsule().fill(active ? theme.accent : theme.foreground.opacity(0.06))
+                )
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -275,10 +479,25 @@ private struct ItemRow: View {
                                 .fixedSize(horizontal: true, vertical: false)
                         }
                     }
-                    Text(String(format: NSLocalizedString("%lld days · %@", comment: ""), days, CurrencyFormat.string(item.price, code: currencyCode)))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
+                    if item.status == .considering {
+                        let untilText = item.coolingOffUntil?.formatted(date: .abbreviated, time: .omitted) ?? ""
+                        Text(untilText.isEmpty
+                             ? CurrencyFormat.string(item.price, code: currencyCode)
+                             : "\(CurrencyFormat.string(item.price, code: currencyCode)) · \(untilText)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    } else if item.trackingMode == .perUse {
+                        Text(String(format: NSLocalizedString("%lld uses · %@", comment: ""), max(1, item.usageCount), CurrencyFormat.string(item.price, code: currencyCode)))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    } else {
+                        Text(String(format: NSLocalizedString("%lld days · %@", comment: ""), days, CurrencyFormat.string(item.price, code: currencyCode)))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
                 }
                 Spacer(minLength: 4)
                 HStack(spacing: 6) {
@@ -292,7 +511,7 @@ private struct ItemRow: View {
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText(countsDown: true))
-                        Text("/ \(String(localized: "day"))")
+                        Text("/ \(item.trackingMode == .perUse ? String(localized: "use") : String(localized: "day"))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

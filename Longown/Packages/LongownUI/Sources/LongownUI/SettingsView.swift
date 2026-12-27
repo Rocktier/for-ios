@@ -7,10 +7,13 @@ public struct SettingsView: View {
     private let themeID: String
     private let currencyCode: String
     private let isPro: Bool
+    private let notificationsEnabled: Bool
     private let onTheme: (String) -> Void
     private let onCurrency: (String) -> Void
+    private let onToggleNotifications: ((Bool) -> Void)?
     private let onExportCSV: () -> Void
     private let onExportJSON: () -> Void
+    private let onImportJSON: (() -> Void)?
     private let onExportPDF: () -> Void
     private let onPro: () -> Void
     @State private var showingThemePicker = false
@@ -20,20 +23,26 @@ public struct SettingsView: View {
         themeID: String,
         currencyCode: String,
         isPro: Bool,
+        notificationsEnabled: Bool = false,
         onTheme: @escaping (String) -> Void,
         onCurrency: @escaping (String) -> Void,
+        onToggleNotifications: ((Bool) -> Void)? = nil,
         onExportCSV: @escaping () -> Void,
         onExportJSON: @escaping () -> Void,
+        onImportJSON: (() -> Void)? = nil,
         onExportPDF: @escaping () -> Void,
         onPro: @escaping () -> Void
     ) {
         self.themeID = themeID
         self.currencyCode = currencyCode
         self.isPro = isPro
+        self.notificationsEnabled = notificationsEnabled
         self.onTheme = onTheme
         self.onCurrency = onCurrency
+        self.onToggleNotifications = onToggleNotifications
         self.onExportCSV = onExportCSV
         self.onExportJSON = onExportJSON
+        self.onImportJSON = onImportJSON
         self.onExportPDF = onExportPDF
         self.onPro = onPro
     }
@@ -97,6 +106,24 @@ public struct SettingsView: View {
                     .applyTheme(theme)
                 }
 
+                if let onToggleNotifications {
+                    Section {
+                        Toggle(
+                            String(localized: "Milestone Reminders"),
+                            isOn: Binding(
+                                get: { notificationsEnabled },
+                                set: { onToggleNotifications($0) }
+                            )
+                        )
+                        .listRowBackground(rowBackground)
+                        .accessibilityIdentifier("settings.notifications")
+                    } header: {
+                        SectionTitle(String(localized: "Reminders"))
+                    } footer: {
+                        Text(String(localized: "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off."))
+                    }
+                }
+
                 Section {
                     Button { onExportCSV() } label: {
                         Label(String(localized: "Export CSV"), systemImage: "square.and.arrow.up")
@@ -106,6 +133,13 @@ public struct SettingsView: View {
                         Label(String(localized: "Export JSON Backup"), systemImage: "externaldrive")
                     }
                     .listRowBackground(rowBackground)
+                    if let onImportJSON {
+                        Button { onImportJSON() } label: {
+                            Label(String(localized: "Import JSON Backup"), systemImage: "square.and.arrow.down")
+                        }
+                        .listRowBackground(rowBackground)
+                        .accessibilityIdentifier("settings.import.json")
+                    }
                     Button { onExportPDF() } label: {
                         Label(String(localized: "Export PDF Inventory"), systemImage: "doc.text")
                     }

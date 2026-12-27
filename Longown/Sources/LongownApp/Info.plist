@@ -46,6 +46,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos of your items and receipts.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your sharing card to Photos.</string>
 	<key>UILaunchScreen</key>

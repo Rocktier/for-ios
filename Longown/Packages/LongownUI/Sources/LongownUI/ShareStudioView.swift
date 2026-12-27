@@ -10,8 +10,14 @@ public enum ShareTemplate: String, CaseIterable, Sendable, Hashable, Identifiabl
     case collectionSnapshot
     case comparison
     case resale
+    case purchaseThesis
+    case milestonePass
 
     public var id: String { rawValue }
+
+    public var isFreeTemplate: Bool {
+        self == .singleItem || self == .purchaseThesis
+    }
 
     public var title: String {
         switch self {
@@ -20,6 +26,8 @@ public enum ShareTemplate: String, CaseIterable, Sendable, Hashable, Identifiabl
         case .collectionSnapshot: return String(localized: "Collection Snapshot")
         case .comparison: return String(localized: "Worth It vs. Dust Collector")
         case .resale: return String(localized: "Net After Resale")
+        case .purchaseThesis: return String(localized: "Purchase Thesis")
+        case .milestonePass: return String(localized: "Milestone Pass")
         }
     }
 }
@@ -40,6 +48,10 @@ public struct ShareStudioView: View {
     private let initialItemId: UUID?
     /// Optional current resale-simulator value for the `.resale` poster.
     private let resaleEstimate: Double?
+    /// Optional pre-buy projection payload for the `.purchaseThesis` poster.
+    private let thesisName: String?
+    private let thesisCurrencyCode: String?
+    private let thesisProjection: AcquisitionProjection?
     /// 显式关闭回调。嵌套 sheet 里 `dismiss()` 在 toolbar 点击下可能不生效，由宿主直接清绑定。
     private let onClose: (() -> Void)?
 
@@ -62,6 +74,9 @@ public struct ShareStudioView: View {
         initialTemplate: ShareTemplate = .singleItem,
         initialItemId: UUID? = nil,
         resaleEstimate: Double? = nil,
+        thesisName: String? = nil,
+        thesisCurrencyCode: String? = nil,
+        thesisProjection: AcquisitionProjection? = nil,
         onExport: @escaping (Data) -> Void,
         onClose: (() -> Void)? = nil
     ) {
@@ -74,6 +89,9 @@ public struct ShareStudioView: View {
         self._template = State(initialValue: initialTemplate)
         self.initialItemId = initialItemId
         self.resaleEstimate = resaleEstimate
+        self.thesisName = thesisName
+        self.thesisCurrencyCode = thesisCurrencyCode
+        self.thesisProjection = thesisProjection
         self.onExport = onExport
         self.onClose = onClose
     }
@@ -93,7 +111,7 @@ public struct ShareStudioView: View {
                 VStack(spacing: 12) {
                     Picker(String(localized: "Template"), selection: $template) {
                         ForEach(ShareTemplate.allCases) { item in
-                            if !isPro && item != .singleItem {
+                            if !isPro && !item.isFreeTemplate {
                                 Label(item.title, systemImage: "lock.fill").tag(item)
                             } else {
                                 Text(item.title).tag(item)
@@ -209,7 +227,7 @@ public struct ShareStudioView: View {
     }
 
     private var posterClipShape: AnyShape {
-        template == .milestoneJourney
+        (template == .milestoneJourney || template == .purchaseThesis)
             ? AnyShape(ReceiptShape(teeth: 12, toothDepth: 8))
             : AnyShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
@@ -218,11 +236,10 @@ public struct ShareStudioView: View {
         Double(max(-6, min(6, translation / 20)))
     }
 
-    /// Pro-only templates (everything except single item) fall back to singleItem
-    /// and notify the host to present the paywall.
+    /// Pro-only templates fall back to singleItem and notify the host to present the paywall.
     private func enforceProGate(for candidate: ShareTemplate) {
-        guard !isPro, candidate != .singleItem else { return }
-        if template != .singleItem {
+        guard !isPro, !candidate.isFreeTemplate else { return }
+        if !template.isFreeTemplate {
             template = .singleItem
         }
         onProTemplateLocked?()
@@ -237,6 +254,8 @@ public struct ShareStudioView: View {
             case .collectionSnapshot: collectionPoster
             case .comparison: comparisonPoster
             case .resale: resalePoster
+            case .purchaseThesis: purchaseThesisPoster
+            case .milestonePass: milestonePassPoster
             }
         }
         .environment(\.theme, theme)
@@ -315,7 +334,8 @@ public struct ShareStudioView: View {
                     data: photos[item.id],
                     name: item.name,
                     accent: theme.accent,
-                    textColor: theme.accentText
+                    textColor: theme.accentText,
+                    synchronous: true
                 )
                 .frame(width: 64, height: 64)
                 Text(item.name).font(.title3.weight(.semibold))
@@ -482,7 +502,7 @@ public struct ShareStudioView: View {
                 .foregroundStyle(emphasized ? theme.accentText : .secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent, textColor: theme.accentText)
+            ItemThumb(data: photos[item.id], name: item.name, accent: theme.accent, textColor: theme.accentText, synchronous: true)
                 .frame(width: 44, height: 44)
             Text(item.name)
                 .font(.subheadline.weight(.semibold))
@@ -562,6 +582,179 @@ public struct ShareStudioView: View {
         .foregroundStyle(theme.foreground)
     }
 
+    /// 购入论证小票（Purchase Thesis）：给买前游标尺生成可直接晒去 r/BuyItForLife 的决策凭证。
+    private var purchaseThesisPoster: some View {
+        let code = thesisCurrencyCode ?? featured?.currencyCode ?? currencyCode
+        let proj = thesisProjection ?? OwnershipEngine.projectAcquisition(
+            price: featured?.price ?? 0,
+            expectedYears: 4,
+            expectedResaleRatio: 0.25,
+            currencyCode: code,
+            existingItems: items
+        )
+        let title = thesisName ?? featured?.name ?? String(localized: "Candidate Item")
+        let unitText = CurrencyFormat.string(CurrencyFormat.milestoneScale(code), code: code)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(String(localized: "Purchase Thesis"))
+            Spacer(minLength: 0)
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .lineLimit(2)
+            CostRateText(
+                rate: proj.projectedDailyCost,
+                currencyCode: code,
+                size: 36
+            )
+            Divider().opacity(0.25)
+            HStack {
+                Text(String(localized: "Expected Life"))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(String(format: "%.1f yrs", proj.expectedYears))
+                    .monospacedDigit()
+            }
+            .font(.caption)
+            HStack {
+                Text(String(localized: "Expected Resale"))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(Int((proj.expectedResaleRatio * 100).rounded()))%")
+                    .monospacedDigit()
+            }
+            .font(.caption)
+            if !hidePrice {
+                HStack {
+                    Text(String(localized: "Projected Net Cost"))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text(CurrencyFormat.string(proj.projectedNetCost, code: code))
+                        .monospacedDigit()
+                }
+                .font(.caption)
+            }
+            if let hitDate = proj.dateReachingOnePerDay {
+                Text(String(
+                    format: NSLocalizedString("Hits %@/day on %@", comment: ""),
+                    unitText,
+                    hitDate.formatted(date: .abbreviated, time: .omitted)
+                ))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(theme.accentText)
+                .monospacedDigit()
+            }
+            if let bench = proj.nearestBenchmarkedItem {
+                let benchRate = CurrencyFormat.string(bench.itemDailyCost, code: code)
+                Text(String(
+                    format: NSLocalizedString("Benchmark: %@ (%@/day)", comment: ""),
+                    bench.itemName,
+                    benchRate
+                ))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            barcode
+            brandMark
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background {
+            ZStack(alignment: .top) {
+                theme.background
+                ReceiptShape(teeth: 12, toothDepth: 9)
+                    .fill(theme.foreground.opacity(0.05))
+                Circle()
+                    .fill(theme.background)
+                    .frame(width: 12, height: 12)
+                    .overlay(Circle().stroke(theme.foreground.opacity(0.18), lineWidth: 1))
+                    .padding(.top, 7)
+            }
+        }
+        .foregroundStyle(theme.foreground)
+    }
+
+    /// 里程碑压印通行证（Dieter Rams 精密编号压印风）。
+    private var milestonePassPoster: some View {
+        let item = featured
+        let indexNumber: Int = {
+            guard let item else { return 1 }
+            let real = items.filter { $0.id != SampleCatalog.proItemID && $0.status != .considering }
+            return (real.firstIndex(where: { $0.id == item.id }) ?? 0) + 1
+        }()
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(String(format: "ARCHIVE NO.%03d", indexNumber))
+                    .font(.caption2.weight(.bold))
+                    .tracking(1.6)
+                    .foregroundStyle(theme.accentText)
+                    .monospacedDigit()
+                Spacer()
+                Text(String(localized: "MILESTONE"))
+                    .font(.caption2.weight(.bold))
+                    .tracking(1.4)
+                    .foregroundStyle(.secondary)
+            }
+            Divider().opacity(0.3)
+            Spacer(minLength: 0)
+            if let item {
+                let progress = MilestoneEngine.progress(for: item)
+                let reached = progress.reachedThresholds.last
+                let days = OwnershipEngine.daysHeld(of: item)
+                if let reached {
+                    Text(String(
+                        format: NSLocalizedString("ENTERED %@ CLUB", comment: ""),
+                        CurrencyFormat.string(reached, code: item.currencyCode)
+                    ))
+                    .font(.caption.weight(.bold))
+                    .tracking(1.5)
+                    .foregroundStyle(theme.accentText)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .stroke(theme.accent.opacity(0.65), lineWidth: 1.2)
+                    )
+                }
+                Text(item.name)
+                    .font(.title2.weight(.semibold))
+                    .lineLimit(2)
+                CostRateText(
+                    rate: OwnershipEngine.effectiveCost(of: item),
+                    currencyCode: item.currencyCode,
+                    unit: item.trackingMode == .perUse ? String(localized: "use") : String(localized: "day"),
+                    size: 38
+                )
+                Text(String(format: NSLocalizedString("DAY %lld · VERIFIED OFFLINE", comment: ""), days))
+                    .font(.caption2.weight(.semibold))
+                    .tracking(1.2)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                if !hidePrice {
+                    Text(CurrencyFormat.string(item.price, code: item.currencyCode))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            } else {
+                Text(String(localized: "No active item yet"))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            brandMark
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(22)
+        .background(theme.background)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(theme.foreground.opacity(0.14), lineWidth: 1)
+                .padding(8)
+        )
+        .foregroundStyle(theme.foreground)
+    }
+
     private var brandMark: some View {
         Text("Longown · Cost Per Day")
             .font(.caption2.weight(.semibold))
@@ -596,16 +789,34 @@ public struct ShareStudioView: View {
         return formatter.string(from: NSNumber(value: max(0, min(1, fraction)))) ?? "0%"
     }
 
-    private func render() {
-        let size = CGSize(width: 1080, height: tall ? 1920 : 1440)
+    /// 固定 360pt 逻辑画布 × 3x 缩放 = 真 1080×1920（9:16）或 1080×1440（3:4）高清海报，
+    /// 彻底根治直接把 frame 撑到 1080pt 导致的蚂蚁字。
+    public static func renderPosterCGImage<V: View>(
+        _ content: V,
+        tall: Bool,
+        theme: Theme,
+        layoutDirection: LayoutDirection = .leftToRight
+    ) -> CGImage? {
+        let logicalSize = CGSize(width: 360, height: tall ? 640 : 480)
         let scheme: ColorScheme = theme.appearance == .dark ? .dark : .light
-        let renderer = ImageRenderer(content: poster
-            .frame(width: size.width, height: size.height)
-            .environment(\.colorScheme, scheme)
-            .environment(\.layoutDirection, layoutDirection)
-            .environment(\.theme, theme)
+        let renderer = ImageRenderer(
+            content: content
+                .frame(width: logicalSize.width, height: logicalSize.height)
+                .environment(\.colorScheme, scheme)
+                .environment(\.layoutDirection, layoutDirection)
+                .environment(\.theme, theme)
         )
-        guard let image = renderer.cgImage else { return }
+        renderer.scale = 3.0
+        return renderer.cgImage
+    }
+
+    private func render() {
+        guard let image = Self.renderPosterCGImage(
+            poster,
+            tall: tall,
+            theme: theme,
+            layoutDirection: layoutDirection
+        ) else { return }
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(
             data, UTType.jpeg.identifier as CFString, 1, nil

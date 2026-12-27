@@ -22,12 +22,22 @@ public struct ItemDetailView: View {
     private let comparisonItem: OwnedItem?
     /// Shares the net-after-resale poster using the current simulator value.
     private let onShareResale: ((Double) -> Void)?
+    private let onAddEvent: (ItemLedgerEvent) -> Void
+    private let onDeleteEvent: (UUID) -> Void
+    /// `(hidePurchasePrice, maskSerialNumber)` -> 导出单品二手溯源履历 PDF
+    private let onExportProvenance: ((Bool, Bool) -> Void)?
+    private let onConvertToActive: (() -> Void)?
+    private let highlightedMilestoneBadge: String?
 
     @State private var feedbackTick = 0
     @State private var simulatedResale = 0.0
     @State private var pendingConfirmation: Confirmation?
     /// 次要明细默认收起：这一屏原本叠到 8 张 CardSurface，回本进度反而被挤出首屏。
     @State private var detailsExpanded = false
+    @State private var showingAddEvent = false
+    @State private var showingProvenanceOptions = false
+    @State private var dossierHidePrice = true
+    @State private var dossierMaskSerial = false
 
     public init(
         item: OwnedItem,
@@ -41,7 +51,12 @@ public struct ItemDetailView: View {
         onAddUse: @escaping () -> Void,
         onClose: (() -> Void)? = nil,
         comparisonItem: OwnedItem? = nil,
-        onShareResale: ((Double) -> Void)? = nil
+        onShareResale: ((Double) -> Void)? = nil,
+        onAddEvent: @escaping (ItemLedgerEvent) -> Void = { _ in },
+        onDeleteEvent: @escaping (UUID) -> Void = { _ in },
+        onExportProvenance: ((Bool, Bool) -> Void)? = nil,
+        onConvertToActive: (() -> Void)? = nil,
+        highlightedMilestoneBadge: String? = nil
     ) {
         self.item = item
         self.photoData = photoData
@@ -55,6 +70,11 @@ public struct ItemDetailView: View {
         self.onClose = onClose
         self.comparisonItem = comparisonItem
         self.onShareResale = onShareResale
+        self.onAddEvent = onAddEvent
+        self.onDeleteEvent = onDeleteEvent
+        self.onExportProvenance = onExportProvenance
+        self.onConvertToActive = onConvertToActive
+        self.highlightedMilestoneBadge = highlightedMilestoneBadge
     }
 
     private var days: Int { OwnershipEngine.daysHeld(of: item) }
@@ -82,6 +102,63 @@ public struct ItemDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 hero
+
+                if let badge = highlightedMilestoneBadge {
+                    CardSurface {
+                        HStack(spacing: 12) {
+                            Image(systemName: "seal.fill")
+                                .font(.title2)
+                                .foregroundStyle(theme.accentText)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "Milestone Reached"))
+                                    .font(.caption.weight(.bold))
+                                    .tracking(1.1)
+                                    .foregroundStyle(theme.accentText)
+                                Text("\(item.name) · \(badge) · Day \(days)")
+                                    .font(.subheadline.weight(.semibold))
+                                    .monospacedDigit()
+                            }
+                            Spacer()
+                            Button(String(localized: "Pass")) {
+                                onShare(.milestonePass)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(theme.accent)
+                            .foregroundStyle(theme.buttonText)
+                            .controlSize(.small)
+                        }
+                    }
+                    .accessibilityIdentifier("detail.milestoneBanner")
+                }
+
+                if item.status == .considering {
+                    CardSurface {
+                        VStack(alignment: .leading, spacing: 10) {
+                            SectionTitle(String(localized: "7-Day Watchlist"))
+                            if let until = item.coolingOffUntil {
+                                Text(String(
+                                    format: NSLocalizedString("Cooling-off review on %@", comment: ""),
+                                    until.formatted(date: .abbreviated, time: .omitted)
+                                ))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
+                            if let onConvertToActive {
+                                Button {
+                                    onConvertToActive()
+                                } label: {
+                                    Label(String(localized: "Bought It — Convert to Active"), systemImage: "checkmark.circle.fill")
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(theme.accent)
+                                .foregroundStyle(theme.buttonText)
+                                .accessibilityIdentifier("detail.convertActive")
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
 
                 CardSurface {
                     VStack(alignment: .leading, spacing: 10) {
@@ -133,10 +210,23 @@ public struct ItemDetailView: View {
                         Text(milestoneLabel)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        if let reached = milestone.reachedThresholds.first {
-                            Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), CurrencyFormat.string(reached, code: currencyCode)))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        // reachedThresholds 为降序（如 [100, 50, ..., 1]），`.last` 才是已达成的最低门槛。
+                        if let reached = milestone.reachedThresholds.last {
+                            HStack {
+                                Text(String(format: NSLocalizedString("Already below %@ / day", comment: ""), CurrencyFormat.string(reached, code: currencyCode)))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Spacer(minLength: 4)
+                                Button {
+                                    onShare(.milestonePass)
+                                } label: {
+                                    Label(String(localized: "Milestone Pass"), systemImage: "seal")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(theme.accentText)
+                                .accessibilityIdentifier("detail.milestonePass")
+                            }
                         }
                         // 超越另一件物品本来就是里程碑进度的一句话结论，单独占一张
                         // CardSurface 只是让这一屏再多一块同色方块。
@@ -161,14 +251,29 @@ public struct ItemDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                // 保修与转卖模拟是「偶尔看一眼」的明细，原来各占一张卡，
-                // 和回本进度抢同一屏。收进一张卡的折叠区，展开后内容不变。
-                if item.status == .active && item.price > 0 || warranty.status != .none {
+                serviceLogCard
+
+                // 保修、序列号、转卖模拟与履历书导出收进一张折叠卡，保持首屏紧凑。
+                if item.status == .active && item.price > 0
+                    || warranty.status != .none
+                    || !(item.serialNumber?.isEmpty ?? true)
+                    || onExportProvenance != nil {
                     CardSurface {
                         DisclosureGroup(isExpanded: $detailsExpanded) {
                             VStack(alignment: .leading, spacing: 12) {
                                 if item.status == .active && item.price > 0 {
                                     resaleSimulatorSection
+                                }
+                                if let serial = item.serialNumber?.trimmingCharacters(in: .whitespacesAndNewlines), !serial.isEmpty {
+                                    HStack(alignment: .center, spacing: 8) {
+                                        Image(systemName: "barcode")
+                                            .font(.caption)
+                                            .foregroundStyle(theme.accentText)
+                                        Text(String(format: NSLocalizedString("Serial: %@", comment: ""), serial))
+                                            .font(.caption.monospaced())
+                                            .foregroundStyle(theme.foreground)
+                                            .textSelection(.enabled)
+                                    }
                                 }
                                 if warranty.status != .none {
                                     HStack(alignment: .center, spacing: 8) {
@@ -181,10 +286,22 @@ public struct ItemDetailView: View {
                                             .monospacedDigit()
                                     }
                                 }
+                                if onExportProvenance != nil {
+                                    Divider().opacity(0.25)
+                                    Button {
+                                        showingProvenanceOptions = true
+                                    } label: {
+                                        Label(String(localized: "Export Provenance PDF"), systemImage: "doc.richtext")
+                                            .frame(maxWidth: .infinity)
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .tint(theme.accentText)
+                                    .accessibilityIdentifier("detail.exportProvenance")
+                                }
                             }
                             .padding(.top, 10)
                         } label: {
-                            SectionTitle(String(localized: "Details"))
+                            SectionTitle(String(localized: "Details & Provenance"))
                         }
                         .tint(theme.accentText)
                     }
@@ -216,7 +333,7 @@ public struct ItemDetailView: View {
                             soldButton
                         }
                     }
-                } else {
+                } else if item.status != .considering {
                     restoreButton
                 }
 
@@ -259,13 +376,47 @@ public struct ItemDetailView: View {
             }
         }
         .navigationTitle(item.name)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(String(localized: "Close")) {
-                    if let onClose { onClose() } else { dismiss() }
-                }
-                .accessibilityIdentifier("detail.close")
+        .sheet(isPresented: $showingAddEvent) {
+            AddLedgerEventSheet(currencyCode: currencyCode) { event in
+                onAddEvent(event)
+                showingAddEvent = false
             }
+            .applyTheme(theme)
+        }
+        .sheet(isPresented: $showingProvenanceOptions) {
+            NavigationStack {
+                Form {
+                    Section {
+                        Toggle(String(localized: "Hide purchase price"), isOn: $dossierHidePrice)
+                        Toggle(String(localized: "Mask serial number"), isOn: $dossierMaskSerial)
+                    } footer: {
+                        Text(String(localized: "Exports a searchable vector PDF with ownership timeline and service log."))
+                    }
+                    Section {
+                        Button {
+                            showingProvenanceOptions = false
+                            onExportProvenance?(dossierHidePrice, dossierMaskSerial)
+                        } label: {
+                            Label(String(localized: "Generate Provenance Dossier"), systemImage: "doc.text.magnifyingglass")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .accessibilityIdentifier("detail.provenance.generate")
+                    }
+                }
+                .navigationTitle(String(localized: "Provenance Dossier"))
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(String(localized: "Cancel")) { showingProvenanceOptions = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+            .applyTheme(theme)
+        }
+        .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button { onShare(.singleItem) } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -280,6 +431,77 @@ public struct ItemDetailView: View {
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("detail.edit")
             }
+        }
+    }
+
+    private var serviceLogCard: some View {
+        let sorted = item.events.sorted { $0.date > $1.date }
+        let careTotal = OwnershipEngine.maintenanceCost(of: item)
+        return CardSurface {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(String(localized: "Service & Care Log"))
+                    Spacer()
+                    if careTotal > 0 {
+                        Text("+\(CurrencyFormat.string(careTotal, code: currencyCode))")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.accentText)
+                            .monospacedDigit()
+                    }
+                }
+                if sorted.isEmpty {
+                    Text(String(localized: "Record repairs, battery swaps, or upgrades to keep a true lifetime ledger."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(sorted) { event in
+                        HStack(alignment: .top, spacing: 10) {
+                            Circle()
+                                .fill(theme.accent)
+                                .frame(width: 7, height: 7)
+                                .padding(.top, 5)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Text(event.title)
+                                        .font(.subheadline.weight(.medium))
+                                    Spacer(minLength: 4)
+                                    if event.cost > 0 {
+                                        Text("+\(CurrencyFormat.string(event.cost, code: currencyCode))")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(theme.accentText)
+                                            .monospacedDigit()
+                                    }
+                                }
+                                Text("\(event.kind.rawValue.capitalized) · \(event.date.formatted(date: .abbreviated, time: .omitted))")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                if !event.note.isEmpty {
+                                    Text(event.note)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                onDeleteEvent(event.id)
+                            } label: {
+                                Label(String(localized: "Delete"), systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+                Button {
+                    showingAddEvent = true
+                } label: {
+                    Label(String(localized: "Log Service or Upgrade"), systemImage: "wrench.and.screwdriver")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accentText)
+                .accessibilityIdentifier("detail.addEvent")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -379,8 +601,7 @@ public struct ItemDetailView: View {
     }
 
     private static func decode(_ data: Data) -> CGImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+        PhotoThumbnailCache.shared.decodeThumbnail(data: data, maxPixelSize: 960)
     }
 
     private var milestoneLabel: String {
@@ -544,5 +765,72 @@ public struct ItemDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct AddLedgerEventSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+
+    let currencyCode: String
+    let onSave: (ItemLedgerEvent) -> Void
+
+    @State private var kind: LedgerEventKind = .maintenance
+    @State private var title = ""
+    @State private var costText = ""
+    @State private var date = Date()
+    @State private var note = ""
+
+    private var cost: Double {
+        max(0, Double(costText.replacingOccurrences(of: ",", with: ".")) ?? 0)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(String(localized: "Type"), selection: $kind) {
+                        Text(String(localized: "Maintenance")).tag(LedgerEventKind.maintenance)
+                        Text(String(localized: "Upgrade")).tag(LedgerEventKind.upgrade)
+                        Text(String(localized: "Care")).tag(LedgerEventKind.care)
+                        Text(String(localized: "Warranty")).tag(LedgerEventKind.warranty)
+                    }
+                    TextField(String(localized: "Title (e.g. Battery Swap)"), text: $title)
+                        .accessibilityIdentifier("event.title")
+                    TextField("\(String(localized: "Cost")) (\(currencyCode))", text: $costText)
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                        .accessibilityIdentifier("event.cost")
+                    DatePicker(String(localized: "Date"), selection: $date, displayedComponents: .date)
+                    TextField(String(localized: "Note (optional)"), text: $note)
+                }
+            }
+            .navigationTitle(String(localized: "Log Service or Upgrade"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String(localized: "Cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Save")) {
+                        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else { return }
+                        onSave(ItemLedgerEvent(
+                            date: date,
+                            kind: kind,
+                            title: trimmed,
+                            cost: cost,
+                            note: note.trimmingCharacters(in: .whitespacesAndNewlines)
+                        ))
+                    }
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("event.save")
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }

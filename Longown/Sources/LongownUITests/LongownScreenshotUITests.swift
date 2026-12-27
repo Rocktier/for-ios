@@ -157,12 +157,12 @@ final class LongownScreenshotUITests: XCTestCase {
             return
         }
 
-        // 关闭分享后回到详情 sheet，再关详情才回列表。
-        let detailClose = app.buttons["detail.close"]
-        if detailClose.waitForExistence(timeout: 5) {
-            detailClose.tap()
+        // 关闭分享后回到 Push 详情页，通过原生导航返回按钮回到列表。
+        let backButton = app.navigationBars.buttons.element(boundBy: 0)
+        if backButton.waitForExistence(timeout: 5) && backButton.isHittable {
+            backButton.tap()
         } else {
-            app.swipeDown()
+            app.swipeRight()
         }
 
         // Archived segment
