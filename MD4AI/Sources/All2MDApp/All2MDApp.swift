@@ -6,11 +6,17 @@ import All2MDData
 
 @main
 struct All2MDApp: App {
-    @State private var model = MDAppModel(engine: PlatformConversionEngine())
+    @State private var model = MDAppModel(
+        engine: PlatformConversionEngine(),
+        nerExtractor: PlatformNER.extract
+    )
 
     var body: some Scene {
         WindowGroup {
             AppHostView(model: model)
+                .onOpenURL { url in
+                    model.convertFile(at: url)
+                }
         }
     }
 }

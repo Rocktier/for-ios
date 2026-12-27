@@ -163,4 +163,83 @@ final class All2MDTests: XCTestCase {
             }
         }
     }
+
+    func testPendingOCRResumesAfterUnlock() async throws {
+        final class SwitchingEngine: DocumentConversionEngine, @unchecked Sendable {
+            func convert(_ input: DocumentConversionInput, isPro: Bool) async -> ConversionExecution {
+                let count = isPro ? 8 : 5
+                let pages = (1...count).map { index in
+                    PdfPageText(
+                        page: index,
+                        width: 200,
+                        height: 200,
+                        items: [PdfTextItem(text: "Page \(index) text", x: 10, y: 150, size: 12)]
+                    )
+                }
+                return LocalDocumentConverter.convertPDFPages(
+                    pages,
+                    fileName: "scan.pdf",
+                    byteCount: 512,
+                    ocrPagesProcessed: count,
+                    ocrPagesTotal: 8,
+                    truncatedForFreeTier: !isPro,
+                    formatTag: "ocr"
+                )
+            }
+        }
+
+        final class MutableEntitlement: MDEntitlementSource, @unchecked Sendable {
+            var unlocked = false
+            func currentEntitlements() async -> [MDEntitlementRecord] {
+                unlocked ? [MDEntitlementRecord(productID: MDStoreManager.productID)] : []
+            }
+        }
+
+        let source = MutableEntitlement()
+        let store = MDStoreManager(entitlements: source)
+        await store.refreshEntitlement()
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("md4ai-resume-\(UUID().uuidString)")
+        let model = MDAppModel(
+            engine: SwitchingEngine(),
+            store: store,
+            historyStore: ConversionHistoryStore(fileURL: dir.appendingPathComponent("history.json"))
+        )
+
+        model.convertScannedImages(Array(repeating: Data([0xFF, 0xD8, 0xFF]), count: 8), name: "scan")
+        for _ in 0..<50 where model.activeRecord == nil {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertTrue(model.activeRecord?.truncatedForFreeTier == true)
+        XCTAssertNotNil(model.pendingTruncatedSource)
+
+        source.unlocked = true
+        await store.refreshEntitlement()
+        await model.resumePendingOCRAfterUnlock()
+        XCTAssertEqual(model.activeRecord?.ocrPagesProcessed, 8)
+        XCTAssertEqual(model.activeRecord?.truncatedForFreeTier, false)
+        XCTAssertNil(model.pendingTruncatedSource)
+    }
+
+    func testRedactionAndSlicerAndSingleDelete() async {
+        let (proModel, _, _) = await makeModel(records: [
+            MDEntitlementRecord(productID: MDStoreManager.productID)
+        ])
+        proModel.openSample()
+        proModel.addCustomRedactionTerm("North America")
+        XCTAssertTrue(proModel.isRedactionEnabled)
+        let redactedMD = proModel.effectiveMarkdown(for: proModel.activeRecord!)
+        XCTAssertFalse(redactedMD.contains("North America"))
+        XCTAssertTrue(redactedMD.contains("[TERM_1]"))
+
+        let unmasked = proModel.unmaskAIReply("Growth led by [TERM_1].")
+        XCTAssertEqual(unmasked.restored, "Growth led by North America.")
+        XCTAssertEqual(unmasked.replacedCount, 1)
+
+        var opts = DistillationOptions()
+        opts.tablesOnly = true
+        proModel.setDistillation(opts)
+        let sliced = proModel.effectiveBlocks(for: proModel.activeRecord!)
+        XCTAssertTrue(sliced.contains { $0.kind == .table })
+        XCTAssertFalse(sliced.contains { $0.kind == .code })
+    }
 }

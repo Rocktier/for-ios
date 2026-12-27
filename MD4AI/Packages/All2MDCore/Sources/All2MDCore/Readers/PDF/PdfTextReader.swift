@@ -115,29 +115,28 @@ private func plainReflow(_ pages: [PdfPageText]) -> [ReflowedBlock] {
 
 public func describePdfRead(_ result: PdfReadResult) -> String {
     if result.channel == PDF_CHANNEL_NONE {
-        return "\(result.pageCount) 页都是图片，没有文字层。这种 PDF 要先做 OCR 才能转（还没做）。"
+        return "All \(result.pageCount) pages are image-only with no text layer. OCR is required."
     }
     var parts: [String] = []
     if result.channel == PDF_CHANNEL_LAYOUT {
-        parts.append("按字号与行距还原了 \(result.pageCount) 页")
+        parts.append("Restored \(result.pageCount) pages from layout")
         if result.headingCount > 0 {
-            parts.append("猜出 \(result.headingCount) 个标题")
+            parts.append("\(result.headingCount) headings")
         }
         if result.tableCount > 0 {
-            parts.append("认出 \(result.tableCount) 张表")
+            parts.append("\(result.tableCount) tables")
         }
         if result.columnPages > 0 {
-            parts.append("其中 \(result.columnPages) 页是双栏，已按栏还原阅读顺序")
+            parts.append("\(result.columnPages) multi-column pages")
         }
         if result.droppedLines > 0 {
-            parts.append("剔掉 \(result.droppedLines) 行页眉页脚")
+            parts.append("\(result.droppedLines) header/footer lines removed")
         }
     } else {
-        parts.append("按纯文本重排了 \(result.pageCount) 页")
-        parts.append("这份 PDF 没给出字号信息，标题只能靠行文特征猜")
+        parts.append("Reflowed \(result.pageCount) plain-text pages")
     }
     if result.imageOnlyPages > 0 {
-        parts.append("其中 \(result.imageOnlyPages) 页是图片，没有文字")
+        parts.append("\(result.imageOnlyPages) image-only pages")
     }
-    return parts.joined(separator: "，")
+    return parts.joined(separator: ", ")
 }

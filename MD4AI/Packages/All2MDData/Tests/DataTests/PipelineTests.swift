@@ -63,12 +63,17 @@ func runPipelineTests() async {
         TestRunner.equal(legacy.outcome.failure, .unsupportedFormat, "legacy xls reports unsupportedFormat")
         let bom = Data([0xEF, 0xBB, 0xBF]) + Data("hello\n".utf8)
         TestRunner.equal(LocalDocumentConverter.decodeText(bom), "hello\n", "UTF-8 BOM stripped")
+        // 偶数长度 GB18030 中文（无 BOM）不得被 UTF-16 截胡成乱码
+        let gbBytes = Data([0xD6, 0xD0, 0xCE, 0xC4]) // "中文" in GB18030 (4 bytes, even)
+        #if canImport(CoreFoundation)
+        TestRunner.equal(LocalDocumentConverter.decodeText(gbBytes), "中文", "even-length GB18030 decoded cleanly")
+        #endif
     }
 
     do {
         print("[PackBuilder]")
         let items = [
-            PackItem(name: "alpha.pdf", markdown: "# Alpha\n\nBody one.", sourceKind: "pdf"),
+            PackItem(name: "alpha.pdf", markdown: "# Alpha\n\n> Quote & code: `a < b && c > d`.", sourceKind: "pdf"),
             PackItem(name: "beta.docx", markdown: "# Beta\n\nBody two.", sourceKind: "docx"),
         ]
         let md = buildContextPack(items: items, title: "Research", format: .markdownHeadings, tokenBudget: 10_000)
@@ -80,11 +85,37 @@ func runPipelineTests() async {
         let xml = buildContextPack(items: items, title: "Research", format: .xmlDocument, tokenBudget: 1)
         TestRunner.check(xml.markdown.contains("<md4ai_context"), "XML pack has root element")
         TestRunner.check(xml.markdown.contains("<document index=\"2\" source=\"beta.docx\""), "XML pack has document attributes")
+        TestRunner.check(xml.markdown.contains("> Quote & code: `a < b && c > d`."), "XML pack preserves raw Markdown body")
+        TestRunner.check(!xml.markdown.contains("&gt; Quote"), "XML pack does not corrupt Markdown blockquotes")
         TestRunner.check(xml.overBudget, "XML pack detects over budget")
+
+        let emptyXml = buildContextPack(items: [], title: "Research", format: .xmlDocument, tokenBudget: 1000)
+        TestRunner.equal(emptyXml.markdown, "", "empty XML pack returns empty markdown")
+        TestRunner.equal(emptyXml.totalTokens.tokens, 0, "empty XML pack has 0 tokens")
 
         let plain = buildContextPack(items: items, title: "Research", format: .plainDivider, tokenBudget: nil)
         TestRunner.check(plain.markdown.contains("<<< DOCUMENT 2 / 2: beta.docx"), "plain pack has divider")
         TestRunner.check(!plain.overBudget, "plain pack without budget never over budget")
+    }
+
+    do {
+        print("[RedactionSessionStore]")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("md4ai-redact-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = RedactionSessionStore(directoryURL: dir)
+        let session = RedactionSession(
+            documentId: "doc-1",
+            matches: [RedactionMatch(id: "email:a@b.com", category: .email, original: "a@b.com", placeholder: "[EMAIL_1]", blockIndex: 0)]
+        )
+        do {
+            try store.save(session)
+            let loaded = store.load(documentId: "doc-1")
+            TestRunner.equal(loaded?.matches.count, 1, "redaction session persists locally")
+            store.remove(documentId: "doc-1")
+            TestRunner.check(store.load(documentId: "doc-1") == nil, "redaction session removed cleanly")
+        } catch {
+            TestRunner.check(false, "redaction store threw: \(error)")
+        }
     }
 
     do {

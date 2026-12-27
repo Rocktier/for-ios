@@ -30,10 +30,11 @@ struct PackForAIView: View {
             isPresented: $showExporter,
             document: MarkdownFileDocument(text: model.packResult.markdown),
             contentType: MarkdownFileDocument.readableContentTypes.first ?? .plainText,
-            defaultFilename: "context"
+            defaultFilename: "context.md"
         ) { result in
             switch result {
             case .success:
+                MDHaptics.success()
                 model.showToast(L10n.t("Exported context.md"))
             case .failure(let error):
                 if (error as NSError).code == NSUserCancelledError { return }
@@ -70,6 +71,7 @@ struct PackForAIView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 budgetCard(result: result)
+                prepControlsCard
                 filesSection
                 wrapperSection(result: result)
             }
@@ -80,6 +82,51 @@ struct PackForAIView: View {
         .safeAreaInset(edge: .bottom) {
             bottomActions(result: result)
         }
+    }
+
+    /// 跨文档统一脱敏与 Token 瘦身开关
+    private var prepControlsCard: some View {
+        MDCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: $model.packRedactEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.t("Redact across all files"))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(theme.ink)
+                        Text(L10n.t("Shared placeholders keep companies & names consistent across docs."))
+                            .font(.system(size: 12))
+                            .foregroundStyle(theme.secondary)
+                    }
+                }
+                .tint(theme.accent)
+                .accessibilityIdentifier("pack.redact")
+
+                Rectangle().fill(theme.hairline).frame(height: 1)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        packDistillChip(title: L10n.t("Tables Only"), isOn: $model.packDistillation.tablesOnly)
+                        packDistillChip(title: L10n.t("Strip Links"), isOn: $model.packDistillation.stripLinksAndFootnotes)
+                        packDistillChip(title: L10n.t("Compact"), isOn: $model.packDistillation.compactWhitespace)
+                    }
+                }
+            }
+        }
+    }
+
+    private func packDistillChip(title: String, isOn: Binding<Bool>) -> some View {
+        Button {
+            isOn.wrappedValue.toggle()
+            MDHaptics.selection()
+        } label: {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(isOn.wrappedValue ? theme.accentText : theme.secondary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 36)
+                .background(Capsule(style: .continuous).fill(isOn.wrappedValue ? theme.accent : theme.sunken))
+        }
+        .buttonStyle(PressScaleButtonStyle())
     }
 
     private func budgetCard(result: PackResult) -> some View {
@@ -115,7 +162,7 @@ struct PackForAIView: View {
                 if result.overBudget {
                     Text(L10n.t("Over budget. Trim a file or raise the reference window."))
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(theme.ink)
+                        .foregroundStyle(theme.amber)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -171,11 +218,12 @@ struct PackForAIView: View {
     }
 
     private var filesSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let ordered = model.orderedHistory
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 MDKicker(text: L10n.t("FILES IN PACK"))
                 Spacer()
-                if !model.orderedHistory.isEmpty {
+                if !ordered.isEmpty {
                     Button {
                         toggleAll()
                     } label: {
@@ -190,7 +238,7 @@ struct PackForAIView: View {
                 }
             }
 
-            if model.orderedHistory.isEmpty {
+            if ordered.isEmpty {
                 MDCard(padding: 16) {
                     MDEmptyState(
                         systemImage: "tray",
@@ -200,11 +248,15 @@ struct PackForAIView: View {
                 }
             } else {
                 VStack(spacing: 8) {
-                    ForEach(Array(model.orderedHistory.enumerated()), id: \.element.id) { index, entry in
+                    ForEach(Array(ordered.enumerated()), id: \.element.id) { index, entry in
                         PackFileRow(
                             entry: entry,
                             isSelected: model.packSelectedIDs.contains(entry.id),
-                            onToggle: { model.togglePackSelection(entry.id) }
+                            canMoveUp: index > 0,
+                            canMoveDown: index < ordered.count - 1,
+                            onToggle: { model.togglePackSelection(entry.id) },
+                            onMoveUp: { model.movePackItemBy(entry.id, offset: -1) },
+                            onMoveDown: { model.movePackItemBy(entry.id, offset: 1) }
                         )
                         .draggable(entry.id)
                         .dropDestination(for: String.self) { items, _ in
@@ -344,17 +396,15 @@ struct PackForAIView: View {
 private struct PackFileRow: View {
     let entry: ConversionHistoryEntry
     let isSelected: Bool
+    let canMoveUp: Bool
+    let canMoveDown: Bool
     let onToggle: () -> Void
+    let onMoveUp: () -> Void
+    let onMoveDown: () -> Void
     @Environment(\.mdTheme) private var theme
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "line.3.horizontal")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(theme.tertiary)
-                .frame(width: 24, height: 44)
-                .contentShape(Rectangle())
-                .accessibilityLabel(L10n.t("Drag to reorder"))
+        HStack(spacing: 6) {
             Button(action: onToggle) {
                 Image(systemName: isSelected ? "checkmark.square.fill" : "square")
                     .font(.system(size: 20, weight: .semibold))
@@ -376,11 +426,29 @@ private struct PackFileRow: View {
                     .foregroundStyle(theme.tertiary)
                     .lineLimit(1)
             }
-            Spacer(minLength: 6)
+            Spacer(minLength: 4)
             Text(MDTokenFormat.compact(entry.approxTokens))
                 .font(.system(size: 12, weight: .semibold, design: .monospaced))
                 .foregroundStyle(theme.secondary)
                 .lineLimit(1)
+            VStack(spacing: 0) {
+                Button(action: onMoveUp) {
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(canMoveUp ? theme.secondary : theme.tertiary.opacity(0.3))
+                        .frame(width: 28, height: 22)
+                }
+                .disabled(!canMoveUp)
+                .accessibilityLabel(L10n.t("Move up"))
+                Button(action: onMoveDown) {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(canMoveDown ? theme.secondary : theme.tertiary.opacity(0.3))
+                        .frame(width: 28, height: 22)
+                }
+                .disabled(!canMoveDown)
+                .accessibilityLabel(L10n.t("Move down"))
+            }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)

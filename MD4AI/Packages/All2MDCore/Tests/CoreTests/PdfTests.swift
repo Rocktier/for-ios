@@ -330,6 +330,6 @@ func runPdfTests() {
 
         let descRead = readPdf([pdfTwoColumnPage()], "two-col.pdf")
         let desc = describePdfRead(descRead)
-        TestRunner.check(desc.contains("双栏"), "pdf: description mentions two-column")
+        TestRunner.check(desc.contains("multi-column"), "pdf: description mentions two-column")
     }
 }

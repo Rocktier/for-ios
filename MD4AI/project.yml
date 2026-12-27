@@ -62,6 +62,19 @@ targets:
         NSCameraUsageDescription: md4ai uses the camera to scan paper documents on this device. Pages are never uploaded.
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Supported Documents
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.adobe.pdf
+              - public.plain-text
+              - public.comma-separated-values-text
+              - org.openxmlformats.wordprocessingml.document
+              - org.openxmlformats.spreadsheetml.sheet
+              - org.openxmlformats.presentationml.presentation
+              - net.daringfireball.markdown
+              - public.image
     settings:
       base:
         SWIFT_VERSION: 6.0
@@ -97,11 +110,24 @@ targets:
         CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, de]
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Supported Documents
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.adobe.pdf
+              - public.plain-text
+              - public.comma-separated-values-text
+              - org.openxmlformats.wordprocessingml.document
+              - org.openxmlformats.spreadsheetml.sheet
+              - org.openxmlformats.presentationml.presentation
+              - net.daringfireball.markdown
+              - public.image
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionAttributes:
             NSExtensionActivationRule:
-              NSExtensionActivationSupportsFileWithMaxCount: 1
+              NSExtensionActivationSupportsFileWithMaxCount: 10
               NSExtensionActivationSupportsImageWithMaxCount: 20
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController

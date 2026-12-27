@@ -68,7 +68,7 @@ private func formatOfKind(_ kind: String) -> SourceFormat {
 
 private func finish(_ doc: DocDocument, bytes: Int) -> ConvertOutcome {
     if doc.blocks.isEmpty {
-        return failureOutcome(.emptyDocument, "文件读出来了，但里面没有可提取的正文。", formatOfKind(doc.sourceKind), doc.sourceName)
+        return failureOutcome(.emptyDocument, "The file was read, but no extractable text was found.", formatOfKind(doc.sourceKind), doc.sourceName)
     }
     let markdown = writeMarkdown(doc.blocks)
     let report = auditDocument(doc.blocks, markdown: markdown)
@@ -83,7 +83,7 @@ private func finish(_ doc: DocDocument, bytes: Int) -> ConvertOutcome {
 public func convertText(_ content: String, fileName: String, bytes: Int) -> ConvertOutcome {
     let format = detectFormat(fileName)
     if content.isEmpty {
-        return failureOutcome(.emptyFile, "这个文件是空的。", format, fileName)
+        return failureOutcome(.emptyFile, "This file is empty.", format, fileName)
     }
     if format == .markdown {
         var stats = emptyStats()
@@ -91,7 +91,7 @@ public func convertText(_ content: String, fileName: String, bytes: Int) -> Conv
         stats.chars = content.count
         stats.lines = countLines(content)
         return ConvertOutcome(
-            ok: true, failure: .none, message: "已经是 Markdown，原样保留，未做改写。", detail: "",
+            ok: true, failure: .none, message: "Already Markdown; preserved as-is.", detail: "",
             format: .markdown, sourceName: fileName, markdown: content, report: nil, blocks: [],
             structureInferred: false, stats: stats
         )
@@ -106,7 +106,7 @@ public func convertDocx(parts: DocxParts, fileName: String, bytes: Int) -> Conve
     if parts.documentXml.isEmpty {
         return failureOutcome(
             .missingDocument,
-            "这个文件里没有正文（word/document.xml）。它可能不是 Word 文档，或者被加密了。",
+            "Document body (word/document.xml) is missing. The file may not be a valid DOCX or may be encrypted.",
             .docx, fileName
         )
     }
@@ -117,7 +117,7 @@ public func convertXlsx(parts: XlsxParts, fileName: String, bytes: Int) -> Conve
     if parts.workbookXml.isEmpty || parts.sheets.isEmpty {
         return failureOutcome(
             .missingDocument,
-            "这个文件里没有工作表。它可能不是 Excel 文件，或者是旧版 .xls 改了后缀。",
+            "No worksheets found. The file may not be a valid XLSX workbook or may be a renamed legacy .xls file.",
             .xlsx, fileName
         )
     }
@@ -128,7 +128,7 @@ public func convertPptx(parts: PptxParts, fileName: String, bytes: Int) -> Conve
     if parts.presentationXml.isEmpty || parts.slides.isEmpty {
         return failureOutcome(
             .missingDocument,
-            "这个文件里没有幻灯片。它可能不是 PowerPoint 文件，或者是旧版 .ppt 改了后缀。",
+            "No slides found. The file may not be a valid PPTX deck or may be a renamed legacy .ppt file.",
             .pptx, fileName
         )
     }
@@ -157,13 +157,13 @@ public func unsupportedOutcome(_ fileName: String) -> ConvertOutcome {
         let target = ext == "doc" ? ".docx" : (ext == "xls" ? ".xlsx" : ".pptx")
         return failureOutcome(
             .unsupportedFormat,
-            "这是 2003 旧版 .\(ext) 格式（二进制）。用 Office / WPS 打开后「另存为 \(target)」，再选一次就能转。",
+            "Legacy binary .\(ext) format is not supported. Re-save as \(target) and convert again.",
             format, fileName
         )
     }
     return failureOutcome(
         .unsupportedFormat,
-        "这个格式还没支持。现在能转的是：Word、Excel、PowerPoint、PDF、TXT、CSV、Markdown。",
+        "Unsupported file type. Supported formats: PDF, DOCX, XLSX, PPTX, CSV, TXT, and Markdown.",
         format, fileName
     )
 }

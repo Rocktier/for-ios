@@ -34,5 +34,6 @@ runPdfTests()
 runDocxSampleTests()
 runXlsxSampleTests()
 runPptxSampleTests()
+runBreakthroughCoreTests()
 
 TestRunner.finish()

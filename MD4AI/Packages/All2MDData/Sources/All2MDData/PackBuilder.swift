@@ -16,6 +16,15 @@ public func buildContextPack(
     format: PackWrapperFormat = .markdownHeadings,
     tokenBudget: Int? = nil
 ) -> PackResult {
+    // 取消全选 / 空列表时返回空字符串，保证 UI 复制与导出按钮正确禁用
+    guard !items.isEmpty else {
+        return PackResult(
+            markdown: "",
+            items: [],
+            totalTokens: estimateTokens(""),
+            overBudget: false
+        )
+    }
     switch format {
     case .markdownHeadings:
         return packDocuments(
@@ -64,23 +73,20 @@ private func xmlAttr(_ value: String) -> String {
     return out
 }
 
-private func xmlText(_ value: String) -> String {
-    value
-        .replacingOccurrences(of: "&", with: "&amp;")
-        .replacingOccurrences(of: "<", with: "&lt;")
-        .replacingOccurrences(of: ">", with: "&gt;")
+/// 保护 Markdown 正文原样不被 XML 实体转义破坏，仅转义会提前闭合容器的字面 `</document>`
+private func safeXMLDocumentBody(_ value: String) -> String {
+    value.replacingOccurrences(of: "</document>", with: "<\\/document>")
 }
 
 private func buildXMLPack(items: [PackItem], title: String, tokenBudget: Int?) -> PackResult {
     let summaries = summarize(items)
-    var out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-    out += "<md4ai_context title=\"\(xmlAttr(title))\" documents=\"\(items.count)\" token_label=\"~approx tokens\">\n"
+    var out = "<md4ai_context title=\"\(xmlAttr(title))\" documents=\"\(items.count)\" token_label=\"~approx tokens\">\n"
     for (offset, item) in items.enumerated() {
         let estimate = summaries[offset].tokens
         let safeName = item.name.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
         let body = item.markdown.trimmingCharacters(in: .whitespacesAndNewlines)
         out += "  <document index=\"\(offset + 1)\" source=\"\(xmlAttr(safeName))\" kind=\"\(xmlAttr(item.sourceKind))\" tokens=\"\(estimate.tokens)\">\n"
-        out += xmlText(body)
+        out += safeXMLDocumentBody(body)
         out += "\n  </document>\n"
     }
     out += "</md4ai_context>\n"
