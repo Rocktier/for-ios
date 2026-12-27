@@ -289,6 +289,12 @@ enum Persistence {
     static let appGroupID = "group.com.rocktier.deeplog"
     static let storeFileName = "default.store"
 
+    /// 本次启动的容器是不是兜底内存库（true = 记录不会落盘）。
+    ///
+    /// `nonisolated(unsafe)` 只为一个 Bool：它在容器创建时写一次（App 结构体初始化，
+    /// 单线程），之后只读。Swift 6 严格并发下普通 `static var` 会直接编译失败。
+    nonisolated(unsafe) static private(set) var fellBackToInMemory = false
+
     /// 共享目录；模拟器/未配置时会返回 nil（此时退回 App 自己的容器）。
     static var sharedStoreDirectory: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)
@@ -314,6 +320,7 @@ enum Persistence {
     /// 1. `-legacyStore` 启动参数 → 强制用旧位置（真机回滚与 A/B 用），**不触发迁移**。
     /// 2. 有 App Group → 先把旧库迁过去（幂等、失败不动源），再以共享位置打开。
     /// 3. 迁移失败 / 没有 App Group → 退回旧位置，**绝不用空库顶替**。
+    /// 4. 两个位置都开不出来 → 兜底内存库（见 `fellBackToInMemory`），不在启动路径崩。
     ///
     /// CloudKit 优先自动；无 entitlement / 未登录时降级本地，保持原有行为。
     static func makeContainer(inMemory: Bool = false) -> ModelContainer {
@@ -322,6 +329,7 @@ enum Persistence {
 
     static func makeContainer(options: PersistenceOptions) -> ModelContainer {
         let schema = Schema([ProjectEntity.self, SessionEntity.self])
+        fellBackToInMemory = false
 
         switch location(for: options) {
         case let .shared(destination):
@@ -392,7 +400,7 @@ enum Persistence {
         return try ModelContainer(for: schema, configurations: [config])
     }
 
-    /// 旧位置打开：先按 options 的 CloudKit 配置，不行再降级本地。
+    /// 旧位置打开：先按 options 的 CloudKit 配置，不行再降级本地，都不行走内存库兜底。
     private static func openBestEffort(
         options: PersistenceOptions,
         schema: Schema
@@ -413,8 +421,33 @@ enum Persistence {
                     groupContainer: nil
                 )
             } catch {
-                fatalError("Failed to create ModelContainer: \(error)")
+                return openEmergencyInMemory(schema: schema, lastError: error)
             }
+        }
+    }
+
+    /// 最后的兜底：开一个不落盘的内存库，让 App 至少能启动。
+    ///
+    /// 为什么不能再 `fatalError`：容器在 `DeeplogApp` 的 `@State` 里创建，崩在启动路径上
+    /// 就是 Apple 自动检查里的 "The app crashed after the initial launch"（2.1），
+    /// 整份提交直接被拒；而内存库只是这一次不落盘，下次启动仍会重试真实位置。
+    private static func openEmergencyInMemory(
+        schema: Schema,
+        lastError: any Error
+    ) -> ModelContainer {
+        var options = PersistenceOptions()
+        options.inMemory = true
+        do {
+            let container = try build(
+                options: options,
+                schema: schema,
+                cloudKit: .none,
+                groupContainer: nil
+            )
+            fellBackToInMemory = true
+            return container
+        } catch {
+            fatalError("Failed to create ModelContainer: \(error) (after \(lastError))")
         }
     }
 }
