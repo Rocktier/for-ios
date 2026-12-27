@@ -191,7 +191,7 @@ final class All2MDTests: XCTestCase {
         final class MutableEntitlement: MDEntitlementSource, @unchecked Sendable {
             var unlocked = false
             func currentEntitlements() async -> [MDEntitlementRecord] {
-                unlocked ? [MDEntitlementRecord(productID: MDStoreManager.productID)] : []
+                unlocked ? [MDEntitlementRecord(productID: "com.rocktier.md4ai.pro")] : []
             }
         }
 
