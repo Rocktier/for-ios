@@ -1,4 +1,4 @@
-# Deeplog — ASC 多语言商店文案（1.9 提交用 · 白噪音声景改版）
+# Deeplog — ASC 多语言商店文案（2.0 提交用 · 声景与练习档案本）
 
 > 用途：ASC 里各语言字段照抄本文件。英文基线见 `appstore-copy.md`；覆盖 11 语：
 > `en-US` / `zh-Hans` / `zh-Hant` / `ja` / `ko` / `de` / `es-ES` / `es-MX` / `pt-BR` / `fr-FR` / `pl`（线上回写）。
@@ -53,17 +53,17 @@
 
 | locale | 文案 |
 |---|---|
-| en-US（基线） | `Deep work timer with built-in offline rain, brown noise & 5-track DSP mixer. Locks screen without cutting audio. Buy once, no subscription.` |
-| zh-Hans | `内置离线雨声、褐噪音与 5 轨 DSP 混音的白噪音深度工作计时器。锁屏不断声，一次买断，无订阅。` |
-| zh-Hant | `內建離線雨聲、褐噪音與 5 軌 DSP 混音的深度工作計時器。鎖屏不斷聲，一次買斷，無訂閱。` |
-| ja | `オフラインの雨音・ブラウンノイズと5トラックDSPミキサーを内蔵した集中タイマー。ロック画面でも再生継続。買い切り、サブスクなし。` |
-| ko | `오프라인 빗소리·브라운 노이즈와 5트랙 DSP 믹서를 내장한 딥 워크 타이머. 화면을 잠가도 소리가 이어지고, 한 번 구매로 구독이 없어요.` |
-| de | `Fokus-Timer mit offline Regen, braunem Rauschen und 5-Spur-DSP-Mixer. Läuft bei gesperrtem Bildschirm weiter. Einmal kaufen, kein Abo.` |
-| es-ES | `Temporizador de trabajo profundo con lluvia offline, ruido marrón y mezclador DSP de 5 pistas. Sigue sonando con la pantalla bloqueada. Compra única, sin suscripción.` |
-| es-MX | `Cronómetro de trabajo profundo con lluvia sin conexión, ruido marrón y mezclador DSP de 5 pistas. Sigue sonando con la pantalla apagada. Un solo pago, sin suscripción.` |
-| pt-BR | `Timer de trabalho profundo com chuva offline, ruído marrom e mixer DSP de 5 faixas. Continua tocando com a tela bloqueada. Compra única, sem assinatura.` |
-| fr-FR | `Minuteur de travail profond avec pluie hors ligne, bruit brun et mixeur DSP à 5 pistes. Continue avec l'écran verrouillé. Achat unique, sans abonnement.` |
-| pl | `Timer pracy głębokiej z deszczem offline, brązowym szumem i 5-kanałowym mikserem DSP. Gra dalej przy zablokowanym ekranie. Jednorazowy zakup, bez subskrypcji.` |
+| en-US（基线） | `Deep work timer with built-in offline rain, brown noise & 6-track DSP mixer. Locks screen without cutting audio. Buy once, no subscription.` |
+| zh-Hans | `内置离线雨声、褐噪音与 6 轨 DSP 混音的白噪音深度工作计时器。锁屏不断声，一次买断，无订阅。` |
+| zh-Hant | `內建離線雨聲、褐噪音與 6 軌 DSP 混音的深度工作計時器。鎖屏不斷聲，一次買斷，無訂閱。` |
+| ja | `オフラインの雨音・ブラウンノイズと6トラックDSPミキサーを内蔵した集中タイマー。ロック画面でも再生継続。買い切り、サブスクなし。` |
+| ko | `오프라인 빗소리·브라운 노이즈와 6트랙 DSP 믹서를 내장한 딥 워크 타이머. 화면을 잠가도 소리가 이어지고, 한 번 구매로 구독이 없어요.` |
+| de | `Fokus-Timer mit offline Regen, braunem Rauschen und 6-Spur-DSP-Mixer. Läuft bei gesperrtem Bildschirm weiter. Einmal kaufen, kein Abo.` |
+| es-ES | `Temporizador de trabajo profundo con lluvia offline, ruido marrón y mezclador DSP de 6 pistas. Sigue sonando con la pantalla bloqueada. Compra única, sin suscripción.` |
+| es-MX | `Cronómetro de trabajo profundo con lluvia sin conexión, ruido marrón y mezclador DSP de 6 pistas. Sigue sonando con la pantalla apagada. Un solo pago, sin suscripción.` |
+| pt-BR | `Timer de trabalho profundo com chuva offline, ruído marrom e mixer DSP de 6 faixas. Continua tocando com a tela bloqueada. Compra única, sem assinatura.` |
+| fr-FR | `Minuteur de travail profond avec pluie hors ligne, bruit brun et mixeur DSP à 6 pistes. Continue avec l'écran verrouillé. Achat unique, sans abonnement.` |
+| pl | `Timer pracy głębokiej z deszczem offline, brązowym szumem i 6-kanałowym mikserem DSP. Gra dalej przy zablokowanym ekranie. Jednorazowy zakup, bez subskrypcji.` |
 
 ## Keywords（≤100，逗号分隔，不重复 App 名里的词）
 
@@ -117,7 +117,7 @@ Deeplog，让记录替你说话。
 
 声音也是工具
 
-内置白噪音与褐噪音，另有雨声、风声、壁炉与柔脉冲共 5 轨，可同时叠加 3 轨并分别调节音量，还有 4 个场景预设与双耳节拍。全程离线合成，锁屏与切后台都不断声，会话末尾 30 秒自然渐弱。
+内置白噪音与褐噪音，另有雨声、风声、壁炉、柔脉冲与擒纵摆轮共 6 轨，可同时叠加 3 轨并分别调节音量，还有 4 个场景预设与双耳节拍。全程离线合成，锁屏与切后台都不断声，会话末尾 30 秒自然渐弱。
 
 免费版
 • 1 个项目
@@ -130,7 +130,7 @@ Deeplog Pro —— 一次买断
 • 无限项目
 • 整年热力图与完整历史
 • CSV 导出
-• 完整声景：全部 5 轨、3 轨混音、场景预设与双耳节拍
+• 完整声景：全部 6 轨、3 轨混音、场景预设与双耳节拍
 • 一次买断，不是订阅，不会自动续费。
 
 克制的设计
@@ -172,7 +172,7 @@ Deeplog，讓記錄替你說話。
 
 聲音也是工具
 
-內建白噪音與褐噪音，另有雨聲、風聲、壁爐與柔脈衝共 5 軌，可同時疊加 3 軌並分別調節音量，還有 4 個場景預設與雙耳節拍。全程離線合成，鎖屏與切背景都不斷聲，工作階段末尾 30 秒自然漸弱。
+內建白噪音與褐噪音，另有雨聲、風聲、壁爐、柔脈衝與擒縱擺輪共 6 軌，可同時疊加 3 軌並分別調節音量，還有 4 個場景預設與雙耳節拍。全程離線合成，鎖屏與切背景都不斷聲，工作階段末尾 30 秒自然漸弱。
 
 免費版
 • 1 個專案
@@ -185,7 +185,7 @@ Deeplog Pro —— 一次買斷
 • 無限專案
 • 整年熱力圖與完整歷史
 • CSV 匯出
-• 完整聲景：全部 5 軌、3 軌混音、場景預設與雙耳節拍
+• 完整聲景：全部 6 軌、3 軌混音、場景預設與雙耳節拍
 • 一次買斷，不是訂閱，不會自動續費。
 
 克制的設計
@@ -228,7 +228,7 @@ Deeplog は意図的な練習のための、静かなタイマーです。ピア
 
 音も道具になります
 
-雨音・ブラウンノイズに加え、風、暖炉、やわらかいパルスの全5トラックを内蔵。最大3トラックを重ねて個別に音量を調整でき、4つのシーンプリセットとバイノーラルビートも使えます。すべてオフラインで合成し、ロック画面やアプリ切り替え中も途切れず、セッション終了前の30秒で静かにフェードアウトします。
+雨音・ブラウンノイズに加え、風、暖炉、やわらかいパルス、脱進機の全6トラックを内蔵。最大3トラックを重ねて個別に音量を調整でき、4つのシーンプリセットとバイノーラルビートも使えます。すべてオフラインで合成し、ロック画面やアプリ切り替え中も途切れず、セッション終了前の30秒で静かにフェードアウトします。
 
 無料
 • プロジェクト 1 件
@@ -241,7 +241,7 @@ Deeplog Pro — 買い切り
 • プロジェクト無制限
 • 1 年分のヒートマップと完全な履歴
 • CSV 書き出し
-• フル音景：全5トラック、3トラックミックス、シーンプリセット、バイノーラルビート
+• フル音景：全6トラック、3トラックミックス、シーンプリセット、バイノーラルビート
 • 買い切り。サブスクリプションではなく、自動更新もありません。
 
 控えめな設計
@@ -286,7 +286,7 @@ Deeplog는 의도된 연습을 위한 조용한 타이머예요. 피아노, 외�
 
 소리도 도구가 됩니다
 
-빗소리와 브라운 노이즈에 더해 바람, 벽난로, 부드러운 펄스까지 5개 트랙을 내장했습니다. 최대 3개 트랙을 겹치고 각각 볼륨을 조절하며, 장면 프리셋 4개와 바이노럴 비트도 쓸 수 있어요. 전부 오프라인으로 합성하고 화면 잠금이나 앱 전환 중에도 끊기지 않으며, 세션 마지막 30초에 부드럽게 사라집니다.
+빗소리와 브라운 노이즈에 더해 바람, 벽난로, 부드러운 펄스, 이스케이프먼트까지 6개 트랙을 내장했습니다. 최대 3개 트랙을 겹치고 각각 볼륨을 조절하며, 장면 프리셋 4개와 바이노럴 비트도 쓸 수 있어요. 전부 오프라인으로 합성하고 화면 잠금이나 앱 전환 중에도 끊기지 않으며, 세션 마지막 30초에 부드럽게 사라집니다.
 
 무료
 • 프로젝트 1개
@@ -299,7 +299,7 @@ Deeplog Pro — 일회 구매
 • 프로젝트 무제한
 • 1년치 히트맵과 전체 기록
 • CSV 내보내기
-• 전체 사운드스케이프: 5개 트랙, 3트랙 믹스, 장면 프리셋, 바이노럴 비트
+• 전체 사운드스케이프: 6개 트랙, 3트랙 믹스, 장면 프리셋, 바이노럴 비트
 • 일회 구매. 구독이 아니고, 자동 갱신도 없어요.
 
 절제된 디자인
@@ -345,7 +345,7 @@ die es gibt – weil sie Ihre ist.
 
 KLANG ALS WERKZEUG
 
-Regen und braunes Rauschen sind eingebaut, dazu Wind, Kamin und ein sanfter Puls – fünf Spuren, bis zu drei gleichzeitig mischbar, jede mit eigener Lautstärke. Dazu vier Szenen-Presets und ein sanfter Binaural-Beat. Alles wird offline erzeugt, läuft bei gesperrtem Bildschirm und im App-Wechsel weiter und blendet in den letzten 30 Sekunden einer Session weich aus.
+Regen und braunes Rauschen sind eingebaut, dazu Wind, Kamin, ein sanfter Puls und eine Hemmung – sechs Spuren, bis zu drei gleichzeitig mischbar, jede mit eigener Lautstärke. Dazu vier Szenen-Presets und ein sanfter Binaural-Beat. Alles wird offline erzeugt, läuft bei gesperrtem Bildschirm und im App-Wechsel weiter und blendet in den letzten 30 Sekunden einer Session weich aus.
 
 GRATIS
 • 1 Projekt
@@ -358,7 +358,7 @@ DEEPLOG PRO – EINMAL ZAHLEN
 • Unbegrenzte Projekte
 • Heatmap fürs ganze Jahr & vollständiger Verlauf
 • CSV-Export
-• Vollständige Klangwelt: alle 5 Spuren, 3-Spur-Mix, Szenen-Presets, Binaural-Beat
+• Vollständige Klangwelt: alle 6 Spuren, 3-Spur-Mix, Szenen-Presets, Binaural-Beat
 • Einmal kaufen. Kein Abo. Keine Verlängerung.
 
 MIT ZURÜCKHALTUNG GESTALTET
@@ -404,7 +404,7 @@ más suave, porque es tuya.
 
 EL SONIDO TAMBIÉN ES UNA HERRAMIENTA
 
-Lluvia y ruido marrón incluidos, más viento, chimenea y pulso suave: cinco pistas que puedes mezclar hasta tres a la vez, cada una con su volumen. Cuatro escenas predefinidas y un latido binaural suave. Todo se sintetiza sin conexión, sigue sonando con la pantalla bloqueada o al cambiar de app y se desvanece en los últimos 30 segundos de cada sesión.
+Lluvia y ruido marrón incluidos, más viento, chimenea, pulso suave y escape mecánico: seis pistas que puedes mezclar hasta tres a la vez, cada una con su volumen. Cuatro escenas predefinidas y un latido binaural suave. Todo se sintetiza sin conexión, sigue sonando con la pantalla bloqueada o al cambiar de app y se desvanece en los últimos 30 segundos de cada sesión.
 
 GRATIS
 • 1 proyecto
@@ -417,7 +417,7 @@ DEEPLOG PRO — PAGO ÚNICO
 • Proyectos ilimitados
 • Mapa de calor de todo el año e historial completo
 • Exportación CSV
-• Paisaje sonoro completo: 5 pistas, mezcla de 3, escenas predefinidas, latido binaural
+• Paisaje sonoro completo: 6 pistas, mezcla de 3, escenas predefinidas, latido binaural
 • Pago único. Sin suscripción, sin renovación.
 
 DISEÑO CONTENIDO
@@ -463,7 +463,7 @@ más suave, porque es tuya.
 
 EL SONIDO TAMBIÉN ES UNA HERRAMIENTA
 
-Lluvia y ruido marrón incluidos, además de viento, chimenea y pulso suave: cinco pistas que puedes mezclar hasta tres a la vez, cada una con su volumen. Cuatro escenas predefinidas y un latido binaural suave. Todo se sintetiza sin conexión, sigue sonando con la pantalla apagada o al cambiar de app y se desvanece en los últimos 30 segundos de cada sesión.
+Lluvia y ruido marrón incluidos, además de viento, chimenea, pulso suave y escape mecánico: seis pistas que puedes mezclar hasta tres a la vez, cada una con su volumen. Cuatro escenas predefinidas y un latido binaural suave. Todo se sintetiza sin conexión, sigue sonando con la pantalla apagada o al cambiar de app y se desvanece en los últimos 30 segundos de cada sesión.
 
 GRATIS
 • 1 proyecto
@@ -476,7 +476,7 @@ DEEPLOG PRO — PAGO ÚNICO
 • Proyectos ilimitados
 • Mapa de calor de todo el año e historial completo
 • Exportación CSV
-• Paisaje sonoro completo: 5 pistas, mezcla de 3, escenas predefinidas, latido binaural
+• Paisaje sonoro completo: 6 pistas, mezcla de 3, escenas predefinidas, latido binaural
 • Pago único. Sin suscripción, sin renovación.
 
 DISEÑO CONTENIDO
@@ -522,7 +522,7 @@ mais suave, porque é sua.
 
 O SOM TAMBÉM É FERRAMENTA
 
-Chuva e ruído marrom incluídos, além de vento, lareira e pulso suave: cinco faixas que você pode misturar até três ao mesmo tempo, cada uma com seu volume. Quatro cenas predefinidas e uma batida binaural suave. Tudo é sintetizado offline, continua tocando com a tela bloqueada ou ao trocar de app e se desvanece nos últimos 30 segundos de cada sessão.
+Chuva e ruído marrom incluídos, além de vento, lareira, pulso suave e escape mecânico: seis faixas que você pode misturar até três ao mesmo tempo, cada uma com seu volume. Quatro cenas predefinidas e uma batida binaural suave. Tudo é sintetizado offline, continua tocando com a tela bloqueada ou ao trocar de app e se desvanece nos últimos 30 segundos de cada sessão.
 
 GRÁTIS
 • 1 projeto
@@ -535,7 +535,7 @@ DEEPLOG PRO — PAGAMENTO ÚNICO
 • Projetos ilimitados
 • Mapa de calor do ano inteiro e histórico completo
 • Exportação CSV
-• Paisagem sonora completa: 5 faixas, mixagem de 3, cenas predefinidas, batida binaural
+• Paisagem sonora completa: 6 faixas, mixagem de 3, cenas predefinidas, batida binaural
 • Pagamento único. Sem assinatura, sem renovação.
 
 DESIGN CONTIDO
@@ -581,7 +581,7 @@ bouger est la motivation la plus douce, parce qu'elle est la vôtre.
 
 LE SON AUSSI EST UN OUTIL
 
-Pluie et bruit brun inclus, plus vent, cheminée et pulsation douce : cinq pistes que vous pouvez mixer jusqu'à trois en même temps, chacune avec son volume. Quatre scènes prédéfinies et un léger battement binaural. Tout est synthétisé hors ligne, continue avec l'écran verrouillé ou en changeant d'app, et s'estompe sur les 30 dernières secondes de chaque session.
+Pluie et bruit brun inclus, plus vent, cheminée, pulsation douce et échappement : six pistes que vous pouvez mixer jusqu'à trois en même temps, chacune avec son volume. Quatre scènes prédéfinies et un léger battement binaural. Tout est synthétisé hors ligne, continue avec l'écran verrouillé ou en changeant d'app, et s'estompe sur les 30 dernières secondes de chaque session.
 
 GRATUIT
 • 1 projet
@@ -594,7 +594,7 @@ DEEPLOG PRO — ACHAT UNIQUE
 • Projets illimités
 • Carte de chaleur sur un an et historique complet
 • Export CSV
-• Paysage sonore complet : 5 pistes, mixage de 3, scènes prédéfinies, battement binaural
+• Paysage sonore complet : 6 pistes, mixage de 3, scènes prédéfinies, battement binaural
 • Achat unique. Pas d'abonnement, pas de renouvellement.
 
 DESIGN DISCRET
@@ -1240,6 +1240,141 @@ Dźwięk, teraz w środku.
 • Gra dalej przy zablokowanym ekranie i po przełączeniu aplikacji, a w ostatnich 30 sekundach sesji łagodnie wygasa.
 W wersji darmowej deszcz i brązowy szum. Pro odblokowuje wszystkie ścieżki, miks trzech, wszystkie sceny i rytm binauralny.
 Tryb głęboki ma teraz kompaktowy pasek dźwięku — zmienisz lub wyłączysz dźwięk bez wychodzenia z sesji.
+```
+
+## What's New — 2.0
+
+> 2.0：第六条环境音 Escapement、练习档案本 Dossier / 工时凭证、可交互年轮与洞察深度条、Pro 页 15 秒实时试听。
+> 文案与 `appstore-copy.md` 的 en-US 一致。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+More resolution for the work you keep.
+• A sixth ambient track: Escapement — a steady mechanical tick with a soft metallic ring. Pro unlocks it, and the Watch escapement scene now runs on it.
+• The Pro screen plays a 15-second live stereo preview of Rain + Escapement before you decide.
+• New Practice Dossier: switch any project between Timeline and Dossier to see hours, session count, unbroken Deep Mode share and notes grouped by focus. Share it as a Craft Receipt poster.
+• The annual ring is interactive: drag along it to read any day's date, duration and main focus, and overlay last year's outline for comparison (Pro).
+• Insights adds four time-of-day depth bars (morning, afternoon, evening, late night) — average session length and the share of Deep Mode sessions kept. Deep Mode setup gains a rotary duration bezel (15–180 minutes in 5-minute steps) and recent focus suggestions.
+• A paused session can be resumed from the Lock Screen Live Activity or Shortcuts.
+Still offline, still one-time purchase.
+```
+
+### zh-Hans
+
+```
+让留下的记录，看得更清楚。
+• 第六条环境音：擒纵摆轮（Escapement）——匀速的机械滴答，带一点金属余韵。Pro 解锁，钟表滴答场景改用这条音轨来演绎。
+• Pro 解锁页新增 15 秒立体声现场试听（雨声 + 擒纵摆轮），先听再决定。
+• 新增刻意练习档案本（Dossier）：在项目里切换时间线 / 档案本，按练习焦点汇总时长、次数、深度模式未中断比例与反思笔记，还能生成工时凭证海报。
+• 年度年轮可交互了：沿环带拖动，读出任意一天的日期、时长与主焦点；Pro 还能叠加去年轮廓做对比。
+• 洞察页新增早上 / 下午 / 傍晚 / 深夜四段深度条——平均单次时长与深度模式兑现比例。深度模式设定新增时长表圈旋钮（15–180 分钟，5 分钟一档）与最近焦点建议。
+• 暂停中的会话，可以直接从锁屏实时活动或快捷指令恢复。
+依旧完全离线，依旧一次买断。
+```
+
+### zh-Hant
+
+```
+讓留下的紀錄，看得更清楚。
+• 第六條環境音：擒縱擺輪（Escapement）——勻速的機械滴答，帶一點金屬餘韻。Pro 解鎖，鐘錶滴答場景改用這條音軌來演繹。
+• Pro 解鎖頁新增 15 秒立體聲現場試聽（雨聲 + 擒縱擺輪），先聽再決定。
+• 新增刻意練習檔案本（Dossier）：在專案裡切換時間線 / 檔案本，按練習焦點彙總時長、次數、深度模式未中斷比例與反思筆記，還能產生工時憑證海報。
+• 年度年輪可互動了：沿環帶拖動，讀出任意一天的日期、時長與主焦點；Pro 還能疊加去年輪廓做對比。
+• 洞察頁新增早上 / 下午 / 傍晚 / 深夜四段深度條——平均單次時長與深度模式兌現比例。深度模式設定新增時長錶圈旋鈕（15–180 分鐘，5 分鐘一檔）與最近焦點建議。
+• 暫停中的工作階段，可以直接從鎖屏即時活動或捷徑恢復。
+依舊完全離線，依舊一次買斷。
+```
+
+### ja
+
+```
+残した記録を、もっと細かく見る。
+• 6つ目の環境音が加わりました：脱進機（Escapement）——一定のテンポの機械的な刻みと、やわらかな金属の余韻。Proで解除でき、時計の脱進音シーンもこの音で鳴ります。
+• Proの解除画面で、雨音＋脱進機の15秒ステレオ試聴ができるようになりました。聴いてから決められます。
+• 新しい練習台帳（Dossier）：プロジェクトをタイムライン／練習台帳で切り替え、練習フォーカスごとに時間・回数・ディープモードの中断なし率・振り返りメモをまとめて確認。作品レシートとして共有もできます。
+• 年間リングが操作できるようになりました：リングをなぞると、その日の日付・時間・主なフォーカスが読めます。Proでは前年の輪郭を重ねて比較できます。
+• インサイトに朝・午後・夕方・深夜の4つの深度バーを追加——平均セッション時間とディープモードの達成率。ディープモードの設定には時間ベゼルダイヤル（15〜180分、5分刻み）と最近のフォーカス候補が加わりました。
+• 一時停止中のセッションを、ロック画面のライブアクティビティやショートカットから再開できます。
+オフラインのまま、買い切りのまま。
+```
+
+### ko
+
+```
+남겨 둔 기록을 더 자세히 보세요.
+• 여섯 번째 환경음이 추가됐어요: 이스케이프먼트(Escapement) — 일정한 박자의 기계식 똑딱 소리와 은은한 금속 울림. Pro로 열 수 있고, 시계 태엽 소리 장면도 이 소리로 재생돼요.
+• Pro 잠금 해제 화면에서 빗소리 + 이스케이프먼트의 15초 스테레오 미리 듣기가 가능해졌어요. 들어 보고 결정할 수 있어요.
+• 새 연습 아카이브(Dossier): 프로젝트를 타임라인 / 연습 아카이브로 바꿔 연습 포커스별 시간, 횟수, 딥 모드 중단 없음 비율, 회고 메모를 모아 볼 수 있어요. 연습 영수증으로 공유할 수도 있어요.
+• 연간 링을 직접 조작할 수 있어요: 링을 따라 끌면 그날의 날짜, 시간, 주요 포커스가 읽히고, Pro에서는 작년 윤곽을 겹쳐 비교할 수 있어요.
+• 인사이트에 아침 / 오후 / 저녁 / 늦은 밤 4구간 깊이 막대가 추가됐어요 — 평균 세션 길이와 딥 모드 완주율. 딥 모드 설정에는 시간 베젤 다이얼(15–180분, 5분 단위)과 최근 포커스 제안이 더해졌어요.
+• 일시정지된 세션은 잠금 화면 라이브 활동이나 단축어에서 바로 재개할 수 있어요.
+여전히 오프라인, 여전히 일회 구매.
+```
+
+### de
+
+```
+Mehr Auflösung für das, was bleibt.
+• Eine sechste Umgebungsspur: Hemmung – ein gleichmäßiges mechanisches Ticken mit weichem Metallnachklang. Pro schaltet sie frei, und die Szene „Uhrwerk-Ticken“ läuft jetzt darauf.
+• Der Pro-Bildschirm spielt vor der Entscheidung eine 15-Sekunden-Stereo-Hörprobe aus Regen + Hemmung ab.
+• Neue Übungsakte: Jedes Projekt lässt sich zwischen Verlauf und Übungsakte umschalten – Stunden, Sitzungen, Anteil nicht unterbrochener Tiefenmodus-Sitzungen und Notizen, gruppiert nach Fokus. Als Übungsbeleg teilbar.
+• Der Jahresring ist jetzt interaktiv: Entlang des Rings lässt sich für jeden Tag Datum, Dauer und Hauptfokus ablesen; Pro blendet zusätzlich die Kontur des Vorjahres zum Vergleich ein.
+• Insights ergänzt vier Tiefenbalken für morgens, nachmittags, abends und nachts – durchschnittliche Sitzungslänge und der Anteil gehaltener Tiefenmodus-Sitzungen. Die Tiefenmodus-Einrichtung erhält einen Dauer-Drehring (15–180 Minuten in 5-Minuten-Schritten) und Vorschläge aus den zuletzt genutzten Fokusbereichen.
+• Eine pausierte Sitzung lässt sich direkt aus der Live-Aktivität auf dem Sperrbildschirm oder über Kurzbefehle fortsetzen.
+Weiterhin offline, weiterhin einmal kaufen.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+Más detalle para lo que sigues construyendo.
+• Sexta pista ambiental: Escape mecánico (Escapement): un tictac mecánico constante con un suave eco metálico. Pro lo desbloquea y la escena «Tictac del reloj» ahora suena con él.
+• La pantalla de Pro reproduce una escucha previa estéreo de 15 segundos (lluvia + escape mecánico) antes de decidir.
+• Nuevo Archivo de práctica: cambia cualquier proyecto entre Cronología y Archivo para ver horas, número de sesiones, porcentaje de sesiones de modo profundo sin interrupciones y notas agrupadas por enfoque. Se puede compartir como recibo de práctica.
+• El anillo anual ahora es interactivo: desliza a lo largo del anillo para leer la fecha, la duración y el enfoque principal de cualquier día; Pro superpone la silueta del año anterior para comparar.
+• Insights añade cuatro barras de profundidad (mañana, tarde, noche y madrugada): duración media de sesión y porcentaje de sesiones de modo profundo cumplidas. La configuración del modo profundo estrena bisel de duración (15–180 minutos en pasos de 5) y sugerencias de enfoques recientes.
+• Una sesión en pausa se puede reanudar desde la actividad en vivo de la pantalla bloqueada o desde Atajos.
+Sigue sin conexión, sigue siendo pago único.
+```
+
+### pt-BR
+
+```
+Mais detalhe para o que você mantém.
+• Sexta faixa ambiente: Escape mecânico (Escapement) — um tique-taque mecânico constante com um leve eco metálico. O Pro desbloqueia e a cena «Tique-taque do relógio» agora toca com ele.
+• A tela do Pro reproduz uma prévia estéreo de 15 segundos (chuva + escape mecânico) antes de você decidir.
+• Novo Caderno de prática: alterne qualquer projeto entre Linha do tempo e Caderno para ver horas, número de sessões, proporção de sessões de modo profundo sem interrupções e notas agrupadas por foco. Também pode ser compartilhado como recibo de prática.
+• O anel anual agora é interativo: arraste pelo anel para ler data, duração e foco principal de qualquer dia; o Pro sobrepõe o contorno do ano anterior para comparação.
+• O Insights ganhou quatro barras de profundidade (manhã, tarde, noite e madrugada) — duração média da sessão e proporção de sessões de modo profundo cumpridas. A configuração do modo profundo ganhou o mostrador de duração (15–180 minutos em passos de 5) e sugestões de focos recentes.
+• Uma sessão pausada pode ser retomada pela atividade ao vivo na tela bloqueada ou pelos Atalhos.
+Continua offline, continua compra única.
+```
+
+### fr-FR
+
+```
+Plus de détail pour ce que vous gardez.
+• Sixième piste ambiante : Échappement (Escapement) — un tic-tac mécanique régulier avec un léger écho métallique. Pro le débloque et la scène « Tic-tac du mécanisme » joue désormais avec.
+• L'écran Pro fait écouter un aperçu stéréo de 15 secondes (pluie + échappement) avant de décider.
+• Nouveau Cahier de pratique : basculez chaque projet entre Chronologie et Cahier pour voir les heures, le nombre de séances, la part de séances de mode profond sans interruption et les notes, regroupées par focus. À partager en reçu d'œuvre.
+• L'anneau annuel est interactif : faites glisser le long de l'anneau pour lire la date, la durée et le focus principal de chaque jour ; Pro superpose le contour de l'année précédente pour comparer.
+• Insights ajoute quatre barres de profondeur (matin, après-midi, soir, nuit) — durée moyenne des séances et part de séances de mode profond tenues. Le réglage du mode profond reçoit une lunette de durée (15–180 minutes par pas de 5) et des suggestions de focus récents.
+• Une session en pause peut être reprise depuis l'activité en direct de l'écran verrouillé ou depuis Raccourcis.
+Toujours hors ligne, toujours en achat unique.
+```
+
+### pl
+
+```
+Więcej rozdzielczości dla tego, co zostaje.
+• Szósta ścieżka tła: wychwyt (Escapement) — równe mechaniczne tykanie z delikatnym metalicznym echem. Pro go odblokowuje, a scena Watch escapement gra teraz na nim.
+• Ekran Pro odtwarza 15-sekundową próbkę stereo (deszcz + wychwyt) przed podjęciem decyzji.
+• Nowy Dziennik praktyki: przełączaj każdy projekt między Osią czasu a Dziennikiem, aby zobaczyć godziny, liczbę sesji, odsetek sesji trybu głębokiego bez przerw i notatki pogrupowane według obszaru skupienia. Można to udostępnić jako paragon praktyki.
+• Roczne koło jest interaktywne: przeciągnij po obwodzie, aby odczytać datę, czas i główny obszar skupienia dowolnego dnia; Pro nakłada kontur zeszłego roku do porównania.
+• Insights dodaje cztery słupki głębi (rano, popołudnie, wieczór, noc) — średni czas sesji i odsetek utrzymanych sesji trybu głębokiego. Ustawienie trybu głębokiego zyskuje pierścień czasu (15–180 minut co 5) i podpowiedzi ostatnich obszarów skupienia.
+• Zapauzowaną sesję można wznowić z karty na ekranie blokady lub ze Skrótów.
+Nadal offline, nadal jednorazowy zakup.
 ```
 
 ## 提交顺序与坑

@@ -1,6 +1,6 @@
-# Deeplog — App Store 文案终稿（1.9 定稿，2026-12-25）
+# Deeplog — App Store 文案终稿（2.0 定稿，2026-12-27）
 
-> ASC 版本 1.9 各字段照抄本文件；其余 10 语见 `appstore-copy-i18n.md`。
+> ASC 版本 2.0 各字段照抄本文件；其余 10 语见 `appstore-copy-i18n.md`。
 > 红线自查：无一万小时叙事 ✓ 无 streak/徽章/排行榜/彩带 ✓ 商店文案不写试用天数 ✓
 > 校验：`python3 tools/check_aso.py Deeplog/docs/asc/appstore-copy.md Deeplog/docs/asc/appstore-copy-i18n.md`
 
@@ -18,13 +18,13 @@ Focus Timer & Ambient Noise
 
 ## Promotional Text（139/170）
 ```
-Deep work timer with built-in offline rain, brown noise & 5-track DSP mixer. Locks screen without cutting audio. Buy once, no subscription.
+Deep work timer with built-in offline rain, brown noise & 6-track DSP mixer. Locks screen without cutting audio. Buy once, no subscription.
 ```
 
 ## Description
 
 ```
-Stop pasting noise into your deep work. Deeplog is a quiet focus timer with offline rain, brown noise and a 5-track mixer built in.
+Stop pasting noise into your deep work. Deeplog is a quiet focus timer with offline rain, brown noise and a 6-track mixer built in.
 
 The point was never 10,000 hours. It’s what you do with the next one.
 
@@ -32,7 +32,7 @@ Deeplog is a quiet timer for deliberate practice — piano, language, writing, c
 
 SOUND, BUILT IN
 
-Five offline ambient tracks: rain, brown noise, wind, fireplace and a soft pulse. Layer up to three at once, each with its own volume, or start from four scene presets. A gentle binaural beat is there for long deep-work sessions. Everything is synthesized on your device; it keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session. Free includes Rain and Brown. Pro unlocks every track, three-track mixing, all scenes and the binaural beat.
+Six offline ambient tracks: rain, brown noise, wind, fireplace, a soft pulse and an escapement — a steady mechanical tick with a soft metallic ring. Layer up to three at once, each with its own volume, or start from four scene presets. A gentle binaural beat is there for long deep-work sessions. Everything is synthesized on your device; it keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session. Free includes Rain and Brown. Pro unlocks every track, three-track mixing, all scenes and the binaural beat.
 
 NO HYPE, JUST THE RECORD
 
@@ -62,7 +62,7 @@ DEEPLOG PRO — ONE-TIME PURCHASE
 • Full-year heatmap & complete history
 • Annual focus rings
 • CSV export & import, JSON backup & restore
-• Full soundscape: all 5 tracks, 3-track mixing, every scene and the binaural beat
+• Full soundscape: all 6 tracks, 3-track mixing, every scene and the binaural beat
 • No subscription. No renewal.
 
 DESIGNED WITH RESTRAINT
@@ -81,7 +81,24 @@ deliberate,skill,study,piano,coding,writing,habit,tracker,offline,brown,rain,whi
 
 ## What's New
 
-### 1.9（待发布）
+### 2.0（待发布）
+
+**en-US**
+```
+More resolution for the work you keep.
+• A sixth ambient track: Escapement — a steady mechanical tick with a soft metallic ring. Pro unlocks it, and the Watch escapement scene now runs on it.
+• The Pro screen plays a 15-second live stereo preview of Rain + Escapement before you decide.
+• New Practice Dossier: switch any project between Timeline and Dossier to see hours, session count, unbroken Deep Mode share and notes grouped by focus. Share it as a Craft Receipt poster.
+• The annual ring is interactive: drag along it to read any day's date, duration and main focus, and overlay last year's outline for comparison (Pro).
+• Insights adds four time-of-day depth bars (morning, afternoon, evening, late night) — average session length and the share of Deep Mode sessions kept. Deep Mode setup gains a rotary duration bezel (15–180 minutes in 5-minute steps) and recent focus suggestions.
+• A paused session can be resumed from the Lock Screen Live Activity or Shortcuts.
+Still offline, still one-time purchase.
+```
+
+> 其余 10 语（zh-Hans / zh-Hant / ja / ko / de / es-ES / es-MX / pt-BR / fr-FR / pl）见
+> `appstore-copy-i18n.md` 的 `## What's New — 2.0`。
+
+### 1.9（未发布）
 
 **en-US**
 ```
