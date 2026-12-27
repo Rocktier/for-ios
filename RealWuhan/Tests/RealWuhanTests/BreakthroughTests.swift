@@ -129,7 +129,7 @@ final class BreakthroughTests: XCTestCase {
             category: "landmark",
             district: district,
             tags: [],
-            coordinate: Coordinate(latitude: lat, longitude: lon),
+            coordinate: Coordinate(id: UUID(), latitude: lat, longitude: lon),
             address: "Test Road",
             hours: nil,
             ticket: nil,
