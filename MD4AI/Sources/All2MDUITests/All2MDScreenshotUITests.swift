@@ -16,7 +16,8 @@ final class All2MDScreenshotUITests: XCTestCase {
     }
 
     override func setUpWithError() throws {
-        guard ProcessInfo.processInfo.environment["TEST_RUNNER_SCREENSHOTS_DIR"] != nil else {
+        let env = ProcessInfo.processInfo.environment
+        guard env["TEST_RUNNER_SCREENSHOTS_DIR"] != nil || env["SCREENSHOTS_DIR"] != nil else {
             throw XCTSkip("Set TEST_RUNNER_SCREENSHOTS_DIR to capture App Store screenshots.")
         }
         try? FileManager.default.createDirectory(at: shotsDir, withIntermediateDirectories: true)
