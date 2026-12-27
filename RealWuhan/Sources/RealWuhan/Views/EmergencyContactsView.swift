@@ -70,19 +70,15 @@ let EmergencyContacts: [EmergencyContact] = [
 
 struct EmergencyContactsView: View {
     @Environment(\.openURL) private var openURL
-    @State private var network = NetworkStatus.shared
-    @State private var showingOfflineAlert = false
     @State private var taxiPlace: Place?
-
-    private static let offlineDialMessage = "Dialing needs a cellular connection — turn Airplane Mode off first."
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             DesignSystem.sectionLabel("Emergency Contacts")
 
-            // 飞行模式实测时这一屏最容易被误会成「App 坏了」：点了号码拨不出去。
-            // 一句话把责任说清楚，别让用户去猜是软件问题。
-            Label("Dialing needs a cellular connection — turn Airplane Mode off first.", systemImage: "antenna.radiowaves.left.and.right.slash")
+            // 蜂窝语音紧急拨号不依赖数据流量：绝不能用 NWPathMonitor 拦截 110/120/119，
+            // 直接交由 iOS 系统拨号器处理，并注明无流量也可拨打。
+            Label("Emergency numbers (110 / 120 / 119) work without mobile data.", systemImage: "phone.badge.checkmark")
                 .font(DesignSystem.Typeface.caption2)
                 .foregroundStyle(DesignSystem.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,22 +160,11 @@ struct EmergencyContactsView: View {
         .fullScreenCover(item: $taxiPlace) { place in
             TaxiCardView(place: place)
         }
-        .alert("Offline", isPresented: $showingOfflineAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(Self.offlineDialMessage)
-        }
     }
 
-    /// `tel:` fails silently in Airplane Mode; intercept with the existing
-    /// network monitor so the traveller gets an explanation instead of a dead
-    /// button. No networking is added.
+    /// 始终直接移交 iOS 系统拨号器：关漫游流量或无 SIM 卡时 110/120/119 仍可通过蜂窝语音拨通。
     private func dial(_ contact: EmergencyContact) {
         guard let url = contact.dialURL else { return }
-        guard !network.isOffline else {
-            showingOfflineAlert = true
-            return
-        }
         openURL(url)
     }
 

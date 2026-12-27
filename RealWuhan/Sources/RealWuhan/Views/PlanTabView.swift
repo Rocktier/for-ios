@@ -3,6 +3,7 @@ import SwiftUI
 struct PlanTabView: View {
     @StateObject private var viewModel = TripViewModel()
     @StateObject private var passport = PassportStore.shared
+    @State private var pushedTripId: String?
 
     var body: some View {
         NavigationStack {
@@ -12,6 +13,9 @@ struct PlanTabView: View {
                 } else {
                     tripList
                 }
+            }
+            .navigationDestination(item: $pushedTripId) { id in
+                TripDetailView(viewModel: viewModel, tripId: id)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -160,7 +164,9 @@ struct PlanTabView: View {
 
             ForEach(TripTemplate.all) { template in
                 Button {
-                    viewModel.createTrip(from: template)
+                    let created = viewModel.createTrip(from: template)
+                    Haptic.success()
+                    pushedTripId = created.id
                 } label: {
                     HStack(alignment: .top, spacing: DesignSystem.Space.sm) {
                         VStack(alignment: .leading, spacing: 2) {

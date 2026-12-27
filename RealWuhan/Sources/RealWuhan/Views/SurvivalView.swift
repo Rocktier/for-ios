@@ -67,14 +67,10 @@ struct SurvivalView: View {
     @StateObject private var internetVM = InternetGuideViewModel()
     @StateObject private var foodVM = FoodGuideViewModel()
     @StateObject private var weatherVM = WeatherGuideViewModel()
-    @State private var network = NetworkStatus.shared
     @State private var showingSOS = false
-    @State private var showingOfflineAlert = false
     @State private var emergencyTaxiPlace: Place?
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let offlineDialMessage = "Dialing needs a cellular connection — turn Airplane Mode off first."
 
     var body: some View {
         NavigationStack {
@@ -135,11 +131,6 @@ struct SurvivalView: View {
             .task { weatherVM.load() }
             .fullScreenCover(isPresented: $showingSOS) {
                 SurvivalSOSView()
-            }
-            .alert("Offline", isPresented: $showingOfflineAlert) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(Self.offlineDialMessage)
             }
         }
     }
@@ -975,6 +966,9 @@ struct SurvivalView: View {
                         }
                         .padding(.top, DesignSystem.Space.xs)
                     }
+
+                    FoodStallOrderTrigger(item: item)
+                        .padding(.top, DesignSystem.Space.xs)
                 }
                 .padding(.vertical, DesignSystem.Space.sm)
             }
@@ -983,19 +977,11 @@ struct SurvivalView: View {
         .navigationTitle(section.title)
     }
 
-    // MARK: - Offline dialing
+    // MARK: - Direct system dialing (never block voice emergency calls on mobile data state)
 
-    /// `tel:` is a system hand-off; in Airplane Mode it fails silently and looks
-    /// like a broken button. Intercept before handing off so the traveller knows
-    /// why nothing happened. Uses the existing network monitor only — no new
-    /// networking or permissions.
     private func dial(_ rawNumber: String) {
         let digits = rawNumber.filter { $0.isNumber }
         guard !digits.isEmpty, let url = URL(string: "tel:\(digits)") else { return }
-        guard !network.isOffline else {
-            showingOfflineAlert = true
-            return
-        }
         openURL(url)
     }
 

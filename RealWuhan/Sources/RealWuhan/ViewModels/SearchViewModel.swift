@@ -14,9 +14,10 @@ final class SearchViewModel: ObservableObject {
     private var articleIndex: [String: String] = [:]
 
     func load() async {
-        articles = (try? FileCacheStore.shared.loadArticles()) ?? []
-        places = (try? FileCacheStore.shared.loadPlaces()) ?? []
-        tips = (try? FileCacheStore.shared.loadTips()) ?? []
+        // 统一走 offlineFirst 兜底读取随包资源，消灭首装冷启 FileCacheStore 未落盘前的搜索空转。
+        articles = await ContentClient.shared.offlineFirstArticles()
+        places = await ContentClient.shared.offlineFirstPlaces()
+        tips = await ContentClient.shared.offlineFirstTips()
         await buildArticleIndex()
     }
 

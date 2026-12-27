@@ -263,6 +263,13 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(template.waitForExistence(timeout: 10), "the empty Plan state offers no route to import")
         reveal(template, in: app)
         template.tap()
+        // Creating from a template now navigates straight into TripDetailView
+        // so double taps cannot create duplicate itineraries; navigate back to
+        // verify the saved card in Plan.
+        if app.buttons["trip.delete"].waitForExistence(timeout: 10) {
+            let back = app.navigationBars.buttons.element(boundBy: 0)
+            if back.exists && back.isHittable { back.tap() }
+        }
         let card = app.buttons["tripCard"].firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 15), "importing a route left no trip in Plan")
     }

@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import CoreLocation
 
 @MainActor
 final class TripViewModel: ObservableObject {
@@ -83,7 +84,8 @@ final class TripViewModel: ObservableObject {
 
     /// Import a preset route. Days start today so the trip is usable
     /// immediately; the traveller can rename or move days afterwards.
-    func createTrip(from template: TripTemplate) {
+    @discardableResult
+    func createTrip(from template: TripTemplate) -> Trip {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: Date())
         let end = calendar.date(byAdding: .day, value: max(template.days.count - 1, 0), to: start) ?? start
@@ -111,6 +113,7 @@ final class TripViewModel: ObservableObject {
         )
         store.save(trip)
         trips = store.trips
+        return trip
     }
 
     func deleteTrip(_ id: String) {
@@ -163,6 +166,76 @@ final class TripViewModel: ObservableObject {
         guard let index = trips.firstIndex(where: { $0.id == tripId }) else { return }
         trips[index].name = name
         store.save(trips[index])
+    }
+
+    func updateItemNote(tripId: String, dayId: String, itemId: String, note: String) {
+        guard let tripIndex = trips.firstIndex(where: { $0.id == tripId }),
+              let dayIndex = trips[tripIndex].days.firstIndex(where: { $0.id == dayId }),
+              let itemIndex = trips[tripIndex].days[dayIndex].items.firstIndex(where: { $0.id == itemId }) else { return }
+        trips[tripIndex].days[dayIndex].items[itemIndex].note = note
+        store.save(trips[tripIndex])
+    }
+
+    func moveItem(tripId: String, dayId: String, itemId: String, delta: Int) {
+        guard let tripIndex = trips.firstIndex(where: { $0.id == tripId }),
+              let dayIndex = trips[tripIndex].days.firstIndex(where: { $0.id == dayId }) else { return }
+        var sorted = trips[tripIndex].days[dayIndex].items.sorted { $0.order < $1.order }
+        guard let currentIndex = sorted.firstIndex(where: { $0.id == itemId }) else { return }
+        let targetIndex = max(0, min(sorted.count - 1, currentIndex + delta))
+        guard targetIndex != currentIndex else { return }
+        let item = sorted.remove(at: currentIndex)
+        sorted.insert(item, at: targetIndex)
+        for idx in sorted.indices { sorted[idx].order = idx }
+        trips[tripIndex].days[dayIndex].items = sorted
+        store.save(trips[tripIndex])
+    }
+
+    /// 离线贪心最近邻路径优化（固定首站不动，依次选择离当前站直线距离最近的下一站），
+    /// 返回优化前的站点顺序以便一键 Undo。
+    @discardableResult
+    func optimizeDayOrder(tripId: String, dayId: String, places: [Place]) -> [TripItem]? {
+        guard let tripIndex = trips.firstIndex(where: { $0.id == tripId }),
+              let dayIndex = trips[tripIndex].days.firstIndex(where: { $0.id == dayId }) else { return nil }
+        let original = trips[tripIndex].days[dayIndex].items.sorted { $0.order < $1.order }
+        guard original.count >= 3 else { return nil }
+
+        let placeById = Dictionary(uniqueKeysWithValues: places.map { ($0.id, $0) })
+        var remaining = Array(original.dropFirst())
+        var ordered: [TripItem] = [original[0]]
+
+        while !remaining.isEmpty {
+            if let currentCoord = placeById[ordered.last!.placeId]?.coordinate {
+                let current = CLLocationCoordinate2D(latitude: currentCoord.latitude, longitude: currentCoord.longitude)
+                if let bestIdx = remaining.indices.min(by: { a, b in
+                    let da = placeById[remaining[a].placeId]?.coordinate.map {
+                        OfflineBearing.straightLineMeters(from: current, to: CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude))
+                    } ?? .greatestFiniteMagnitude
+                    let db = placeById[remaining[b].placeId]?.coordinate.map {
+                        OfflineBearing.straightLineMeters(from: current, to: CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude))
+                    } ?? .greatestFiniteMagnitude
+                    return da < db
+                }) {
+                    ordered.append(remaining.remove(at: bestIdx))
+                    continue
+                }
+            }
+            ordered.append(remaining.removeFirst())
+        }
+
+        for idx in ordered.indices { ordered[idx].order = idx }
+        guard ordered.map(\.id) != original.map(\.id) else { return nil }
+        trips[tripIndex].days[dayIndex].items = ordered
+        store.save(trips[tripIndex])
+        return original
+    }
+
+    func restoreDayOrder(tripId: String, dayId: String, items: [TripItem]) {
+        guard let tripIndex = trips.firstIndex(where: { $0.id == tripId }),
+              let dayIndex = trips[tripIndex].days.firstIndex(where: { $0.id == dayId }) else { return }
+        var restored = items
+        for idx in restored.indices { restored[idx].order = idx }
+        trips[tripIndex].days[dayIndex].items = restored
+        store.save(trips[tripIndex])
     }
 
     func trip(by id: String) -> Trip? {

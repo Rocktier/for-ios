@@ -22,6 +22,41 @@ struct YangtzeSunsetModel: Equatable {
         }
     }
 
+    enum WuhanNowSlot: Equatable {
+        case guozao
+        case explore
+        case sunset
+        case evening
+
+        static func from(hour: Int, minute: Int) -> WuhanNowSlot {
+            let mins = hour * 60 + minute
+            switch mins {
+            case (6 * 60)..<(10 * 60 + 30): return .guozao
+            case (10 * 60 + 30)..<(16 * 60 + 30): return .explore
+            case (16 * 60 + 30)..<(19 * 60 + 30): return .sunset
+            default: return .evening
+            }
+        }
+
+        var badge: String {
+            switch self {
+            case .guozao: return "GUOZAO · 06:00–10:30"
+            case .explore: return "DAYTIME · EXPLORE"
+            case .sunset: return "RIVERFRONT · SUNSET"
+            case .evening: return "EVENING · WUHAN"
+            }
+        }
+
+        var promptTitle: String {
+            switch self {
+            case .guozao: return "Guozao Time · Order at the Stall"
+            case .explore: return "Explore the Three Towns"
+            case .sunset: return "Golden Hour along the Yangtze"
+            case .evening: return "Evening Walk & Back to Hotel"
+            }
+        }
+    }
+
     let seasonID: String
     let seasonName: String
     let temperatureC: Int
@@ -198,19 +233,36 @@ struct YangtzeSunsetModel: Equatable {
 
 // MARK: - Card
 
-/// 江滩日落与江风呼吸 — a restrained Golden Hour → Blue Hour card driven by
-/// local time of day. Only the backdrop glow and the silk river lines breathe;
-/// the temperature and wind numerals stay completely still.
+/// 江滩日落与江风呼吸 + `Wuhan Now` 活态首屏：
+/// 关闭无意义的 20/30fps 双 `TimelineView` 持续重绘，改为零电耗静态梯度 + 按武汉时间（CST）
+/// 自动切换实用入口（过早点菜板 / 离线地图 / 回酒店打车卡）。
 struct YangtzeSunsetCard: View {
+    var onOpenGuozao: (() -> Void)? = nil
+    var onOpenHotelTaxi: (() -> Void)? = nil
+    var onOpenMap: (() -> Void)? = nil
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 300)) { context in
-            YangtzeSunsetCardBody(model: YangtzeSunsetModel.make(date: context.date))
+            let nowModel = YangtzeSunsetModel.make(date: context.date)
+            let parts = YangtzeSunsetModel.wuhanCalendar.dateComponents([.hour, .minute], from: context.date)
+            let slot = YangtzeSunsetModel.WuhanNowSlot.from(hour: parts.hour ?? 12, minute: parts.minute ?? 0)
+            YangtzeSunsetCardBody(
+                model: nowModel,
+                slot: slot,
+                onOpenGuozao: onOpenGuozao,
+                onOpenHotelTaxi: onOpenHotelTaxi,
+                onOpenMap: onOpenMap
+            )
         }
     }
 }
 
 private struct YangtzeSunsetCardBody: View {
     let model: YangtzeSunsetModel
+    let slot: YangtzeSunsetModel.WuhanNowSlot
+    let onOpenGuozao: (() -> Void)?
+    let onOpenHotelTaxi: (() -> Void)?
+    let onOpenMap: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
@@ -220,7 +272,7 @@ private struct YangtzeSunsetCardBody: View {
         VStack(alignment: .leading, spacing: 0) {
             header
 
-            Text("Sunset on the Yangtze")
+            Text(slot.promptTitle)
                 .font(.system(.title3, design: .serif).weight(.semibold))
                 .foregroundStyle(DesignSystem.textPrimary)
                 .padding(.top, DesignSystem.Space.xs)
@@ -239,6 +291,11 @@ private struct YangtzeSunsetCardBody: View {
 
             footer
                 .padding(.top, 2)
+
+            if onOpenGuozao != nil || onOpenHotelTaxi != nil || onOpenMap != nil {
+                contextualActions
+                    .padding(.top, DesignSystem.Space.sm)
+            }
         }
         .padding(DesignSystem.Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -258,9 +315,71 @@ private struct YangtzeSunsetCardBody: View {
                 .strokeBorder(DesignSystem.hairline, lineWidth: 0.5)
         )
         .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilitySummary)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("yangtzeSunsetCard")
+    }
+
+    @ViewBuilder
+    private var contextualActions: some View {
+        HStack(spacing: DesignSystem.Space.xs) {
+            if let onOpenGuozao {
+                Button {
+                    Haptic.selection()
+                    onOpenGuozao()
+                } label: {
+                    Label("Order Guozao", systemImage: "takeoutbag.and.cup.and.straw.fill")
+                        .font(DesignSystem.Typeface.caption.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(minHeight: 36)
+                        .background(
+                            Capsule().fill(slot == .guozao ? DesignSystem.accent : DesignSystem.surfaceMuted)
+                        )
+                        .foregroundStyle(slot == .guozao ? DesignSystem.textOnAccent : DesignSystem.textPrimary)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityIdentifier("wuhanNow.guozao")
+            }
+
+            if let onOpenMap {
+                Button {
+                    Haptic.selection()
+                    onOpenMap()
+                } label: {
+                    Label("Offline Map", systemImage: "map.fill")
+                        .font(DesignSystem.Typeface.caption.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(minHeight: 36)
+                        .background(
+                            Capsule().fill((slot == .explore || slot == .sunset) ? DesignSystem.accent : DesignSystem.surfaceMuted)
+                        )
+                        .foregroundStyle((slot == .explore || slot == .sunset) ? DesignSystem.textOnAccent : DesignSystem.textPrimary)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityIdentifier("wuhanNow.map")
+            }
+
+            if let onOpenHotelTaxi {
+                Button {
+                    Haptic.selection()
+                    onOpenHotelTaxi()
+                } label: {
+                    Label("Hotel Card", systemImage: "bed.double.fill")
+                        .font(DesignSystem.Typeface.caption.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(minHeight: 36)
+                        .background(
+                            Capsule().fill(slot == .evening ? DesignSystem.accent : DesignSystem.surfaceMuted)
+                        )
+                        .foregroundStyle(slot == .evening ? DesignSystem.textOnAccent : DesignSystem.textPrimary)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityIdentifier("wuhanNow.hotel")
+            }
+            Spacer(minLength: 0)
+        }
     }
 
     private var header: some View {
@@ -420,18 +539,14 @@ private struct YangtzeSunsetBackdrop: View {
     let phase: Double
     let reduceMotion: Bool
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        let paused = reduceMotion || scenePhase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: paused)) { context in
-            let breath = YangtzeBreath.value(at: context.date, reduceMotion: paused)
-            Canvas { canvasContext, size in
-                draw(in: &canvasContext, size: size, breath: breath)
-            }
-            .overlay {
-                DesignSystem.packFill("rw-sunset-skyline", opacity: 0.45)
-            }
+        // 静态优雅渐变渲染，彻底关闭 20fps 持续重绘，显著降低首页 GPU 与电池消耗。
+        Canvas { canvasContext, size in
+            draw(in: &canvasContext, size: size, breath: YangtzeBreath.staticValue)
+        }
+        .overlay {
+            DesignSystem.packFill("rw-sunset-skyline", opacity: 0.45)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -493,24 +608,14 @@ private struct YangtzeSilkStrip: View {
     let phase: Double
     let reduceMotion: Bool
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.scenePhase) private var scenePhase
 
     private static let stripHeight: CGFloat = 50
 
     var body: some View {
-        let paused = reduceMotion || scenePhase != .active
-        ZStack {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { context in
-                let breath = YangtzeBreath.value(at: context.date, reduceMotion: paused)
-                Canvas { canvasContext, size in
-                    drawSilk(in: &canvasContext, size: size, breath: breath)
-                }
-            }
-            // Static ruler stays outside the animation timeline: it never
-            // breathes, so it does not need to redraw at 30fps.
-            Canvas { canvasContext, size in
-                drawRuler(in: &canvasContext, size: size, isDark: colorScheme == .dark)
-            }
+        // 静态江风丝线与精密标尺，取消 30fps 空转刷新。
+        Canvas { canvasContext, size in
+            drawSilk(in: &canvasContext, size: size, breath: YangtzeBreath.staticValue)
+            drawRuler(in: &canvasContext, size: size, isDark: colorScheme == .dark)
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.stripHeight)

@@ -41,12 +41,17 @@ struct HomeView: View {
     @StateObject private var favStore = FavoritesStore.shared
     @StateObject private var favVM = FavoritesViewModel()
     @StateObject private var passport = PassportStore.shared
+    @StateObject private var travelerStore = TravelerCardStore.shared
     @ScaledMetric(relativeTo: .headline) private var sosIconSize: CGFloat = 18
     @Binding var tabSelection: ContentView.Tab
     @Binding var survivalAnchor: String?
     @State private var results = SearchViewModel.SearchResults(articles: [], places: [], tips: [])
     @State private var selectedTip: Tip?
     @State private var showingSOS = false
+    @State private var showingGuozaoCard = false
+    @State private var showingTravelerSheet = false
+    @State private var showingHotelTaxi = false
+    @State private var showingOfflineMap = false
 
     var body: some View {
         NavigationStack {
@@ -75,6 +80,21 @@ struct HomeView: View {
         }
         .fullScreenCover(isPresented: $showingSOS) {
             SurvivalSOSView()
+        }
+        .fullScreenCover(isPresented: $showingGuozaoCard) {
+            StallOrderCardView(
+                dishTitle: "Hot Dry Noodles (热干面)",
+                priceRange: "¥5–8",
+                spiceLevel: "Mild to medium"
+            )
+        }
+        .fullScreenCover(isPresented: $showingHotelTaxi) {
+            if let hotelPlace = travelerStore.profile.hotelTaxiPlace {
+                TaxiCardView(place: hotelPlace)
+            }
+        }
+        .sheet(isPresented: $showingTravelerSheet) {
+            TravelerCardSheet(store: travelerStore)
         }
     }
 
@@ -170,11 +190,24 @@ struct HomeView: View {
     private var homeContent: some View {
             ScrollView {
                 VStack(spacing: DesignSystem.Space.xl) {
-                    sosButton
+                    VStack(spacing: DesignSystem.Space.sm) {
+                        sosButton
+                        pocketHotelStrip
+                    }
 
                     brandLine
 
-                    YangtzeSunsetCard()
+                    YangtzeSunsetCard(
+                        onOpenGuozao: { showingGuozaoCard = true },
+                        onOpenHotelTaxi: {
+                            if travelerStore.profile.hotelTaxiPlace != nil {
+                                showingHotelTaxi = true
+                            } else {
+                                showingTravelerSheet = true
+                            }
+                        },
+                        onOpenMap: { showingOfflineMap = true }
+                    )
 
                     if let article = viewModel.featuredArticle {
                         featuredCard(article)
@@ -191,6 +224,9 @@ struct HomeView: View {
                 .padding(.bottom, DesignSystem.Space.xxl + 56)
             }
             .modernListBackground()
+            .navigationDestination(isPresented: $showingOfflineMap) {
+                HomeOfflineMapView()
+            }
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .topBarTrailing) {
@@ -207,6 +243,63 @@ struct HomeView: View {
                 #endif
             }
             .task { await viewModel.load() }
+    }
+
+    private var pocketHotelStrip: some View {
+        let hotel = travelerStore.profile.hotelTaxiPlace
+        return HStack(spacing: DesignSystem.Space.xs) {
+            Button {
+                Haptic.selection()
+                if hotel != nil {
+                    showingHotelTaxi = true
+                } else {
+                    showingTravelerSheet = true
+                }
+            } label: {
+                HStack(spacing: DesignSystem.Space.sm) {
+                    Image(systemName: "bed.double.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignSystem.accent)
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(DesignSystem.accentLight))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(hotel == nil ? "Save My Hotel Address" : "Back to Hotel · Taxi Card")
+                            .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                            .foregroundStyle(DesignSystem.textPrimary)
+                            .lineLimit(1)
+                        Text(hotel.map { $0.nameZh ?? $0.name } ?? "Paste Chinese address once for instant driver cards")
+                            .font(DesignSystem.Typeface.caption2)
+                            .foregroundStyle(DesignSystem.textTertiary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: hotel == nil ? "plus.circle" : "car.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(DesignSystem.accent)
+                }
+                .padding(.horizontal, DesignSystem.Space.md)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .nothingCard(cornerRadius: DesignSystem.Radius.md)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityIdentifier("home.hotelCard")
+
+            if hotel != nil {
+                Button {
+                    Haptic.selection()
+                    showingTravelerSheet = true
+                } label: {
+                    Image(systemName: "pencil")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(DesignSystem.textSecondary)
+                        .frame(width: 44, height: 44)
+                        .nothingCard(cornerRadius: DesignSystem.Radius.md)
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .accessibilityLabel("Edit hotel and personal SOS card")
+            }
+        }
     }
 
     // MARK: - Survival SOS
@@ -575,54 +668,158 @@ struct HomeView: View {
 private struct HomeOfflineMapView: View {
     @StateObject private var viewModel = PlacesViewModel()
     @StateObject private var locationService = LocationService.shared
+    @StateObject private var passport = PassportStore.shared
     @State private var selectedPlace: Place?
+    @State private var previewPlace: Place?
+    @State private var regionFocus: WuhanRegion?
     @State private var recenterRequest: UUID?
     @State private var showingLocationHint = false
     @State private var wantsRecenter = false
 
+    private var displayedPlaces: [Place] {
+        viewModel.filteredPlaces
+    }
+
     var body: some View {
         WuhanOfflineMapView(
-            places: viewModel.places,
+            places: displayedPlaces,
+            focus: previewPlace,
             userLocation: locationService.userLocation,
+            visitedPlaceIds: passport.visitedIds,
+            regionFocus: regionFocus,
             recenterRequest: recenterRequest
         ) { place in
-            selectedPlace = place
+            Haptic.selection()
+            previewPlace = place
         }
         .ignoresSafeArea(edges: .bottom)
-        .overlay(alignment: .bottomTrailing) {
-            Button {
-                recenter()
-            } label: {
-                Image(systemName: "location.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(DesignSystem.accent)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(DesignSystem.surface))
-                    .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 1))
-                    .shadow(color: Color(hex: "3A2E24").opacity(0.14), radius: 6, y: 2)
+        .overlay(alignment: .bottom) {
+            VStack(spacing: DesignSystem.Space.xs) {
+                HStack {
+                    Spacer()
+                    Button {
+                        recenter()
+                    } label: {
+                        Image(systemName: "location.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(DesignSystem.accent)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(DesignSystem.surface))
+                            .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 1))
+                            .shadow(color: Color(hex: "3A2E24").opacity(0.14), radius: 6, y: 2)
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityLabel("Recenter on my location")
+                }
+
+                if let place = previewPlace {
+                    HStack(spacing: DesignSystem.Space.sm) {
+                        Button {
+                            selectedPlace = place
+                        } label: {
+                            HStack(spacing: DesignSystem.Space.sm) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(place.name)
+                                        .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                                        .foregroundStyle(DesignSystem.textPrimary)
+                                        .lineLimit(1)
+                                    Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
+                                        .font(DesignSystem.Typeface.caption2)
+                                        .foregroundStyle(DesignSystem.textSecondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 4)
+                                Text("Details")
+                                    .font(DesignSystem.Typeface.caption.weight(.semibold))
+                                    .foregroundStyle(DesignSystem.accent)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(DesignSystem.accent)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            previewPlace = nil
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.body)
+                                .foregroundStyle(DesignSystem.textTertiary)
+                                .frame(width: 36, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Dismiss preview")
+                    }
+                    .padding(.horizontal, DesignSystem.Space.md)
+                    .padding(.vertical, DesignSystem.Space.xs)
+                    .nothingCard(cornerRadius: DesignSystem.Radius.md)
+                    .accessibilityIdentifier("homeMap.previewBar")
+                }
             }
-            .buttonStyle(PressScaleButtonStyle())
-            .accessibilityLabel("Recenter on my location")
-            .padding(DesignSystem.Space.md)
+            .padding(.horizontal, DesignSystem.Space.md)
+            .padding(.bottom, DesignSystem.Space.md)
         }
         .overlay(alignment: .top) {
-            if showingLocationHint {
-                Text("Location is unavailable. Turn it on in Settings or try again near a window.")
-                    .font(DesignSystem.Typeface.caption)
-                    .foregroundStyle(DesignSystem.textSecondary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(
-                        RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
-                            .fill(DesignSystem.surface)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
-                            .stroke(DesignSystem.hairline, lineWidth: 0.5)
-                    )
-                    .padding(.horizontal, DesignSystem.Space.lg)
-                    .padding(.top, DesignSystem.Space.sm)
+            VStack(spacing: DesignSystem.Space.xs) {
+                // 三镇快捷定位 + 分类筛选
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(WuhanRegion.allCases) { region in
+                            Button {
+                                Haptic.selection()
+                                previewPlace = nil
+                                regionFocus = region
+                            } label: {
+                                Text("\(region.title) · \(region.zhName)")
+                                    .font(DesignSystem.Typeface.caption2.weight(.semibold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Capsule().fill(regionFocus == region ? region.color : DesignSystem.surface))
+                                    .foregroundStyle(regionFocus == region ? Color.white : DesignSystem.textPrimary)
+                                    .overlay(Capsule().stroke(DesignSystem.hairline, lineWidth: 0.5))
+                            }
+                            .buttonStyle(PressScaleButtonStyle())
+                        }
+                        ForEach(viewModel.categories, id: \.self) { category in
+                            let selected = viewModel.selectedCategory == category
+                            Button {
+                                Haptic.selection()
+                                viewModel.selectedCategory = selected ? nil : category
+                            } label: {
+                                Text(PlaceCategory.displayName(category))
+                                    .font(DesignSystem.Typeface.caption2.weight(.semibold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Capsule().fill(selected ? DesignSystem.accent : DesignSystem.surface))
+                                    .foregroundStyle(selected ? DesignSystem.textOnAccent : DesignSystem.textSecondary)
+                                    .overlay(Capsule().stroke(DesignSystem.hairline, lineWidth: 0.5))
+                            }
+                            .buttonStyle(PressScaleButtonStyle())
+                        }
+                    }
+                    .padding(.horizontal, DesignSystem.Space.md)
+                }
+
+                if showingLocationHint {
+                    Text("Location is unavailable. Turn it on in Settings or try again near a window.")
+                        .font(DesignSystem.Typeface.caption)
+                        .foregroundStyle(DesignSystem.textSecondary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                                .fill(DesignSystem.surface)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DesignSystem.Radius.sm, style: .continuous)
+                                .stroke(DesignSystem.hairline, lineWidth: 0.5)
+                        )
+                        .padding(.horizontal, DesignSystem.Space.lg)
+                }
             }
+            .padding(.top, DesignSystem.Space.sm)
         }
         .navigationTitle("Offline Map")
         .navigationBarTitleDisplayMode(.inline)
@@ -635,8 +832,6 @@ private struct HomeOfflineMapView: View {
         .onChange(of: locationService.userLocation) { _, newValue in
             guard newValue != nil else { return }
             showingLocationHint = false
-            // First fix after a recenter tap: center the map as soon as the
-            // coordinate arrives instead of making the user tap a second time.
             if wantsRecenter {
                 wantsRecenter = false
                 recenterRequest = UUID()
@@ -651,8 +846,8 @@ private struct HomeOfflineMapView: View {
         .onChange(of: locationService.authorizationStatus) { _, status in
             switch status {
             case .authorizedWhenInUse, .authorizedAlways:
-                if locationService.userLocation == nil, wantsRecenter {
-                    locationService.requestOneShotFix()
+                if wantsRecenter {
+                    _ = locationService.refreshLocation()
                 }
             case .denied, .restricted:
                 let asked = wantsRecenter
@@ -665,12 +860,6 @@ private struct HomeOfflineMapView: View {
     }
 
     private func recenter() {
-        if locationService.userLocation != nil {
-            wantsRecenter = false
-            showingLocationHint = false
-            recenterRequest = UUID()
-            return
-        }
         switch locationService.authorizationStatus {
         case .denied, .restricted:
             wantsRecenter = false
@@ -680,9 +869,12 @@ private struct HomeOfflineMapView: View {
             showingLocationHint = false
             locationService.requestPermission()
         case .authorizedWhenInUse, .authorizedAlways:
-            wantsRecenter = true
             showingLocationHint = false
-            locationService.requestOneShotFix()
+            wantsRecenter = true
+            if locationService.userLocation != nil {
+                recenterRequest = UUID()
+            }
+            _ = locationService.refreshLocation()
         @unknown default:
             wantsRecenter = false
             showingLocationHint = true

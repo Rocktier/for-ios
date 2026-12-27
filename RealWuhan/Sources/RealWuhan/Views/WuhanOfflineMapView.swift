@@ -27,6 +27,10 @@ struct WuhanOfflineMapView: UIViewRepresentable {
     var userLocation: CLLocation? = nil
     /// Optional offline trip line drawn above the basemap.
     var route: [CLLocationCoordinate2D] = []
+    /// 已在 Wuhan Passport 盖章的地点 ID（朱砂红实心 vs 未盖章江水青轮廓）。
+    var visitedPlaceIds: Set<String> = []
+    /// 三镇快速定位视野（汉口 / 武昌 / 汉阳）。
+    var regionFocus: WuhanRegion? = nil
     /// Bumped by the "recenter" button. Only changes when the user taps.
     var recenterRequest: UUID? = nil
     let onTapPlace: (Place) -> Void
@@ -59,6 +63,7 @@ struct WuhanOfflineMapView: UIViewRepresentable {
             Self.showBasemapNotice(in: mapView)
         }
         context.coordinator.route = route
+        context.coordinator.visitedPlaceIds = visitedPlaceIds
         context.coordinator.colorScheme = colorScheme
         return mapView
     }
@@ -86,10 +91,13 @@ struct WuhanOfflineMapView: UIViewRepresentable {
         context.coordinator.onTapPlace = onTapPlace
         let userChanged = context.coordinator.userLocation?.coordinate.latitude != userLocation?.coordinate.latitude ||
             context.coordinator.userLocation?.coordinate.longitude != userLocation?.coordinate.longitude
+        let visitedChanged = context.coordinator.visitedPlaceIds != visitedPlaceIds
         context.coordinator.userLocation = userLocation
+        context.coordinator.visitedPlaceIds = visitedPlaceIds
         context.coordinator.route = route
         context.coordinator.syncRoute(mapView)
-        context.coordinator.syncAnnotations(mapView, force: userChanged)
+        context.coordinator.syncLabelsLayer(mapView)
+        context.coordinator.syncAnnotations(mapView, force: userChanged || visitedChanged)
         if let focus, focus.id != context.coordinator.focusedPlaceId, let coord = focus.coordinate {
             context.coordinator.focusedPlaceId = focus.id
             mapView.setCenter(
@@ -97,6 +105,10 @@ struct WuhanOfflineMapView: UIViewRepresentable {
                 zoomLevel: 15.5,
                 animated: false
             )
+        }
+        if let regionFocus, regionFocus != context.coordinator.lastRegionFocus {
+            context.coordinator.lastRegionFocus = regionFocus
+            mapView.setCenter(Self.regionCenter(regionFocus), zoomLevel: 12.6, animated: true)
         }
         if let request = recenterRequest, request != context.coordinator.lastRecenterRequest {
             context.coordinator.lastRecenterRequest = request
@@ -113,6 +125,15 @@ struct WuhanOfflineMapView: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(places: places, onTapPlace: onTapPlace) }
+
+    /// 武汉三镇参考视野中心点（供地图一键视角切换，非地点数据）。
+    private static func regionCenter(_ region: WuhanRegion) -> CLLocationCoordinate2D {
+        switch region {
+        case .hankou: return CLLocationCoordinate2D(latitude: 30.592, longitude: 114.285)
+        case .wuchang: return CLLocationCoordinate2D(latitude: 30.545, longitude: 114.345)
+        case .hanyang: return CLLocationCoordinate2D(latitude: 30.553, longitude: 114.245)
+        }
+    }
 
     /// Bundled PMTiles archive. The content folder may be flattened into the
     /// bundle root or kept under a versioned directory depending on how the
@@ -177,12 +198,41 @@ struct WuhanOfflineMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             syncRoute(mapView)
+            syncLabelsLayer(mapView)
         }
 
         // 样式 URL 存在但解析失败（pmtiles 头读不出来 / CJK 字形缺失）走这条，
         // 和 styleURL == nil 一样得说明，否则用户只会盯着一块灰。
         func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: any Error) {
             WuhanOfflineMapView.showBasemapNotice(in: mapView)
+        }
+
+        /// 放大至 12.5 级以上时自动显示地标英文短名（MapLibre 原生碰撞避让，零杂乱重叠）。
+        func syncLabelsLayer(_ mapView: MLNMapView) {
+            guard let style = mapView.style else { return }
+            let features: [MLNPointFeature] = places.compactMap { place in
+                guard let coord = place.coordinate else { return nil }
+                let feature = MLNPointFeature()
+                feature.coordinate = CLLocationCoordinate2D(latitude: coord.latitude, longitude: coord.longitude)
+                feature.attributes = ["name": place.name]
+                return feature
+            }
+            let collection = MLNShapeCollectionFeature(shapes: features)
+            if let existing = style.source(withIdentifier: "place-labels-source") as? MLNShapeSource {
+                existing.shape = collection
+                return
+            }
+            let source = MLNShapeSource(identifier: "place-labels-source", shape: collection, options: nil)
+            style.addSource(source)
+            let layer = MLNSymbolStyleLayer(identifier: "place-labels-layer", source: source)
+            layer.text = NSExpression(forKeyPath: "name")
+            layer.textFontSize = NSExpression(forConstantValue: 11)
+            layer.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.25)))
+            layer.textColor = NSExpression(forConstantValue: colorScheme == .dark ? UIColor.white : UIColor(red: 0.12, green: 0.11, blue: 0.09, alpha: 1))
+            layer.textHaloColor = NSExpression(forConstantValue: colorScheme == .dark ? UIColor(white: 0.08, alpha: 0.85) : UIColor(white: 0.98, alpha: 0.9))
+            layer.textHaloWidth = NSExpression(forConstantValue: 1.5)
+            layer.minimumZoomLevel = 12.5
+            style.addLayer(layer)
         }
 
         func syncRoute(_ mapView: MLNMapView) {
@@ -211,6 +261,8 @@ struct WuhanOfflineMapView: UIViewRepresentable {
         var colorScheme: ColorScheme = .light
         var focusedPlaceId: String?
         var userLocation: CLLocation?
+        var visitedPlaceIds: Set<String> = []
+        var lastRegionFocus: WuhanRegion?
         var lastRecenterRequest: UUID?
         private var placedIds = Set<String>()
 
@@ -260,12 +312,17 @@ struct WuhanOfflineMapView: UIViewRepresentable {
                 )
             }
             let place = places.first(where: { $0.id == id })
+            let visited = visitedPlaceIds.contains(id)
+            if visited {
+                return MLNAnnotationImage(
+                    image: Self.circleImage(fill: DesignSystem.uiAccent, ring: .white, diameter: 16),
+                    reuseIdentifier: "place-visited"
+                )
+            }
             let category = place?.category ?? "default"
             return MLNAnnotationImage(
-                image: Self.circleImage(fill: Self.pinColor(for: place?.category), ring: .white, diameter: 15),
-                // Distinct identifier per category: MapLibre recycles images by
-                // this key, so a shared key would show the wrong tint.
-                reuseIdentifier: "place-\(category)"
+                image: Self.hollowPinImage(stroke: Self.pinColor(for: place?.category), diameter: 15),
+                reuseIdentifier: "place-unvisited-\(category)"
             )
         }
 
@@ -286,6 +343,19 @@ struct WuhanOfflineMapView: UIViewRepresentable {
                 return DesignSystem.uiColor(DesignSystem.Palette.warning)
             default:
                 return DesignSystem.uiColor(DesignSystem.Palette.river)
+            }
+        }
+
+        private static func hollowPinImage(stroke: UIColor, diameter: CGFloat) -> UIImage {
+            let outer = diameter + 4
+            let renderer = UIGraphicsImageRenderer(size: CGSize(width: outer, height: outer))
+            return renderer.image { _ in
+                UIColor.white.setFill()
+                UIBezierPath(ovalIn: CGRect(x: 1, y: 1, width: outer - 2, height: outer - 2)).fill()
+                stroke.setStroke()
+                let ring = UIBezierPath(ovalIn: CGRect(x: 3, y: 3, width: diameter - 2, height: diameter - 2))
+                ring.lineWidth = 3.0
+                ring.stroke()
             }
         }
 
@@ -310,6 +380,8 @@ struct WuhanOfflineMapView: UIViewRepresentable {
     var userLocation: CLLocation? = nil
     /// Optional offline trip line drawn above the basemap.
     var route: [CLLocationCoordinate2D] = []
+    var visitedPlaceIds: Set<String> = []
+    var regionFocus: WuhanRegion? = nil
     var recenterRequest: UUID? = nil
     let onTapPlace: (Place) -> Void
 

@@ -108,12 +108,18 @@ struct SurvivalSOSView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var speaker = SpeechSpeaker()
+    @StateObject private var travelerStore = TravelerCardStore.shared
     @State private var previousBrightness: CGFloat?
     @State private var activeSpeechKey: String?
+    @State private var taxiPlace: Place?
     @ScaledMetric(relativeTo: .headline) private var headerIconSize: CGFloat = 17
     @ScaledMetric(relativeTo: .title3) private var headerTitleSize: CGFloat = 20
     @ScaledMetric(relativeTo: .caption) private var headerHintSize: CGFloat = 12
     @ScaledMetric(relativeTo: .headline) private var doneSize: CGFloat = 16
+
+    private var hospitalPlaces: [Place] {
+        EmergencyContacts.compactMap(\.taxiPlace)
+    }
 
     var body: some View {
         ZStack {
@@ -124,9 +130,16 @@ struct SurvivalSOSView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 12) {
+                        personalTopCards
+
                         ForEach(SOSPhrase.all) { phrase in
-                            SOSPhraseCard(phrase: phrase, activeSpeechKey: activeSpeechKey) { chinese in
-                                speak(phrase, chinese: chinese)
+                            VStack(spacing: 8) {
+                                SOSPhraseCard(phrase: phrase, activeSpeechKey: activeSpeechKey) { chinese in
+                                    speak(phrase, chinese: chinese)
+                                }
+                                if phrase.id == "hospital" && !hospitalPlaces.isEmpty {
+                                    hospitalTaxiStrip
+                                }
                             }
                         }
                     }
@@ -137,6 +150,9 @@ struct SurvivalSOSView: View {
 
                 doneBar
             }
+        }
+        .fullScreenCover(item: $taxiPlace) { place in
+            TaxiCardView(place: place)
         }
         .onAppear {
             #if canImport(UIKit)
@@ -226,6 +242,87 @@ struct SurvivalSOSView: View {
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 6)
+    }
+
+    // MARK: - Personal cards & hospital taxi shortcuts
+
+    @ViewBuilder
+    private var personalTopCards: some View {
+        let profile = travelerStore.profile
+        if profile.hasCustomAllergy {
+            let zh = profile.customAllergyZh.trimmingCharacters(in: .whitespacesAndNewlines)
+            let en = profile.customAllergyEn.trimmingCharacters(in: .whitespacesAndNewlines)
+            let customPhrase = SOSPhrase(
+                id: "personal-allergy",
+                chinese: zh.isEmpty ? en : zh,
+                english: en.isEmpty ? "Personal medical / allergy note" : en,
+                spokenChinese: zh.isEmpty ? en : zh,
+                spokenEnglish: en.isEmpty ? zh : en,
+                icon: "heart.text.square.fill"
+            )
+            SOSPhraseCard(phrase: customPhrase, activeSpeechKey: activeSpeechKey) { chinese in
+                speak(customPhrase, chinese: chinese)
+            }
+        }
+
+        if let hotelPlace = profile.hotelTaxiPlace {
+            Button {
+                Haptic.selection()
+                taxiPlace = hotelPlace
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "bed.double.fill")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(DesignSystem.accent))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("BACK TO MY HOTEL · 回酒店打车卡")
+                            .font(DesignSystem.Typeface.overline)
+                            .tracking(1.1)
+                            .foregroundStyle(Color(hex: "5C554E"))
+                        Text(hotelPlace.nameZh ?? hotelPlace.name)
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(Color(hex: "1E1B18"))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "car.fill")
+                        .font(.headline)
+                        .foregroundStyle(DesignSystem.accent)
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white))
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityIdentifier("sos.backToHotel")
+        }
+    }
+
+    private var hospitalTaxiStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(hospitalPlaces) { hospital in
+                    Button {
+                        Haptic.selection()
+                        taxiPlace = hospital
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "car.fill")
+                                .font(.caption.weight(.semibold))
+                            Text("Taxi: \(hospital.nameZh ?? hospital.name)")
+                                .font(DesignSystem.Typeface.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(DesignSystem.emergencyRed.opacity(0.85)))
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                }
+            }
+        }
     }
 
     // MARK: - Speech

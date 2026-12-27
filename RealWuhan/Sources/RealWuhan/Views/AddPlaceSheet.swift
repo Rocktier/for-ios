@@ -31,7 +31,7 @@ struct AddPlaceSheet: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(place.name)
                                 .foregroundStyle(DesignSystem.textPrimary)
-                            Text("\(place.category.capitalized) · \(place.district)")
+                            Text("\(PlaceCategory.displayName(place.category)) · \(place.district)")
                                 .font(DesignSystem.Typeface.caption)
                                 .foregroundStyle(DesignSystem.textSecondary)
                         }

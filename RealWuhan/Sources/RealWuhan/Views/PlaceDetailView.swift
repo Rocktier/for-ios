@@ -14,6 +14,8 @@ struct PlaceDetailView: View {
     @StateObject private var coverResolver = PlaceCoverResolver.shared
     @StateObject private var passport = PassportStore.shared
     @StateObject private var favStore = FavoritesStore.shared
+    @StateObject private var locationService = LocationService.shared
+    @State private var linkedArticle: ArticleSummary?
     @State private var showingTaxiCard = false
     @State private var addedTripName: String?
     @State private var confirmationTask: Task<Void, Never>?
@@ -64,6 +66,8 @@ struct PlaceDetailView: View {
                         .font(DesignSystem.Typeface.subheadline)
                         .foregroundStyle(DesignSystem.textTertiary)
                 }
+
+                OfflineBearingCompassView(place: place, locationService: locationService)
 
                 actionPanel
 
@@ -118,6 +122,40 @@ struct PlaceDetailView: View {
                     }
                     .padding(DesignSystem.Space.lg)
                     .nothingCard()
+                }
+
+                if let story = linkedArticle {
+                    NavigationLink {
+                        ArticleDetailView(article: story)
+                    } label: {
+                        HStack(spacing: DesignSystem.Space.sm) {
+                            Image(systemName: "book.pages.fill")
+                                .font(.title3)
+                                .foregroundStyle(DesignSystem.accent)
+                                .frame(width: 40, height: 40)
+                                .background(Circle().fill(DesignSystem.accentLight))
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("STORY BEHIND THIS PLACE")
+                                    .font(DesignSystem.Typeface.overline)
+                                    .tracking(1.1)
+                                    .foregroundStyle(DesignSystem.accent)
+                                Text(story.title)
+                                    .font(DesignSystem.Typeface.subheadline.weight(.semibold))
+                                    .foregroundStyle(DesignSystem.textPrimary)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DesignSystem.textTertiary)
+                        }
+                        .padding(DesignSystem.Space.md)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .nothingCard()
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                    .accessibilityIdentifier("place.storyLink")
                 }
 
                 Button {
@@ -225,6 +263,16 @@ struct PlaceDetailView: View {
         }
         .task { tripVM.loadTrips() }
         .task { await coverResolver.loadIfNeeded() }
+        .task {
+            guard linkedArticle == nil, let postSlug = place.post, !postSlug.isEmpty else { return }
+            let normalized = postSlug.replacingOccurrences(of: ".html", with: "")
+            let all = await ContentClient.shared.offlineFirstArticles()
+            linkedArticle = all.first {
+                $0.slug == postSlug || $0.slug == normalized || $0.id == postSlug
+            }
+        }
+        .onAppear { locationService.startHeading() }
+        .onDisappear { locationService.stopHeading() }
         .fullScreenCover(isPresented: $showingTaxiCard) {
             TaxiCardView(place: place)
         }
@@ -450,14 +498,52 @@ struct PlaceDetailView: View {
     }
 }
 
-/// One-place offline map. Pushed from the detail screen so "Offline map" never
-/// hands the traveller off to a network map.
+/// One-place offline map with live user dot, recenter refresh, and bearing strip.
 struct PlaceOnOfflineMapView: View {
     let place: Place
+    @StateObject private var locationService = LocationService.shared
+    @StateObject private var passport = PassportStore.shared
+    @State private var recenterRequest: UUID?
 
     var body: some View {
-        WuhanOfflineMapView(places: [place], focus: place) { _ in }
-            .navigationTitle(place.name)
-            .navigationBarTitleDisplayMode(.inline)
+        WuhanOfflineMapView(
+            places: [place],
+            focus: place,
+            userLocation: locationService.userLocation,
+            visitedPlaceIds: passport.visitedIds,
+            recenterRequest: recenterRequest
+        ) { _ in }
+        .ignoresSafeArea(edges: .bottom)
+        .overlay(alignment: .top) {
+            OfflineBearingCompassView(place: place, locationService: locationService)
+                .padding(.horizontal, DesignSystem.Space.md)
+                .padding(.top, DesignSystem.Space.sm)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+                Haptic.selection()
+                if locationService.isAuthorized {
+                    recenterRequest = UUID()
+                    _ = locationService.refreshLocation()
+                } else {
+                    locationService.requestPermission()
+                }
+            } label: {
+                Image(systemName: "location.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(DesignSystem.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(DesignSystem.surface))
+                    .overlay(Circle().stroke(DesignSystem.hairline, lineWidth: 1))
+                    .shadow(color: Color(hex: "3A2E24").opacity(0.14), radius: 6, y: 2)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .padding(DesignSystem.Space.md)
+            .accessibilityLabel("Recenter on my location")
+        }
+        .onAppear { locationService.startHeading() }
+        .onDisappear { locationService.stopHeading() }
+        .navigationTitle(place.name)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

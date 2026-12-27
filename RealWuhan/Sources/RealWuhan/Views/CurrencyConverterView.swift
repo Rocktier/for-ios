@@ -29,9 +29,17 @@ let Currencies: [Currency] = [
 
 @MainActor
 final class CurrencyConverterViewModel: ObservableObject {
+    enum Direction: String, Sendable {
+        case cnyToForeign
+        case foreignToCny
+    }
+
     @Published var selectedCurrency: Currency?
     @Published var cnyAmount: String = ""
     @Published var convertedAmount: Double = 0
+    @Published var direction: Direction = .cnyToForeign
+
+    static let quickCNYAmounts: [Int] = [10, 20, 50, 100, 200]
 
     init() {
         // Default to the traveller's own currency when it is in the bundled
@@ -47,17 +55,33 @@ final class CurrencyConverterViewModel: ObservableObject {
         convert()
     }
 
+    func swapDirection() {
+        direction = direction == .cnyToForeign ? .foreignToCny : .cnyToForeign
+        convert()
+    }
+
+    func applyQuickAmount(_ value: Int) {
+        direction = .cnyToForeign
+        cnyAmount = "\(value)"
+        convert()
+    }
+
     func convert() {
         guard let selected = selectedCurrency,
-              let cny = Double(cnyAmount) else {
+              let input = Double(cnyAmount.replacingOccurrences(of: ",", with: ".")) else {
             convertedAmount = 0
             return
         }
-        convertedAmount = cny * selected.rateToCNY
+        switch direction {
+        case .cnyToForeign:
+            convertedAmount = input * selected.rateToCNY
+        case .foreignToCny:
+            convertedAmount = cnyFromConverted(input)
+        }
     }
 
     func cnyFromConverted(_ amount: Double) -> Double {
-        guard let selected = selectedCurrency else { return 0 }
+        guard let selected = selectedCurrency, selected.rateToCNY > 0 else { return 0 }
         return amount / selected.rateToCNY
     }
 
@@ -68,9 +92,10 @@ final class CurrencyConverterViewModel: ObservableObject {
         }
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.currencyCode = selected.code
+        formatter.currencyCode = direction == .cnyToForeign ? selected.code : "CNY"
         formatter.maximumFractionDigits = 2
-        return formatter.string(from: NSNumber(value: convertedAmount)) ?? "\(selected.symbol)\(String(format: "%.2f", convertedAmount))"
+        let fallbackSymbol = direction == .cnyToForeign ? selected.symbol : "¥"
+        return formatter.string(from: NSNumber(value: convertedAmount)) ?? "\(fallbackSymbol)\(String(format: "%.2f", convertedAmount))"
     }
 }
 
@@ -115,13 +140,57 @@ struct CurrencyConverterView: View {
                 .padding(.horizontal, 2)
             }
 
-            if vm.selectedCurrency != nil {
+            if let selected = vm.selectedCurrency {
                 VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-                    Text("Amount in Chinese Yuan (CNY):")
-                        .font(DesignSystem.Typeface.caption)
-                        .foregroundStyle(DesignSystem.textSecondary)
+                    HStack {
+                        Text(vm.direction == .cnyToForeign
+                             ? "Amount in Chinese Yuan (CNY):"
+                             : "Amount in \(selected.name) (\(selected.code)):")
+                            .font(DesignSystem.Typeface.caption)
+                            .foregroundStyle(DesignSystem.textSecondary)
+                        Spacer()
+                        Button {
+                            Haptic.selection()
+                            vm.swapDirection()
+                        } label: {
+                            Label(
+                                vm.direction == .cnyToForeign ? "CNY ⇄ \(selected.code)" : "\(selected.code) ⇄ CNY",
+                                systemImage: "arrow.left.arrow.right"
+                            )
+                            .font(DesignSystem.Typeface.caption.weight(.semibold))
+                            .foregroundStyle(DesignSystem.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(DesignSystem.accentLight))
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .accessibilityIdentifier("currency.swap")
+                    }
 
-                    TextField("Enter CNY amount", text: $vm.cnyAmount)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: DesignSystem.Space.xs) {
+                            ForEach(CurrencyConverterViewModel.quickCNYAmounts, id: \.self) { amount in
+                                Button {
+                                    Haptic.selection()
+                                    vm.applyQuickAmount(amount)
+                                } label: {
+                                    Text("¥\(amount)")
+                                        .font(DesignSystem.Typeface.caption.weight(.semibold))
+                                        .monospacedDigit()
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(Capsule().fill(DesignSystem.surfaceMuted))
+                                        .foregroundStyle(DesignSystem.textPrimary)
+                                }
+                                .buttonStyle(PressScaleButtonStyle())
+                            }
+                        }
+                    }
+
+                    TextField(
+                        vm.direction == .cnyToForeign ? "Enter CNY amount" : "Enter \(selected.code) amount",
+                        text: $vm.cnyAmount
+                    )
                         .keyboardType(.decimalPad)
                         .focused($amountFocused)
                         .padding()
@@ -155,12 +224,13 @@ struct CurrencyConverterView: View {
                                 .foregroundStyle(DesignSystem.textSecondary)
                             Text(vm.formattedResult)
                                 .font(DesignSystem.Typeface.title.weight(.bold))
+                                .monospacedDigit()
                                 .foregroundStyle(DesignSystem.textPrimary)
                         }
                         .padding(.top, 4)
                     }
 
-                    if let selected = vm.selectedCurrency, vm.convertedAmount > 0 {
+                    if vm.convertedAmount > 0 {
                         Text(String(format: "Rate: 1 CNY = %.4f %@", selected.rateToCNY, selected.code))
                             .font(DesignSystem.Typeface.caption2)
                             .foregroundStyle(DesignSystem.textTertiary)

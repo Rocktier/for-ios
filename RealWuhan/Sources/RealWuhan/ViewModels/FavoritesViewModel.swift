@@ -43,5 +43,21 @@ final class FavoritesViewModel: ObservableObject {
         if tips.isEmpty, let list = try? FileCacheStore.loadTips() {
             tips = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
         }
+        if articles.isEmpty || places.isEmpty || tips.isEmpty {
+            Task { @MainActor in
+                if self.articles.isEmpty {
+                    let list = await ContentClient.shared.offlineFirstArticles()
+                    self.articles = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+                }
+                if self.places.isEmpty {
+                    let list = await ContentClient.shared.offlineFirstPlaces()
+                    self.places = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+                }
+                if self.tips.isEmpty {
+                    let list = await ContentClient.shared.offlineFirstTips()
+                    self.tips = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+                }
+            }
+        }
     }
 }

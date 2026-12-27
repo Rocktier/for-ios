@@ -67,6 +67,7 @@ struct PlacesView: View {
     @StateObject private var favStore = FavoritesStore.shared
     @StateObject private var locationService = LocationService.shared
     @StateObject private var coverResolver = PlaceCoverResolver.shared
+    @StateObject private var passport = PassportStore.shared
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title3) private var recenterIconSize: CGFloat = 18
@@ -218,6 +219,7 @@ struct PlacesView: View {
                 places: sortedPlaces,
                 focus: mapFocus,
                 userLocation: locationService.userLocation,
+                visitedPlaceIds: passport.visitedIds,
                 recenterRequest: recenterRequest
             ) { place in
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { mapFocus = place }
@@ -358,6 +360,7 @@ struct PlacesView: View {
             locationHint = nil
             sortByNearest = true
             viewModel.selectedCategory = nil
+            _ = locationService.refreshLocation()
             return
         }
         wantsNearest = true
@@ -371,21 +374,19 @@ struct PlacesView: View {
             locationService.requestPermission()
         case .authorizedWhenInUse, .authorizedAlways:
             locationHint = "Finding your location…"
-            locationService.requestOneShotFix()
+            _ = locationService.refreshLocation()
         @unknown default:
             wantsNearest = false
             locationHint = "Location is unavailable right now."
         }
     }
 
-    /// Recenter button: a denied or missing fix gets the same visible hint
-    /// rather than a no-op tap. If the user taps before the first fix arrives,
-    /// remember the request and recenter as soon as location lands.
     private func requestLocationFix() {
         if locationService.userLocation != nil {
             wantsRecenter = false
             locationHint = nil
             recenterRequest = UUID()
+            _ = locationService.refreshLocation()
             return
         }
         switch locationService.authorizationStatus {
@@ -399,7 +400,7 @@ struct PlacesView: View {
         case .authorizedWhenInUse, .authorizedAlways:
             wantsRecenter = true
             locationHint = "Finding your location…"
-            locationService.requestOneShotFix()
+            _ = locationService.refreshLocation()
         @unknown default:
             wantsRecenter = false
             locationHint = "Location is unavailable right now."
