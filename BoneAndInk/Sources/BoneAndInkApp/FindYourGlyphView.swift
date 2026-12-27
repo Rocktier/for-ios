@@ -550,7 +550,12 @@ struct FindYourGlyphView: View {
         let band = max(0, maxScore - 3)
         var candidates = scored.filter { $0.score >= band }.map(\.glyph)
         if candidates.isEmpty { candidates = sorted }
-        let key = answers.map(\.id).joined(separator: "|")
+        let key = answers.enumerated().map { questionIndex, answer -> String in
+            let optionIndex = Self.questions.indices.contains(questionIndex)
+                ? (Self.questions[questionIndex].options.firstIndex(where: { $0.id == answer.id }) ?? 0)
+                : 0
+            return String(optionIndex)
+        }.joined(separator: "|")
         var hash: UInt64 = 14695981039346656037
         for byte in key.utf8 {
             hash ^= UInt64(byte)
