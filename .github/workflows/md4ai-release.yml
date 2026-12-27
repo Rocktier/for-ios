@@ -49,15 +49,14 @@ jobs:
       # 连着发几个版本就会占满，下一个版本直接失败在签名环节。
       # 这里先清掉旧的，让本次 archive 重新建一张；只删 displayName 精确等于
       # `Created via API` 的 DEVELOPMENT 证书，个人证书与 DISTRIBUTION 一律不碰
-      # （口径见 scripts/prune_api_dev_certs.py 头注）。
+      # （口径见 .github/scripts/prune_api_dev_certs.py 头注）。
       # continue-on-error：清理失败不该挡住发版——配额真满时 archive 自己会报错。
       - name: Prune orphan CI development certificates
         continue-on-error: true
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        working-directory: MD4AI
-        run: python3 scripts/prune_api_dev_certs.py --apply
+        run: python3 .github/scripts/prune_api_dev_certs.py --apply
 
       - name: Archive
         env:

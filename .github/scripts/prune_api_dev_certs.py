@@ -15,10 +15,10 @@ Xcode 的自动签名 + ASC API key 就会新建一张 displayName 为
 - `--keep N` 保留最近创建的 N 张（默认 0：全删，让本次 archive 重新建一张）。
 
 用法：
-    ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/prune_api_dev_certs.py
-    ASC_KEY_ID=... ASC_ISSUER_ID=... python3 scripts/prune_api_dev_certs.py --apply
+    ASC_KEY_ID=... ASC_ISSUER_ID=... python3 .github/scripts/prune_api_dev_certs.py
+    ASC_KEY_ID=... ASC_ISSUER_ID=... python3 .github/scripts/prune_api_dev_certs.py --apply
 
-私钥查找与鉴权复用 scripts/asc_status.py，不重复实现 JWT。
+私钥查找与鉴权复用同目录的 asc_status.py，不重复实现 JWT。
 """
 
 from __future__ import annotations
