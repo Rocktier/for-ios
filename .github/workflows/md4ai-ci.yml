@@ -16,6 +16,10 @@ on:
         description: '只跑 App Store 截图采集，跳过常规测试'
         type: boolean
         default: false
+      ipad_shots:
+        description: '另跑 13" iPad 截图采集（单独占一个 macOS 槽位，别和 iPhone 截图同派）'
+        type: boolean
+        default: false
 
 jobs:
   core-tests:
@@ -111,7 +115,8 @@ jobs:
           retention-days: 7
 
   screenshots:
-    if: github.event_name == 'workflow_dispatch'
+    # ipad_shots 开着时让位，保证一次派发只占一个 macOS 槽位。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots != true }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -172,7 +177,8 @@ jobs:
   # ASC 强制项：MD4AI 的 TARGETED_DEVICE_FAMILY 含 iPad，提审必须有 13" iPad 截图。
   # 只在手动派发时跑，避免每次 PR 都占 macOS 槽位。
   screenshots-ipad:
-    if: github.event_name == 'workflow_dispatch'
+    # 单独开关：全仓同一时刻只允许 1 个 macOS job，和 screenshots 一起自动跑会互抢槽位。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
