@@ -168,3 +168,66 @@ jobs:
             /tmp/md4ai-xcodebuild-shots.log
             MD4AI/TestResults.xcresult
           if-no-files-found: warn
+
+  # ASC 强制项：MD4AI 的 TARGETED_DEVICE_FAMILY 含 iPad，提审必须有 13" iPad 截图。
+  # 只在手动派发时跑，避免每次 PR 都占 macOS 槽位。
+  screenshots-ipad:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: MD4AI
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: MD4AI
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iPad Pro 13-inch simulator
+        working-directory: MD4AI
+        run: scripts/prepare-ci-simulator.sh latest ci-md4ai-ipad "iPad Pro 13-inch" boot
+
+      - name: Run iPad UI screenshot walkthrough
+        timeout-minutes: 20
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          echo "capture device: ${SIM_DEVICE_NAME:-unknown}"
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots-ipad \
+          xcodebuild test \
+            -project MD4AI.xcodeproj \
+            -scheme All2MDApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath TestResultsPad.xcresult \
+            -only-testing:All2MDUITests/All2MDPadScreenshotUITests \
+            2>&1 | tee /tmp/md4ai-xcodebuild-pad.log | tail -60
+
+      - name: Collect iPad screenshots
+        if: always()
+        working-directory: MD4AI
+        run: |
+          mkdir -p screenshots-ipad
+          # The phone job proved the runner can fall back to /tmp, so accept either write path.
+          [ -d /tmp/md4ai-shots ] && cp -R /tmp/md4ai-shots/. screenshots-ipad/ || true
+          ls -la screenshots-ipad/
+
+      - name: Upload iPad screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-ipad-screenshots
+          path: MD4AI/screenshots-ipad
+          if-no-files-found: error
+
+      - name: Upload iPad failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-ipad-screenshot-failure-evidence
+          path: |
+            /tmp/md4ai-xcodebuild-pad.log
+            MD4AI/TestResultsPad.xcresult
+          if-no-files-found: warn

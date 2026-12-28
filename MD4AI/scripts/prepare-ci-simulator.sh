@@ -18,6 +18,10 @@ SIM_NAME="${2:-ci-iphone}"
 PREFERRED_DEVICE="${3:-iPhone 17 Pro Max}"
 BOOT_MODE="${4:-boot}"
 
+# Device family guard: the reuse/creation fallbacks below used to hardcode "iPhone",
+# which silently handed an iPhone UDID to an iPad request (wrong pixel size, green CI).
+FAMILY="${PREFERRED_DEVICE%% *}"
+
 # 首次运行初始化 Xcode / CoreDevice 组件，避免冷 VM 首次调用卡死
 xcodebuild -runFirstLaunch >/dev/null 2>&1 || true
 
@@ -37,9 +41,10 @@ fi
 EXISTING_UDID="${UDID:-}"
 UDID="$EXISTING_UDID"
 if [ -z "$UDID" ] && [ "$VERSION" = "latest" ]; then
-  UDID=$(xcrun simctl list devices available -j | jq -r --arg rt "$RUNTIME_ID" --arg dev "$PREFERRED_DEVICE" '
+  UDID=$(xcrun simctl list devices available -j | jq -r --arg rt "$RUNTIME_ID" --arg dev "$PREFERRED_DEVICE" --arg fam "$FAMILY" '
     (.devices[$rt] // [])
-    | (map(select(.name == $dev)) + map(select(.name | startswith("iPhone"))))
+    | (map(select(.name == $dev))
+       + (map(select(.name | startswith($fam))) | (map(select(.name | test("Pro"))) + map(select(.name | test("Pro") | not)))))
     | .[0].udid // empty
   ')
 fi
@@ -47,7 +52,12 @@ fi
 if [ -z "$UDID" ]; then
   DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "$PREFERRED_DEVICE (" | sed 's/.*(//; s/)//' || true)
   if [ -z "$DEVICE_TYPE" ]; then
-    DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.name | test("^iPhone"))] | last | .identifier')
+    DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r --arg fam "$FAMILY" '[.devicetypes[] | select(.name | startswith($fam))] | last | .identifier')
+    if [ -z "$DEVICE_TYPE" ] || [ "$DEVICE_TYPE" = "null" ]; then
+      echo "ERROR: no $FAMILY devicetype available (requested: $PREFERRED_DEVICE)" >&2
+      xcrun simctl list devicetypes >&2
+      exit 1
+    fi
   fi
   echo "Creating simulator name=$SIM_NAME device=$DEVICE_TYPE runtime=$RUNTIME_ID"
   UDID=$(xcrun simctl create "$SIM_NAME" "$DEVICE_TYPE" "$RUNTIME_ID")
@@ -55,7 +65,11 @@ else
   echo "Reusing simulator UDID=$UDID runtime=$RUNTIME_ID"
 fi
 
-echo "Selected UDID=$UDID (boot_mode=$BOOT_MODE)"
+SIM_DEVICE_NAME=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '[.devices[][] | select(.udid==$u)][0].name // "unknown"')
+echo "Selected UDID=$UDID name=$SIM_DEVICE_NAME family=$FAMILY (boot_mode=$BOOT_MODE)"
+if [ -n "${GITHUB_ENV:-}" ]; then
+  echo "SIM_DEVICE_NAME=$SIM_DEVICE_NAME" >> "$GITHUB_ENV"
+fi
 if [ -z "$EXISTING_UDID" ] && [ -n "${GITHUB_ENV:-}" ]; then
   echo "UDID=$UDID" >> "$GITHUB_ENV"
 fi
