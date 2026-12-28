@@ -58,6 +58,9 @@ final class All2MDPadScreenshotUITests: XCTestCase {
 
     func testCapturePadStoreScreenshots() {
         app.launchArguments = [
+            // MDAppModel.bootstrap() only seeds the demo conversion history entry when this is
+            // present; without it the sidebar is empty on a fresh simulator.
+            "-uiTestSeed",
             "-md4ai.appearance", "light",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
@@ -70,7 +73,7 @@ final class All2MDPadScreenshotUITests: XCTestCase {
         assertPadScreenGeometry()
 
         let firstFile = app.buttons["pad.file.0"]
-        if firstFile.waitForExistence(timeout: 5) {
+        if waitElement(firstFile, "pad.file.0") {
             firstFile.tap()
         } else if waitElement(app.buttons["pad.sample"], "pad.sample") {
             app.buttons["pad.sample"].tap()
