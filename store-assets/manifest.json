@@ -196,5 +196,125 @@
         "footer": "every Rocktier app"
       }
     ]
+  },
+  "md4ai": {
+    "name": "md4ai",
+    "brand": "MD4AI",
+    "slogan": "Offline prep for AI",
+    "accent": "#2B5B9E",
+    "background": "#F1F3F5",
+    "ink": "#16202B",
+    "secondary": "#3A4757",
+    "shots": [
+      {
+        "file": "01-home.png",
+        "kind": "shot",
+        "source": "md4ai/raw/01-home.png",
+        "title": "Turn any file into<br><mark>clean Markdown</mark>.",
+        "caption": "Convert PDF, Office, CSV, text and images on device. No upload.",
+        "badge": "7 formats + OCR",
+        "badgePos": {
+          "right": "4%",
+          "top": "10.5%"
+        },
+        "ring": {
+          "left": "4%",
+          "top": "12.5%",
+          "width": "92%",
+          "height": "34%"
+        },
+        "crop": [
+          0,
+          124,
+          1320,
+          2768
+        ]
+      },
+      {
+        "file": "02-reader.png",
+        "kind": "shot",
+        "source": "md4ai/raw/02-reader.png",
+        "title": "Proof the output<br><mark>before you paste</mark>.",
+        "caption": "Rendered and Markdown views, outline, and a live token estimate for every file.",
+        "badge": "Rendered + Markdown",
+        "badgePos": {
+          "right": "4%",
+          "top": "42%"
+        },
+        "ring": {
+          "left": "5%",
+          "top": "41.5%",
+          "width": "90%",
+          "height": "26%"
+        },
+        "crop": [
+          0,
+          124,
+          1320,
+          2768
+        ]
+      },
+      {
+        "file": "03-audit.png",
+        "kind": "shot",
+        "source": "md4ai/raw/03-audit.png",
+        "title": "Catch broken tables<br><mark>before AI reads them</mark>.",
+        "caption": "Seven structural checks, a visible before and after diff, and one safe fix ready.",
+        "badge": "6/7 passed · 1 fix",
+        "badgePos": {
+          "right": "4%",
+          "top": "44%"
+        },
+        "ring": {
+          "left": "4%",
+          "top": "49.5%",
+          "width": "92%",
+          "height": "42%"
+        },
+        "crop": [
+          0,
+          124,
+          1320,
+          2768
+        ]
+      },
+      {
+        "file": "04-paywall.png",
+        "kind": "shot",
+        "source": "md4ai/raw/04-paywall.png",
+        "title": "Buy once.<br><mark>Own it forever</mark>.",
+        "caption": "Unlock unlimited OCR, Pack for AI, and one-click audit fixes for $9.99.",
+        "badge": "$9.99 · Family Sharing",
+        "badgePos": {
+          "right": "4%",
+          "top": "79.5%"
+        },
+        "ring": {
+          "left": "4%",
+          "top": "57%",
+          "width": "92%",
+          "height": "20.5%"
+        },
+        "crop": [
+          0,
+          124,
+          1320,
+          2768
+        ]
+      },
+      {
+        "file": "05-family.png",
+        "kind": "family",
+        "title": "One family.<br>One promise.",
+        "caption": "Quiet, offline tools you buy once.",
+        "promises": [
+          "100% offline",
+          "One-time purchase",
+          "No account, no cloud",
+          "No ads, no tracking"
+        ],
+        "footer": "every Rocktier app"
+      }
+    ]
   }
 }

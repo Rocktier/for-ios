@@ -15,6 +15,7 @@ Derived from `商店标注式截图设计准则.md` for the Rocktier iOS apps.
 ## Apps
 
 - `boneandink`: 01 Explore, 02 Glyph detail, 03 Radicals, 04 Share, 05 Family promise; `paywall-review.png` is the raw 6.9" Paywall capture for IAP review.
+- `md4ai`: 01 Home, 02 Reader, 03 Audit, 04 Paywall, 05 Family promise; `paywall-review.png` is the raw 6.9" Paywall capture for IAP review.
 - Add Longown / Deeplog / RealWuhan by adding entries under `manifest.json` and copying their raw shots to `store-assets/<slug>/raw/`; `accent` drives the single highlight colour.
 
 ## Commands
