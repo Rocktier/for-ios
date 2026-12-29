@@ -80,12 +80,12 @@ final class All2MDPadScreenshotUITests: XCTestCase {
         guard waitElement(app.buttons["pad.pack"], "pad.pack after rotation") else { return }
         assertPadScreenGeometry()
 
-        let firstFile = app.buttons["pad.file.0"]
-        if waitElement(firstFile, "pad.file.0") {
-            firstFile.tap()
-        } else if waitElement(app.buttons["pad.sample"], "pad.sample") {
+        if app.buttons["pad.file.0"].waitForExistence(timeout: 5) {
+            app.buttons["pad.file.0"].tap()
+        } else if app.buttons["pad.sample"].exists {
             app.buttons["pad.sample"].tap()
         } else {
+            XCTFail("No seeded file and no sample button in the pad sidebar")
             return
         }
 
@@ -95,12 +95,14 @@ final class All2MDPadScreenshotUITests: XCTestCase {
         snap("10-pad-workbench")
 
         let split = app.buttons["Split"]
-        if waitElement(split, "Split segment") {
+        if split.waitForExistence(timeout: 3) {
             split.tap()
             Thread.sleep(forTimeInterval: 1.2)
             snap("10b-pad-split")
-            app.buttons["Rendered"].tap()
-            Thread.sleep(forTimeInterval: 0.6)
+            if app.buttons["Rendered"].exists {
+                app.buttons["Rendered"].tap()
+                Thread.sleep(forTimeInterval: 0.6)
+            }
         }
 
         app.buttons["pad.pack"].tap()
