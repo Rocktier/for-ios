@@ -316,5 +316,45 @@
         "footer": "every Rocktier app"
       }
     ]
+  },
+  "md4ai-ipad": {
+    "name": "md4ai",
+    "brand": "MD4AI",
+    "slogan": "Offline prep for AI",
+    "accent": "#2B5B9E",
+    "background": "#F1F3F5",
+    "ink": "#16202B",
+    "secondary": "#3A4757",
+    "canvas": [
+      2752,
+      2064
+    ],
+    "template": "template-ipad.html",
+    "shots": [
+      {
+        "file": "01-ipad-workbench.png",
+        "kind": "shot",
+        "source": "md4ai/raw-ipad/10-pad-workbench.png",
+        "title": "The whole workbench,<br><mark>side by side</mark>.",
+        "caption": "Rendered output, Markdown source and the A1–A7 audit in one 13-inch canvas.",
+        "badge": "",
+        "badgePos": {
+          "right": "3%",
+          "top": "4%"
+        }
+      },
+      {
+        "file": "02-ipad-paywall.png",
+        "kind": "shot",
+        "source": "md4ai/raw-ipad/12-pad-paywall.png",
+        "title": "$9.99 <mark>once</mark>.<br>No subscription.",
+        "caption": "Family Sharing, one-time purchase, 100% offline on device.",
+        "badge": "",
+        "badgePos": {
+          "right": "3%",
+          "top": "4%"
+        }
+      }
+    ]
   }
 }
