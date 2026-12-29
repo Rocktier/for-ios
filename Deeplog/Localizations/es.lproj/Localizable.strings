@@ -86,6 +86,7 @@
 "Deep Mode · %lld min" = "Modo profundo · %lld min";
 "Deep Mode · %lld min commitment" = "Modo profundo · compromiso de %lld min";
 "Deep Mode ›" = "Modo profundo ›";
+"Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again." = "Deeplog no pudo abrir el almacenamiento en este dispositivo, así que todo lo que añadas ahora se perderá al salir. Al volver a abrir la app se intentará de nuevo.";
 "Delete" = "Eliminar";
 "Delete session" = "Eliminar la sesión";
 "Delete this session?" = "¿Eliminar esta sesión?";
@@ -274,6 +275,8 @@
 "Start your first session?\nOne tap — focus on the work, we keep the time." = "¿Iniciar tu primera sesión?\nUn toque: céntrate en el trabajo, nosotros llevamos el tiempo.";
 "Started %@ · ended %@" = "Iniciada %@ · terminada %@";
 "Starts" = "Inicio";
+"Storage unavailable" = "Almacenamiento no disponible";
+"Storage unavailable — records won't be saved after you quit." = "Almacenamiento no disponible — los cambios se perderán al salir.";
 "Streak" = "Racha";
 "THIS WEEK" = "ESTA SEMANA";
 "Target %lld h" = "Objetivo %lld h";

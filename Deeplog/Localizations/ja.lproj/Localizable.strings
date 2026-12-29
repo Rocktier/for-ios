@@ -86,6 +86,7 @@
 "Deep Mode · %lld min" = "ディープモード · %lld 分";
 "Deep Mode · %lld min commitment" = "ディープモード · %lld 分の約束";
 "Deep Mode ›" = "ディープモード ›";
+"Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again." = "Deeplog はこのデバイスのストレージを開けませんでした。今追加した内容はアプリを終了すると失われます。アプリを開き直すと再試行します。";
 "Delete" = "削除";
 "Delete session" = "この記録を削除";
 "Delete this session?" = "この記録を削除しますか？";
@@ -274,6 +275,8 @@
 "Start your first session?\nOne tap — focus on the work, we keep the time." = "最初の記録を始めますか？\nワンタップで — 作業に集中、時間はこちらで計ります。";
 "Started %@ · ended %@" = "開始 %@ · 終了 %@";
 "Starts" = "開始";
+"Storage unavailable" = "ストレージを開けません";
+"Storage unavailable — records won't be saved after you quit." = "ストレージを開けません — 変更はアプリ終了時に失われます。";
 "Streak" = "連続";
 "THIS WEEK" = "今週";
 "Target %lld h" = "目標 %lld h";

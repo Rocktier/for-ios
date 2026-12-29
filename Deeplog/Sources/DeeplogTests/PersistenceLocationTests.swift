@@ -157,6 +157,11 @@ final class PersistenceLocationTests: XCTestCase {
         )
 
         XCTAssertTrue(Persistence.fellBackToInMemory, "开不出落盘库时应记下内存兜底标记")
+        let model = AppModel(
+            projectRepository: InMemoryProjectRepository(),
+            sessionRepository: InMemorySessionRepository()
+        )
+        XCTAssertTrue(model.isUsingEphemeralStore, "兜底状态必须传到界面模型，界面才能提示退出即丢")
         let context = ModelContext(container)
         context.insert(ProjectEntity(Project(id: UUID(), title: "Piano", sortOrder: 0)))
         try context.save()

@@ -18930,6 +18930,162 @@
           }
         }
       }
+    },
+    "Storage unavailable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher nicht verfügbar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stockage indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストレージを開けません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 공간을 열 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armazenamento indisponível"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存空間不可用"
+          }
+        }
+      }
+    },
+    "Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog konnte den Speicher auf diesem Gerät nicht öffnen. Alles, was du jetzt hinzufügst, geht beim Beenden verloren. Beim nächsten Öffnen der App wird es erneut versucht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog no pudo abrir el almacenamiento en este dispositivo, así que todo lo que añadas ahora se perderá al salir. Al volver a abrir la app se intentará de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog n'a pas pu ouvrir le stockage sur cet appareil : tout ce que vous ajoutez maintenant sera perdu à la fermeture. Réouvrir l'app réessaiera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog はこのデバイスのストレージを開けませんでした。今追加した内容はアプリを終了すると失われます。アプリを開き直すと再試行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog가 이 기기의 저장 공간을 열지 못했습니다. 지금 추가하는 내용은 앱을 종료하면 사라집니다. 앱을 다시 열면 다시 시도합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Deeplog não conseguiu abrir o armazenamento neste dispositivo, então tudo o que você adicionar agora será perdido ao sair. Ao reabrir o app, ele tentará de novo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog 无法打开此设备上的存储，现在添加的内容会在退出 App 后丢失。重新打开 App 时还会再次尝试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deeplog 無法開啟此裝置上的儲存空間，現在新增的內容會在結束 App 後遺失。重新開啟 App 時會再試一次。"
+          }
+        }
+      }
+    },
+    "Storage unavailable — records won't be saved after you quit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicher nicht verfügbar — Änderungen gehen beim Beenden verloren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento no disponible — los cambios se perderán al salir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stockage indisponible — les modifications seront perdues à la fermeture."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストレージを開けません — 変更はアプリ終了時に失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 공간을 열 수 없음 — 변경 사항은 앱을 종료하면 사라집니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armazenamento indisponível — as alterações serão perdidas ao sair."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储不可用 —— 退出 App 后更改不会保存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存空間不可用 —— 結束 App 後變更不會儲存。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

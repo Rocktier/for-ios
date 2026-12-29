@@ -86,6 +86,7 @@
 "Deep Mode · %lld min" = "Deep Mode · %lld min";
 "Deep Mode · %lld min commitment" = "Deep Mode · %lld min commitment";
 "Deep Mode ›" = "Deep Mode ›";
+"Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again." = "Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again.";
 "Delete" = "Delete";
 "Delete session" = "Delete session";
 "Delete this session?" = "Delete this session?";
@@ -274,6 +275,8 @@
 "Start your first session?\nOne tap — focus on the work, we keep the time." = "Start your first session?\nOne tap — focus on the work, we keep the time.";
 "Started %@ · ended %@" = "Started %@ · ended %@";
 "Starts" = "Starts";
+"Storage unavailable" = "Storage unavailable";
+"Storage unavailable — records won't be saved after you quit." = "Storage unavailable — records won't be saved after you quit.";
 "Streak" = "Streak";
 "THIS WEEK" = "THIS WEEK";
 "Target %lld h" = "Target %lld h";
