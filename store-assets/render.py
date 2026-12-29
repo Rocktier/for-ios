@@ -27,13 +27,13 @@ def html_escape(v: str) -> str:
     return v.replace("&", "&amp;").replace('"', "&quot;")
 
 
-def shot_body(shot: dict, base: Path) -> str:
+def shot_body(shot: dict, base: Path, crop_top: int = CROP_TOP, crop_bottom: int = CROP_BOTTOM) -> str:
     src = base / shot["source"]
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
     # 准则红线①「能局部绝不整窗」：shot 可给 crop=[left,top,right,bottom]（原图像素）只取卖点区并放大。
     # 比例尽量贴舞台 960×1934（0.496），否则 object-fit:cover 会再裁掉一圈、把标注和文字切半。
     box = shot.get("crop")
-    cropped = im.crop(tuple(box)) if box else im.crop((0, CROP_TOP, im.width, im.height - CROP_BOTTOM))
+    cropped = im.crop(tuple(box)) if box else im.crop((0, crop_top, im.width, im.height - crop_bottom))
     buf = io.BytesIO()
     cropped.save(buf, format="PNG", optimize=True)
     data = base64.b64encode(buf.getvalue()).decode()
@@ -58,15 +58,16 @@ def family_body(shot: dict, base: Path) -> str:
 def render_app(slug: str, only: set[str] | None) -> None:
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))[slug]
     canvas = manifest.get("canvas") or [W, H]
-    tpl_name = manifest.get("template", "template.html")
-    tpl = (ROOT / tpl_name).read_text(encoding="utf-8")
+    tpl = (ROOT / manifest.get("template", "template.html")).read_text(encoding="utf-8")
+    crop_top = manifest.get("cropTop", CROP_TOP)
+    crop_bottom = manifest.get("cropBottom", CROP_BOTTOM)
     out_dir = ROOT / slug / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
     for shot in manifest["shots"]:
         if only and shot["file"] not in only:
             continue
         is_family = shot.get("kind") == "family"
-        body = family_body(shot, ROOT) if is_family else shot_body(shot, ROOT)
+        body = family_body(shot, ROOT) if is_family else shot_body(shot, ROOT, crop_top, crop_bottom)
         html = (tpl.replace("{{ACCENT}}", manifest.get("accent", "#B23A2A"))
                    .replace("{{BG}}", "#111210" if is_family else manifest.get("background", "#F7F3EA"))
                    .replace("{{INK}}", "#F7F3EA" if is_family else manifest.get("ink", "#1C1B18"))
@@ -78,7 +79,8 @@ def render_app(slug: str, only: set[str] | None) -> None:
                    .replace("{{TITLE}}", shot["title"])
                    .replace("{{BODY}}", body)
                    .replace("{{CAPTION}}", html_escape(shot.get("caption", "")))
-                   .replace("{{FOOTER}}", html_escape(shot.get("footer", manifest.get("slogan", "")))))
+                   .replace("{{FOOTER}}", html_escape(shot.get("footer", manifest.get("slogan", ""))))
+                   .replace("{{FIT}}", shot.get("fit", manifest.get("fit", "cover"))))
         with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as fh:
             fh.write(html)
             html_path = fh.name
