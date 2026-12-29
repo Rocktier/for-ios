@@ -47,13 +47,14 @@ final class All2MDPadScreenshotUITests: XCTestCase {
     /// Fails the run when the device is not a 13" iPad, so an iPhone fallback can never
     /// quietly upload phone-sized frames into the iPad artifact.
     private func assertPadScreenGeometry() {
-        let bounds = XCUIScreen.main.bounds
-        let scale = XCUIScreen.main.scale
-        let pxWide = bounds.width * scale
-        let pxTall = bounds.height * scale
-        print("=== PADSHOT device=\(ProcessInfo.processInfo.environment["SIM_DEVICE_NAME"] ?? "unknown") bounds=\(bounds) scale=\(scale) px=\(Int(pxWide))x\(Int(pxTall)) ===")
-        XCTAssertTrue(bounds.width > bounds.height, "iPad capture must be landscape; got \(bounds)")
-        XCTAssertTrue(pxWide >= 2600, "Expected a 13\" iPad (~2732pt-wide) but captured \(Int(pxWide))x\(Int(pxTall)) px")
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        let size = Self.pngPixelSize(of: png)
+        let pxWide = size?.width ?? 0
+        let pxTall = size?.height ?? 0
+        print("=== PADSHOT device=\(ProcessInfo.processInfo.environment["SIM_DEVICE_NAME"] ?? "unknown") px=\(pxWide)x\(pxTall) ===")
+        XCTAssertTrue(size != nil, "iPad capture screenshot was unreadable")
+        XCTAssertTrue(pxWide > pxTall, "iPad capture must be landscape; got \(pxWide)x\(pxTall) px")
+        XCTAssertTrue(pxWide >= 2600, "Expected a 13\" iPad (~2732px-wide) but captured \(pxWide)x\(pxTall) px")
     }
 
     func testCapturePadStoreScreenshots() {
@@ -67,7 +68,7 @@ final class All2MDPadScreenshotUITests: XCTestCase {
         ]
         app.launch()
         guard waitElement(app.buttons["pad.pack"], "pad.pack", timeout: 25) else { return }
-        app.orientation = .landscapeLeft
+        XCUIDevice.shared.orientation = .landscapeLeft
         guard waitElement(app.buttons["pad.pack"], "pad.pack after rotation") else { return }
         Thread.sleep(forTimeInterval: 1.0)
         assertPadScreenGeometry()
@@ -118,14 +119,17 @@ final class All2MDPadScreenshotUITests: XCTestCase {
     }
 
     /// IHDR width/height are big-endian UInt32 at byte offsets 16 and 20 of a PNG.
-    private static func pngPixelSize(at url: URL) -> String? {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
-        defer { try? handle.close() }
-        guard let header = try? handle.read(upToCount: 24), header.count == 24 else { return nil }
-        let bytes = [UInt8](header)
+    private static func pngPixelSize(of data: Data) -> (width: Int, height: Int)? {
+        guard data.count >= 24 else { return nil }
+        let bytes = [UInt8](data.prefix(24))
         let read: (Int) -> Int = { offset in
             (Int(bytes[offset]) << 24) + (Int(bytes[offset + 1]) << 16) + (Int(bytes[offset + 2]) << 8) + Int(bytes[offset + 3])
         }
-        return "\(read(16))x\(read(20))"
+        return (read(16), read(20))
+    }
+
+    private static func pngPixelSize(at url: URL) -> String? {
+        guard let data = try? Data(contentsOf: url), let size = pngPixelSize(of: data) else { return nil }
+        return "\(size.width)x\(size.height)"
     }
 }
