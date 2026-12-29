@@ -344,7 +344,25 @@
         }
       },
       {
-        "file": "02-ipad-paywall.png",
+        "file": "02-ipad-audit.png",
+        "kind": "shot",
+        "source": "md4ai/raw-ipad/10-pad-workbench.png",
+        "crop": [
+          660,
+          201,
+          2752,
+          1770
+        ],
+        "title": "Seven checks<br><mark>One-tap fix</mark>",
+        "caption": "A1–A7 flag broken tables and stray noise, with a visible before and after diff plus a one-tap fix.",
+        "badge": "",
+        "badgePos": {
+          "right": "3%",
+          "bottom": "3%"
+        }
+      },
+      {
+        "file": "03-ipad-paywall.png",
         "kind": "shot",
         "source": "md4ai/raw-ipad/12-pad-paywall.png",
         "title": "$9.99 <mark>once</mark>.<br>No subscription.",
