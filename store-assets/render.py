@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 EDGE = "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
@@ -29,7 +29,7 @@ def html_escape(v: str) -> str:
 
 def shot_body(shot: dict, base: Path, crop_top: int = CROP_TOP, crop_bottom: int = CROP_BOTTOM) -> str:
     src = base / shot["source"]
-    im = Image.open(src).convert("RGB")
+    im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
     # 准则红线①「能局部绝不整窗」：shot 可给 crop=[left,top,right,bottom]（原图像素）只取卖点区并放大。
     # 比例尽量贴舞台 960×1934（0.496），否则 object-fit:cover 会再裁掉一圈、把标注和文字切半。
     box = shot.get("crop")
@@ -57,6 +57,7 @@ def family_body(shot: dict, base: Path) -> str:
 
 def render_app(slug: str, only: set[str] | None) -> None:
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))[slug]
+    canvas = manifest.get("canvas") or [W, H]
     tpl = (ROOT / manifest.get("template", "template.html")).read_text(encoding="utf-8")
     crop_top = manifest.get("cropTop", CROP_TOP)
     crop_bottom = manifest.get("cropBottom", CROP_BOTTOM)
@@ -87,7 +88,7 @@ def render_app(slug: str, only: set[str] | None) -> None:
         subprocess.run([
             EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars",
             "--allow-file-access-from-files", "--force-device-scale-factor=1",
-            f"--window-size={W},{H}", f"--screenshot={out_png}", f"file://{html_path}",
+            f"--window-size={canvas[0]},{canvas[1]}", f"--screenshot={out_png}", f"file://{html_path}",
         ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         Path(html_path).unlink(missing_ok=True)
         print("wrote", out_png)
