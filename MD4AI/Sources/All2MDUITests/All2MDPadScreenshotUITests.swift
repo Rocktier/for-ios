@@ -105,17 +105,18 @@ final class All2MDPadScreenshotUITests: XCTestCase {
             }
         }
 
+        // Free tier: pad.pack opens the paywall directly; Pro shows the pack sheet with an unlock CTA.
         app.buttons["pad.pack"].tap()
-        guard waitElement(app.buttons["pack.unlock"], "pack.unlock") else { return }
-        Thread.sleep(forTimeInterval: 1.0)
-        snap("11-pad-pack")
-
-        app.buttons["pack.unlock"].tap()
+        if app.buttons["pack.unlock"].waitForExistence(timeout: 8) {
+            Thread.sleep(forTimeInterval: 1.0)
+            snap("11-pad-pack")
+            app.buttons["pack.unlock"].tap()
+        }
         guard waitElement(app.buttons["paywall.close"], "paywall.close") else { return }
         Thread.sleep(forTimeInterval: 1.2)
         snap("12-pad-paywall")
 
-        let required = ["10-pad-workbench.png", "11-pad-pack.png", "12-pad-paywall.png"]
+        let required = ["10-pad-workbench.png", "12-pad-paywall.png"]
         let missing = required.filter {
             !FileManager.default.fileExists(atPath: shotsDir.appendingPathComponent($0).path)
         }
