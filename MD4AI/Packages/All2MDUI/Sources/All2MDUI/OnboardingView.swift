@@ -133,7 +133,10 @@ public struct MDOnboardingView: View {
 
 extension MDOnboardingView {
     /// True when the walkthrough should be skipped: a UI test launch argument or a stored completion flag.
+    /// `launchArguments = ["-uiTestSkipOnboarding"]` is a lone token: UserDefaults only parses paired
+    /// `-key YES` forms, so check the raw argv too.
     public static func shouldPresent(defaults: UserDefaults = .standard) -> Bool {
+        if ProcessInfo.processInfo.arguments.contains("-uiTestSkipOnboarding") { return false }
         if defaults.bool(forKey: "uiTestSkipOnboarding") { return false }
         return !defaults.bool(forKey: completionKey)
     }
