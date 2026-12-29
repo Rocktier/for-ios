@@ -21,73 +21,85 @@
         },
         "ring": {
           "left": "2%",
-          "top": "13%",
+          "top": "14.2%",
           "width": "96%",
-          "height": "27%"
+          "height": "26.9%"
         }
       },
       {
-        "file": "02-glyph.png",
+        "file": "02-xray-reel.png",
         "kind": "shot",
-        "source": "boneandink/raw/02-glyph-detail.png",
-        "title": "Watch a glyph<br><mark>change eras</mark>.",
-        "caption": "Step the timeline, read the seal, and switch to artwork for the same character.",
-        "badge": "3 eras on one slider",
+        "source": "boneandink/raw/02b-xray.png",
+        "title": "See the bone<br><mark>inside the ink</mark>.",
+        "caption": "Ink X-Ray overlays the stroke on the Artwork plate, with the Shuowen reading and an offline 4s evolution reel.",
+        "badge": "Ink X-Ray",
         "badgePos": {
           "right": "4%",
-          "top": "1%"
+          "top": "0.5%"
         },
         "ring": {
           "left": "4%",
-          "top": "61%",
+          "top": "30%",
           "width": "92%",
-          "height": "12%"
+          "height": "30%"
         }
       },
       {
-        "file": "03-radicals.png",
+        "file": "03-alchemy.png",
         "kind": "shot",
         "source": "boneandink/raw/03-radicals.png",
-        "title": "Learn the pieces.<br><mark>Know the whole</mark>.",
-        "caption": "Decompose a glyph and discover the radical family that connects related characters.",
-        "badge": "Same-family grid",
+        "title": "Combine radicals.<br><mark>Forge new words</mark>.",
+        "caption": "Radical Alchemy stacks two or three radical blocks into a real character — 45 compounds to discover.",
+        "badge": "45 compounds",
         "badgePos": {
           "right": "4%",
-          "top": "1%"
+          "top": "0.5%"
         },
         "ring": {
           "left": "4%",
-          "top": "41%",
+          "top": "18.3%",
           "width": "92%",
-          "height": "12%"
+          "height": "26.6%"
         }
       },
       {
-        "file": "04-share.png",
+        "file": "04-stencil-seal.png",
         "kind": "shot",
-        "source": "boneandink/raw/04-share.png",
-        "title": "Share the story,<br><mark>not just the word</mark>.",
-        "caption": "Four card styles and two paper themes, exported at full resolution and shared natively.",
-        "badge": "4 styles · 2 papers",
-        "crop": [
-          11,
-          230,
-          1309,
-          2845
-        ],
+        "source": "boneandink/raw/04b-stencil.png",
+        "title": "Tattoo stencil,<br><mark>true to scale</mark>.",
+        "caption": "Thermal Stencil prints pure black on white with a physical cm/in ruler, ready for transfer.",
+        "badge": "cm/in ruler",
         "badgePos": {
-          "left": "5%",
-          "top": "1%"
+          "right": "4%",
+          "top": "0.5%"
         },
         "ring": {
           "left": "4%",
-          "top": "78.5%",
+          "top": "60%",
           "width": "92%",
-          "height": "14%"
+          "height": "20%"
         }
       },
       {
-        "file": "05-family.png",
+        "file": "05-wallpaper.png",
+        "kind": "shot",
+        "source": "boneandink/raw/07-wallpaper.png",
+        "title": "Seal wallpaper,<br><mark>4s evolution reel</mark>.",
+        "caption": "Pure Ink lock-screen wallpaper with a cinnabar seal, a 9:16 4s evolution reel, and a lock-screen widget.",
+        "badge": "Pure Ink · 4s Reel",
+        "badgePos": {
+          "right": "4%",
+          "top": "0.5%"
+        },
+        "ring": {
+          "left": "11%",
+          "top": "9.5%",
+          "width": "78%",
+          "height": "51.5%"
+        }
+      },
+      {
+        "file": "06-family.png",
         "kind": "family",
         "title": "One family.<br>One promise.",
         "caption": "Quiet, offline tools you buy once.",
@@ -99,7 +111,8 @@
         ],
         "footer": "every Rocktier app"
       }
-    ]
+    ],
+    "cropTop": 150
   },
   "longown": {
     "name": "Longown",
