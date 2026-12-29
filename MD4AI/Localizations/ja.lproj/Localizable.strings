@@ -31,6 +31,7 @@
 "A page header or footer line repeats inside the body." = "ヘッダーまたはフッターの行が本文内で繰り返されています。";
 "A table row has a different number of cells than the rest of the grid." = "表の行によってセルの数が他と異なります。";
 "A1 to A7 rule status" = "A1〜A7 ルールの状態";
+"A1–A7 flag broken tables, mixed headings and stray noise." = "A1–A7 が壊れた表、混在した見出し、不要なノイズを検出します。";
 "A1–A7 readiness" = "A1〜A7 可読性";
 "ABOUT" = "このアプリについて";
 "AFTER" = "変更後";
@@ -133,6 +134,7 @@
 "Heading levels don’t skip" = "見出しレベルを飛ばさない";
 "History" = "履歴";
 "History cleared" = "履歴を消去しました";
+"How to use" = "使い方";
 "Image without alt text" = "代替テキストのない画像";
 "Images carry alt text" = "画像に代替テキストを付ける";
 "Imported %lld files" = "%lld 件のファイルを読み込みました";
@@ -159,6 +161,8 @@
 "Move down" = "下へ移動";
 "Move up" = "上へ移動";
 "NEEDS A FIX" = "要修正";
+"Next" = "次へ";
+"No account, no upload, no tracking. One-time purchase." = "アカウント不要、アップロードなし、トラッキングなし。買い切り。";
 "No broken or invisible characters" = "破損・不可視文字なし";
 "No conversions yet" = "変換履歴はまだありません";
 "No document open" = "ドキュメントが開かれていません";
@@ -178,6 +182,7 @@
 "No text was found in this file." = "このファイルにテキストは見つかりませんでした。";
 "No third-party libraries. Core conversion runs in pure Swift." = "サードパーティ製ライブラリはありません。コア変換は純粋な Swift で動作します。";
 "Normalize Levels" = "見出し階層を整える";
+"Nothing leaves this device." = "データは端末から出ません。";
 "OCR & Markdown included" = "OCR と Markdown を含む";
 "OCR every page, slice by heading, and extract tables only to save tokens." = "ページ数無制限 OCR・見出し単位スライス・表のみ抽出でトークンを節約。";
 "OK" = "OK";
@@ -189,6 +194,7 @@
 "Open a document to see its A1–A7 readiness report." = "ドキュメントを開くと A1〜A7 の可読性レポートを表示します。";
 "Open audit report, %lld to fix" = "監査レポートを開く（%lld 件の修正）";
 "Open audit report, all checks passed" = "監査レポートを開く（全チェック合格）";
+"Open the workbench" = "ワークベンチを開く";
 "Original" = "原文表示";
 "Outline" = "アウトライン";
 "Outline & Slicer" = "目次とスライス";
@@ -197,6 +203,7 @@
 "PAPER DROP" = "ペーパードロップ";
 "PASSED" = "合格";
 "PDF document" = "PDF ドキュメント";
+"PDF, Office, CSV, text and images convert on device." = "PDF、Office、CSV、テキスト、画像を端末内で変換します。";
 "PREVIEW" = "プレビュー";
 "PRIVACY & DATA" = "プライバシーとデータ";
 "PRIVACY SHIELD" = "プライバシーシールド";
@@ -257,12 +264,14 @@
 "Select files to build a context pack." = "ファイルを選択してコンテキストパックを作成します。";
 "Send only the sections AI needs" = "AI に必要なセクションだけを抽出";
 "Settings" = "設定";
+"Seven checks before you paste." = "貼る前に 7 つのチェック。";
 "Share Markdown" = "Markdown を共有";
 "Share a PDF, Office file, CSV, text file, or photos." = "PDF、Office ファイル、CSV、テキストファイル、または写真を共有してください。";
 "Shared placeholders keep companies & names consistent across docs." = "複数文書で同じプレースホルダ番号を共有し、参照の一貫性を保ちます。";
 "Shield" = "シールド";
 "Showing original text" = "原文を表示中";
 "Single-file conversion · OCR up to 5 pages per file" = "単一ファイル変換 · 1 ファイルあたり OCR 最大 5 ページ";
+"Skip" = "スキップ";
 "Skipped levels confuse outline and summary hierarchy." = "レベルを飛ばすと、アウトラインや要約の階層が崩れます。";
 "Split" = "分割";
 "Strip Invisible" = "不可視文字を除去";
@@ -284,6 +293,7 @@
 "Try another search or format filter." = "別の検索語や形式フィルターをお試しください。";
 "Try another search." = "別のキーワードでお試しください。";
 "Try sample report" = "サンプルレポートを試す";
+"Turn any file into clean Markdown." = "どんなファイルもきれいな Markdown に。";
 "Turn documents into clean Markdown for AI." = "ドキュメントを AI 向けの扱いやすい Markdown に変換します。";
 "Unable to reach the App Store. Please check your connection and try again." = "App Store に接続できません。接続を確認して、もう一度お試しください。";
 "Unlimited OCR" = "OCR 無制限";

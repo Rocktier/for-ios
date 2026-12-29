@@ -31,6 +31,7 @@
 "A page header or footer line repeats inside the body." = "页眉或页脚行在正文中重复出现。";
 "A table row has a different number of cells than the rest of the grid." = "表格某行的单元格数量与其他行不一致。";
 "A1 to A7 rule status" = "A1 到 A7 规则状态";
+"A1–A7 flag broken tables, mixed headings and stray noise." = "A1–A7 会标出破损表格、混杂标题与多余噪声。";
 "A1–A7 readiness" = "A1–A7 可读性";
 "ABOUT" = "关于";
 "AFTER" = "修改后";
@@ -133,6 +134,7 @@
 "Heading levels don’t skip" = "标题层级不跳级";
 "History" = "历史记录";
 "History cleared" = "历史记录已清除";
+"How to use" = "使用引导";
 "Image without alt text" = "图片缺少替代文本";
 "Images carry alt text" = "图片带有替代文本";
 "Imported %lld files" = "已导入 %lld 个文件";
@@ -159,6 +161,8 @@
 "Move down" = "下移";
 "Move up" = "上移";
 "NEEDS A FIX" = "需要修复";
+"Next" = "下一步";
+"No account, no upload, no tracking. One-time purchase." = "无账号、无上传、无追踪。一次买断。";
 "No broken or invisible characters" = "无损坏或不可见字符";
 "No conversions yet" = "还没有转换记录";
 "No document open" = "未打开文档";
@@ -178,6 +182,7 @@
 "No text was found in this file." = "此文件中未找到文本。";
 "No third-party libraries. Core conversion runs in pure Swift." = "不包含第三方库，核心转换由纯 Swift 实现。";
 "Normalize Levels" = "归正标题层级";
+"Nothing leaves this device." = "一切都不离开这台设备。";
 "OCR & Markdown included" = "包含 OCR 和 Markdown";
 "OCR every page, slice by heading, and extract tables only to save tokens." = "不限页数离线 OCR，按章节切片并一键抽表，大幅节省 Token。";
 "OK" = "好";
@@ -189,6 +194,7 @@
 "Open a document to see its A1–A7 readiness report." = "打开文档以查看 A1–A7 可读性报告。";
 "Open audit report, %lld to fix" = "打开体检报告，%lld 项待修复";
 "Open audit report, all checks passed" = "打开体检报告，全部检查通过";
+"Open the workbench" = "打开工作台";
 "Original" = "看原文";
 "Outline" = "大纲";
 "Outline & Slicer" = "大纲与切片";
@@ -197,6 +203,7 @@
 "PAPER DROP" = "纸张投放台";
 "PASSED" = "已通过";
 "PDF document" = "PDF 文档";
+"PDF, Office, CSV, text and images convert on device." = "PDF、Office、CSV、文本和图片均在设备本地转换。";
 "PREVIEW" = "预览";
 "PRIVACY & DATA" = "隐私与数据";
 "PRIVACY SHIELD" = "隐私护盾";
@@ -257,12 +264,14 @@
 "Select files to build a context pack." = "选择文件以构建上下文包。";
 "Send only the sections AI needs" = "只把 AI 需要的章节送进去";
 "Settings" = "设置";
+"Seven checks before you paste." = "粘贴之前先过七项体检。";
 "Share Markdown" = "分享 Markdown";
 "Share a PDF, Office file, CSV, text file, or photos." = "请分享 PDF、Office 文件、CSV、文本文件或照片。";
 "Shared placeholders keep companies & names consistent across docs." = "多文档共用同一占位符编号，确保 AI 识别跨文件指代一致。";
 "Shield" = "脱敏清单";
 "Showing original text" = "已切回原文";
 "Single-file conversion · OCR up to 5 pages per file" = "单文件转换 · 每个文件 OCR 最多 5 页";
+"Skip" = "跳过";
 "Skipped levels confuse outline and summary hierarchy." = "跳级会让大纲和摘要层级混乱。";
 "Split" = "分栏";
 "Strip Invisible" = "清零宽字符";
@@ -284,6 +293,7 @@
 "Try another search or format filter." = "请尝试其他搜索词或格式筛选。";
 "Try another search." = "换个关键词试试。";
 "Try sample report" = "试试示例报告";
+"Turn any file into clean Markdown." = "任何文件都能变成干净的 Markdown。";
 "Turn documents into clean Markdown for AI." = "把文档变成干净的 AI 可读 Markdown。";
 "Unable to reach the App Store. Please check your connection and try again." = "无法连接 App Store。请检查网络连接后重试。";
 "Unlimited OCR" = "无限 OCR";
