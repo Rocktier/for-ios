@@ -115,6 +115,24 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
         if onDetail {
             snap("02-glyph-detail")
 
+            // Ink X-Ray：切到 Artwork 段再把透视滑杆推到 90%，拍一张墨层透视特写（1.3 亮点）。
+            // 取不到不算失败：老布局或产品改动只影响这一张商店备选帧。
+            let artworkSegment = app.buttons.matching(
+                NSPredicate(format: "label == 'Artwork' OR label BEGINSWITH 'Artwork,'")).firstMatch
+            if scrollToHittable(artworkSegment, "Artwork segment", maxSwipes: 3) {
+                artworkSegment.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                sleep(1)
+                let xraySlider = app.sliders["Ink X-Ray overlay"]
+                if xraySlider.waitForExistence(timeout: 4) {
+                    xraySlider.adjust(toNormalizedSliderPosition: 0.9)
+                    sleep(1)
+                    snap("02b-xray")
+                    log("xray: captured 02b-xray")
+                } else {
+                    log("xray: slider missing")
+                }
+            }
+
             // 导出直达产物：详情页底部 Share Card 呼出当前字的导出工作台。
             if tap(shareCard, "Share Card", landing: app.navigationBars.buttons["Done"]) {
                 snap("04-share")
@@ -125,6 +143,14 @@ final class BoneAndInkScreenshotUITests: XCTestCase {
                 let styleMenu = app.descendants(matching: .any).matching(
                     NSPredicate(format: "label CONTAINS 'Illustrated'")).firstMatch
                 if tap(styleMenu, "style menu") {
+                    // 纹身热转印标尺（1.3 亮点）：Stencil 样式带物理 cm/in 标尺。
+                    let stencil = app.descendants(matching: .any).matching(
+                        NSPredicate(format: "label == 'Stencil' OR label BEGINSWITH 'Stencil,'")).firstMatch
+                    if tap(stencil, "Stencil") {
+                        sleep(1)
+                        snap("04b-stencil")
+                        log("stencil: captured 04b-stencil")
+                    }
                     let pureInk = app.descendants(matching: .any).matching(
                         NSPredicate(format: "label CONTAINS 'Pure Ink'")).firstMatch
                     if tap(pureInk, "Pure Ink") {
