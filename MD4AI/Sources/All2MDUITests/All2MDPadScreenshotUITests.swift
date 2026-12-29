@@ -67,10 +67,17 @@ final class All2MDPadScreenshotUITests: XCTestCase {
             "-AppleLocale", "en_US",
         ]
         app.launch()
-        guard waitElement(app.buttons["pad.pack"], "pad.pack", timeout: 25) else { return }
+        // Portrait 13" starts with the sidebar collapsed, so the content area is the first thing on screen.
+        guard waitElement(app.buttons["pad.sample"], "pad.sample", timeout: 25) else { return }
         XCUIDevice.shared.orientation = .landscapeLeft
-        guard waitElement(app.buttons["pad.pack"], "pad.pack after rotation") else { return }
         Thread.sleep(forTimeInterval: 1.0)
+        if !app.buttons["pad.pack"].waitForExistence(timeout: 5) {
+            let reveal = app.buttons["Show Sidebar"]
+            if reveal.waitForExistence(timeout: 3) {
+                reveal.tap()
+            }
+        }
+        guard waitElement(app.buttons["pad.pack"], "pad.pack after rotation") else { return }
         assertPadScreenGeometry()
 
         let firstFile = app.buttons["pad.file.0"]
