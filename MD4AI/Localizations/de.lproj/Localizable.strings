@@ -31,6 +31,7 @@
 "A page header or footer line repeats inside the body." = "Eine Kopf- oder Fußzeile wiederholt sich im Textkörper.";
 "A table row has a different number of cells than the rest of the grid." = "Eine Tabellenzeile hat eine andere Zellenzahl als der Rest des Rasters.";
 "A1 to A7 rule status" = "Regelstatus A1 bis A7";
+"A1–A7 flag broken tables, mixed headings and stray noise." = "A1–A7 markieren kaputte Tabellen, gemischte Überschriften und Störreste.";
 "A1–A7 readiness" = "A1–A7-Lesbarkeit";
 "ABOUT" = "ÜBER";
 "AFTER" = "NACHHER";
@@ -133,6 +134,7 @@
 "Heading levels don’t skip" = "Überschriftenebenen nicht überspringen";
 "History" = "Verlauf";
 "History cleared" = "Verlauf gelöscht";
+"How to use" = "Anleitung";
 "Image without alt text" = "Bild ohne Alternativtext";
 "Images carry alt text" = "Bilder haben Alternativtext";
 "Imported %lld files" = "%lld Dateien importiert";
@@ -159,6 +161,8 @@
 "Move down" = "Nach unten";
 "Move up" = "Nach oben";
 "NEEDS A FIX" = "ZU KORRIGIEREN";
+"Next" = "Weiter";
+"No account, no upload, no tracking. One-time purchase." = "Kein Konto, kein Upload, kein Tracking. Einmalkauf.";
 "No broken or invisible characters" = "Keine beschädigten oder unsichtbaren Zeichen";
 "No conversions yet" = "Noch keine Umwandlungen";
 "No document open" = "Kein Dokument geöffnet";
@@ -178,6 +182,7 @@
 "No text was found in this file." = "In dieser Datei wurde kein Text gefunden.";
 "No third-party libraries. Core conversion runs in pure Swift." = "Keine Fremdbibliotheken. Die Kernumwandlung läuft in reinem Swift.";
 "Normalize Levels" = "Ebenen angleichen";
+"Nothing leaves this device." = "Nichts verlässt dieses Gerät.";
 "OCR & Markdown included" = "OCR und Markdown inklusive";
 "OCR every page, slice by heading, and extract tables only to save tokens." = "Unbegrenztes OCR, Abschnitts-Slicer und Tabellen-Extraktion sparen Tokens.";
 "OK" = "OK";
@@ -189,6 +194,7 @@
 "Open a document to see its A1–A7 readiness report." = "Öffne ein Dokument, um den A1–A7-Bericht zur KI-Lesbarkeit zu sehen.";
 "Open audit report, %lld to fix" = "Prüfbericht öffnen, %lld zu beheben";
 "Open audit report, all checks passed" = "Prüfbericht öffnen, alle Prüfungen bestanden";
+"Open the workbench" = "Workbench öffnen";
 "Original" = "Original";
 "Outline" = "Gliederung";
 "Outline & Slicer" = "Gliederung & Slicer";
@@ -197,6 +203,7 @@
 "PAPER DROP" = "PAPIERABLAGE";
 "PASSED" = "BESTANDEN";
 "PDF document" = "PDF-Dokument";
+"PDF, Office, CSV, text and images convert on device." = "PDF, Office, CSV, Text und Bilder werden direkt auf dem Gerät umgewandelt.";
 "PREVIEW" = "VORSCHAU";
 "PRIVACY & DATA" = "DATENSCHUTZ & DATEN";
 "PRIVACY SHIELD" = "DATENSCHUTZSCHILD";
@@ -257,12 +264,14 @@
 "Select files to build a context pack." = "Wähle Dateien aus, um ein Kontextpaket zu erstellen.";
 "Send only the sections AI needs" = "Nur die relevanten Abschnitte an die KI senden";
 "Settings" = "Einstellungen";
+"Seven checks before you paste." = "Sieben Prüfungen vor dem Einfügen.";
 "Share Markdown" = "Markdown teilen";
 "Share a PDF, Office file, CSV, text file, or photos." = "Teile eine PDF-, Office-Datei, CSV-, Textdatei oder Fotos.";
 "Shared placeholders keep companies & names consistent across docs." = "Gemeinsame Platzhalter halten Firmen & Namen dateiübergreifend konsistent.";
 "Shield" = "Schild";
 "Showing original text" = "Originaltext wird angezeigt";
 "Single-file conversion · OCR up to 5 pages per file" = "Einzeldatei-Umwandlung · OCR bis zu 5 Seiten pro Datei";
+"Skip" = "Überspringen";
 "Skipped levels confuse outline and summary hierarchy." = "Übersprungene Ebenen stören Gliederung und Zusammenfassung.";
 "Split" = "Geteilt";
 "Strip Invisible" = "Unsichtbare entfernen";
@@ -284,6 +293,7 @@
 "Try another search or format filter." = "Versuche eine andere Suche oder einen anderen Formatfilter.";
 "Try another search." = "Versuche eine andere Suche.";
 "Try sample report" = "Beispielbericht testen";
+"Turn any file into clean Markdown." = "Jede Datei wird zu sauberem Markdown.";
 "Turn documents into clean Markdown for AI." = "Verwandle Dokumente in sauberes Markdown für KI.";
 "Unable to reach the App Store. Please check your connection and try again." = "Der App Store ist nicht erreichbar. Bitte prüfe deine Verbindung und versuche es erneut.";
 "Unlimited OCR" = "Unbegrenztes OCR";

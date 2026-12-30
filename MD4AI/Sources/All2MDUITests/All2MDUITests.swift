@@ -4,6 +4,7 @@ import XCTest
 final class All2MDUITests: XCTestCase {
     func testSampleReportFlowAndPaywallGate() {
         let app = XCUIApplication()
+        app.launchArguments = ["-uiTestSkipOnboarding"]
         app.launch()
 
         let brand = app.staticTexts["home.brand"]
@@ -44,5 +45,22 @@ final class All2MDUITests: XCTestCase {
         let paywallClose = app.buttons["paywall.close"]
         XCTAssertTrue(paywallClose.waitForExistence(timeout: 8), "paywall opens from audit gate")
         paywallClose.tap()
+    }
+
+    func testOnboardingSkipReachesWorkbench() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-md4ai.onboarding.done", "NO"]
+        app.launch()
+
+        let skip = app.buttons["onboarding.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 20), "first launch shows the walkthrough")
+        let next = app.buttons["onboarding.next"]
+        if next.exists {
+            next.tap()
+            next.tap()
+        }
+        XCTAssertTrue(app.buttons["onboarding.done"].waitForExistence(timeout: 6), "last card offers the final action")
+        skip.tap()
+        XCTAssertTrue(app.staticTexts["home.brand"].waitForExistence(timeout: 10), "skip lands on the workbench")
     }
 }

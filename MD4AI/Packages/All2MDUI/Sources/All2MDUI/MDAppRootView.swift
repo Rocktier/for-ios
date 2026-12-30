@@ -2,11 +2,16 @@ import SwiftUI
 import All2MDCore
 import All2MDData
 
+public extension Notification.Name {
+    static let mdShowOnboarding = Notification.Name("md4ai.showOnboarding")
+}
+
 public struct MDAppRootView: View {
     @Bindable var model: MDAppModel
     private let onScanPaper: (() -> Void)?
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var showOnboarding = false
 
     public init(model: MDAppModel, onScanPaper: (() -> Void)? = nil) {
         self._model = Bindable(wrappedValue: model)
@@ -43,6 +48,27 @@ public struct MDAppRootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.toast)
+        .overlay {
+            if showOnboarding {
+                MDOnboardingView {
+                    MDOnboardingView.markCompleted()
+                    showOnboarding = false
+                }
+                .applyTheme(theme)
+                .preferredColorScheme(model.overrideColorScheme)
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: showOnboarding)
+        .onReceive(NotificationCenter.default.publisher(for: .mdShowOnboarding)) { _ in
+            model.closeSheet()
+            showOnboarding = true
+        }
+        .onAppear {
+            if MDOnboardingView.shouldPresent() {
+                showOnboarding = true
+            }
+        }
         .task {
             await model.bootstrap()
         }

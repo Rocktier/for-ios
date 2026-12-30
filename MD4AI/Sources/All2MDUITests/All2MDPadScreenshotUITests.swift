@@ -62,6 +62,7 @@ final class All2MDPadScreenshotUITests: XCTestCase {
         app.launchArguments = [
             // MDAppModel.bootstrap() only seeds the demo conversion history entry when this is
             // present; without it the sidebar is empty on a fresh simulator.
+            "-uiTestSkipOnboarding",
             "-uiTestSeed",
             "-md4ai.appearance", "light",
             "-AppleLanguages", "(en)",

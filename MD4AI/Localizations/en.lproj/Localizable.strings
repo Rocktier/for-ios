@@ -31,6 +31,7 @@
 "A page header or footer line repeats inside the body." = "A page header or footer line repeats inside the body.";
 "A table row has a different number of cells than the rest of the grid." = "A table row has a different number of cells than the rest of the grid.";
 "A1 to A7 rule status" = "A1 to A7 rule status";
+"A1–A7 flag broken tables, mixed headings and stray noise." = "A1–A7 flag broken tables, mixed headings and stray noise.";
 "A1–A7 readiness" = "A1–A7 readiness";
 "ABOUT" = "ABOUT";
 "AFTER" = "AFTER";
@@ -133,6 +134,7 @@
 "Heading levels don’t skip" = "Heading levels don’t skip";
 "History" = "History";
 "History cleared" = "History cleared";
+"How to use" = "How to use";
 "Image without alt text" = "Image without alt text";
 "Images carry alt text" = "Images carry alt text";
 "Imported %lld files" = "Imported %lld files";
@@ -159,6 +161,8 @@
 "Move down" = "Move down";
 "Move up" = "Move up";
 "NEEDS A FIX" = "NEEDS A FIX";
+"Next" = "Next";
+"No account, no upload, no tracking. One-time purchase." = "No account, no upload, no tracking. One-time purchase.";
 "No broken or invisible characters" = "No broken or invisible characters";
 "No conversions yet" = "No conversions yet";
 "No document open" = "No document open";
@@ -178,6 +182,7 @@
 "No text was found in this file." = "No text was found in this file.";
 "No third-party libraries. Core conversion runs in pure Swift." = "No third-party libraries. Core conversion runs in pure Swift.";
 "Normalize Levels" = "Normalize Levels";
+"Nothing leaves this device." = "Nothing leaves this device.";
 "OCR & Markdown included" = "OCR & Markdown included";
 "OCR every page, slice by heading, and extract tables only to save tokens." = "OCR every page, slice by heading, and extract tables only to save tokens.";
 "OK" = "OK";
@@ -189,6 +194,7 @@
 "Open a document to see its A1–A7 readiness report." = "Open a document to see its A1–A7 readiness report.";
 "Open audit report, %lld to fix" = "Open audit report, %lld to fix";
 "Open audit report, all checks passed" = "Open audit report, all checks passed";
+"Open the workbench" = "Open the workbench";
 "Original" = "Original";
 "Outline" = "Outline";
 "Outline & Slicer" = "Outline & Slicer";
@@ -197,6 +203,7 @@
 "PAPER DROP" = "PAPER DROP";
 "PASSED" = "PASSED";
 "PDF document" = "PDF document";
+"PDF, Office, CSV, text and images convert on device." = "PDF, Office, CSV, text and images convert on device.";
 "PREVIEW" = "PREVIEW";
 "PRIVACY & DATA" = "PRIVACY & DATA";
 "PRIVACY SHIELD" = "PRIVACY SHIELD";
@@ -257,12 +264,14 @@
 "Select files to build a context pack." = "Select files to build a context pack.";
 "Send only the sections AI needs" = "Send only the sections AI needs";
 "Settings" = "Settings";
+"Seven checks before you paste." = "Seven checks before you paste.";
 "Share Markdown" = "Share Markdown";
 "Share a PDF, Office file, CSV, text file, or photos." = "Share a PDF, Office file, CSV, text file, or photos.";
 "Shared placeholders keep companies & names consistent across docs." = "Shared placeholders keep companies & names consistent across docs.";
 "Shield" = "Shield";
 "Showing original text" = "Showing original text";
 "Single-file conversion · OCR up to 5 pages per file" = "Single-file conversion · OCR up to 5 pages per file";
+"Skip" = "Skip";
 "Skipped levels confuse outline and summary hierarchy." = "Skipped levels confuse outline and summary hierarchy.";
 "Split" = "Split";
 "Strip Invisible" = "Strip Invisible";
@@ -284,6 +293,7 @@
 "Try another search or format filter." = "Try another search or format filter.";
 "Try another search." = "Try another search.";
 "Try sample report" = "Try sample report";
+"Turn any file into clean Markdown." = "Turn any file into clean Markdown.";
 "Turn documents into clean Markdown for AI." = "Turn documents into clean Markdown for AI.";
 "Unable to reach the App Store. Please check your connection and try again." = "Unable to reach the App Store. Please check your connection and try again.";
 "Unlimited OCR" = "Unlimited OCR";

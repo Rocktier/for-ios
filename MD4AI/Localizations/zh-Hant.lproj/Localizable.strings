@@ -31,6 +31,7 @@
 "A page header or footer line repeats inside the body." = "頁首或頁尾列在內文中重複出現。";
 "A table row has a different number of cells than the rest of the grid." = "表格某列的儲存格數量與其他列不一致。";
 "A1 to A7 rule status" = "A1 到 A7 規則狀態";
+"A1–A7 flag broken tables, mixed headings and stray noise." = "A1–A7 會標出破損表格、混雜標題與多餘雜訊。";
 "A1–A7 readiness" = "A1–A7 可讀性";
 "ABOUT" = "關於";
 "AFTER" = "修改後";
@@ -133,6 +134,7 @@
 "Heading levels don’t skip" = "標題層級不跳級";
 "History" = "歷史紀錄";
 "History cleared" = "歷史記錄已清除";
+"How to use" = "使用引導";
 "Image without alt text" = "圖片缺少替代文字";
 "Images carry alt text" = "圖片帶有替代文字";
 "Imported %lld files" = "已匯入 %lld 個檔案";
@@ -159,6 +161,8 @@
 "Move down" = "下移";
 "Move up" = "上移";
 "NEEDS A FIX" = "需要修正";
+"Next" = "下一步";
+"No account, no upload, no tracking. One-time purchase." = "無帳號、無上傳、無追蹤。一次買斷。";
 "No broken or invisible characters" = "無損壞或不可見字元";
 "No conversions yet" = "還沒有轉換記錄";
 "No document open" = "未開啟文件";
@@ -178,6 +182,7 @@
 "No text was found in this file." = "此檔案中找不到文字。";
 "No third-party libraries. Core conversion runs in pure Swift." = "不包含第三方函式庫，核心轉換由純 Swift 實作。";
 "Normalize Levels" = "歸正標題層級";
+"Nothing leaves this device." = "一切都不離開這台裝置。";
 "OCR & Markdown included" = "包含 OCR 與 Markdown";
 "OCR every page, slice by heading, and extract tables only to save tokens." = "不限頁數離線 OCR，按章節切片並一鍵抽表，大幅節省 Token。";
 "OK" = "好";
@@ -189,6 +194,7 @@
 "Open a document to see its A1–A7 readiness report." = "開啟文件以查看 A1–A7 可讀性報告。";
 "Open audit report, %lld to fix" = "開啟體檢報告，%lld 項待修正";
 "Open audit report, all checks passed" = "開啟體檢報告，全部檢查通過";
+"Open the workbench" = "開啟工作台";
 "Original" = "看原文";
 "Outline" = "大綱";
 "Outline & Slicer" = "大綱與切片";
@@ -197,6 +203,7 @@
 "PAPER DROP" = "紙張投放台";
 "PASSED" = "已通過";
 "PDF document" = "PDF 文件";
+"PDF, Office, CSV, text and images convert on device." = "PDF、Office、CSV、文字與圖片皆在裝置本機轉換。";
 "PREVIEW" = "預覽";
 "PRIVACY & DATA" = "隱私與資料";
 "PRIVACY SHIELD" = "隱私護盾";
@@ -257,12 +264,14 @@
 "Select files to build a context pack." = "選擇檔案以建構上下文包。";
 "Send only the sections AI needs" = "只把 AI 需要的章節送進去";
 "Settings" = "設定";
+"Seven checks before you paste." = "貼上之前先過七項體檢。";
 "Share Markdown" = "分享 Markdown";
 "Share a PDF, Office file, CSV, text file, or photos." = "請分享 PDF、Office 檔案、CSV、文字檔或照片。";
 "Shared placeholders keep companies & names consistent across docs." = "多文件共用同一預留位置編號，確保 AI 辨識跨檔案指代一致。";
 "Shield" = "去識別清單";
 "Showing original text" = "已切回原文";
 "Single-file conversion · OCR up to 5 pages per file" = "單一檔案轉換 · 每個檔案 OCR 最多 5 頁";
+"Skip" = "略過";
 "Skipped levels confuse outline and summary hierarchy." = "跳級會讓大綱與摘要層級混亂。";
 "Split" = "分割";
 "Strip Invisible" = "清零寬字元";
@@ -284,6 +293,7 @@
 "Try another search or format filter." = "請嘗試其他搜尋字詞或格式篩選。";
 "Try another search." = "換個關鍵字試試。";
 "Try sample report" = "試試範例報告";
+"Turn any file into clean Markdown." = "任何檔案都能變成乾淨的 Markdown。";
 "Turn documents into clean Markdown for AI." = "把文件變成乾淨的 AI 可讀 Markdown。";
 "Unable to reach the App Store. Please check your connection and try again." = "無法連線至 App Store。請檢查網路連線後重試。";
 "Unlimited OCR" = "無限 OCR";

@@ -185,6 +185,27 @@ struct SettingsView: View {
         MDCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 MDKicker(text: L10n.t("ABOUT"))
+                Button {
+                    NotificationCenter.default.post(name: .mdShowOnboarding, object: nil)
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "questionmark.circle")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(theme.ink)
+                        Text(L10n.t("How to use"))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(theme.ink)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(theme.tertiary)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleButtonStyle(scale: 0.99))
+                .accessibilityIdentifier("settings.howToUse")
+                Rectangle().fill(theme.hairline).frame(height: 1)
                 aboutRow(label: L10n.t("Version"), value: versionText)
                 Rectangle().fill(theme.hairline).frame(height: 1)
                 warningNone
