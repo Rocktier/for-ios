@@ -343,3 +343,96 @@ Longown Pro exporte des PDF vectoriels avec texte sélectionnable : un inventair
 يعيد ويدجت الشاشة الرئيسية الحساب الآن عند منتصف الليل ويعرض انخفاض اليوم، مع عدّاد تنازلي على شاشة القفل حتى المحطة التالية، وتنبيهات محلية اختيارية عند بلوغها. سجّل باليوم أو بالاستخدام، ودوّن الصيانة والترقيات والضمان في خط زمني.
 يصدّر Longown Pro ملفات PDF متجهة قابلة للبحث: جرد منزل للتأمين أو سجل تتبّع لعنصر واحد. يمكنك أيضًا استيراد نسخة JSON الاحتياطية، والبحث في القائمة وفرزها وتصفيتها، ومشاركة ملصقات أكثر وضوحًا.
 ```
+
+
+---
+
+## What's New — 1.4
+
+### en-US
+
+```
+Scan a receipt right from the add form: on-device reading fills in the total, purchase date and item name, with no network. Turn on Clean Cutout to lift an item photo off its background in one tap — processed entirely on device, and it falls back to the original if the subject is unclear.
+Add a warranty expiry date or a maintenance interval and get a quiet local reminder when it is due. Attach a receipt photo to any item, and your vector PDF dossier now includes the receipt page.
+See a collection's combined daily cost at a glance — group items like EDC or Desk and hide the total whenever you share. On iPad, the ledger now opens as a native split view: list on the left, cost curves and service history on the right.
+```
+
+### zh-Hans
+
+```
+新增物品时直接扫描小票：本机识别总价、购买日期和商品名并自动填入，全程不联网。打开「一键抠图」即可把商品照从杂乱背景中分离——完全在本机处理，主体不清晰时诚实回退原图。
+填写保修到期日或保养周期，到期前会收到轻量本地提醒。为物品添加小票照片后，导出的矢量 PDF 履历也会附上小票页。
+「装备组合日均成本」一眼看清一组物品的每日花费——按 EDC、桌面等分组，晒单时可隐藏总价。iPad 上原生分栏：左侧清单，右侧成本曲线与维修保养记录。
+```
+
+### zh-Hant
+
+```
+新增物品時直接掃描收據：本機辨識總價、購買日期與商品名稱並自動填入，全程不連網。開啟「一鍵去背」即可把商品照從雜亂背景中分離——完全在本機處理，主體不清晰時誠實回退原圖。
+填寫保固到期日或保養週期，到期前會收到輕量本機提醒。為物品加上收據照片後，匯出的向量 PDF 履歷也會附上收據頁。
+「裝備組合日均成本」一眼看清一組物品的每日花費——按 EDC、桌面等分組，分享時可隱藏總價。iPad 上原生分欄：左側清單，右側成本曲線與維修保養記錄。
+```
+
+### ja
+
+```
+追加フォームからレシートをそのままスキャン：端末内で合計金額・購入日・商品名を読み取り自動入力します。通信は不要です。「背景をきれいに除去」をオンにすると、商品写真の背景をワンタップで分離。すべて端末内で処理し、被写体が不明瞭なときは元の写真に戻します。
+保証期限やメンテナンス周期を設定すると、時期が来たら控えめなローカル通知でお知らせ。レシート写真を添付すると、書き出すベクターPDFの履歴書にレシートページも含まれます。
+「コレクションの1日あたりコスト」で、EDCやデスクなどのグループ単位の合計をひと目で確認。共有時は合計金額を隠せます。iPadではネイティブの分割表示に対応し、左にリスト、右にコスト曲線と保証・メンテナンス履歴を表示します。
+```
+
+### ko
+
+```
+추가 화면에서 영수증을 바로 스캔하세요. 기기 안에서 합계, 구매 날짜, 상품명을 읽어 자동으로 채워 주며 네트워크가 필요 없습니다. '깔끔한 컷아웃'을 켜면 상품 사진의 배경을 탭 한 번으로 분리합니다. 모든 처리는 기기 안에서 이루어지고, 피사체가 불분명하면 원본 사진으로 되돌립니다.
+보증 만료일이나 정기 점검 주기를 입력하면 시기가 되었을 때 조용한 로컬 알림으로 알려 줍니다. 영수증 사진을 첨부하면 벡터 PDF 이력서에 영수증 페이지가 함께 들어갑니다.
+'컬렉션 일일 비용'으로 EDC나 책상처럼 묶은 그룹의 하루 비용을 한눈에 확인하고, 공유할 때는 총액을 숨길 수 있습니다. iPad에서는 네이티브 분할 화면으로 왼쪽에는 목록, 오른쪽에는 비용 곡선과 정비 기록을 보여 줍니다.
+```
+
+### de
+
+```
+Scannen Sie einen Beleg direkt im Hinzufügen-Formular: Die Erkennung auf dem Gerät trägt Summe, Kaufdatum und Artikelnamen ein – ganz ohne Netzwerk. Mit „Sauberer Ausschnitt“ lösen Sie ein Produktfoto per Tipp vom Hintergrund. Die Verarbeitung läuft vollständig auf dem Gerät; bei unklarem Motiv bleibt das Original erhalten.
+Garantieende oder Wartungsintervall eintragen und eine leise lokale Erinnerung erhalten, wenn es so weit ist. Hängen Sie ein Belegfoto an einen Gegenstand – Ihr Vektor-PDF-Dossier enthält dann auch die Belegseite.
+Die „Tageskosten der Sammlung“ zeigen die gemeinsamen Kosten einer Gruppe wie EDC oder Schreibtisch auf einen Blick; beim Teilen lässt sich die Summe verbergen. Auf dem iPad nutzt das Register jetzt eine native geteilte Ansicht: Liste links, Kostenkurve und Wartungshistorie rechts.
+```
+
+### es-ES
+
+```
+Escanea un recibo desde el formulario de alta: la lectura en el dispositivo rellena el total, la fecha de compra y el nombre del artículo, sin conexión. Activa «Recorte limpio» para separar la foto del producto de su fondo con un toque; todo se procesa en el dispositivo y, si el sujeto no está claro, se conserva la foto original.
+Añade una fecha de fin de garantía o un intervalo de mantenimiento y recibe un discreto recordatorio local cuando toque. Adjunta una foto del recibo y tu expediente PDF vectorial incluirá también la página del recibo.
+El «Costo diario de la colección» muestra de un vistazo el gasto conjunto de un grupo como EDC o escritorio, y permite ocultar el total al compartir. En iPad, el libro usa ahora una vista dividida nativa: lista a la izquierda, curva de coste e historial de servicio a la derecha.
+```
+
+### es-MX
+
+```
+Escanea un recibo desde el formulario de alta: la lectura en el dispositivo llena el total, la fecha de compra y el nombre del artículo, sin conexión. Activa «Recorte limpio» para separar la foto del producto de su fondo con un toque; todo se procesa en el dispositivo y, si el sujeto no es claro, se conserva la foto original.
+Agrega una fecha de vencimiento de garantía o un intervalo de mantenimiento y recibe un discreto recordatorio local cuando corresponda. Adjunta una foto del recibo y tu expediente PDF vectorial incluirá también la página del recibo.
+El «Costo diario de la colección» muestra de un vistazo el gasto conjunto de un grupo como EDC o escritorio, y permite ocultar el total al compartir. En iPad, el libro usa ahora una vista dividida nativa: lista a la izquierda, curva de costo e historial de servicio a la derecha.
+```
+
+### pt-BR
+
+```
+Escaneie um recibo direto no formulário de cadastro: a leitura no dispositivo preenche total, data da compra e nome do item, sem conexão. Ative o «Recorte limpo» para separar a foto do produto do fundo com um toque — tudo é processado no dispositivo e, se o assunto não estiver nítido, a foto original é mantida.
+Informe o vencimento da garantia ou um intervalo de manutenção e receba um lembrete local discreto quando chegar a hora. Anexe uma foto do recibo e seu dossiê PDF vetorial passará a incluir a página do recibo.
+O «Custo diário da coleção» mostra de relance o gasto conjunto de um grupo como EDC ou mesa, com opção de ocultar o total ao compartilhar. No iPad, o registro agora usa uma visualização dividida nativa: lista à esquerda, curva de custo e histórico de manutenção à direita.
+```
+
+### fr-FR
+
+```
+Scannez un reçu directement depuis le formulaire d'ajout : la lecture sur l'appareil remplit le total, la date d'achat et le nom de l'article, sans réseau. Activez « Détourage net » pour isoler la photo du produit de son arrière-plan d'un geste — tout est traité sur l'appareil et, si le sujet est flou, la photo d'origine est conservée.
+Renseignez une date de fin de garantie ou un intervalle d'entretien et recevez un rappel local discret le moment venu. Joignez une photo du reçu : votre dossier PDF vectoriel inclut désormais la page du reçu.
+Le « Coût journalier de la collection » montre d'un coup d'œil la dépense combinée d'un groupe comme EDC ou bureau, avec option pour masquer le total lors du partage. Sur iPad, le registre adopte une vue partagée native : liste à gauche, courbe de coût et historique d'entretien à droite.
+```
+
+### ar-SA
+
+```
+امسح الإيصال مباشرة من نموذج الإضافة: القراءة على الجهاز تملأ الإجمالي وتاريخ الشراء واسم العنصر دون اتصال. شغّل «قصّ نظيف» لإزالة خلفية صورة المنتج بلمسة واحدة — تتم المعالجة بالكامل على الجهاز، ومع عدم وضوح الهدف تُعاد الصورة الأصلية.
+أضف تاريخ انتهاء الضمان أو فترة الصيانة واحصل على تذكير محلي هادئ عند الاستحقاق. أرفق صورة الإيصال ليضم ملف PDF المتجهي صفحة الإيصال أيضًا.
+تعرض «التكلفة اليومية للمجموعة» إجمالي مجموعة مثل EDC أو المكتب بنظرة واحدة، مع إمكانية إخفاء الإجمالي عند المشاركة. على iPad يستخدم السجل الآن عرضًا مقسّمًا أصليًا: القائمة يسارًا ومنحنى التكلفة وسجل الصيانة يمينًا.
+```
