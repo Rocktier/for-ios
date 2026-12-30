@@ -10,9 +10,22 @@ on:
     paths:
       - 'Deeplog/**'
       - '.github/workflows/deeplog-ci.yml'
-  # 手动触发用于 screenshots job（App Store 截图走查，见下方 job 注释）
+  # 手动触发用于截图走查与单槽按需任务（全仓同一时刻只允许 1 个 macOS job）。
+  # scope 门控：dispatch 时显式选 watch / tests / screenshots / live / all，
+  # 避免一次 dispatch 拉起多个 macOS job 撞上全仓单槽纪律。
   workflow_dispatch:
     inputs:
+      scope:
+        description: '运行范围（单槽纪律：一次只选一个）'
+        type: choice
+        required: false
+        default: all
+        options:
+          - all
+          - watch
+          - tests
+          - screenshots
+          - live
       screenshot_language:
         description: '截图走查语言：留空=英文 18 屏；填 de / ja / ko 只跑本地化裁切走查'
         required: false
@@ -20,6 +33,7 @@ on:
 
 jobs:
   test-and-build:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'tests'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -56,32 +70,36 @@ jobs:
             | tail -200
 
   watch-compile:
-    # Watch Phase 1 纯核心门禁：三包共享代码（DeeplogCore/Data/UI）在 watchOS 10+
-    # 模拟器 SDK 下必须真实编译通过（Package.swift 已声明 .watchOS(.v10)）。
-    # 待 DeeplogWatch 单 Target 落地后改为 xcodebuild -scheme DeeplogWatch。
+    # Watch Phase 1 门禁：DeeplogWatch 单 Target（含共享三包 + Localizations）在
+    # watchOS 10+ 模拟器 SDK 下必须真实编译通过（WATCH-SPEC §5.4）。
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'watch'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compile shared packages for watchOS Simulator
+      - name: Install XcodeGen
+        working-directory: Deeplog
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
+
+      - name: Build Watch app (watchOS Simulator, no signing)
+        working-directory: Deeplog
         run: |
-          set -euo pipefail
-          SDK="$(xcrun --sdk watchsimulator --show-sdk-path)"
-          TRIPLE="arm64-apple-watchos10.0-simulator"
-          for pkg in DeeplogCore DeeplogData DeeplogUI; do
-            echo "==> $pkg ($TRIPLE)"
-            swift build \
-              --package-path "Deeplog/Packages/$pkg" \
-              --scratch-path ".watch-build/$pkg" \
-              --triple "$TRIPLE" \
-              --sdk "$SDK" \
-              --target "$pkg"
-          done
+          set -o pipefail
+          xcodebuild build \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -200
 
   screenshots:
     # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
     # （依赖 App Store 上架流程需要截图时手动触发）
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && (inputs.scope == 'all' || inputs.scope == 'screenshots')
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -171,6 +189,8 @@ jobs:
 
   storekit-test:
     # 付费链路实跑：购买 / 恢复购买 / 试用到期。
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'tests'
+
     # StoreKitTest 的本地 Configuration.storekit 让模拟器不需要 ASC 沙盒账号，
     # 就能走通 StoreManager 里 StoreKit 2 的真实代码路径（product.purchase()、
     # Transaction.currentEntitlements）。断言的是状态机，不是界面。
@@ -263,6 +283,7 @@ jobs:
           if-no-files-found: ignore
 
   widget-compile:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'tests'
     # widget 扩展 target 在 1.1 被整块注释掉的（App ID 未注册 → archive 拿不到 profile），
     # 所以 Sources/DeeplogWidget 这批源码在 CI 里从未被编译过。
     # 1.2 的灵动岛与三尺寸桌面组件全在那里——这里单独编译扩展 target 兜住。
@@ -286,8 +307,8 @@ jobs:
     # notEntitled / SKInternalErrorDomain Code=3（Apple 论坛 thread 836842 /
     # FB23566876，社区实测 iOS 18.6 正常）。macos-26 runner 默认只装 iOS 26.x，
     # 所以这一步按需下载 18.6 runtime。
-    # 只在手动触发时跑：下载 runtime 与真买用例都慢，不适合每次 push。
-    if: github.event_name == 'workflow_dispatch'
+    # 只在手动触发且 scope=live/all 时跑：下载 runtime 与真买用例都慢，不适合每次 push。
+    if: github.event_name == 'workflow_dispatch' && (inputs.scope == 'live' || inputs.scope == 'all')
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4

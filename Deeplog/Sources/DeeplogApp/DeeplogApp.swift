@@ -87,6 +87,17 @@ struct DeeplogApp: App {
                     )
                     model.store = store
                     appModel = model
+                    WatchSyncBridge.shared.setSessionHandler { [weak model] dto in
+                        Task { @MainActor in
+                            await model?.applyWatchSession(dto)
+                        }
+                    }
+                    WatchSyncBridge.shared.setActivationHandler { [weak model] in
+                        Task { @MainActor in
+                            model?.refreshWatchSnapshot()
+                        }
+                    }
+                    WatchSyncBridge.shared.activate()
                     await model.load()
                     if uiTestSeed {
                         await model.seedDemoDataIfNeeded()

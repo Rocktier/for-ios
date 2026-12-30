@@ -37,6 +37,7 @@
 "Active days" = "活動した日";
 "Add" = "追加";
 "Add a focus when you start or edit a session to group hours and reflections by piece or skill." = "開始時や編集時にフォーカスを入力すると、曲目やスキルごとに時間と振り返りをまとめられます。";
+"Add focus note" = "フォーカスメモを追加";
 "Add manual session" = "記録を手動で追加";
 "Add record" = "記録を追加";
 "Added %lld projects and %lld sessions." = "%lld 個のプロジェクトと %lld 件の記録を追加しました。";
@@ -135,6 +136,7 @@
 "Free: —" = "無料版：なし";
 "Full heatmap & history" = "ヒートマップと履歴の全期間";
 "Full soundscape mixing" = "サウンドスケープのフルミックス";
+"Full year in Pro on iPhone" = "iPhone の Pro で一年分を表示";
 "Goal (optional)" = "目標（任意）";
 "Great session" = "いい練習でした";
 "Guided Access" = "アクセスガイド";
@@ -200,6 +202,7 @@
 "Pause the running practice session without starting a new one." = "新しい記録を始めずに、進行中の練習を一時停止します。";
 "Paused" = "一時停止中";
 "Paused under Reduce Motion" = "「視差効果を減らす」で一時停止中";
+"Pending · %lld sessions" = "同期待ち · %lld 件";
 "Pick a theme that matches your iPhone." = "iPhone に合うテーマを選んでください。";
 "Practice heatmap for the last %lld days" = "直近 %lld 日の練習ヒートマップ";
 "Practice poster preview" = "練習ポスターのプレビュー";
@@ -278,6 +281,7 @@
 "Storage unavailable" = "ストレージを開けません";
 "Storage unavailable — records won't be saved after you quit." = "ストレージを開けません — 変更はアプリ終了時に失われます。";
 "Streak" = "連続";
+"Synced · %@" = "同期済み · %@";
 "THIS WEEK" = "今週";
 "Target %lld h" = "目標 %lld h";
 "Target hours (optional)" = "目標時間（任意）";

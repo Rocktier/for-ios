@@ -37,6 +37,7 @@
 "Active days" = "Dias ativos";
 "Add" = "Adicionar";
 "Add a focus when you start or edit a session to group hours and reflections by piece or skill." = "Adicione um foco ao iniciar ou editar uma sessão para agrupar horas e reflexões por obra ou técnica.";
+"Add focus note" = "Adicionar nota de foco";
 "Add manual session" = "Adicionar sessão manual";
 "Add record" = "Adicionar registro";
 "Added %lld projects and %lld sessions." = "Foram adicionados %lld projetos e %lld sessões.";
@@ -135,6 +136,7 @@
 "Free: —" = "Grátis: —";
 "Full heatmap & history" = "Mapa completo e histórico";
 "Full soundscape mixing" = "Mixagem completa de paisagens sonoras";
+"Full year in Pro on iPhone" = "Ano completo no Pro no iPhone";
 "Goal (optional)" = "Meta (opcional)";
 "Great session" = "Ótima sessão";
 "Guided Access" = "Acesso Guiado";
@@ -200,6 +202,7 @@
 "Pause the running practice session without starting a new one." = "Pausa a sessão em andamento sem iniciar uma nova.";
 "Paused" = "Pausada";
 "Paused under Reduce Motion" = "Pausado com Reduzir movimento";
+"Pending · %lld sessions" = "Pendente · %lld sessões";
 "Pick a theme that matches your iPhone." = "Escolha um tema que combine com seu iPhone.";
 "Practice heatmap for the last %lld days" = "Mapa de calor de prática dos últimos %lld dias";
 "Practice poster preview" = "Prévia do pôster de prática";
@@ -278,6 +281,7 @@
 "Storage unavailable" = "Armazenamento indisponível";
 "Storage unavailable — records won't be saved after you quit." = "Armazenamento indisponível — as alterações serão perdidas ao sair.";
 "Streak" = "Sequência";
+"Synced · %@" = "Sincronizado · %@";
 "THIS WEEK" = "ESTA SEMANA";
 "Target %lld h" = "Meta %lld h";
 "Target hours (optional)" = "Horas meta (opcional)";

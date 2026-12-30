@@ -37,6 +37,7 @@
 "Active days" = "활동한 날";
 "Add" = "추가";
 "Add a focus when you start or edit a session to group hours and reflections by piece or skill." = "세션을 시작하거나 편집할 때 포커스를 입력하면 작품이나 기술별로 시간과 회고가 정리됩니다.";
+"Add focus note" = "집중 메모 추가";
 "Add manual session" = "기록 직접 추가";
 "Add record" = "기록 추가";
 "Added %lld projects and %lld sessions." = "프로젝트 %lld개, 기록 %lld개를 추가했어요.";
@@ -135,6 +136,7 @@
 "Free: —" = "무료: 없음";
 "Full heatmap & history" = "전체 히트맵 & 기록";
 "Full soundscape mixing" = "사운드스케이프 전체 믹싱";
+"Full year in Pro on iPhone" = "iPhone의 Pro에서 1년 전체 보기";
 "Goal (optional)" = "목표 (선택)";
 "Great session" = "좋은 세션이었어요";
 "Guided Access" = "안내 모드";
@@ -200,6 +202,7 @@
 "Pause the running practice session without starting a new one." = "새 세션을 시작하지 않고 진행 중인 연습을 일시정지해요.";
 "Paused" = "일시정지됨";
 "Paused under Reduce Motion" = "동작 줄이기로 일시정지됨";
+"Pending · %lld sessions" = "대기 중 · %lld개";
 "Pick a theme that matches your iPhone." = "iPhone에 어울리는 테마를 고르세요.";
 "Practice heatmap for the last %lld days" = "최근 %lld일 연습 히트맵";
 "Practice poster preview" = "연습 포스터 미리보기";
@@ -278,6 +281,7 @@
 "Storage unavailable" = "저장 공간을 열 수 없음";
 "Storage unavailable — records won't be saved after you quit." = "저장 공간을 열 수 없음 — 변경 사항은 앱을 종료하면 사라집니다.";
 "Streak" = "연속";
+"Synced · %@" = "동기화됨 · %@";
 "THIS WEEK" = "이번 주";
 "Target %lld h" = "목표 %lld h";
 "Target hours (optional)" = "목표 시간 (선택)";

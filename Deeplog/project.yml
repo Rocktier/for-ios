@@ -32,6 +32,10 @@ schemes:
       targets:
         - DeeplogUITests
         - DeeplogTests
+  DeeplogWatch:
+    build:
+      targets:
+        DeeplogWatch: all
 
 targets:
   DeeplogApp:
@@ -52,6 +56,11 @@ targets:
       - package: DeeplogData
       - package: DeeplogUI
       - target: DeeplogWidget
+        embed: true
+      # Apple Watch companion（WATCH-SPEC §5.2）。
+      # 正式 archive 前必须先在 Developer Portal 注册 watch 两个 Bundle ID（§5.3），
+      # 否则签名失败；本分支只跑 simulator 构建与 watch-compile，不跑 release。
+      - target: DeeplogWatch
         embed: true
     info:
       path: Sources/DeeplogApp/Info.plist
@@ -95,6 +104,7 @@ targets:
     settings:
       base:
         SWIFT_VERSION: 6.0
+        SDKROOT: iphoneos
         TARGETED_DEVICE_FAMILY: 1
         CURRENT_PROJECT_VERSION: 1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -114,6 +124,8 @@ targets:
     sources:
       - path: Sources/DeeplogWidget
       - path: Sources/DeeplogShared
+        excludes:
+          - WatchSyncBridge.swift
       # 扩展必须有自己那份 .lproj：Widget 运行时读的是扩展 bundle 里的
       # Localizable.strings，App 里的那份不在它的查找路径上（漏了就是英文原文）。
       - path: Localizations
@@ -145,9 +157,55 @@ targets:
     settings:
       base:
         SWIFT_VERSION: 6.0
+        SDKROOT: iphoneos
         TARGETED_DEVICE_FAMILY: 1
         CURRENT_PROJECT_VERSION: 1
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.widget
+        DEVELOPMENT_LANGUAGE: en
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+        Release:
+          CODE_SIGN_STYLE: Automatic
+          DEVELOPMENT_TEAM: 7384875SK5
+
+  # Apple Watch 端（watchOS 10+ 单 Target 现代结构，WATCH-SPEC §5.2）。
+  # 与 iPhone App 共享 DeeplogCore / DeeplogUI + Localizations + WatchSyncBridge/Formatters。
+  DeeplogWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: Sources/DeeplogWatch
+      - path: Sources/DeeplogShared/WatchSyncBridge.swift
+      - path: Sources/DeeplogShared/Formatters.swift
+      - path: Localizations
+    dependencies:
+      - package: DeeplogCore
+      - package: DeeplogUI
+    info:
+      path: Sources/DeeplogWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Deeplog
+        CFBundleIdentifier: com.rocktier.deeplog.watchkitapp
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant, ja, ko, de, es, pt-BR, fr]
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.rocktier.deeplog
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+    entitlements:
+      path: Sources/DeeplogWatch/DeeplogWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.rocktier.deeplog]
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        SDKROOT: watchos
+        TARGETED_DEVICE_FAMILY: 4
+        CURRENT_PROJECT_VERSION: 1
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.watchkitapp
         DEVELOPMENT_LANGUAGE: en
       configs:
         Debug:
@@ -167,6 +225,7 @@ targets:
     settings:
       base:
         SWIFT_VERSION: 6.0
+        SDKROOT: iphoneos
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.uitests
         TEST_TARGET_NAME: DeeplogApp
         GENERATE_INFOPLIST_FILE: YES
@@ -186,6 +245,7 @@ targets:
     settings:
       base:
         SWIFT_VERSION: 6.0
+        SDKROOT: iphoneos
         PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DeeplogApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeeplogApp"

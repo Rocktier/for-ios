@@ -37,6 +37,7 @@
 "Active days" = "活跃天数";
 "Add" = "添加";
 "Add a focus when you start or edit a session to group hours and reflections by piece or skill." = "开始或编辑会话时填上练习焦点，即可按作品或技能归档工时与反思。";
+"Add focus note" = "添加专注备注";
 "Add manual session" = "补录一次记录";
 "Add record" = "补录记录";
 "Added %lld projects and %lld sessions." = "新增 %lld 个项目、%lld 条记录。";
@@ -135,6 +136,7 @@
 "Free: —" = "免费版：无";
 "Full heatmap & history" = "完整热力图与历史";
 "Full soundscape mixing" = "完整音景混音";
+"Full year in Pro on iPhone" = "在 iPhone 上使用 Pro 查看全年";
 "Goal (optional)" = "目标（可选）";
 "Great session" = "练得不错";
 "Guided Access" = "引导式访问";
@@ -200,6 +202,7 @@
 "Pause the running practice session without starting a new one." = "暂停正在运行的练习会话，不另开一条新的。";
 "Paused" = "已暂停";
 "Paused under Reduce Motion" = "减弱动态效果下已暂停";
+"Pending · %lld sessions" = "待同步 · %lld 次记录";
 "Pick a theme that matches your iPhone." = "选一个配得上你 iPhone 的主题。";
 "Practice heatmap for the last %lld days" = "最近 %lld 天的练习热力图";
 "Practice poster preview" = "练习海报预览";
@@ -278,6 +281,7 @@
 "Storage unavailable" = "存储不可用";
 "Storage unavailable — records won't be saved after you quit." = "存储不可用 —— 退出 App 后更改不会保存。";
 "Streak" = "连续";
+"Synced · %@" = "已同步 · %@";
 "THIS WEEK" = "本周";
 "Target %lld h" = "目标 %lld h";
 "Target hours (optional)" = "目标小时数（可选）";

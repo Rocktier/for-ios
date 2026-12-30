@@ -1167,6 +1167,170 @@ final class AppModel {
             calendar: .current,
             now: now
         )
+        pushWatchSnapshot()
+    }
+
+    // MARK: - Apple Watch sync (WATCH-SPEC §4)
+
+    /// 整份 Watch 快照（覆盖式 applicationContext）：项目、当前活跃会话、近 30 天最多 60 条会话。
+    func refreshWatchSnapshot() {
+        pushWatchSnapshot()
+    }
+
+    private func pushWatchSnapshot() {
+        let snapshotTime = now
+        let cal = Calendar.current
+        let cutoff = cal.date(byAdding: .day, value: -30, to: snapshotTime) ?? snapshotTime
+        let recent = sessions
+            .filter { ($0.endedAt ?? $0.startedAt) >= cutoff }
+            .sorted { $0.startedAt > $1.startedAt }
+            .prefix(60)
+            .map(watchSessionDTO)
+
+        let year = cal.component(.year, from: snapshotTime)
+        let yearStart = cal.date(from: DateComponents(year: year, month: 1, day: 1)) ?? snapshotTime
+        let yearSessions = sessions.filter { ($0.endedAt ?? $0.startedAt) >= yearStart }
+        let activeDays = Aggregation.activeDays(sessions: yearSessions, calendar: cal, now: snapshotTime)
+        let totalSeconds = yearSessions.reduce(0.0) { $0 + TimerEngine.totalSeconds(of: $1, at: snapshotTime) }
+        let themeId = UserDefaults(suiteName: Persistence.appGroupID)?
+            .string(forKey: "widgetThemeSelected") ?? "midnight"
+
+        let snapshot = WatchSyncSnapshot(
+            generatedAt: snapshotTime,
+            selectedProjectId: currentProject?.id,
+            themeId: themeId,
+            isProUnlocked: isUnlocked,
+            projects: projects.map(watchProjectDTO),
+            activeSession: activeSession.map(watchSessionDTO),
+            recentSessions: Array(recent),
+            yearlyActiveDays: activeDays,
+            yearlyTotalSeconds: totalSeconds
+        )
+        WatchSyncBridge.shared.pushSnapshot(snapshot)
+    }
+
+    /// 手机收到手表发来的单条会话：按纯函数合并引擎决胜，落盘后回推整份快照。
+    func applyWatchSession(_ dto: WatchSyncSessionDTO) async {
+        let openOrSame = sessions
+            .filter { $0.id == dto.id || $0.endedAt == nil }
+            .map(watchSessionDTO)
+        let result = SessionSyncMerge.merge(local: openOrSame, incoming: [dto])
+        var changed = false
+        for merged in result.merged {
+            let local = sessions.first { $0.id == merged.id }
+            if merged.isDeleted {
+                if let local {
+                    do {
+                        try await sessionRepository.delete(session: local)
+                        sessions.removeAll { $0.id == local.id }
+                        changed = true
+                    } catch {
+                        setLastError(error, context: String(localized: "discarding the session"))
+                    }
+                }
+                continue
+            }
+            if let local, watchSessionDTO(local) == merged { continue }
+            let session = practiceSession(from: merged)
+            do {
+                try await sessionRepository.save(session: session)
+                replace(session)
+                changed = true
+            } catch {
+                setLastError(error, context: String(localized: "saving the session"))
+            }
+        }
+        guard changed else { return }
+        now = Date()
+        autoFinishDeepModeIfNeeded()
+        syncTicker()
+        updateWidgetSnapshot()
+    }
+
+    private func watchProjectDTO(_ project: Project) -> WatchSyncProjectDTO {
+        WatchSyncProjectDTO(
+            id: project.id,
+            name: project.title,
+            accentId: project.accentKey,
+            isArchived: project.isArchived,
+            sortOrder: project.sortOrder,
+            updatedAt: project.createdAt
+        )
+    }
+
+    private func watchSessionDTO(_ session: PracticeSession) -> WatchSyncSessionDTO {
+        let pausedDuration: TimeInterval
+        let pausedAt: Date?
+        if let endedAt = session.endedAt {
+            pausedDuration = max(0, endedAt.timeIntervalSince(session.startedAt) - session.accumulatedSeconds)
+            pausedAt = nil
+        } else if let resumedAt = session.lastResumedAt {
+            pausedDuration = max(0, resumedAt.timeIntervalSince(session.startedAt) - session.accumulatedSeconds)
+            pausedAt = nil
+        } else {
+            // 本地暂停态没有暂停时刻字段：用 startedAt + 已累计秒数还原静止的暂停点。
+            pausedDuration = 0
+            pausedAt = session.startedAt.addingTimeInterval(session.accumulatedSeconds)
+        }
+        return WatchSyncSessionDTO(
+            id: session.id,
+            projectId: session.projectId,
+            startedAt: session.startedAt,
+            endedAt: session.endedAt,
+            pausedAt: pausedAt,
+            pausedDuration: pausedDuration,
+            isDeepMode: session.deepMode,
+            targetDuration: session.plannedMinutes.map { Double($0) * 60 },
+            focusNote: session.note ?? session.focus,
+            updatedAt: session.endedAt ?? session.lastResumedAt ?? session.startedAt,
+            isDeleted: false
+        )
+    }
+
+    private func practiceSession(from dto: WatchSyncSessionDTO) -> PracticeSession {
+        let planned = dto.targetDuration.map { Int(($0 / 60).rounded()) }
+        if let endedAt = dto.endedAt {
+            return PracticeSession(
+                id: dto.id,
+                projectId: dto.projectId,
+                startedAt: dto.startedAt,
+                endedAt: endedAt,
+                accumulatedSeconds: max(0, endedAt.timeIntervalSince(dto.startedAt) - dto.pausedDuration),
+                note: dto.focusNote,
+                focus: dto.focusNote,
+                deepMode: dto.isDeepMode,
+                plannedMinutes: planned,
+                createdAt: dto.startedAt
+            )
+        }
+        if let pausedAt = dto.pausedAt {
+            return PracticeSession(
+                id: dto.id,
+                projectId: dto.projectId,
+                startedAt: dto.startedAt,
+                endedAt: nil,
+                accumulatedSeconds: max(0, pausedAt.timeIntervalSince(dto.startedAt) - dto.pausedDuration),
+                lastResumedAt: nil,
+                note: dto.focusNote,
+                focus: dto.focusNote,
+                deepMode: dto.isDeepMode,
+                plannedMinutes: planned,
+                createdAt: dto.startedAt
+            )
+        }
+        return PracticeSession(
+            id: dto.id,
+            projectId: dto.projectId,
+            startedAt: dto.startedAt,
+            endedAt: nil,
+            accumulatedSeconds: 0,
+            lastResumedAt: dto.startedAt.addingTimeInterval(dto.pausedDuration),
+            note: dto.focusNote,
+            focus: dto.focusNote,
+            deepMode: dto.isDeepMode,
+            plannedMinutes: planned,
+            createdAt: dto.startedAt
+        )
     }
 }
 
