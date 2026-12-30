@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import CoreText
+import ImageIO
 import LongownCore
 
 /// 矢量级 PDF 导出引擎（纯 CoreGraphics + CoreText，无 UIKit/AppKit 依赖，macOS/iOS 通用）。
@@ -69,6 +70,7 @@ public enum PDFAssetExporter {
         item: OwnedItem,
         hidePurchasePrice: Bool = true,
         maskSerialNumber: Bool = false,
+        receiptImageData: Data? = nil,
         generatedAt: Date = Date()
     ) -> Data? {
         let dateFmt = DateFormatter()
@@ -97,6 +99,9 @@ public enum PDFAssetExporter {
         if let warranty = item.warrantyExpiresAt {
             metaLines.append("Warranty Until: \(dateFmt.string(from: warranty))")
         }
+        if let interval = item.maintenanceIntervalDays, interval > 0 {
+            metaLines.append("Maintenance Cycle: every \(interval) days")
+        }
         blocks.append(PDFBlock(heading: item.name, body: metaLines.joined(separator: "\n"), divider: true))
 
         if let note = item.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty {
@@ -119,11 +124,26 @@ public enum PDFAssetExporter {
             }
         }
 
+        let receiptImage = receiptImageData.flatMap(decodeImage)
+        if receiptImage != nil {
+            blocks.append(PDFBlock(
+                heading: "RECEIPT ATTACHMENT",
+                body: "Compressed offline receipt copy attached on the next page.",
+                divider: false
+            ))
+        }
+
         return renderVectorPages(
             title: "LONGOWN · PROVENANCE DOSSIER",
             subtitle: "Verified offline ownership record · \(dateFmt.string(from: generatedAt))",
-            blocks: blocks
+            blocks: blocks,
+            trailingImage: receiptImage
         )
+    }
+
+    private static func decodeImage(_ data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 
     // MARK: - CoreText 矢量分页引擎
@@ -168,6 +188,9 @@ public enum PDFAssetExporter {
             if let warranty = item.warrantyExpiresAt {
                 lines.append("Warranty until: \(dateFmt.string(from: warranty))")
             }
+            if let interval = item.maintenanceIntervalDays, interval > 0 {
+                lines.append("Maintenance cycle: every \(interval) days")
+            }
             if !item.events.isEmpty {
                 let careTotal = OwnershipEngine.maintenanceCost(of: item)
                 lines.append("Service log: \(item.events.count) entries (\(CurrencyFormat.string(careTotal, code: item.currencyCode)))")
@@ -180,7 +203,12 @@ public enum PDFAssetExporter {
         return blocks
     }
 
-    private static func renderVectorPages(title: String, subtitle: String, blocks: [PDFBlock]) -> Data? {
+    private static func renderVectorPages(
+        title: String,
+        subtitle: String,
+        blocks: [PDFBlock],
+        trailingImage: CGImage? = nil
+    ) -> Data? {
         let contentWidth = pageWidth - marginX * 2
         let headerHeight: CGFloat = 54
         let footerHeight: CGFloat = 24
@@ -217,7 +245,7 @@ public enum PDFAssetExporter {
         var mediaBox = CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight)
         guard let ctx = CGContext(consumer: consumer, mediaBox: &mediaBox, nil) else { return nil }
 
-        let totalPages = max(1, pages.count)
+        let totalPages = max(1, pages.count + (trailingImage == nil ? 0 : 1))
         for (pageIndex, pageItems) in pages.enumerated() {
             ctx.beginPDFPage(nil)
             ctx.setFillColor(CGColor(gray: 1.0, alpha: 1.0))
@@ -267,6 +295,35 @@ public enum PDFAssetExporter {
             // 页脚 `Page X / Y`
             let footerAttr = makeAttributed(
                 "Longown · Page \(pageIndex + 1) / \(totalPages)",
+                font: subFont,
+                color: CGColor(gray: 0.45, alpha: 1)
+            )
+            drawAttributed(footerAttr, in: CGRect(x: marginX, y: marginBottom - 16, width: contentWidth, height: 16), ctx: ctx)
+            ctx.endPDFPage()
+        }
+
+        if let image = trailingImage {
+            let imagePageIndex = pages.count
+            ctx.beginPDFPage(nil)
+            ctx.setFillColor(CGColor(gray: 1.0, alpha: 1.0))
+            ctx.fill(mediaBox)
+
+            let titleAttr = makeAttributed("\(title) · RECEIPT", font: titleFont, color: CGColor(gray: 0.08, alpha: 1))
+            drawAttributed(titleAttr, in: CGRect(x: marginX, y: pageHeight - marginTop - 20, width: contentWidth, height: 22), ctx: ctx)
+
+            let availW = contentWidth
+            let availH = pageHeight - marginTop - marginBottom - headerHeight - footerHeight
+            let imgW = CGFloat(image.width)
+            let imgH = CGFloat(image.height)
+            let scale = min(availW / max(imgW, 1), availH / max(imgH, 1))
+            let drawW = imgW * scale
+            let drawH = imgH * scale
+            let drawX = marginX + (availW - drawW) / 2
+            let drawY = marginBottom + footerHeight + (availH - drawH) / 2
+            ctx.draw(image, in: CGRect(x: drawX, y: drawY, width: drawW, height: drawH))
+
+            let footerAttr = makeAttributed(
+                "Longown · Page \(imagePageIndex + 1) / \(totalPages)",
                 font: subFont,
                 color: CGColor(gray: 0.45, alpha: 1)
             )

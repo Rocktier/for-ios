@@ -18,6 +18,7 @@ final class SimulatorCoverageUITests: XCTestCase {
     func testAllTabsReachable() {
         app.launchArguments = [
             "-uiTestSeed",
+            "-uiTestSkipOnboarding",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()

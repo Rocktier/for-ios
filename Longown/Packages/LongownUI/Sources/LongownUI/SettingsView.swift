@@ -16,6 +16,7 @@ public struct SettingsView: View {
     private let onImportJSON: (() -> Void)?
     private let onExportPDF: () -> Void
     private let onPro: () -> Void
+    private let onReplayOnboarding: (() -> Void)?
     @State private var showingThemePicker = false
     @State private var pendingProPaywall = false
 
@@ -31,7 +32,8 @@ public struct SettingsView: View {
         onExportJSON: @escaping () -> Void,
         onImportJSON: (() -> Void)? = nil,
         onExportPDF: @escaping () -> Void,
-        onPro: @escaping () -> Void
+        onPro: @escaping () -> Void,
+        onReplayOnboarding: (() -> Void)? = nil
     ) {
         self.themeID = themeID
         self.currencyCode = currencyCode
@@ -45,6 +47,7 @@ public struct SettingsView: View {
         self.onImportJSON = onImportJSON
         self.onExportPDF = onExportPDF
         self.onPro = onPro
+        self.onReplayOnboarding = onReplayOnboarding
     }
 
     public var body: some View {
@@ -145,6 +148,13 @@ public struct SettingsView: View {
                     }
                     .listRowBackground(rowBackground)
                     .accessibilityIdentifier("settings.export.pdf")
+                    if let onReplayOnboarding {
+                        Button { onReplayOnboarding() } label: {
+                            Label(String(localized: "Replay Onboarding"), systemImage: "arrow.counterclockwise")
+                        }
+                        .listRowBackground(rowBackground)
+                        .accessibilityIdentifier("settings.replayOnboarding")
+                    }
                 } header: {
                     SectionTitle(String(localized: "Data"))
                 } footer: {

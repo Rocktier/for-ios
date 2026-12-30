@@ -142,7 +142,8 @@ final class AppModel {
             usageCount: draft.usageCount,
             receiptPhotoFilename: draft.receiptPhotoData == nil ? nil : "receipt.jpg",
             serialNumber: draft.serialNumber,
-            coolingOffUntil: draft.coolingOffUntil
+            coolingOffUntil: draft.coolingOffUntil,
+            maintenanceIntervalDays: draft.maintenanceIntervalDays
         )
         do {
             try await repository.add(item)
@@ -468,7 +469,8 @@ final class AppModel {
         guard let pdf = PDFAssetExporter.exportProvenanceDossier(
             item: item,
             hidePurchasePrice: hidePurchasePrice,
-            maskSerialNumber: maskSerialNumber
+            maskSerialNumber: maskSerialNumber,
+            receiptImageData: receiptPhotos[item.id]
         ) else { return }
         let safeName = item.name
             .components(separatedBy: CharacterSet.alphanumerics.inverted)

@@ -128,6 +128,29 @@ public enum MilestoneNotificationScheduler {
                     )
                 )
             }
+
+            // 4. 周期保养到期提醒（锚点 = 最近一次保养事件，否则购买日）
+            if let interval = item.maintenanceIntervalDays, interval > 0 {
+                let anchor = item.events
+                    .filter { $0.kind == .maintenance }
+                    .map(\.date)
+                    .max() ?? item.purchasedAt
+                if let due = calendar.date(byAdding: .day, value: interval, to: anchor),
+                   due > now,
+                   due <= horizon {
+                    plans.append(
+                        MilestoneReminderPlan(
+                            id: "maintenance-\(item.id.uuidString)-\(Int(due.timeIntervalSince1970))",
+                            itemID: item.id,
+                            itemName: item.name,
+                            fireDate: morningTime(on: due, calendar: calendar),
+                            title: "\(item.name) maintenance due",
+                            body: "Time for scheduled care — tap to log it.",
+                            deepLink: "longown://item/\(item.id.uuidString)"
+                        )
+                    )
+                }
+            }
         }
 
         return plans

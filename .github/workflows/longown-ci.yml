@@ -17,6 +17,10 @@ on:
         description: '截图走查语言：留空=英文 18 屏；填 de / ja / ko 只跑本地化裁切走查'
         required: false
         default: ''
+      ipad_shots:
+        description: '另跑 13" iPad 截图采集（单独占一个 macOS 槽位，别和 iPhone 截图同派）'
+        type: boolean
+        default: false
 
 jobs:
   test-and-build:
@@ -58,7 +62,8 @@ jobs:
   screenshots:
     # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
     # （依赖 App Store 上架流程需要截图时手动触发）
-    if: github.event_name == 'workflow_dispatch'
+    # ipad_shots 开着时让位，保证一次派发只占一个 macOS 槽位。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots != true }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -125,6 +130,67 @@ jobs:
           path: |
             /tmp/xcodebuild-shots.log
             TestResults.xcresult
+          if-no-files-found: warn
+
+  # ASC 强制项：Longown 的 TARGETED_DEVICE_FAMILY 含 iPad（1,2），提审必须有 13" iPad 截图。
+  # 只在手动派发 ipad_shots=true 时跑，避免和 iPhone 截图同时占 macOS 槽位。
+  screenshots-ipad:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: Longown
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: Longown
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iPad Pro 13-inch simulator
+        working-directory: Longown
+        run: scripts/prepare-ci-simulator.sh latest ci-longown-ipad "iPad Pro 13-inch" boot
+
+      - name: Run iPad UI screenshot walkthrough
+        timeout-minutes: 20
+        working-directory: Longown
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots-ipad \
+          xcodebuild test \
+            -project Longown.xcodeproj \
+            -scheme LongownApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath TestResultsPad.xcresult \
+            -only-testing:LongownUITests/LongownScreenshotUITests \
+            2>&1 | tee /tmp/longown-xcodebuild-pad.log | tail -60
+
+      - name: Collect iPad screenshots
+        if: always()
+        working-directory: Longown
+        run: |
+          mkdir -p screenshots-ipad
+          [ -d /tmp/longown-shots ] && cp -R /tmp/longown-shots/. screenshots-ipad/ || true
+          ls -la screenshots-ipad/
+
+      - name: Upload iPad screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: longown-ipad-screenshots
+          path: Longown/screenshots-ipad
+          if-no-files-found: warn
+
+      - name: Upload iPad failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: longown-ipad-screenshot-failure-evidence
+          path: |
+            /tmp/longown-xcodebuild-pad.log
+            Longown/TestResultsPad.xcresult
           if-no-files-found: warn
 
   storekit-test:
@@ -245,7 +311,7 @@ jobs:
     # FB23566876，社区实测 iOS 18.6 正常）。macos-26 runner 默认只装 iOS 26.x，
     # 所以这一步按需下载 18.6 runtime。
     # 只在手动触发时跑：下载 runtime 与真买用例都慢，不适合每次 push。
-    if: github.event_name == 'workflow_dispatch'
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots != true }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4

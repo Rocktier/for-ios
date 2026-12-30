@@ -377,4 +377,61 @@ do {
     TestRunner.check(markers.count == 1 && markers[0].event.title == "Battery replacement", "event marker emitted")
 }
 
+// MARK: - Receipt Parser & Category Bundles (1.4)
+
+do {
+    print("[ReceiptParser]")
+    let now = utc("2026-12-30")
+    let result = ReceiptParser.parse(
+        lines: ["ACME COFFEE", "2026-11-05 09:12", "Americano 4.50", "Total $12.80", "Card 12.80"],
+        now: now
+    )
+    TestRunner.check(result.merchantOrName == "ACME COFFEE", "receipt parser picks first non-total line as name")
+    TestRunner.check(TestRunner.almostEqual(result.total ?? -1, 12.80), "receipt parser picks keyword total line")
+    if let date = result.date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let comps = cal.dateComponents([.year, .month, .day], from: date)
+        TestRunner.check(comps.year == 2026 && comps.month == 11 && comps.day == 5, "receipt parser extracts ISO date")
+    } else {
+        TestRunner.check(false, "receipt parser extracts date")
+    }
+
+    let eu = ReceiptParser.parse(lines: ["Laden", "03.02.2026", "Shop 1.299,50", "TOTAL EUR 1.349,00"], now: now)
+    TestRunner.check(TestRunner.almostEqual(eu.total ?? -1, 1349.00), "receipt parser handles European decimal comma")
+    TestRunner.check(eu.merchantOrName == "Laden", "receipt parser picks merchant in EU format")
+
+    let fallback = ReceiptParser.parse(lines: ["No keyword store", "2026-10-01", "9.99", "25.00"], now: now)
+    TestRunner.check(TestRunner.almostEqual(fallback.total ?? -1, 25.00), "receipt parser falls back to max amount")
+}
+
+do {
+    print("[CategoryBundleEngine]")
+    let now100 = daysLater(jan1, 99) // 100 days
+    let bundleItems = [
+        OwnedItem(name: "Laptop", category: .tech, price: 1000, purchasedAt: jan1), // 10/day
+        OwnedItem(name: "Phone", category: .tech, price: 500, purchasedAt: jan1), // 5/day
+        OwnedItem(name: "Coat", category: .clothing, price: 200, purchasedAt: jan1), // 2/day
+        OwnedItem(name: "Watch", category: .gear, price: 300, purchasedAt: jan1, trackingMode: .perUse, usageCount: 3),
+        OwnedItem(name: "Watchlist", category: .tech, price: 999, purchasedAt: jan1, status: .considering),
+        OwnedItem(name: "Other currency", category: .tech, price: 999, currencyCode: "EUR", purchasedAt: jan1),
+    ]
+    let bundles = CategoryBundleEngine.bundles(of: bundleItems, currencyCode: "USD", at: now100, calendar: utcCalendar)
+    TestRunner.check(bundles.count == 3, "bundles group by category, excluding watchlist and other currencies")
+    TestRunner.check(bundles.first?.category == .tech, "highest daily burn category first")
+    TestRunner.check(bundles.first?.itemCount == 2, "tech bundle count")
+    TestRunner.check(TestRunner.almostEqual(bundles.first?.dailyBurn ?? 0, 15.0, accuracy: 0.001), "tech bundle daily burn sums per-day costs")
+    TestRunner.check(TestRunner.almostEqual(bundles.first?.totalSpend ?? 0, 1500.0, accuracy: 0.001), "tech bundle total spend")
+    let gear = bundles.first { $0.category == .gear }
+    TestRunner.check(gear?.dailyBurn == 0, "per-use items contribute no daily burn")
+    TestRunner.check(TestRunner.almostEqual(gear?.totalSpend ?? 0, 300.0), "per-use items still count in total spend")
+
+    let encoded = try! JSONEncoder().encode(OwnedItem(name: "Drill", price: 120, purchasedAt: jan1, maintenanceIntervalDays: 90))
+    let decoded = try! JSONDecoder().decode(OwnedItem.self, from: encoded)
+    TestRunner.check(decoded.maintenanceIntervalDays == 90, "maintenanceIntervalDays survives Codable round-trip")
+    let legacyJSON = #"{"id":"11111111-1111-1111-1111-111111111111","name":"Old","categoryRaw":"other","price":1,"currencyCode":"USD","purchasedAt":0,"statusRaw":"active","createdAt":0}"#
+    let legacy = try! JSONDecoder().decode(OwnedItem.self, from: Data(legacyJSON.utf8))
+    TestRunner.check(legacy.maintenanceIntervalDays == nil, "legacy payload decodes with nil maintenance interval")
+}
+
 TestRunner.finish()

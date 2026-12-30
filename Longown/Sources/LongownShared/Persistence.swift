@@ -27,6 +27,7 @@ final class OwnedItemEntity {
     var receiptPhotoFilename: String?
     var serialNumber: String?
     var coolingOffUntil: Date?
+    var maintenanceIntervalDays: Int?
     /// 全生命周期维修/保养事件列表（单字段 JSON 编码，100% 兼容 CloudKit 轻量迁移）。
     var eventsJSON: Data = Data()
     /// 压缩后的发票/保修凭证照片，外部存储避免撑大 CloudKit 记录。
@@ -52,6 +53,7 @@ final class OwnedItemEntity {
         receiptPhotoFilename: String? = nil,
         serialNumber: String? = nil,
         coolingOffUntil: Date? = nil,
+        maintenanceIntervalDays: Int? = nil,
         eventsJSON: Data = Data(),
         receiptPhotoData: Data? = nil
     ) {
@@ -74,6 +76,7 @@ final class OwnedItemEntity {
         self.receiptPhotoFilename = receiptPhotoFilename
         self.serialNumber = serialNumber
         self.coolingOffUntil = coolingOffUntil
+        self.maintenanceIntervalDays = maintenanceIntervalDays
         self.eventsJSON = eventsJSON
         self.receiptPhotoData = receiptPhotoData
     }
@@ -98,6 +101,7 @@ final class OwnedItemEntity {
             receiptPhotoFilename: model.receiptPhotoFilename,
             serialNumber: model.serialNumber,
             coolingOffUntil: model.coolingOffUntil,
+            maintenanceIntervalDays: model.maintenanceIntervalDays,
             eventsJSON: Self.encodeEvents(model.events)
         )
     }
@@ -122,6 +126,7 @@ final class OwnedItemEntity {
             receiptPhotoFilename: receiptPhotoFilename,
             serialNumber: serialNumber,
             coolingOffUntil: coolingOffUntil,
+            maintenanceIntervalDays: maintenanceIntervalDays,
             events: Self.decodeEvents(eventsJSON)
         )
     }
@@ -144,6 +149,7 @@ final class OwnedItemEntity {
         receiptPhotoFilename = item.receiptPhotoFilename
         serialNumber = item.serialNumber
         coolingOffUntil = item.coolingOffUntil
+        maintenanceIntervalDays = item.maintenanceIntervalDays
         eventsJSON = Self.encodeEvents(item.events)
     }
 

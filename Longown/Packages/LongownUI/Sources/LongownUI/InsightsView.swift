@@ -4,6 +4,7 @@ import LongownCore
 public struct InsightsView: View {
     @Environment(\.theme) private var theme
     @State private var breakdownMetric: BreakdownMetric = .count
+    @State private var hideBundleTotals = false
 
     public enum BreakdownMetric: String, CaseIterable, Sendable, Identifiable {
         case count
@@ -138,6 +139,57 @@ public struct InsightsView: View {
                 }
 
                 CardSurface {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionTitle(String(localized: "Collection Daily Cost"))
+                        let bundles = CategoryBundleEngine.bundles(of: items, currencyCode: currencyCode)
+                        if bundles.isEmpty {
+                            Text(String(localized: "No active items"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(bundles) { bundle in
+                                HStack(alignment: .firstTextBaseline) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(bundle.category.rawValue.capitalized)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(theme.foreground)
+                                        Text(String(
+                                            format: NSLocalizedString("%lld items in this setup", comment: ""),
+                                            bundle.itemCount
+                                        ))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    VStack(alignment: .trailing, spacing: 2) {
+                                        Text("\(CurrencyFormat.string(bundle.dailyBurn, code: currencyCode))/\(String(localized: "day"))")
+                                            .font(.subheadline.weight(.semibold))
+                                            .monospacedDigit()
+                                            .foregroundStyle(theme.accentText)
+                                        if !hideBundleTotals {
+                                            Text(CurrencyFormat.string(bundle.totalSpend, code: currencyCode))
+                                                .font(.caption)
+                                                .monospacedDigit()
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                                .accessibilityIdentifier("insights.bundle.\(bundle.category.rawValue)")
+                                if bundle.id != bundles.last?.id {
+                                    Divider().opacity(0.25)
+                                }
+                            }
+                        }
+                        Toggle(String(localized: "Hide total price"), isOn: $hideBundleTotals)
+                            .font(.caption)
+                            .tint(theme.accent)
+                            .accessibilityIdentifier("insights.hideBundleTotals")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityIdentifier("insights.categoryBundles")
+
+                CardSurface {
                     VStack(alignment: .leading, spacing: 8) {
                         SectionTitle(String(localized: "Archived"))
                         StatBlock(
@@ -189,6 +241,8 @@ public struct InsightsView: View {
                 }
             }
             .padding()
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
         .background(theme.background.ignoresSafeArea())
         .toolbar {

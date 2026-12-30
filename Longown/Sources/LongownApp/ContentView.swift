@@ -10,7 +10,9 @@ struct ContentView: View {
     @Environment(StoreManager.self) private var store
     @Environment(ThemeController.self) private var themeController
     @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    @State private var showOnboarding: Bool = LongownOnboardingView.shouldPresent()
     @State private var sellItem: OwnedItem?
     /// 付费墙只在根部唯一呈现；被 sheet 盖住时先关 sheet，再在 onDismiss 弹墙。
     @State private var pendingPaywallAfterAdd = false
@@ -168,93 +170,186 @@ struct ContentView: View {
         .sheet(item: $model.exportFile) { file in
             exportSheet(file)
         }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            LongownOnboardingView(onFinish: {
+                LongownOnboardingView.markCompleted()
+            })
+            .applyTheme(theme)
+        }
+    }
+
+    @ViewBuilder
+    private func itemsTab(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
+        #if os(iOS)
+        if horizontalSizeClass == .regular {
+            splitItemsTab(showingPaywall: showingPaywall, limitMessage: limitMessage)
+        } else {
+            compactItemsTab(showingPaywall: showingPaywall, limitMessage: limitMessage)
+        }
+        #else
+        compactItemsTab(showingPaywall: showingPaywall, limitMessage: limitMessage)
+        #endif
+    }
+
+    private func itemsListView(showingPaywall: Binding<Bool>) -> some View {
+        ItemsView(
+            items: model.items,
+            summary: model.summary,
+            filter: model.filter,
+            currencyCode: model.currencyCode,
+            photos: model.photos,
+            onFilter: { model.filter = $0 },
+            // Free users can always open AddItemSheet; the save path handles the limit.
+            onAdd: {
+                model.showingAdd = true
+            },
+            onCalibrate: {
+                model.showingCalibrator = true
+            },
+            onSelect: { item in
+                if item.id == AppModel.proItemID {
+                    showingPaywall.wrappedValue = true
+                } else {
+                    model.highlightedMilestoneBadge = nil
+                    model.selectedItem = item
+                }
+            },
+            onShare: { item in
+                model.shareItemId = item.id
+                model.shareResaleEstimate = nil
+                model.shareThesisProjection = nil
+                model.rootShareTemplate = .singleItem
+            },
+            onDelete: { item in Task { await model.delete(item) } },
+            onConvertWatchlist: { item in Task { await model.convertConsideringToActive(item) } },
+            onLoadSamples: { Task { await model.loadSampleItems() } }
+        )
+    }
+
+    private func compactItemsTab(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
+        @Bindable var model = model
+        return NavigationStack {
+            itemsListView(showingPaywall: showingPaywall)
+                .navigationDestination(item: $model.selectedItem) { item in
+                    detailWithDestinations(item)
+                }
+                .alert(String(localized: "Sold Price"), isPresented: Binding(
+                    get: { sellItem != nil },
+                    set: { if !$0 { sellItem = nil } }
+                )) {
+                    TextField("0.00", text: $model.soldPriceInput)
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                    Button(String(localized: "Confirm")) {
+                        if let item = sellItem { Task { await model.markSold(item) } }
+                        sellItem = nil
+                    }
+                    Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
+                }
+        }
+    }
+
+    #if os(iOS)
+    private func splitItemsTab(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
+        @Bindable var model = model
+        return NavigationSplitView {
+            NavigationStack {
+                itemsListView(showingPaywall: showingPaywall)
+            }
+            .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 420)
+        } detail: {
+            NavigationStack {
+                Group {
+                    if let item = model.selectedItem {
+                        detailWithDestinations(item)
+                    } else {
+                        splitPlaceholder
+                    }
+                }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(theme.background.ignoresSafeArea())
+            }
+        }
+        .alert(String(localized: "Sold Price"), isPresented: Binding(
+            get: { sellItem != nil },
+            set: { if !$0 { sellItem = nil } }
+        )) {
+            TextField("0.00", text: $model.soldPriceInput)
+                .keyboardType(.decimalPad)
+            Button(String(localized: "Confirm")) {
+                if let item = sellItem { Task { await model.markSold(item) } }
+                sellItem = nil
+            }
+            Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
+        }
+    }
+
+    private var splitPlaceholder: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "gauge.with.dots.needle.33percent")
+                .font(.system(size: 44, weight: .regular))
+                .foregroundStyle(theme.accentText)
+            Text(String(localized: "Select an item to see its cost curve, warranty and service log."))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button {
+                model.showingCalibrator = true
+            } label: {
+                Label(String(localized: "Pre-Buy"), systemImage: "gauge.with.dots.needle.33percent")
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+            .accessibilityIdentifier("ipad.preBuy")
+        }
+        .padding(28)
+    }
+    #endif
+
+    @ViewBuilder
+    private func detailWithDestinations(_ item: OwnedItem) -> some View {
+        @Bindable var model = model
+        detailView(item)
+            .navigationDestination(item: $model.editingItem) { editing in
+                AddItemSheet(
+                    editing: editing,
+                    initialPhotoData: model.photos[editing.id],
+                    initialReceiptPhotoData: model.receiptPhotos[editing.id],
+                    canSave: true,
+                    onSave: { saveDraft($0, editing: editing) },
+                    onLimitReached: reachedLimit,
+                    onClose: { model.editingItem = nil },
+                    embedded: true
+                )
+            }
+            .navigationDestination(item: $model.shareTemplate) { template in
+                shareStudioView(
+                    template: template,
+                    initialItemId: model.shareItemId ?? model.selectedItem?.id,
+                    onProTemplateLocked: {
+                        model.limitMessage = String(localized: "Pro unlocks every share template.")
+                        model.showingPaywall = true
+                    },
+                    onClose: {
+                        model.shareTemplate = nil
+                        model.shareResaleEstimate = nil
+                    }
+                )
+            }
     }
 
     @ViewBuilder
     private func tabContent(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
         @Bindable var model = model
-        NavigationStack {
-            ItemsView(
-                items: model.items,
-                summary: model.summary,
-                filter: model.filter,
-                currencyCode: model.currencyCode,
-                photos: model.photos,
-                onFilter: { model.filter = $0 },
-                // Free users can always open AddItemSheet; the save path handles the limit.
-                onAdd: {
-                    model.showingAdd = true
-                },
-                onCalibrate: {
-                    model.showingCalibrator = true
-                },
-                onSelect: { item in
-                    if item.id == AppModel.proItemID {
-                        showingPaywall.wrappedValue = true
-                    } else {
-                        model.highlightedMilestoneBadge = nil
-                        model.selectedItem = item
-                    }
-                },
-                onShare: { item in
-                    model.shareItemId = item.id
-                    model.shareResaleEstimate = nil
-                    model.shareThesisProjection = nil
-                    model.rootShareTemplate = .singleItem
-                },
-                onDelete: { item in Task { await model.delete(item) } },
-                onConvertWatchlist: { item in Task { await model.convertConsideringToActive(item) } },
-                onLoadSamples: { Task { await model.loadSampleItems() } }
-            )
-            .navigationDestination(item: $model.selectedItem) { item in
-                detailView(item)
-                    .navigationDestination(item: $model.editingItem) { editing in
-                        AddItemSheet(
-                            editing: editing,
-                            initialPhotoData: model.photos[editing.id],
-                            initialReceiptPhotoData: model.receiptPhotos[editing.id],
-                            canSave: true,
-                            onSave: { saveDraft($0, editing: editing) },
-                            onLimitReached: reachedLimit,
-                            onClose: { model.editingItem = nil },
-                            embedded: true
-                        )
-                    }
-                    .navigationDestination(item: $model.shareTemplate) { template in
-                        shareStudioView(
-                            template: template,
-                            initialItemId: model.shareItemId ?? model.selectedItem?.id,
-                            onProTemplateLocked: {
-                                model.limitMessage = String(localized: "Pro unlocks every share template.")
-                                model.showingPaywall = true
-                            },
-                            onClose: {
-                                model.shareTemplate = nil
-                                model.shareResaleEstimate = nil
-                            }
-                        )
-                    }
+        itemsTab(showingPaywall: showingPaywall, limitMessage: limitMessage)
+            .tabItem {
+                Label(String(localized: "Items"), systemImage: "square.stack")
+                    .accessibilityIdentifier("tab.items")
             }
-            .alert(String(localized: "Sold Price"), isPresented: Binding(
-                get: { sellItem != nil },
-                set: { if !$0 { sellItem = nil } }
-            )) {
-                TextField("0.00", text: $model.soldPriceInput)
-                    #if os(iOS)
-                    .keyboardType(.decimalPad)
-                    #endif
-                Button(String(localized: "Confirm")) {
-                    if let item = sellItem { Task { await model.markSold(item) } }
-                    sellItem = nil
-                }
-                Button(String(localized: "Cancel"), role: .cancel) { sellItem = nil }
-            }
-        }
-        .tabItem {
-            Label(String(localized: "Items"), systemImage: "square.stack")
-                .accessibilityIdentifier("tab.items")
-        }
-        .tag(0)
+            .tag(0)
 
         NavigationStack {
             InsightsView(
@@ -295,7 +390,11 @@ struct ContentView: View {
                 onExportJSON: { if store.isUnlocked { model.exportJSON() } else { showingPaywall.wrappedValue = true } },
                 onImportJSON: { model.showingImportBackup = true },
                 onExportPDF: { if store.isUnlocked { model.exportPDF(theme: theme) } else { showingPaywall.wrappedValue = true } },
-                onPro: { showingPaywall.wrappedValue = true }
+                onPro: { showingPaywall.wrappedValue = true },
+                onReplayOnboarding: {
+                    LongownOnboardingView.reset()
+                    showOnboarding = true
+                }
             )
         }
         .tabItem {
@@ -319,6 +418,7 @@ struct ContentView: View {
                 updated.trackingModeRaw = draft.trackingMode.rawValue
                 updated.usageCount = draft.usageCount
                 updated.serialNumber = draft.serialNumber
+                updated.maintenanceIntervalDays = draft.maintenanceIntervalDays
                 if draft.receiptPhotoData != nil {
                     updated.receiptPhotoFilename = "receipt.jpg"
                 }
@@ -397,6 +497,7 @@ struct ContentView: View {
         ItemDetailView(
             item: item,
             photoData: model.photos[item.id],
+            receiptPhotoData: model.receiptPhotos[item.id],
             onRetire: { Task { await model.markRetired(item) } },
             onSold: { sellItem = item },
             onEdit: { model.editingItem = item },

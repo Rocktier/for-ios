@@ -9,6 +9,9 @@
     {"id": "cat-consumable", "concept": "a plain glass jar of coffee beans with a wooden scoop"},
     {"id": "cat-other", "concept": "a single neutral grey cube and a soft shadow"},
     {"id": "empty-shelf", "concept": "an empty pale oak shelf with one long soft shadow"},
-    {"id": "retired-paper", "concept": "blank warm paper fibre with one faint crease and a soft corner fold"}
+    {"id": "retired-paper", "concept": "blank warm paper fibre with one faint crease and a soft corner fold"},
+    {"id": "onboard-decay", "concept": "a sculptural stepped descending ramp of brushed aluminium blocks casting a long soft shadow, evoking a daily cost curve that falls over time"},
+    {"id": "onboard-calibrator", "concept": "a precision brass and walnut slide rule with two sliding cursors on a calm table, evoking a measured decision before buying"},
+    {"id": "onboard-dossier", "concept": "a closed linen-bound archive folder with a single brass clip and a folded ivory paper slip resting on top"}
   ]
 }

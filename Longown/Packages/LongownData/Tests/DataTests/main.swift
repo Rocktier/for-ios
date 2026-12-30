@@ -1,5 +1,7 @@
 import Foundation
 import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
 import LongownCore
 import LongownData
 
@@ -272,6 +274,96 @@ do {
     TestRunner.check(!plans.isEmpty, "scheduler generates local reminder plans")
     TestRunner.check(plans.count <= MilestoneNotificationScheduler.maxScheduledCount, "scheduler caps at 16 reminders")
     TestRunner.check(plans.contains { $0.deepLink.hasPrefix("longown://watchlist/") }, "scheduler includes 7-day cooling-off link")
+}
+
+// MARK: - Warranty / Maintenance Reminders & Receipt PDF (1.4)
+
+do {
+    print("[MaintenanceReminders & ReceiptPDF]")
+    let now = jan1
+    let maintenanceItem = OwnedItem(
+        name: "Espresso Machine",
+        price: 1200,
+        purchasedAt: jan1,
+        maintenanceIntervalDays: 30
+    )
+    let plans = MilestoneNotificationScheduler.plan(for: [maintenanceItem], now: now, calendar: utcCalendar)
+    TestRunner.check(plans.contains { $0.id.hasPrefix("maintenance-") }, "maintenance reminder scheduled when due within horizon")
+    let duePlan = plans.first { $0.id.hasPrefix("maintenance-") }
+    let expected = utcCalendar.date(byAdding: .day, value: 30, to: jan1)!
+    TestRunner.check(duePlan?.fireDate == milMorning(utcCalendar, expected), "maintenance reminder fires 9am on due date")
+
+    let servicedItem = OwnedItem(
+        name: "Laptop",
+        price: 1500,
+        purchasedAt: jan1,
+        maintenanceIntervalDays: 30,
+        events: [ItemLedgerEvent(date: jan1.addingTimeInterval(20 * 86_400), kind: .maintenance, title: "Dust clean")]
+    )
+    let servicedPlans = MilestoneNotificationScheduler.plan(for: [servicedItem], now: jan1, calendar: utcCalendar)
+    let servicedPlan = servicedPlans.first { $0.id.hasPrefix("maintenance-") }
+    let servicedExpected = utcCalendar.date(byAdding: .day, value: 30, to: jan1.addingTimeInterval(20 * 86_400))!
+    TestRunner.check(servicedPlan?.fireDate == milMorning(utcCalendar, servicedExpected), "maintenance anchor follows latest maintenance event")
+
+    let noInterval = OwnedItem(name: "Book", price: 20, purchasedAt: jan1)
+    let noPlans = MilestoneNotificationScheduler.plan(for: [noInterval], now: jan1, calendar: utcCalendar)
+    TestRunner.check(!noPlans.contains { $0.id.hasPrefix("maintenance-") }, "no maintenance plan without interval")
+
+    let farItem = OwnedItem(name: "Safe", price: 900, purchasedAt: jan1, maintenanceIntervalDays: 300)
+    let farPlans = MilestoneNotificationScheduler.plan(for: [farItem], now: jan1, calendar: utcCalendar)
+    TestRunner.check(!farPlans.contains { $0.id.hasPrefix("maintenance-") }, "maintenance beyond horizon is not scheduled")
+
+    // Build a tiny real JPEG receipt to embed
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    let bitmap = CGContext(
+        data: nil, width: 120, height: 160, bitsPerComponent: 8, bytesPerRow: 0,
+        space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )!
+    bitmap.setFillColor(CGColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1))
+    bitmap.fill(CGRect(x: 0, y: 0, width: 120, height: 160))
+    bitmap.setFillColor(CGColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1))
+    bitmap.fill(CGRect(x: 12, y: 20, width: 96, height: 8))
+    let cgImage = bitmap.makeImage()!
+    let jpegData = NSMutableData()
+    let dest = CGImageDestinationCreateWithData(jpegData, UTType.jpeg.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(dest, cgImage, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+    TestRunner.check(CGImageDestinationFinalize(dest), "test receipt JPEG encodes")
+    let receiptBytes = jpegData as Data
+
+    let receiptItem = OwnedItem(
+        name: "Camera",
+        price: 900,
+        purchasedAt: jan1,
+        warrantyExpiresAt: jan1.addingTimeInterval(365 * 86_400),
+        maintenanceIntervalDays: 180
+    )
+    let withReceipt = PDFAssetExporter.exportProvenanceDossier(
+        item: receiptItem,
+        hidePurchasePrice: false,
+        maskSerialNumber: false,
+        receiptImageData: receiptBytes,
+        generatedAt: jan1
+    )
+    let withoutReceipt = PDFAssetExporter.exportProvenanceDossier(
+        item: receiptItem,
+        hidePurchasePrice: false,
+        maskSerialNumber: false,
+        generatedAt: jan1
+    )
+    if let withReceipt, let withoutReceipt {
+        let header = String(bytes: withReceipt.prefix(5), encoding: .ascii) ?? ""
+        TestRunner.check(header == "%PDF-", "dossier with receipt is valid PDF")
+        TestRunner.check(withReceipt.count > withoutReceipt.count, "receipt attachment adds a rendered image page")
+    } else {
+        TestRunner.check(false, "dossier PDF export returned nil")
+    }
+}
+
+func milMorning(_ calendar: Calendar, _ date: Date) -> Date {
+    var comps = calendar.dateComponents([.year, .month, .day], from: date)
+    comps.hour = 9
+    comps.minute = 0
+    return calendar.date(from: comps) ?? date
 }
 
 TestRunner.finish()

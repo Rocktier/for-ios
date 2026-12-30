@@ -93,6 +93,8 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
 
     /// 冷静期观察单截止日期（仅 `.considering` 使用）
     public var coolingOffUntil: Date?
+    /// 周期保养间隔（天）；配合最近一次保养事件或购买日计算下次保养到期。
+    public var maintenanceIntervalDays: Int?
     /// 维修、升级、保养履历事件（编码进 CloudKit 单字段 `eventsJSON` 兼容迁移）
     public var events: [ItemLedgerEvent]
 
@@ -115,6 +117,7 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
         receiptPhotoFilename: String? = nil,
         serialNumber: String? = nil,
         coolingOffUntil: Date? = nil,
+        maintenanceIntervalDays: Int? = nil,
         events: [ItemLedgerEvent] = []
     ) {
         self.id = id
@@ -135,6 +138,7 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
         self.receiptPhotoFilename = receiptPhotoFilename
         self.serialNumber = serialNumber
         self.coolingOffUntil = coolingOffUntil
+        self.maintenanceIntervalDays = maintenanceIntervalDays
         self.events = events
     }
 
@@ -142,7 +146,7 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
         case id, name, categoryRaw, price, currencyCode, purchasedAt, statusRaw
         case endedAt, soldPrice, warrantyExpiresAt, photoFilename, note, createdAt
         case trackingModeRaw, usageCount, receiptPhotoFilename, serialNumber
-        case coolingOffUntil, events
+        case coolingOffUntil, maintenanceIntervalDays, events
     }
 
     public init(from decoder: Decoder) throws {
@@ -165,6 +169,7 @@ public struct OwnedItem: Codable, Sendable, Equatable, Hashable, Identifiable {
         receiptPhotoFilename = try c.decodeIfPresent(String.self, forKey: .receiptPhotoFilename)
         serialNumber = try c.decodeIfPresent(String.self, forKey: .serialNumber)
         coolingOffUntil = try c.decodeIfPresent(Date.self, forKey: .coolingOffUntil)
+        maintenanceIntervalDays = try c.decodeIfPresent(Int.self, forKey: .maintenanceIntervalDays)
         events = try c.decodeIfPresent([ItemLedgerEvent].self, forKey: .events) ?? []
     }
 

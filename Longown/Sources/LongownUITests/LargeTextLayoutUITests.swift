@@ -30,7 +30,8 @@ final class LargeTextLayoutUITests: XCTestCase {
 
     func testLargeTextLayout() {
         app.launchArguments = [
-            "-uiTestSeed", "-uiTestDynamicType", "accessibility3",
+            "-uiTestSeed",
+            "-uiTestSkipOnboarding", "-uiTestDynamicType", "accessibility3",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()

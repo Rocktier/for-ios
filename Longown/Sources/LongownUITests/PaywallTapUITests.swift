@@ -13,6 +13,7 @@ final class PaywallTapUITests: XCTestCase {
     func testTapBuyButtonProducesFeedback() throws {
         app.launchArguments = [
             "-uiTestSeed",
+            "-uiTestSkipOnboarding",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]

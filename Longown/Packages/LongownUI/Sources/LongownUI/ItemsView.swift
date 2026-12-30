@@ -301,6 +301,8 @@ public struct ItemsView: View {
                 }
             }
             .padding()
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
         .confirmationDialog(
             String(localized: "Delete this item?"),

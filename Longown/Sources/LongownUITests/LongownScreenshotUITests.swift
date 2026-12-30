@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// CI screenshot walkthrough. All navigation uses accessibilityIdentifier so the
 /// same flow works in every locale (including ar RTL). Screenshots are written to
@@ -59,6 +60,7 @@ final class LongownScreenshotUITests: XCTestCase {
         let locale = language.isEmpty ? "en" : language
         app.launchArguments = [
             "-uiTestSeed",
+            "-uiTestSkipOnboarding",
             "-AppleLanguages", "(\(locale))",
             "-AppleLocale", locale == "en" ? "en_US" : locale,
         ]
@@ -158,11 +160,14 @@ final class LongownScreenshotUITests: XCTestCase {
         }
 
         // 关闭分享后回到 Push 详情页，通过原生导航返回按钮回到列表。
-        let backButton = app.navigationBars.buttons.element(boundBy: 0)
-        if backButton.waitForExistence(timeout: 5) && backButton.isHittable {
-            backButton.tap()
-        } else {
-            app.swipeRight()
+        // iPad 分栏下详情常驻右侧、无返回按钮（首个导航按钮是侧栏开关，误点会收起列表）。
+        if UIDevice.current.userInterfaceIdiom != .pad {
+            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            if backButton.waitForExistence(timeout: 5) && backButton.isHittable {
+                backButton.tap()
+            } else {
+                app.swipeRight()
+            }
         }
 
         // Archived segment

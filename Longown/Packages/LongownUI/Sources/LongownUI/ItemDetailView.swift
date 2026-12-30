@@ -1,5 +1,8 @@
 import SwiftUI
 import ImageIO
+#if canImport(UIKit)
+import UIKit
+#endif
 import LongownCore
 
 public struct ItemDetailView: View {
@@ -11,6 +14,7 @@ public struct ItemDetailView: View {
     private let item: OwnedItem
     private var currencyCode: String { item.currencyCode }
     private let photoData: Data?
+    private let receiptPhotoData: Data?
     private let onRetire: () -> Void
     private let onSold: () -> Void
     private let onDelete: () -> Void
@@ -42,6 +46,7 @@ public struct ItemDetailView: View {
     public init(
         item: OwnedItem,
         photoData: Data? = nil,
+        receiptPhotoData: Data? = nil,
         onRetire: @escaping () -> Void,
         onSold: @escaping () -> Void,
         onEdit: @escaping () -> Void,
@@ -60,6 +65,7 @@ public struct ItemDetailView: View {
     ) {
         self.item = item
         self.photoData = photoData
+        self.receiptPhotoData = receiptPhotoData
         self.onRetire = onRetire
         self.onSold = onSold
         self.onEdit = onEdit
@@ -257,6 +263,8 @@ public struct ItemDetailView: View {
                 if item.status == .active && item.price > 0
                     || warranty.status != .none
                     || !(item.serialNumber?.isEmpty ?? true)
+                    || item.maintenanceIntervalDays != nil
+                    || receiptPhotoData != nil
                     || onExportProvenance != nil {
                     CardSurface {
                         DisclosureGroup(isExpanded: $detailsExpanded) {
@@ -285,6 +293,37 @@ public struct ItemDetailView: View {
                                             .foregroundStyle(warranty.status == .expired ? .secondary : theme.foreground)
                                             .monospacedDigit()
                                     }
+                                }
+                                if let interval = item.maintenanceIntervalDays, interval > 0 {
+                                    HStack(alignment: .center, spacing: 8) {
+                                        Image(systemName: "wrench.and.screwdriver")
+                                            .font(.caption)
+                                            .foregroundStyle(theme.accentText)
+                                        Text(String(
+                                            format: NSLocalizedString("Maintenance every %lld days", comment: ""),
+                                            interval
+                                        ))
+                                        .font(.caption)
+                                        .foregroundStyle(theme.foreground)
+                                        .monospacedDigit()
+                                    }
+                                }
+                                if let receiptPhotoData {
+                                    #if canImport(UIKit)
+                                    if let image = UIImage(data: receiptPhotoData) {
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            Text(String(localized: "Receipt"))
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(.secondary)
+                                            Image(uiImage: image)
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(maxHeight: 180)
+                                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                                .accessibilityIdentifier("detail.receipt")
+                                        }
+                                    }
+                                    #endif
                                 }
                                 if onExportProvenance != nil {
                                     Divider().opacity(0.25)

@@ -10,6 +10,7 @@ final class SheetFlowUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = [
             "-uiTestSeed",
+            "-uiTestSkipOnboarding",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]

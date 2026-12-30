@@ -21,6 +21,7 @@ public struct OwnedItemDraft: Sendable {
     public let receiptPhotoData: Data?
     public let status: ItemStatus
     public let coolingOffUntil: Date?
+    public let maintenanceIntervalDays: Int?
 
     public init(
         name: String,
@@ -36,7 +37,8 @@ public struct OwnedItemDraft: Sendable {
         serialNumber: String? = nil,
         receiptPhotoData: Data? = nil,
         status: ItemStatus = .active,
-        coolingOffUntil: Date? = nil
+        coolingOffUntil: Date? = nil,
+        maintenanceIntervalDays: Int? = nil
     ) {
         self.name = name
         self.price = price
@@ -52,6 +54,7 @@ public struct OwnedItemDraft: Sendable {
         self.receiptPhotoData = receiptPhotoData
         self.status = status
         self.coolingOffUntil = coolingOffUntil
+        self.maintenanceIntervalDays = maintenanceIntervalDays
     }
 }
 
@@ -79,6 +82,12 @@ public struct AddItemSheet: View {
     @State private var showingCamera = false
     @State private var nameEdited = false
     @State private var priceEdited = false
+    @State private var hasMaintenance = false
+    @State private var maintenanceDays = 90
+    @State private var cleanCutout = false
+    @State private var scanReceiptItem: PhotosPickerItem?
+    @State private var isScanningReceipt = false
+    @State private var isCuttingOut = false
 
     private let canSave: Bool
     private let onSave: (OwnedItemDraft) -> Void
@@ -129,6 +138,8 @@ public struct AddItemSheet: View {
         _usageCount = State(initialValue: max(1, item.usageCount))
         _serialNumber = State(initialValue: item.serialNumber ?? "")
         _receiptPhotoData = State(initialValue: initialReceiptPhotoData)
+        _hasMaintenance = State(initialValue: item.maintenanceIntervalDays != nil)
+        _maintenanceDays = State(initialValue: item.maintenanceIntervalDays ?? 90)
         self.canSave = canSave
         self.onSave = onSave
         self.onLimitReached = onLimitReached
@@ -231,21 +242,58 @@ public struct AddItemSheet: View {
                         guard let item,
                               let raw = try? await item.loadTransferable(type: Data.self)
                         else { return }
-                        photoData = PhotoCompressor.compress(raw)
+                        applyPhoto(raw)
                     }
                 }
                 .fullScreenCover(isPresented: $showingCamera) {
                     CameraCaptureView { captured in
                         if let captured {
-                            photoData = PhotoCompressor.compress(captured)
+                            applyPhoto(captured)
                         }
                         showingCamera = false
                     }
                     .ignoresSafeArea()
                 }
+                if photoData != nil {
+                    Toggle(String(localized: "Clean Cutout"), isOn: $cleanCutout)
+                        .accessibilityIdentifier("add.cutout")
+                        .onChange(of: cleanCutout) { _, enabled in
+                            guard enabled, let current = photoData else { return }
+                            runCutout(on: current)
+                        }
+                    Text(isCuttingOut
+                         ? String(localized: "Removing background on device…")
+                         : String(localized: "Removes the background offline with Vision. Falls back to the original photo if it can’t isolate the item."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("add.cutout.note")
+                }
                 #endif
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func applyPhoto(_ raw: Data) {
+        let compressed = PhotoCompressor.compress(raw)
+        if cleanCutout, let compressed {
+            photoData = compressed
+            runCutout(on: compressed)
+        } else {
+            photoData = compressed
+        }
+    }
+
+    private func runCutout(on data: Data) {
+        isCuttingOut = true
+        Task {
+            let cutout = await Task.detached { ForegroundCutout.cutoutPNG(from: data) }.value
+            if let cutout {
+                photoData = cutout
+            } else {
+                cleanCutout = false
+            }
+            isCuttingOut = false
         }
     }
 
@@ -422,7 +470,67 @@ public struct AddItemSheet: View {
                         displayedComponents: .date
                     )
                 }
+                Toggle(String(localized: "Maintenance Reminder"), isOn: $hasMaintenance)
+                    .accessibilityIdentifier("add.maintenance")
+                if hasMaintenance {
+                    Stepper(value: $maintenanceDays, in: 7...730, step: 7) {
+                        HStack {
+                            Text(String(localized: "Every"))
+                                .font(.subheadline)
+                            Spacer()
+                            Text(String(
+                                format: NSLocalizedString("%lld days", comment: ""),
+                                maintenanceDays
+                            ))
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.accentText)
+                        }
+                    }
+                    .accessibilityIdentifier("add.maintenance.days")
+                }
                 #if os(iOS)
+                PhotosPicker(selection: $scanReceiptItem, matching: .images) {
+                    HStack {
+                        Image(systemName: "text.viewfinder")
+                            .foregroundStyle(theme.accentText)
+                        Text(isScanningReceipt
+                             ? String(localized: "Reading receipt on device…")
+                             : String(localized: "Scan Receipt"))
+                            .font(.subheadline)
+                            .foregroundStyle(theme.foreground)
+                        Spacer()
+                        if isScanningReceipt {
+                            ProgressView()
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("add.scanReceipt")
+                .onChange(of: scanReceiptItem) { _, item in
+                    Task {
+                        guard let item,
+                              let raw = try? await item.loadTransferable(type: Data.self)
+                        else { return }
+                        receiptPhotoData = PhotoCompressor.compress(raw)
+                        isScanningReceipt = true
+                        let lines = await Task.detached { ReceiptTextRecognizer.recognizeLines(from: raw) }.value
+                        let parsed = ReceiptParser.parse(lines: lines)
+                        if !nameEdited, let merchant = parsed.merchantOrName, !merchant.isEmpty {
+                            name = merchant
+                        }
+                        if !priceEdited, let total = parsed.total, total > 0 {
+                            priceText = total == total.rounded()
+                                ? String(format: "%.0f", total)
+                                : String(format: "%.2f", total)
+                        }
+                        if let date = parsed.date {
+                            purchasedAt = date
+                        }
+                        isScanningReceipt = false
+                    }
+                }
                 PhotosPicker(selection: $receiptPickerItem, matching: .images) {
                     HStack {
                         Image(systemName: receiptPhotoData == nil ? "doc.badge.plus" : "doc.fill")
@@ -516,7 +624,8 @@ public struct AddItemSheet: View {
             trackingMode: trackingMode,
             usageCount: trackingMode == .perUse ? max(1, usageCount) : 0,
             serialNumber: cleanedSerial.isEmpty ? nil : cleanedSerial,
-            receiptPhotoData: receiptPhotoData
+            receiptPhotoData: receiptPhotoData,
+            maintenanceIntervalDays: hasMaintenance ? maintenanceDays : nil
         ))
         // 宿主在异步保存完成（或触发第 4 件付费墙）后再关闭，避免先 dismiss 丢掉弹窗。
     }
