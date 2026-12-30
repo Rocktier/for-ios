@@ -53,6 +53,7 @@ final class All2MDScreenshotUITests: XCTestCase {
 
     func testCaptureStoreScreenshots() {
         app.launchArguments = [
+            "-uiTestSkipOnboarding",
             "-uiTestSeed",
             "-md4ai.appearance", "light",
             "-AppleLanguages", "(en)",
