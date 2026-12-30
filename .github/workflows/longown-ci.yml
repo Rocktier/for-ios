@@ -24,6 +24,7 @@ on:
 
 jobs:
   test-and-build:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true) }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -194,6 +195,7 @@ jobs:
           if-no-files-found: warn
 
   storekit-test:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true) }}
     # 付费链路实跑：购买 / 恢复购买 / 试用到期。
     # StoreKitTest 的本地 Configuration.storekit 让模拟器不需要 ASC 沙盒账号，
     # 就能走通 StoreManager 里 StoreKit 2 的真实代码路径（product.purchase()、
@@ -287,6 +289,7 @@ jobs:
           if-no-files-found: ignore
 
   widget-compile:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true) }}
     # widget 扩展 target 在 1.1 被整块注释掉的（App ID 未注册 → archive 拿不到 profile），
     # 所以 Sources/LongownWidget 这批源码在 CI 里从未被编译过。
     # 1.2 的灵动岛与三尺寸桌面组件全在那里——这里单独编译扩展 target 兜住。
