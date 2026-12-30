@@ -10,6 +10,20 @@ public enum SoundTrackKind: String, CaseIterable, Sendable {
     case escapement
 }
 
+/// Circadian / Flow Drift（心流微演化）时间包络：前 30 分钟保持原样，
+/// 之后用 30 分钟线性加深到 1.0，之后维持 1.0 不再变化。
+public enum FlowDriftEnvelope {
+    public static let warmupSeconds: TimeInterval = 30 * 60
+    public static let rampSeconds: TimeInterval = 30 * 60
+
+    public static func depth(afterFocusSeconds seconds: TimeInterval) -> Double {
+        guard seconds.isFinite else { return 0 }
+        if seconds <= warmupSeconds { return 0 }
+        if seconds >= warmupSeconds + rampSeconds { return 1 }
+        return min(1, max(0, (seconds - warmupSeconds) / rampSeconds))
+    }
+}
+
 /// 单枚雨滴/火星瞬态发声器（定长纯值类型，零堆分配）。
 public struct TransientVoice: Sendable {
     public var active: Bool = false
@@ -182,10 +196,26 @@ public struct TrackDSPState: Sendable {
     public var lfoPhaseL: Double = 0
     public var lfoPhaseR: Double = 1.9
 
-    public init(kind: SoundTrackKind, sampleRate: Double = 44_100, binauralEnabled: Bool = false) {
+    // Flow Drift（心流微演化）：开启后按专注时长缓慢微收高频、加深低频包裹感
+    public var flowDriftEnabled: Bool = false
+    public var flowDriftDepth: Double = 0
+    public var flowDriftWarmL: Double = 0
+    public var flowDriftWarmR: Double = 0
+    public var flowDriftSubL: Double = 0
+    public var flowDriftSubR: Double = 0
+
+    public init(
+        kind: SoundTrackKind,
+        sampleRate: Double = 44_100,
+        binauralEnabled: Bool = false,
+        flowDriftEnabled: Bool = false,
+        flowDriftDepth: Double = 0
+    ) {
         self.kind = kind
         self.sampleRate = max(8_000, sampleRate)
         self.binauralEnabled = binauralEnabled
+        self.flowDriftEnabled = flowDriftEnabled
+        self.flowDriftDepth = min(1, max(0, flowDriftDepth.isFinite ? flowDriftDepth : 0))
         let baseSeed: UInt64
         switch kind {
         case .rain:       baseSeed = 0x5EED_1A11_2026_0001
@@ -213,9 +243,46 @@ public struct TrackDSPState: Sendable {
         case .pulse:      out = renderPulse()
         case .escapement: out = renderEscapement()
         }
-        let clampedL = Self.softLimit(out.0)
-        let clampedR = Self.softLimit(out.1)
+        var left = out.0
+        var right = out.1
+        if flowDriftEnabled && flowDriftDepth > 0 {
+            (left, right) = applyFlowDrift(left, right, depth: flowDriftDepth)
+        }
+        let clampedL = Self.softLimit(left)
+        let clampedR = Self.softLimit(right)
         return (Float(clampedL), Float(clampedR))
+    }
+
+    /// 按专注时长更新 Flow Drift 深度（关闭时强制为 0；零分配，可在音频回调外随时调用）。
+    public mutating func updateFlowDrift(focusElapsedSeconds: TimeInterval) {
+        flowDriftDepth = flowDriftEnabled
+            ? FlowDriftEnvelope.depth(afterFocusSeconds: focusElapsedSeconds)
+            : 0
+    }
+
+    /// Flow Drift 后级：一阶低通收暖高频（14kHz → 8kHz 随 depth 线性下移）+ 110Hz 以下低频包裹混入。
+    /// 纯标量运算、无分配、无锁；输出仍由 `softLimit` 兜底限幅。
+    @inline(__always)
+    private mutating func applyFlowDrift(_ left: Double, _ right: Double, depth: Double) -> (Double, Double) {
+        let d = min(1.0, max(0.0, depth))
+        let nyquistGuard = sampleRate * 0.42
+
+        let warmCutoff = min(nyquistGuard, 14_000.0 - 6_000.0 * d)
+        let warmAlpha = 1.0 - exp(-2.0 * Double.pi * warmCutoff / sampleRate)
+        flowDriftWarmL += warmAlpha * (left - flowDriftWarmL)
+        flowDriftWarmR += warmAlpha * (right - flowDriftWarmR)
+        var outL = flowDriftWarmL
+        var outR = flowDriftWarmR
+
+        let subCutoff = min(nyquistGuard, 110.0)
+        let subAlpha = 1.0 - exp(-2.0 * Double.pi * subCutoff / sampleRate)
+        let mono = 0.5 * (outL + outR)
+        flowDriftSubL += subAlpha * (mono - flowDriftSubL)
+        flowDriftSubR += subAlpha * (mono - flowDriftSubR)
+        let subGain = 0.5 * d
+        outL += flowDriftSubL * subGain
+        outR += flowDriftSubR * subGain
+        return (outL, outR)
     }
 
     /// 软限幅：温和 tanh 压缩，保证输出永远有限且 |sample| <= 1.0。
@@ -499,14 +566,23 @@ public struct TrackDSPState: Sendable {
 /// 离线批量渲染与问表提示音（Minute Repeater）及单测工具。
 public enum SoundscapeDSP {
     /// 离线渲染指定音轨的立体声采样（用于单测验证无 NaN、无削波、真立体声相关度与非周期性）。
+    /// `flowDrift` 开启时按 `focusElapsedSeconds` 用 `FlowDriftEnvelope` 算出当前演化深度。
     public static func renderTrack(
         _ kind: SoundTrackKind,
         seconds: Double,
         sampleRate: Double = 44_100,
-        binaural: Bool = false
+        binaural: Bool = false,
+        flowDrift: Bool = false,
+        focusElapsedSeconds: TimeInterval = 0
     ) -> (left: [Float], right: [Float]) {
         let count = max(1, Int((seconds * sampleRate).rounded()))
-        var state = TrackDSPState(kind: kind, sampleRate: sampleRate, binauralEnabled: binaural)
+        var state = TrackDSPState(
+            kind: kind,
+            sampleRate: sampleRate,
+            binauralEnabled: binaural,
+            flowDriftEnabled: flowDrift,
+            flowDriftDepth: flowDrift ? FlowDriftEnvelope.depth(afterFocusSeconds: focusElapsedSeconds) : 0
+        )
         var left = [Float](repeating: 0, count: count)
         var right = [Float](repeating: 0, count: count)
         for i in 0..<count {

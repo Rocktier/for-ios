@@ -1028,4 +1028,240 @@ do {
     TestRunner.check(etude?.reflections.first?.note == "clean phrasing", "档案本反思按最新倒序")
 }
 
+// MARK: - Deeplog 2.1：Flow Drift 心流微演化
+
+do {
+    print("[Flow Drift]")
+
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: 0) == 0, "Flow Drift 0 分钟深度为 0")
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: 1799) == 0, "Flow Drift 29:59 深度仍为 0")
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: 1800) == 0, "Flow Drift 30:00 warmup 边界深度为 0")
+    TestRunner.check(TestRunner.almostEqual(FlowDriftEnvelope.depth(afterFocusSeconds: 2700), 0.5), "Flow Drift 45:00 过渡中点为 0.5")
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: 3600) == 1, "Flow Drift 60:00 达到满深度 1")
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: 36_000) == 1, "Flow Drift 超长专注不越界")
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: -10) == 0, "Flow Drift 负时长深度为 0")
+    TestRunner.check(FlowDriftEnvelope.depth(afterFocusSeconds: .nan) == 0, "Flow Drift NaN 深度为 0")
+
+    // warmup 前开启与关闭逐样本一致
+    for kind in SoundTrackKind.allCases {
+        let off = SoundscapeDSP.renderTrack(kind, seconds: 4.0, sampleRate: 16_000)
+        let warm = SoundscapeDSP.renderTrack(
+            kind, seconds: 4.0, sampleRate: 16_000,
+            flowDrift: true, focusElapsedSeconds: 1200
+        )
+        TestRunner.check(
+            off.left == warm.left && off.right == warm.right,
+            "Flow Drift \(kind.rawValue) warmup 前与关闭逐样本一致"
+        )
+    }
+
+    // depth = 1 下 20 秒：无 NaN/Inf、无削波、非静音、真立体声、确实改变输出
+    for kind in SoundTrackKind.allCases {
+        let drifted = SoundscapeDSP.renderTrack(
+            kind, seconds: 20.0, sampleRate: 16_000,
+            flowDrift: true, focusElapsedSeconds: 4200
+        )
+        let baseline = SoundscapeDSP.renderTrack(kind, seconds: 20.0, sampleRate: 16_000)
+        var finite = true
+        var peak: Float = 0
+        var sumSquares = 0.0
+        var differs = false
+        for i in 0..<drifted.left.count {
+            let l = drifted.left[i]
+            let r = drifted.right[i]
+            if !l.isFinite || !r.isFinite { finite = false; break }
+            peak = max(peak, max(abs(l), abs(r)))
+            sumSquares += Double(l * l + r * r)
+            if l != baseline.left[i] || r != baseline.right[i] { differs = true }
+        }
+        let rms = sqrt(sumSquares / Double(max(1, drifted.left.count * 2)))
+        TestRunner.check(finite, "Flow Drift \(kind.rawValue) 20s 无 NaN/Inf")
+        TestRunner.check(
+            peak > 0.03 && peak <= 1.0,
+            "Flow Drift \(kind.rawValue) 20s 非静音且无削波（peak \(String(format: "%.3f", peak))）"
+        )
+        TestRunner.check(rms > 0.01, "Flow Drift \(kind.rawValue) 20s RMS 非零")
+        let corr = abs(SoundscapeDSP.pearsonCorrelation(left: drifted.left, right: drifted.right))
+        TestRunner.check(
+            corr < 0.95,
+            "Flow Drift \(kind.rawValue) 20s 保持真立体声（corr \(String(format: "%.3f", corr))）"
+        )
+        TestRunner.check(differs, "Flow Drift \(kind.rawValue) depth=1 确实改变波形")
+    }
+}
+
+// MARK: - Deeplog 2.1：Watch 同步载体与 SessionSyncMerge 纯函数合并
+
+do {
+    print("[SessionSyncMerge]")
+    let t0 = Date(timeIntervalSince1970: 1_760_000_000)
+    let pid = UUID()
+
+    func dto(
+        id: UUID,
+        project: UUID,
+        started: Date,
+        ended: Date? = nil,
+        updated: Date,
+        focus: String? = nil,
+        deep: Bool = false,
+        target: TimeInterval? = nil,
+        deleted: Bool = false
+    ) -> WatchSyncSessionDTO {
+        WatchSyncSessionDTO(
+            id: id,
+            projectId: project,
+            startedAt: started,
+            endedAt: ended,
+            pausedAt: nil,
+            pausedDuration: 0,
+            isDeepMode: deep,
+            targetDuration: target,
+            focusNote: focus,
+            updatedAt: updated,
+            isDeleted: deleted
+        )
+    }
+
+    // 1. 同 UUID 幂等性
+    let idA = UUID()
+    let idB = UUID()
+    let endedA = dto(id: idA, project: pid, started: t0, ended: t0 + 1800, updated: t0 + 1900, focus: "Scales")
+    let openB = dto(id: idB, project: pid, started: t0 + 3600, updated: t0 + 3700, deep: true, target: 2700)
+    let localSet = [endedA, openB]
+    let idem = SessionSyncMerge.merge(local: localSet, incoming: localSet)
+    TestRunner.check(idem.merged.count == 2, "同 UUID 幂等去重保留 2 条")
+    TestRunner.check(idem.autoClosedOlderActiveIds.isEmpty, "幂等合并不触发自动收口")
+    TestRunner.check(idem.merged.contains(endedA) && idem.merged.contains(openB), "幂等合并字段原样保留")
+    let idemAgain = SessionSyncMerge.merge(local: idem.merged, incoming: idem.merged)
+    TestRunner.check(idemAgain == idem, "已合并结果再次合并完全幂等")
+
+    // 2. 交换律 + 冲突裁决
+    let idC = UUID()
+    let idD = UUID()
+    let idE = UUID()
+    let idNewActive = UUID()
+    let idOldActive = UUID()
+    let localConflict = [
+        // Ended 旧时间戳 vs Open 新时间戳（ended 必须胜出）
+        dto(id: idA, project: pid, started: t0, ended: t0 + 1800, updated: t0 + 100),
+        // Tombstone 较新（必须保持删除）
+        dto(id: idB, project: pid, started: t0, ended: t0 + 600, updated: t0 + 50, deleted: true),
+        // 已结束态较新（旧 tombstone 不能覆盖）
+        dto(id: idC, project: pid, started: t0, ended: t0 + 900, updated: t0 + 300),
+        // 同 updatedAt 同状态：有 focusNote 者胜出
+        dto(id: idD, project: pid, started: t0, ended: t0 + 300, updated: t0 + 400, focus: nil),
+        // 双端离线并发开表：本地是较早的开放会话
+        dto(id: idOldActive, project: pid, started: t0 + 500, updated: t0 + 500),
+    ]
+    let incomingConflict = [
+        dto(id: idA, project: pid, started: t0, updated: t0 + 999), // open 更新但必须输给 ended
+        dto(id: idB, project: pid, started: t0, ended: t0 + 600, updated: t0 + 40), // 旧 tombstone
+        dto(id: idC, project: pid, started: t0, ended: t0 + 900, updated: t0 + 10, deleted: true), // 旧删除
+        dto(id: idD, project: pid, started: t0, ended: t0 + 300, updated: t0 + 400, focus: "bars 1–8"),
+        dto(id: idE, project: pid, started: t0 + 800, updated: t0 + 800), // 另一端较新的开放会话
+    ]
+    let forward = SessionSyncMerge.merge(local: localConflict, incoming: incomingConflict)
+    let reverse = SessionSyncMerge.merge(local: incomingConflict, incoming: localConflict)
+    TestRunner.check(forward == reverse, "交换律 merge(A, B) == merge(B, A)")
+    TestRunner.check(forward.merged.count == 6, "去重合并后共 6 条")
+
+    let resolvedA = forward.merged.first { $0.id == idA }
+    TestRunner.check(
+        resolvedA?.endedAt == t0 + 1800 && resolvedA?.updatedAt == t0 + 100,
+        "已结束覆盖 open（即便 open 的 updatedAt 更新）"
+    )
+    let resolvedB = forward.merged.first { $0.id == idB }
+    TestRunner.check(resolvedB?.isDeleted == true, "较新 tombstone 阻止删除复活")
+    let resolvedC = forward.merged.first { $0.id == idC }
+    TestRunner.check(
+        resolvedC?.isDeleted == false && resolvedC?.endedAt == t0 + 900,
+        "较旧 tombstone 不覆盖已结束新记录"
+    )
+    let resolvedD = forward.merged.first { $0.id == idD }
+    TestRunner.check(resolvedD?.focusNote == "bars 1–8", "同时间戳同状态按非空 focusNote 决胜")
+
+    // 3. 双端离线并发开表：保留 startedAt 最新的一条，旧表以最新 startedAt 封口
+    let activeAfter = forward.merged.filter { $0.isOpenAndAlive }
+    TestRunner.check(activeAfter.count == 1, "并发开表合并后仅剩 1 条 active")
+    TestRunner.check(activeAfter.first?.id == idE, "保留 startedAt 最新的 active")
+    let autoClosedOld = forward.merged.first { $0.id == idOldActive }
+    TestRunner.check(
+        autoClosedOld?.endedAt == t0 + 800,
+        "旧开放会话以最新 active 的 startedAt 作为 endedAt 封口"
+    )
+    TestRunner.check(
+        forward.autoClosedOlderActiveIds == [idOldActive],
+        "自动收口的旧 id 记入 autoClosedOlderActiveIds"
+    )
+    let afterAutoClose = SessionSyncMerge.merge(local: forward.merged, incoming: forward.merged)
+    TestRunner.check(
+        afterAutoClose.merged == forward.merged && afterAutoClose.autoClosedOlderActiveIds.isEmpty,
+        "自动收口结果再次合并幂等且不再收口"
+    )
+
+    // 3b. startedAt 并列时：按 max(older.startedAt, older.updatedAt) 封口且确定性
+    let tieOlderID = UUID()
+    let tieOlder = dto(id: tieOlderID, project: pid, started: t0 + 300, updated: t0 + 350)
+    let tieNewer = dto(id: UUID(), project: pid, started: t0 + 300, updated: t0 + 400)
+    let tieResolved = SessionSyncMerge.merge(local: [tieOlder, tieNewer], incoming: [])
+    let tieClosed = tieResolved.merged.first { $0.id == tieOlderID }
+    TestRunner.check(tieClosed?.endedAt == t0 + 350, "startedAt 并列时按 max(startedAt, updatedAt) 封口")
+    TestRunner.check(tieResolved.merged.filter { $0.isOpenAndAlive }.count == 1, "并列 startedAt 仍只留 1 条 active")
+
+    // 4. 60 条会话快照序列化体积 < 40KB（applicationContext 安全余量）
+    var recentSessions: [WatchSyncSessionDTO] = []
+    for i in 0..<60 {
+        let started = t0.addingTimeInterval(Double(i) * 3600)
+        recentSessions.append(
+            WatchSyncSessionDTO(
+                id: UUID(),
+                projectId: pid,
+                startedAt: started,
+                endedAt: started.addingTimeInterval(1500 + Double(i % 5) * 300),
+                pausedAt: nil,
+                pausedDuration: Double(i % 3) * 30,
+                isDeepMode: i % 2 == 0,
+                targetDuration: i % 2 == 0 ? 2700 : nil,
+                focusNote: "Chopin Nocturne Op.9 bars \(i + 1)",
+                updatedAt: started.addingTimeInterval(2400),
+                isDeleted: i % 17 == 0
+            )
+        )
+    }
+    let projects = (0..<6).map { i in
+        WatchSyncProjectDTO(
+            id: i == 0 ? pid : UUID(),
+            name: "Project \(i + 1)",
+            accentId: i % 2 == 0 ? "glacier" : "sage",
+            isArchived: false,
+            sortOrder: i,
+            updatedAt: t0
+        )
+    }
+    let snapshot = WatchSyncSnapshot(
+        generatedAt: t0,
+        selectedProjectId: pid,
+        themeId: "midnight",
+        isProUnlocked: true,
+        projects: projects,
+        activeSession: nil,
+        recentSessions: recentSessions,
+        yearlyActiveDays: 210,
+        yearlyTotalSeconds: 7_560_000
+    )
+    TestRunner.check(snapshot.schemaVersion == 1, "WatchSyncSnapshot schemaVersion 初始值为 1")
+    do {
+        let data = try JSONEncoder().encode(snapshot)
+        TestRunner.check(
+            data.count < 40 * 1024,
+            "60 条会话快照 JSON < 40KB（实测 \(data.count) bytes）"
+        )
+        let decoded = try JSONDecoder().decode(WatchSyncSnapshot.self, from: data)
+        TestRunner.check(decoded == snapshot, "WatchSyncSnapshot Codable 往返一致")
+    } catch {
+        TestRunner.check(false, "WatchSyncSnapshot 编解码抛错: \(error)")
+    }
+}
+
 TestRunner.finish()

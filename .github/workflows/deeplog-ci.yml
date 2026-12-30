@@ -55,6 +55,29 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | tail -200
 
+  watch-compile:
+    # Watch Phase 1 纯核心门禁：三包共享代码（DeeplogCore/Data/UI）在 watchOS 10+
+    # 模拟器 SDK 下必须真实编译通过（Package.swift 已声明 .watchOS(.v10)）。
+    # 待 DeeplogWatch 单 Target 落地后改为 xcodebuild -scheme DeeplogWatch。
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile shared packages for watchOS Simulator
+        run: |
+          set -euo pipefail
+          SDK="$(xcrun --sdk watchsimulator --show-sdk-path)"
+          TRIPLE="arm64-apple-watchos10.0-simulator"
+          for pkg in DeeplogCore DeeplogData DeeplogUI; do
+            echo "==> $pkg ($TRIPLE)"
+            swift build \
+              --package-path "Deeplog/Packages/$pkg" \
+              --scratch-path ".watch-build/$pkg" \
+              --triple "$TRIPLE" \
+              --sdk "$SDK" \
+              --target "$pkg"
+          done
+
   screenshots:
     # App Store 截图走查：模拟器启动 App → XCUITest 遍历页面 → 截图 artifact
     # （依赖 App Store 上架流程需要截图时手动触发）
