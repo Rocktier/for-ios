@@ -37,8 +37,8 @@ public enum SampleReport {
     - Asia Pacific added two enterprise deals.
     """
 
-    public static func execution() -> ConversionExecution {
-        let doc = parseMarkdown(markdown, sourceName: sourceName)
+    public static func execution(sourceName resolvedName: String = SampleReport.sourceName) -> ConversionExecution {
+        let doc = parseMarkdown(markdown, sourceName: resolvedName)
         let report = auditDocument(doc.blocks, markdown: markdown)
         var stats = emptyStats()
         stats.bytes = markdown.utf8.count
@@ -60,7 +60,7 @@ public enum SampleReport {
             message: report.summary,
             detail: "",
             format: .markdown,
-            sourceName: sourceName,
+            sourceName: resolvedName,
             markdown: markdown,
             report: report,
             blocks: doc.blocks,
@@ -72,7 +72,7 @@ public enum SampleReport {
             markdown: markdown,
             blocks: doc.blocks,
             report: report,
-            sourceName: sourceName,
+            sourceName: resolvedName,
             formatTag: "md"
         )
     }

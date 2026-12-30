@@ -11,10 +11,20 @@ on:
       - 'MD4AI/**'
       - '.github/workflows/md4ai-ci.yml'
   workflow_dispatch:
+    inputs:
+      screenshots_only:
+        description: '只跑 App Store 截图采集，跳过常规测试'
+        type: boolean
+        default: false
+      ipad_shots:
+        description: '另跑 13" iPad 截图采集（单独占一个 macOS 槽位，别和 iPhone 截图同派）'
+        type: boolean
+        default: false
 
 jobs:
   core-tests:
     # Fast Linux feedback for the platform-neutral core (Foundation only, no SwiftUI/StoreKit).
+    if: ${{ inputs.screenshots_only != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +46,7 @@ jobs:
 
   ios-build-and-test:
     # Local machine has no Xcode, so the iOS app, Share Extension, unit tests and UI test compile/test here.
+    if: ${{ inputs.screenshots_only != true }}
     runs-on: macos-26
     timeout-minutes: 35
     steps:
@@ -102,3 +113,127 @@ jobs:
             /tmp/md4ai-xcodebuild-test.log
           if-no-files-found: warn
           retention-days: 7
+
+  screenshots:
+    # ipad_shots 开着时让位，保证一次派发只占一个 macOS 槽位。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots != true }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: MD4AI
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: MD4AI
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iOS simulator
+        working-directory: MD4AI
+        run: scripts/prepare-ci-simulator.sh latest ci-md4ai-shots "iPhone 17 Pro Max" boot
+
+      - name: Run UI screenshot walkthrough
+        timeout-minutes: 20
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots \
+          xcodebuild test \
+            -project MD4AI.xcodeproj \
+            -scheme All2MDApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath TestResults.xcresult \
+            -only-testing:All2MDUITests/All2MDScreenshotUITests \
+            2>&1 | tee /tmp/md4ai-xcodebuild-shots.log | tail -60
+
+      - name: Collect screenshots
+        if: always()
+        working-directory: MD4AI
+        run: |
+          mkdir -p screenshots
+          [ -d /tmp/md4ai-shots ] && cp -R /tmp/md4ai-shots/. screenshots/ || true
+          ls -la screenshots/
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-appstore-screenshots
+          path: MD4AI/screenshots
+          if-no-files-found: warn
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-screenshot-failure-evidence
+          path: |
+            /tmp/md4ai-xcodebuild-shots.log
+            MD4AI/TestResults.xcresult
+          if-no-files-found: warn
+
+  # ASC 强制项：MD4AI 的 TARGETED_DEVICE_FAMILY 含 iPad，提审必须有 13" iPad 截图。
+  # 只在手动派发时跑，避免每次 PR 都占 macOS 槽位。
+  screenshots-ipad:
+    # 单独开关：全仓同一时刻只允许 1 个 macOS job，和 screenshots 一起自动跑会互抢槽位。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: MD4AI
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: MD4AI
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iPad Pro 13-inch simulator
+        working-directory: MD4AI
+        run: scripts/prepare-ci-simulator.sh latest ci-md4ai-ipad "iPad Pro 13-inch" boot
+
+      - name: Run iPad UI screenshot walkthrough
+        timeout-minutes: 20
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          echo "capture device: ${SIM_DEVICE_NAME:-unknown}"
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/screenshots-ipad \
+          xcodebuild test \
+            -project MD4AI.xcodeproj \
+            -scheme All2MDApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath TestResultsPad.xcresult \
+            -only-testing:All2MDUITests/All2MDPadScreenshotUITests \
+            2>&1 | tee /tmp/md4ai-xcodebuild-pad.log | tail -60
+
+      - name: Collect iPad screenshots
+        if: always()
+        working-directory: MD4AI
+        run: |
+          mkdir -p screenshots-ipad
+          # The phone job proved the runner can fall back to /tmp, so accept either write path.
+          [ -d /tmp/md4ai-shots ] && cp -R /tmp/md4ai-shots/. screenshots-ipad/ || true
+          ls -la screenshots-ipad/
+
+      - name: Upload iPad screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-ipad-screenshots
+          path: MD4AI/screenshots-ipad
+          if-no-files-found: error
+
+      - name: Upload iPad failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-ipad-screenshot-failure-evidence
+          path: |
+            /tmp/md4ai-xcodebuild-pad.log
+            MD4AI/TestResultsPad.xcresult
+          if-no-files-found: warn
