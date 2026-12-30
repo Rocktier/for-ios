@@ -30,18 +30,18 @@
         "file": "02-xray-reel.png",
         "kind": "shot",
         "source": "boneandink/raw/02b-xray.png",
-        "title": "See the bone<br><mark>inside the ink</mark>.",
-        "caption": "Ink X-Ray overlays the stroke on the Artwork plate, with the Shuowen reading and an offline 4s evolution reel.",
+        "title": "See the bone<br><mark>inside the ink</mark>",
+        "caption": "Ink X-Ray slides the red stroke over the Artwork plate; scrub the Oracle, Seal and Modern timeline below.",
         "badge": "Ink X-Ray",
         "badgePos": {
           "right": "4%",
           "top": "0.5%"
         },
         "ring": {
-          "left": "4%",
-          "top": "30%",
-          "width": "92%",
-          "height": "30%"
+          "left": "2%",
+          "top": "7.2%",
+          "width": "96%",
+          "height": "74.7%"
         }
       },
       {
@@ -66,18 +66,18 @@
         "file": "04-stencil-seal.png",
         "kind": "shot",
         "source": "boneandink/raw/04b-stencil.png",
-        "title": "Tattoo stencil,<br><mark>true to scale</mark>.",
-        "caption": "Thermal Stencil prints pure black on white with a physical cm/in ruler, ready for transfer.",
+        "title": "Tattoo stencil,<br><mark>true to scale</mark>",
+        "caption": "Thermal Stencil prints pure black on white with a cm/in ruler and 3, 5 or 8 cm sizes, ready for transfer.",
         "badge": "cm/in ruler",
         "badgePos": {
           "right": "4%",
           "top": "0.5%"
         },
         "ring": {
-          "left": "4%",
-          "top": "60%",
-          "width": "92%",
-          "height": "20%"
+          "left": "13.5%",
+          "top": "11.1%",
+          "width": "73%",
+          "height": "58.8%"
         }
       },
       {
