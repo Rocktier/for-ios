@@ -1,199 +1,310 @@
 {
   "boneandink": {
     "name": "Bone & Ink",
+    "mark": "骨",
+    "logo": "boneandink/logo.png",
     "brand": "BONE & INK",
     "slogan": "Read the ancients. See what they saw.",
+    "footer": "Chinese characters · one glyph a day",
     "accent": "#B23A2A",
+    "ring_width": "4px",
+    "ring_glow": "9px",
     "background": "#F7F3EA",
     "ink": "#1C1B18",
     "secondary": "#5B574F",
     "shots": [
       {
         "file": "01-explore.png",
-        "kind": "shot",
         "source": "boneandink/raw/01-explore.png",
+        "crop": [0, 160, 1320, 2170],
         "title": "One glyph a day.<br><mark>3,000 years</mark> in view.",
         "caption": "Open to a daily glyph, then step through oracle bone, small seal and modern form.",
-        "badge": "80 glyphs · 3 eras",
-        "badgePos": {
-          "right": "4%",
-          "top": "0.5%"
-        },
-        "ring": {
-          "left": "2%",
-          "top": "13%",
-          "width": "96%",
-          "height": "27%"
-        }
+        "anns": [
+          {"box": [60, 482, 1200, 676], "label": "Glyph of the day"},
+          {"box": [60, 1246, 1200, 224], "label": "Find your character"}
+        ]
       },
       {
         "file": "02-glyph.png",
-        "kind": "shot",
         "source": "boneandink/raw/02-glyph-detail.png",
+        "crop": [0, 500, 1320, 2100],
         "title": "Watch a glyph<br><mark>change eras</mark>.",
         "caption": "Step the timeline, read the seal, and switch to artwork for the same character.",
-        "badge": "3 eras on one slider",
-        "badgePos": {
-          "right": "4%",
-          "top": "1%"
-        },
-        "ring": {
-          "left": "4%",
-          "top": "61%",
-          "width": "92%",
-          "height": "12%"
-        }
+        "anns": [
+          {"box": [54, 1760, 1212, 310], "label": "Three eras on one slider"},
+          {"box": [60, 2196, 1200, 156], "label": "Share Card"}
+        ]
       },
       {
         "file": "03-radicals.png",
-        "kind": "shot",
         "source": "boneandink/raw/03-radicals.png",
+        "crop": [0, 150, 1320, 2170],
         "title": "Learn the pieces.<br><mark>Know the whole</mark>.",
-        "caption": "Decompose a glyph and discover the radical family that connects related characters.",
-        "badge": "Same-family grid",
-        "badgePos": {
-          "right": "4%",
-          "top": "1%"
-        },
-        "ring": {
-          "left": "4%",
-          "top": "41%",
-          "width": "92%",
-          "height": "12%"
-        }
+        "caption": "Take a glyph apart in the sandbox, then meet the characters that share its radical.",
+        "anns": [
+          {"box": [442, 552, 436, 172], "tag": [405, 640], "label": "Radical sandbox"},
+          {"box": [56, 1208, 1208, 350], "label": "Same-family characters"}
+        ]
       },
       {
         "file": "04-share.png",
-        "kind": "shot",
         "source": "boneandink/raw/04-share.png",
+        "crop": [0, 380, 1320, 2460],
         "title": "Share the story,<br><mark>not just the word</mark>.",
-        "caption": "Four card styles and two paper themes, exported at full resolution and shared natively.",
-        "badge": "4 styles · 2 papers",
-        "crop": [
-          11,
-          230,
-          1309,
-          2845
-        ],
-        "badgePos": {
-          "left": "5%",
-          "top": "1%"
-        },
-        "ring": {
-          "left": "4%",
-          "top": "78.5%",
-          "width": "92%",
-          "height": "14%"
-        }
+        "caption": "Four card styles and two paper themes, exported at high resolution and shared natively.",
+        "anns": [
+          {"box": [100, 1700, 1120, 520], "label": "All three scripts on one card"},
+          {"box": [58, 2710, 1204, 112], "label": "Share illustrated card"}
+        ]
       },
       {
-        "file": "05-family.png",
-        "kind": "family",
-        "title": "One family.<br>One promise.",
-        "caption": "Quiet, offline tools you buy once.",
-        "promises": [
-          "100% offline",
-          "One-time purchase",
-          "No account, no cloud",
-          "No ads, no tracking"
-        ],
-        "footer": "every Rocktier app"
+        "file": "05-paywall.png",
+        "source": "boneandink/raw/06-paywall.png",
+        "crop": [0, 160, 1320, 2040],
+        "title": "Eighty characters.<br><mark>One unlock</mark>.",
+        "caption": "A $7.99 one-time unlock: all 80 characters at launch, radical families, every era and watermark-free cards.",
+        "anns": [
+          {"box": [88, 410, 1144, 876], "label": "80-character preview"},
+          {"box": [54, 1372, 1212, 418], "at": "tr", "label": "One unlock · $7.99"}
+        ]
       }
     ]
   },
   "longown": {
     "name": "Longown",
+    "mark": "L",
+    "logo": "longown/logo.png",
     "brand": "LONGOWN",
     "slogan": "Cost per day, kept for life.",
+    "footer": "The cost per day journal",
     "accent": "#2E7D8A",
+    "ring": "#5EC4D2",
+    "annot_style": "text",
+    "num_ink": "#0E2B30",
     "background": "#F3F7F8",
     "ink": "#122126",
     "secondary": "#52646A",
     "shots": [
       {
         "file": "01-items.png",
-        "kind": "shot",
         "source": "longown/raw/01-items.png",
+        "crop": [0, 180, 1320, 1560],
         "title": "Every thing you own.<br><mark>One honest number</mark>.",
         "caption": "Log an item in seconds and watch its cost per day fall as you keep it.",
-        "badge": "Cost per day",
-        "badgePos": {
-          "right": "4%",
-          "top": "4%"
-        },
-        "ring": {
-          "left": "3%",
-          "top": "6%",
-          "width": "94%",
-          "height": "22%"
-        }
+        "anns": [
+          {"box": [36, 384, 1248, 508], "label": "Daily cost, at a glance"},
+          {"box": [36, 1116, 1248, 536], "label": "Every item's cost per day"}
+        ]
       },
       {
         "file": "02-detail.png",
-        "kind": "shot",
         "source": "longown/raw/03-item-detail.png",
+        "crop": [0, 850, 1320, 1862],
         "title": "Watch the cost<br><mark>fall every day</mark>.",
-        "caption": "A smooth decay curve, real milestones and a net-cost resale simulator.",
-        "badge": "Decay curve",
-        "badgePos": {
-          "left": "4%",
-          "bottom": "8%"
-        },
-        "ring": {
-          "left": "3%",
-          "top": "18%",
-          "width": "94%",
-          "height": "35%"
-        }
+        "caption": "A smooth decay curve, a coffee-cup equivalent at your local price, and the days you have held it.",
+        "anns": [
+          {"box": [36, 1810, 1248, 260], "label": "Coffee-cup equivalent"},
+          {"box": [36, 2118, 1248, 556], "label": "Cost decay curve"}
+        ]
       },
       {
         "file": "03-share.png",
-        "kind": "shot",
         "source": "longown/raw/06-share-tall.png",
+        "crop": [0, 210, 1320, 2620],
         "title": "Share the story,<br><mark>hide the price</mark>.",
-        "caption": "Export a 3:4 or 9:16 poster; purchase price stays hidden by default.",
-        "badge": "Hide purchase price",
-        "badgePos": {
-          "right": "4%",
-          "top": "5%"
-        },
-        "ring": {
-          "left": "8%",
-          "top": "8%",
-          "width": "84%",
-          "height": "48%"
-        }
+        "caption": "Export a 3:4 or 9:16 poster; the purchase price stays hidden by default.",
+        "anns": [
+          {"box": [36, 590, 1248, 104], "tag": [44, 556], "label": "Hide purchase price"},
+          {"box": [52, 2642, 1216, 110], "label": "Save as 3:4 or 9:16"}
+        ]
       },
       {
         "file": "04-insights.png",
-        "kind": "shot",
         "source": "longown/raw/08-insights.png",
+        "crop": [0, 330, 1320, 1810],
         "title": "See the whole<br><mark>collection at a glance</mark>.",
         "caption": "Daily burn, categories and the milestone wall in one quiet view.",
-        "badge": "Insights",
-        "badgePos": {
-          "left": "4%",
-          "bottom": "8%"
-        },
-        "ring": {
-          "left": "3%",
-          "top": "5%",
-          "width": "94%",
-          "height": "30%"
-        }
+        "anns": [
+          {"box": [36, 388, 1248, 372], "label": "Daily burn"},
+          {"box": [36, 1680, 1248, 420], "label": "Milestone wall"}
+        ]
       },
       {
-        "file": "05-family.png",
-        "kind": "family",
-        "title": "One family.<br>One promise.",
-        "caption": "Quiet, offline tools you buy once.",
-        "promises": [
-          "100% offline",
-          "One-time purchase",
-          "No account, no cloud",
-          "No ads, no tracking"
-        ],
-        "footer": "every Rocktier app"
+        "file": "05-paywall.png",
+        "source": "longown/raw/10-paywall.png",
+        "crop": [0, 190, 1320, 1430],
+        "title": "One fair price.<br><mark>No subscription</mark>.",
+        "caption": "Unlock unlimited items plus CSV and JSON export for $6.99 — one payment, no subscription.",
+        "anns": [
+          {"box": [44, 824, 1232, 260], "label": "What Pro unlocks"},
+          {"box": [42, 1126, 1230, 88], "at": "br", "label": "One-time purchase · $6.99"}
+        ]
+      }
+    ]
+  },
+  "deeplog": {
+    "name": "Deeplog",
+    "mark": "D",
+    "logo": "deeplog/logo.png",
+    "brand": "DEEPLOG",
+    "slogan": "See your practice compound.",
+    "footer": "Practice, on the record",
+    "accent": "#9CCBFF",
+    "on_accent": "#0E1317",
+    "ring": "#9CCBFF",
+    "annot_style": "text",
+    "num_ink": "#0E1317",
+    "background": "#0E1317",
+    "ink": "#F3F6F8",
+    "secondary": "#93A0AA",
+    "stage_border": "rgba(255, 255, 255, 0.14)",
+    "stage_shadow": "0 40px 90px -30px rgba(0, 0, 0, 0.65)",
+    "shots": [
+      {
+        "file": "01-home.png",
+        "source": "deeplog/raw/02-home.png",
+        "crop": [0, 160, 1320, 1760],
+        "title": "Your practice,<br><mark>seen as a whole.</mark>",
+        "caption": "Pick a project, set an hour target, and every session moves the ring.",
+        "anns": [
+          {"box": [326, 596, 682, 686], "shape": "circle", "label": "Hours toward your goal"},
+          {"box": [72, 1386, 1176, 136], "label": "Today and this week"}
+        ]
+      },
+      {
+        "file": "02-timer.png",
+        "source": "deeplog/raw/03-timer.png",
+        "crop": [0, 360, 1320, 2400],
+        "title": "A precise dial,<br><mark>quiet ambient sound.</mark>",
+        "caption": "Track a running session, choose an ambient sound, and drop into Deep Mode.",
+        "anns": [
+          {"box": [206, 478, 800, 808], "shape": "circle", "label": "Precision dial"},
+          {"box": [56, 2330, 1208, 300], "label": "Ambient sound"}
+        ]
+      },
+      {
+        "file": "03-project.png",
+        "source": "deeplog/raw/08-project-detail.png",
+        "crop": [0, 420, 1320, 2448],
+        "title": "Every session,<br><mark>on the record.</mark>",
+        "caption": "An hour target, a monthly total and each practice session in a dated list.",
+        "anns": [
+          {"box": [950, 540, 196, 196], "shape": "circle", "label": "Hour goal ring"},
+          {"box": [56, 1556, 1208, 180], "label": "Sessions with a note"}
+        ]
+      },
+      {
+        "file": "04-insights.png",
+        "source": "deeplog/raw/09-insights.png",
+        "crop": [0, 740, 1320, 1640],
+        "title": "Your year,<br><mark>in focus rings.</mark>",
+        "caption": "An annual ring, a daily heatmap and a weekly trend, built from your own sessions.",
+        "anns": [
+          {"box": [36, 858, 1248, 396], "label": "Annual focus rings"},
+          {"box": [36, 1340, 1248, 470], "label": "Practice heatmap"}
+        ]
+      },
+      {
+        "file": "05-poster.png",
+        "source": "deeplog/raw/16-completion-share.png",
+        "crop": [0, 430, 1320, 2280],
+        "title": "Turn a session<br><mark>into a poster.</mark>",
+        "caption": "When a session ends, a clean record of the date, project, minutes and note is ready to share.",
+        "anns": [
+          {"box": [96, 1076, 1128, 650], "label": "Session total and note"},
+          {"box": [60, 2484, 592, 142], "label": "Share the poster"}
+        ]
+      },
+      {
+        "file": "06-paywall.png",
+        "source": "deeplog/raw/11-paywall.png",
+        "crop": [0, 230, 1320, 1215],
+        "title": "Practice compounds.<br><mark>Unlock it once.</mark>",
+        "caption": "Unlimited projects, the full heatmap and history, and CSV export for $6.99 once.",
+        "anns": [
+          {"box": [48, 800, 1224, 430], "label": "What unlocks"}
+        ]
+      }
+    ]
+  },
+  "realwuhan": {
+    "name": "RealWuhan",
+    "mark": "W",
+    "logo": "realwuhan/logo.png",
+    "brand": "REAL WUHAN",
+    "slogan": "The city between two rivers.",
+    "footer": "A city companion for Wuhan",
+    "accent": "#A83A28",
+    "ring": "#A83A28",
+    "background": "#F7F4EE",
+    "ink": "#1E1B18",
+    "secondary": "#6A6158",
+    "shots": [
+      {
+        "file": "01-home.png",
+        "source": "realwuhan/raw/01-home.png",
+        "crop": [0, 175, 1320, 2140],
+        "title": "Golden hour,<br><mark>plus a safety net.</mark>",
+        "caption": "A Yangtze sunset and river-breeze card, and an SOS card with four phrases you might need.",
+        "anns": [
+          {"box": [72, 488, 1178, 198], "label": "SOS card"},
+          {"box": [72, 910, 1178, 668], "label": "Yangtze sunset card"}
+        ]
+      },
+      {
+        "file": "02-place.png",
+        "source": "realwuhan/raw/02-place.png",
+        "crop": [0, 180, 1320, 2445],
+        "title": "Show it to the driver.<br><mark>Stamp it visited.</mark>",
+        "caption": "Tap Show to driver, copy the address, add it to a trip or open the offline map — then stamp the place visited.",
+        "anns": [
+          {"box": [124, 1378, 1072, 140], "label": "Show to driver"},
+          {"box": [124, 1752, 1072, 152], "label": "Visited / Stamp"}
+        ]
+      },
+      {
+        "file": "03-driver.png",
+        "source": "realwuhan/raw/03-driver.png",
+        "crop": [0, 700, 1320, 2168],
+        "title": "Show your driver<br><mark>in Chinese.</mark>",
+        "caption": "A full-screen card with the Chinese name, the address and four phrases — tap a phrase to hear it, or copy it.",
+        "anns": [
+          {"box": [58, 796, 656, 406], "label": "Chinese name"},
+          {"box": [56, 2306, 1248, 144], "label": "Tap-to-hear phrases"},
+          {"box": [56, 2536, 1240, 184], "label": "Speak · Copy"}
+        ]
+      },
+      {
+        "file": "04-plan.png",
+        "source": "realwuhan/raw/04-plan.png",
+        "crop": [0, 290, 1320, 1420],
+        "title": "Stamp your way<br><mark>through Wuhan.</mark>",
+        "caption": "A Wuhan Passport that collects a stamp at every place you visit, plus ready-made routes for a two- or three-day trip.",
+        "anns": [
+          {"box": [68, 362, 1192, 174], "label": "Wuhan Passport"},
+          {"box": [68, 744, 1192, 584], "label": "Classic routes · 2 or 3 days"}
+        ]
+      },
+      {
+        "file": "05-survival.png",
+        "source": "realwuhan/raw/05-survival.png",
+        "crop": [0, 230, 1320, 2396],
+        "title": "Arrive prepared.<br><mark>Move like a local.</mark>",
+        "caption": "Four start-here guides, illustrated transport and the metro lines you will actually use.",
+        "anns": [
+          {"box": [64, 616, 1192, 530], "label": "Start-here guides"},
+          {"box": [64, 2058, 1192, 532], "label": "Metro lines at a glance"}
+        ]
+      },
+      {
+        "file": "06-map.png",
+        "source": "realwuhan/raw/06-map.png",
+        "crop": [0, 185, 1320, 2410],
+        "title": "Every place,<br><mark>pinned on one map.</mark>",
+        "caption": "Open the map view to see every place at once and pick what is close by.",
+        "anns": [
+          {"box": [220, 950, 460, 460], "shape": "circle", "label": "Places pinned on the map"}
+        ]
       }
     ]
   }
