@@ -86,6 +86,7 @@
 "Deep Mode · %lld min" = "深度模式 · %lld 分钟";
 "Deep Mode · %lld min commitment" = "深度模式 · 承诺 %lld 分钟";
 "Deep Mode ›" = "深度模式 ›";
+"Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again." = "Deeplog 无法打开此设备上的存储，现在添加的内容会在退出 App 后丢失。重新打开 App 时还会再次尝试。";
 "Delete" = "删除";
 "Delete session" = "删除这条会话";
 "Delete this session?" = "删除这条会话？";
@@ -274,6 +275,8 @@
 "Start your first session?\nOne tap — focus on the work, we keep the time." = "开始第一次记录？\n只需一下 —— 你只管专注，时间交给我们。";
 "Started %@ · ended %@" = "开始 %@ · 结束 %@";
 "Starts" = "开始";
+"Storage unavailable" = "存储不可用";
+"Storage unavailable — records won't be saved after you quit." = "存储不可用 —— 退出 App 后更改不会保存。";
 "Streak" = "连续";
 "THIS WEEK" = "本周";
 "Target %lld h" = "目标 %lld h";

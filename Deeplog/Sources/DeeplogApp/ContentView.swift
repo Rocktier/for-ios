@@ -20,6 +20,9 @@ struct ContentView: View {
     /// Home 的大环与计时页的大环共用它：一个源、一个目标。
     @Namespace private var timerNamespace
 
+    /// 用户是否已确认「本次启动存储不可用、记录退出即丢」的开屏提示。
+    @State private var ephemeralNoticeAcknowledged = false
+
     /// ReduceMotion 下不给命名空间：两端都退化成纯淡入淡出，不位移、不缩放。
     private var ringNamespace: Namespace.ID? {
         reduceMotion ? nil : timerNamespace
@@ -55,6 +58,14 @@ struct ContentView: View {
                     .transition(reduceMotion ? .opacity : .identity)
                     .zIndex(1)
             }
+
+            if app.isUsingEphemeralStore && ephemeralNoticeAcknowledged {
+                ephemeralBanner()
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 4)
+                    .zIndex(2)
+            }
         }
         .applyTheme(theme, followSystem: themeController.followSystem)
         // 免费/Pro 边界同步给声音引擎：根视图常驻，不依赖计时页是否已打开。
@@ -79,6 +90,33 @@ struct ContentView: View {
         } message: {
             Text(app.lastError ?? "")
         }
+        // 磁盘库打不开时 Persistence 退回内存容器，保存看似成功但退出即丢。
+        // 开屏先强制确认（「继续」= 明确接受易失模式），确认后顶部横幅常驻提醒。
+        .alert("Storage unavailable", isPresented: .init(
+            get: { app.isUsingEphemeralStore && !ephemeralNoticeAcknowledged },
+            set: { if !$0 { ephemeralNoticeAcknowledged = true } }
+        )) {
+            Button("Continue") { ephemeralNoticeAcknowledged = true }
+        } message: {
+            Text("Deeplog couldn't open its storage on this device, so anything you add now will be lost when you quit. Reopening the app will try again.")
+        }
+    }
+
+    /// 易失模式横幅：确认后整个启动周期常驻，压住计时页也在。
+    private func ephemeralBanner() -> some View {
+        Label(
+            String(localized: "Storage unavailable — records won't be saved after you quit."),
+            systemImage: "externaldrive.badge.xmark"
+        )
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(Color.black)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(Color.orange, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("storage-ephemeral-banner")
     }
 
     /// 计时页覆盖层：不透明底色 + 计时页本体。

@@ -127,4 +127,63 @@ final class PersistenceLocationTests: XCTestCase {
         )
         try context.save()
     }
+
+    // MARK: - 落盘库全开不出来时不许崩在启动路径
+
+    /// 容器必须永远给得出东西：崩在 `DeeplogApp` 的 `@State` 初始化上，
+    /// 就是审核自动检查里的 "The app crashed after the initial launch"（2.1）。
+    /// 先证明这个 URL 真开不出库（fixture 成立），再断言内存兜底可用。
+    func testUnwritableStoreFallsBackToInMemoryInsteadOfCrashing() throws {
+        let blocked = URL(fileURLWithPath: "/private/etc/deeplog-unwritable/default.store")
+        let schema = Schema([ProjectEntity.self, SessionEntity.self])
+        let config = ModelConfiguration(
+            schema: schema,
+            url: blocked,
+            allowsSave: true,
+            cloudKitDatabase: .none
+        )
+        let direct = Result { try ModelContainer(for: schema, configurations: [config]) }
+        if case .success = direct {
+            throw XCTSkip("fixture 不成立：\(blocked.path) 竟能直接开库，兜底分支没被触发")
+        }
+
+        let container = Persistence.makeContainer(
+            options: PersistenceOptions(
+                forceLegacy: true,
+                sharedDirectory: nil,
+                legacyURL: blocked,
+                cloudKit: .none
+            )
+        )
+
+        XCTAssertTrue(Persistence.fellBackToInMemory, "开不出落盘库时应记下内存兜底标记")
+        let model = AppModel(
+            projectRepository: InMemoryProjectRepository(),
+            sessionRepository: InMemorySessionRepository()
+        )
+        XCTAssertTrue(model.isUsingEphemeralStore, "兜底状态必须传到界面模型，界面才能提示退出即丢")
+        let context = ModelContext(container)
+        context.insert(ProjectEntity(Project(id: UUID(), title: "Piano", sortOrder: 0)))
+        try context.save()
+        XCTAssertEqual(
+            try context.fetch(FetchDescriptor<ProjectEntity>()).count, 1,
+            "内存兜底库要真能读写"
+        )
+        XCTAssertFalse(
+            FileManager.default.fileExists(atPath: blocked.path),
+            "兜底不该在被拒位置留下文件"
+        )
+
+        let healthy = Persistence.makeContainer(
+            options: PersistenceOptions(
+                inMemory: true,
+                forceLegacy: true,
+                sharedDirectory: nil,
+                legacyURL: legacyURL,
+                cloudKit: .none
+            )
+        )
+        _ = ModelContext(healthy)
+        XCTAssertFalse(Persistence.fellBackToInMemory, "成功开库后标记要清掉，不能泄漏给下一次启动")
+    }
 }

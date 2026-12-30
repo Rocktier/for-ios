@@ -80,6 +80,11 @@ final class AppModel {
 
     var isUnlocked: Bool { store?.isUnlocked ?? true }
 
+    /// 本次启动是否退回了兜底内存库（磁盘库打不开时）。
+    /// 为 true 时保存「成功」只落在内存：界面必须明确告知退出即丢，
+    /// 不能让用户以为记录已经持久化。
+    var isUsingEphemeralStore: Bool { Persistence.fellBackToInMemory }
+
     /// 当前档位的功能裁剪。
     var limits: PlanLimits { isUnlocked ? .paid : .free }
 
