@@ -55,12 +55,14 @@
 "Archived projects stay in your archive and don't count toward the free plan." = "Les projets archivés restent dans vos archives et ne comptent pas dans l’offre gratuite.";
 "Back" = "Retour";
 "Backup" = "Sauvegarde";
+"Bone & Ink" = "Bone & Ink";
 "Brown noise" = "Bruit brun";
 "CRAFT RECEIPT" = "REÇU DE PRATIQUE";
 "CSV export & import" = "Export et import CSV";
 "CSV export and backups are part of Deeplog Pro." = "L’export CSV et les sauvegardes font partie de Deeplog Pro.";
 "Cancel" = "Annuler";
 "Checking…" = "Vérification…";
+"Chinese etymology and calligraphy studio" = "Étymologie chinoise et atelier de calligraphie";
 "Clean footer" = "Pied de page épuré";
 "Close" = "Fermer";
 "Compare previous year" = "Comparer l’année précédente";
@@ -79,6 +81,7 @@
 "DEEP MODE" = "MODE PROFOND";
 "DISTRIBUTION" = "RÉPARTITION";
 "Data" = "Données";
+"Deep" = "Profond";
 "Deep Mode" = "Mode profond";
 "Deep Mode & Guided Access" = "Mode profond et Accès guidé";
 "Deep Mode complete" = "Mode profond terminé";
@@ -122,6 +125,8 @@
 "Finish one session and this page starts filling in — totals, the days you showed up, and where the hours went." = "Terminez une session et cette page commence à se remplir : totaux, jours de présence et destination des heures.";
 "Finish session" = "Terminer la session";
 "Fireplace" = "Cheminée";
+"Flow Drift" = "Dérive Flow";
+"Flow Drift evolution" = "Évolution Dérive Flow";
 "Focus" = "Concentration";
 "Focus (optional)" = "Focus (facultatif)";
 "Focus · %@" = "Concentration · %@";
@@ -132,7 +137,7 @@
 "Free: 1 active project" = "Gratuit : 1 projet actif";
 "Free: 30-day heatmap · 14-day history" = "Gratuit : heatmap 30 jours · historique 14 jours";
 "Free: 30-day window" = "Gratuit : fenêtre de 30 jours";
-"Free: Rain & Brown" = "Gratuit : Pluie et brun";
+"Free: Rain only" = "Gratuit : pluie uniquement";
 "Free: —" = "Gratuit : —";
 "Full heatmap & history" = "Heatmap et historique complets";
 "Full soundscape mixing" = "Mixage complet des ambiances";
@@ -153,6 +158,7 @@
 "Imported %lld sessions." = "%lld sessions importées.";
 "Imported %lld sessions. Skipped %lld unreadable rows." = "%lld sessions importées. %lld lignes illisibles ignorées.";
 "Include latest reflection" = "Inclure la dernière réflexion";
+"Indie apps, no accounts, no subscriptions, no tracking." = "Apps indépendantes : sans compte, sans abonnement, sans suivi.";
 "Insights" = "Analyses";
 "Interrupted · you left the app" = "Interrompue · vous avez quitté l’app";
 "JSON backup & restore" = "Sauvegarde et restauration JSON";
@@ -168,11 +174,13 @@
 "Light & dark switch with your iPhone" = "Clair et sombre suivent votre iPhone";
 "Listening · %llds left" = "Écoute · %lld s restantes";
 "Longest session" = "Plus longue séance";
+"Longown" = "Longown";
 "Make it yours" = "Faites-le vôtre";
 "Milestones" = "Jalons";
 "Minutes" = "Min.";
 "Mix" = "Mixer";
 "Mix full — tapping a track replaces the earliest one." = "Mixage complet — toucher une piste remplace la plus ancienne.";
+"More from Rocktier" = "Autres apps Rocktier";
 "Morning" = "le matin";
 "Name" = "Nom";
 "New Project" = "Nouveau projet";
@@ -192,6 +200,8 @@
 "OK" = "D'accord";
 "On" = "Activé";
 "One commitment. No pause." = "Un engagement. Pas de pause.";
+"One purchase replaces three subscriptions" = "Un achat remplace trois abonnements";
+"Opal, Endel & Session add up to $200+/yr. Yours forever, offline." = "Opal, Endel et Session totalisent plus de 200 $/an. À vous pour toujours, hors ligne.";
 "Open Deeplog to start" = "Ouvrez Deeplog pour commencer";
 "Open Settings → Accessibility → Guided Access and turn it on." = "Ouvrez Réglages → Accessibilité → Accès guidé et activez-le.";
 "Own your complete archive forever" = "Gardez votre archive complète pour toujours";
@@ -201,7 +211,6 @@
 "Pause practice" = "Mettre la pratique en pause";
 "Pause the running practice session without starting a new one." = "Met en pause la session en cours sans en démarrer une nouvelle.";
 "Paused" = "En pause";
-"Paused under Reduce Motion" = "En pause avec Réduire les animations";
 "Pending · %lld sessions" = "En attente · %lld sessions";
 "Pick a theme that matches your iPhone." = "Choisissez un thème qui correspond à votre iPhone.";
 "Practice heatmap for the last %lld days" = "Heatmap de pratique des %lld derniers jours";
@@ -213,6 +222,8 @@
 "Press and hold a project or tap Reorder to sort" = "Maintenez un projet enfoncé ou touchez Réorganiser pour trier";
 "Preview 15s stereo mix" = "Écouter le mix stéréo (15 s)";
 "Privacy Policy" = "Politique de confidentialité";
+"Private on-device redaction before you paste into AI" = "Caviardage privé sur l'appareil avant de coller dans l'IA";
+"Pro: slow shift after 30 min of focus" = "Pro : évolution lente après 30 min de concentration";
 "Project" = "Projet";
 "Project name" = "Nom du projet";
 "Project options" = "Options du projet";
@@ -225,7 +236,7 @@
 "REFLECTION (OPTIONAL)" = "RÉFLEXION (FACULTATIVE)";
 "RHYTHM" = "RYTHME";
 "Rain" = "Pluie";
-"Rain + Escapement · live stereo synthesis" = "Pluie + Échappement · synthèse stéréo en direct";
+"Rain + Escapement + Fireplace · live stereo synthesis" = "Pluie + Échappement + Cheminée · synthèse stéréo en direct";
 "Rain on a window" = "Pluie sur la fenêtre";
 "Reached" = "Atteint";
 "Ready when you are." = "Prêt quand vous le serez.";
@@ -270,7 +281,7 @@
 "Start" = "Démarrer";
 "Start 3-day free trial" = "Démarrer l’essai gratuit de 3 jours";
 "Start Deep Mode" = "Démarrer le mode profond";
-"Start a practice session for a project. Any running session is paused." = "Démarre une session de pratique pour un projet. Toute session en cours est mise en pause.";
+"Start a practice session for a project. Any active session is saved and closed." = "Démarre une session de pratique pour un projet. Toute session active est enregistrée et fermée.";
 "Start a practice session from Control Center." = "Démarre une session de pratique depuis le Centre de contrôle.";
 "Start first session" = "Démarrer la première session";
 "Start from a template…" = "Démarrer depuis un modèle…";
@@ -308,6 +319,7 @@
 "Total invested" = "Total investi";
 "Track a few sessions to see your distribution." = "Enregistrez quelques sessions pour voir votre répartition.";
 "Track the hours behind what you're becoming —\ndeliberate practice, made visible." = "Suivez les heures derrière ce que vous devenez —\nune pratique délibérée, rendue visible.";
+"Track what you own and what it's worth" = "Suivez ce que vous possédez et sa valeur";
 "Triple-click again (with your passcode) to exit when done." = "Une fois terminé, triple-cliquez à nouveau (avec votre code) pour quitter.";
 "Triple-click the side button inside Deep Mode to lock the device in." = "Triple-cliquez sur le bouton latéral en mode profond pour verrouiller l’appareil.";
 "True lock-in on iOS" = "Vrai verrouillage sur iOS";
@@ -318,8 +330,9 @@
 "Unlock Deeplog Pro" = "Débloquer Deeplog Pro";
 "Unlock for %@" = "Débloquer pour %@";
 "Unrecognized CSV columns. Supported: Toggl export, or Date / Project / Duration columns." = "Colonnes CSV non reconnues. Prise en charge : export Toggl ou colonnes Date / Projet / Durée.";
-"Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat." = "Jusqu'à 3 pistes en même temps. Gratuit : Pluie + Bruit brun. Pro débloque toutes les pistes, scènes et le battement binaural.";
+"Up to 3 tracks at once. Free: Rain only. Pro unlocks every track, scene, Flow Drift, and the binaural beat." = "Jusqu'à 3 pistes en même temps. Gratuit : pluie uniquement. Pro débloque toutes les pistes, scènes, Dérive Flow et le battement binaural.";
 "Version" = "Version de l'app";
+"Warms and deepens the sound after 30 minutes of focus." = "Réchauffe et approfondit le son après 30 minutes de concentration.";
 "Watch escapement" = "Tic-tac du mécanisme";
 "What did you work on?" = "Sur quoi avez-vous travaillé ?";
 "What will you focus on in this session?" = "Sur quoi vous concentrer pendant cette session ?";
@@ -354,6 +367,7 @@
 "interrupted" = "interrompue";
 "loading your data" = "chargement de vos données";
 "marking the session interrupted" = "marquage de la session comme interrompue";
+"md4ai" = "md4ai";
 "of %@ h target" = "sur un objectif de %@ h";
 "of %@ h · %@ h" = "sur %@ h · %@ h";
 "of %lld h" = "sur %lld h";

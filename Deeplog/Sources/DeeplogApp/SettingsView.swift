@@ -39,6 +39,7 @@ struct SettingsView: View {
             purchaseSection
             soundSection
             aboutSection
+            RocktierFamilyCard()
         }
         .scrollContentBackground(.hidden)
         .background(theme.background)
@@ -124,6 +125,7 @@ struct SettingsView: View {
                 withTransaction(transaction) {
                     themeController.select(selected)
                 }
+                app.refreshWatchSnapshot()
             }
             Toggle(isOn: .init(
                 get: { themeController.followSystem },
@@ -133,6 +135,7 @@ struct SettingsView: View {
                     withTransaction(transaction) {
                         themeController.setFollowSystem(newValue)
                     }
+                    app.refreshWatchSnapshot()
                 }
             )) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -459,6 +462,68 @@ struct SettingsView: View {
 }
 
 import CloudKit
+
+/// 矩阵互推卡：纯离线静态链接，无账号、无追踪。
+private struct RocktierFamilyCard: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Section {
+            row(
+                title: String(localized: "md4ai"),
+                subtitle: String(localized: "Private on-device redaction before you paste into AI"),
+                id: "6852696109",
+                identifier: "settings.family.md4ai"
+            )
+            row(
+                title: String(localized: "Longown"),
+                subtitle: String(localized: "Track what you own and what it's worth"),
+                id: "6844368558",
+                identifier: "settings.family.longown"
+            )
+            row(
+                title: String(localized: "Bone & Ink"),
+                subtitle: String(localized: "Chinese etymology and calligraphy studio"),
+                id: "6847166748",
+                identifier: "settings.family.boneandink"
+            )
+        } header: {
+            Text("More from Rocktier")
+        } footer: {
+            Text("Indie apps, no accounts, no subscriptions, no tracking.")
+        }
+    }
+
+    private func row(title: String, subtitle: String, id: String, identifier: String) -> some View {
+        Link(destination: URL(string: "https://apps.apple.com/app/id\(id)")!) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "arrow.up.forward.app")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.accentText)
+            }
+            .contentShape(Rectangle())
+        }
+        .listRowBackground(rowBackground)
+        .accessibilityIdentifier(identifier)
+    }
+
+    @ViewBuilder
+    private var rowBackground: some View {
+        if theme.appearance == .dark {
+            theme.background.overlay(theme.foreground.opacity(0.05))
+        } else {
+            Color.white.opacity(0.78)
+        }
+    }
+}
 
 /// 直接唤起系统分享面板，避免在 sheet 里套一层孤立的 ShareLink。
 private struct ActivityShareSheet: UIViewControllerRepresentable {

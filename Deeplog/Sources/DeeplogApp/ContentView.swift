@@ -72,6 +72,7 @@ struct ContentView: View {
         .onAppear { AmbientSoundEngine.shared.setProUnlocked(app.isUnlocked) }
         .onChange(of: app.isUnlocked) { _, unlocked in
             AmbientSoundEngine.shared.setProUnlocked(unlocked)
+            app.refreshWatchSnapshot()
         }
         .onChange(of: app.reviewRequestTick) { _, tick in
             if tick > 0 {

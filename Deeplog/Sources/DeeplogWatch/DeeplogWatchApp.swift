@@ -76,7 +76,6 @@ struct WatchDialFace: View {
     let accent: Color
     let progress: Double
     var highlightFraction: Double? = nil
-    var showSeconds: Bool = true
 
     var body: some View {
         Canvas { context, size in
@@ -89,30 +88,20 @@ struct WatchDialFace: View {
             context.stroke(track, with: .color(Color.white.opacity(0.10)), lineWidth: 1)
 
             // 60 刻度：每 5 格一根长刻度
-            if showSeconds || highlightFraction != nil {
-                for tick in 0..<60 {
-                    let angle = -Double.pi / 2 + (2.0 * Double.pi / 60.0) * Double(tick)
-                    let major = tick % 5 == 0
-                    let from = inner - (major ? 4 : 2)
-                    var path = Path()
-                    path.move(to: CGPoint(x: center.x + cos(angle) * from, y: center.y + sin(angle) * from))
-                    path.addLine(to: CGPoint(x: center.x + cos(angle) * outer, y: center.y + sin(angle) * outer))
-                    let opacity: Double
-                    if let highlight = highlightFraction {
-                        opacity = Double(tick) / 60.0 <= highlight ? 0.95 : 0.16
-                    } else {
-                        opacity = major ? 0.55 : 0.22
-                    }
-                    context.stroke(path, with: .color(major || highlightFraction != nil ? accent.opacity(opacity) : Color.white.opacity(opacity)), lineWidth: major ? 1.6 : 0.8)
+            for tick in 0..<60 {
+                let angle = -Double.pi / 2 + (2.0 * Double.pi / 60.0) * Double(tick)
+                let major = tick % 5 == 0
+                let from = inner - (major ? 4 : 2)
+                var path = Path()
+                path.move(to: CGPoint(x: center.x + cos(angle) * from, y: center.y + sin(angle) * from))
+                path.addLine(to: CGPoint(x: center.x + cos(angle) * outer, y: center.y + sin(angle) * outer))
+                let opacity: Double
+                if let highlight = highlightFraction {
+                    opacity = Double(tick) / 60.0 <= highlight ? 0.95 : 0.16
+                } else {
+                    opacity = major ? 0.55 : 0.22
                 }
-            }
-
-            // 进度弧
-            if !showSeconds {
-                let radius = inner - 7
-                var arc = Path()
-                arc.addArc(center: center, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * max(0.001, min(1, progress))), clockwise: false)
-                context.stroke(arc, with: .color(accent.opacity(0.85)), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                context.stroke(path, with: .color(major || highlightFraction != nil ? accent.opacity(opacity) : Color.white.opacity(opacity)), lineWidth: major ? 1.6 : 0.8)
             }
         }
     }
@@ -170,57 +159,55 @@ struct WatchDialHomeView: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let today = store.todaySeconds(at: context.date)
             let progress = min(1, today / (8 * 3600))
-            ScrollView {
-                VStack(spacing: 6) {
-                    ZStack {
-                        WatchDialFace(accent: accent, progress: progress)
-                            .frame(width: 112, height: 112)
-                        VStack(spacing: 1) {
-                            HStack(spacing: 4) {
-                                Circle()
-                                    .fill(accent)
-                                    .frame(width: 6, height: 6)
-                                Text(project?.name ?? "")
-                                    .font(.system(size: 12, weight: .medium))
-                                    .lineLimit(1)
-                            }
-                            Text(Format.shortDuration(today))
-                                .font(.system(size: 24, weight: .semibold, design: .rounded))
-                                .monospacedDigit()
+            VStack(spacing: 6) {
+                ZStack {
+                    WatchDialFace(accent: accent, progress: progress)
+                        .frame(width: 112, height: 112)
+                    VStack(spacing: 1) {
+                        HStack(spacing: 4) {
+                            Circle()
+                                .fill(accent)
+                                .frame(width: 6, height: 6)
+                            Text(project?.name ?? "")
+                                .font(.system(size: 12, weight: .medium))
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                            Text("Today")
-                                .font(.system(size: 10))
-                                .foregroundStyle(WatchPalette.secondary)
                         }
-                    }
-                    .padding(.top, 2)
-
-                    HStack(spacing: 6) {
-                        Button {
-                            store.startOpen()
-                            WKInterfaceDevice.current().play(.start)
-                        } label: {
-                            Label("Start", systemImage: "play.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 40)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(accent)
-
-                        Button {
-                            showBezel = true
-                        } label: {
-                            Text("Deep")
-                                .font(.system(size: 14, weight: .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 40)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(accent)
+                        Text(Format.shortDuration(today))
+                            .font(.system(size: 24, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text("Today")
+                            .font(.system(size: 10))
+                            .foregroundStyle(WatchPalette.secondary)
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.top, 2)
+
+                HStack(spacing: 6) {
+                    Button {
+                        store.startOpen()
+                        WKInterfaceDevice.current().play(.start)
+                    } label: {
+                        Label("Start", systemImage: "play.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(accent)
+
+                    Button {
+                        showBezel = true
+                    } label: {
+                        Text("Deep")
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(accent)
+                }
             }
+            .padding(.horizontal, 4)
         }
         .focusable(true)
         .digitalCrownRotation(
@@ -250,51 +237,49 @@ struct WatchBezelSetupView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                Text(store.selectedProject?.name ?? "")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(WatchPalette.secondary)
+        VStack(spacing: 6) {
+            Text(store.selectedProject?.name ?? "")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(WatchPalette.secondary)
 
-                ZStack {
-                    WatchDialFace(
-                        accent: accent,
-                        progress: 0,
-                        highlightFraction: Double(snapped - 15) / Double(180 - 15)
-                    )
-                    .frame(width: 104, height: 104)
+            ZStack {
+                WatchDialFace(
+                    accent: accent,
+                    progress: 0,
+                    highlightFraction: Double(snapped - 15) / Double(180 - 15)
+                )
+                .frame(width: 104, height: 104)
 
-                    VStack(spacing: 1) {
-                        Text("\(snapped) min")
-                            .font(.system(size: 24, weight: .semibold, design: .rounded))
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        Text("Deep Mode")
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(WatchPalette.secondary)
-                    }
+                VStack(spacing: 1) {
+                    Text("\(snapped) min")
+                        .font(.system(size: 24, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text("Deep Mode")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(WatchPalette.secondary)
                 }
-
-                Text("One commitment. No pause.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(WatchPalette.secondary)
-
-                Button {
-                    store.startDeep(minutes: snapped)
-                    WKInterfaceDevice.current().play(.start)
-                    dismiss()
-                } label: {
-                    Text("Start Deep Mode")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(accent)
-                .padding(.top, 2)
             }
-            .padding(.horizontal, 4)
+
+            Text("One commitment. No pause.")
+                .font(.system(size: 10))
+                .foregroundStyle(WatchPalette.secondary)
+
+            Button {
+                store.startDeep(minutes: snapped)
+                WKInterfaceDevice.current().play(.start)
+                dismiss()
+            } label: {
+                Text("Start Deep Mode")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(accent)
+            .padding(.top, 2)
         }
+        .padding(.horizontal, 4)
         .onAppear {
             minutes = Double(store.lastDeepMinutes)
         }
@@ -334,7 +319,7 @@ struct WatchChronometerView: View {
 
     var body: some View {
         if let active {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
+            TimelineView(.periodic(from: .now, by: 60)) { context in
                 content(active: active, now: context.date)
             }
             .task(id: active.id) {
@@ -373,9 +358,15 @@ struct WatchChronometerView: View {
 
                     VStack(spacing: 1) {
                         if isLuminanceReduced {
-                            Text(Format.shortDuration(elapsed))
-                                .font(.system(size: 22, weight: .semibold, design: .rounded))
-                                .monospacedDigit()
+                            if active.isDeepMode, let deadline {
+                                Text("\(max(0, Int((deadline.timeIntervalSince(now) / 60).rounded(.up)))) min")
+                                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                                    .monospacedDigit()
+                            } else {
+                                Text(Format.shortDuration(elapsed))
+                                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                                    .monospacedDigit()
+                            }
                         } else if active.isDeepMode, let deadline {
                             Text(timerInterval: min(now, deadline)...max(now, deadline), countsDown: true)
                                 .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -398,7 +389,6 @@ struct WatchChronometerView: View {
                     }
                     .opacity(isLuminanceReduced ? 0.75 : 1)
                 }
-                .opacity(isLuminanceReduced ? 0.45 : 1)
 
                 if isLuminanceReduced {
                     Text(projectName)

@@ -9777,54 +9777,54 @@
         }
       }
     },
-    "Start a practice session for a project. Any running session is paused.": {
+    "Start a practice session for a project. Any active session is saved and closed.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet eine Session für ein Projekt. Eine laufende Session wird pausiert."
+            "value": "Startet eine Session für ein Projekt. Eine aktive Session wird gespeichert und beendet."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プロジェクトの練習セッションを開始します。実行中のセッションは一時停止します。"
+            "value": "プロジェクトの練習セッションを開始します。実行中のセッションは保存して終了します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "프로젝트의 연습 세션을 시작해요. 진행 중인 세션은 일시정지돼요."
+            "value": "프로젝트의 연습 세션을 시작해요. 진행 중인 세션은 저장 후 종료돼요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为某个项目开始一次练习。正在运行的会话会先暂停。"
+            "value": "为某个项目开始一次练习。正在进行的会话会先保存并结束。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為某個專案開始一次練習。正在執行的工作階段會先暫停。"
+            "value": "為某個專案開始一次練習。正在進行的工作階段會先儲存並結束。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicia una sesión de práctica para un proyecto. Cualquier sesión en curso se pausa."
+            "value": "Inicia una sesión de práctica para un proyecto. Cualquier sesión activa se guarda y se cierra."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicia uma sessão de prática para um projeto. Qualquer sessão em andamento é pausada."
+            "value": "Inicia uma sessão de prática para um projeto. Qualquer sessão ativa é salva e encerrada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Démarre une session de pratique pour un projet. Toute session en cours est mise en pause."
+            "value": "Démarre une session de pratique pour un projet. Toute session active est enregistrée et fermée."
           }
         }
       }
@@ -16747,54 +16747,54 @@
         }
       }
     },
-    "Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat.": {
+    "Up to 3 tracks at once. Free: Rain only. Pro unlocks every track, scene, Flow Drift, and the binaural beat.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bis zu 3 Spuren gleichzeitig. Kostenlos: Regen + Braunes Rauschen. Pro schaltet alle Spuren, Szenen und den Binaural-Beat frei."
+            "value": "Bis zu 3 Spuren gleichzeitig. Kostenlos: nur Regen. Pro schaltet alle Spuren, Szenen, Flow-Drift und den Binaural-Beat frei."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最大3トラックを同時再生。無料：雨＋ブラウンノイズ。Proで全トラック、シーン、バイノーラルビートが解放されます。"
+            "value": "最大3トラックを同時再生。無料：雨音のみ。Proで全トラック、シーン、フロードリフト、バイノーラルビートが解放されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "최대 3개 트랙 동시 재생. 무료: 비 + 브라운 노이즈. Pro에서 모든 트랙, 장면, 바이노럴 비트가 열립니다."
+            "value": "최대 3개 트랙 동시 재생. 무료: 빗소리만. Pro에서 모든 트랙, 장면, 플로 드리프트, 바이노럴 비트가 열립니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最多同时混合 3 轨。免费含雨声与褐噪声；Pro 解锁全部音轨、场景与双耳节拍。"
+            "value": "最多同时混合 3 轨。免费仅雨声；Pro 解锁全部音轨、场景、Flow Drift 与双耳节拍。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最多同時混合 3 軌。免費含雨聲與褐雜訊；Pro 解鎖全部音軌、場景與雙耳節拍。"
+            "value": "最多同時混合 3 軌。免費僅雨聲；Pro 解鎖全部音軌、場景、Flow Drift 與雙耳節拍。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta 3 pistas a la vez. Gratis: Lluvia + Ruido marrón. Pro desbloquea todas las pistas, escenas y el latido binaural."
+            "value": "Hasta 3 pistas a la vez. Gratis: solo lluvia. Pro desbloquea todas las pistas, escenas, Deriva Flow y el latido binaural."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Até 3 faixas ao mesmo tempo. Grátis: Chuva + Ruído marrom. O Pro libera todas as faixas, cenas e a batida binaural."
+            "value": "Até 3 faixas ao mesmo tempo. Grátis: apenas chuva. O Pro libera todas as faixas, cenas, Deriva Flow e a batida binaural."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jusqu'à 3 pistes en même temps. Gratuit : Pluie + Bruit brun. Pro débloque toutes les pistes, scènes et le battement binaural."
+            "value": "Jusqu'à 3 pistes en même temps. Gratuit : pluie uniquement. Pro débloque toutes les pistes, scènes, Dérive Flow et le battement binaural."
           }
         }
       }
@@ -16847,58 +16847,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mixage complet des ambiances"
-          }
-        }
-      }
-    },
-    "Free: Rain & Brown": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kostenlos: Regen & Braun"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料：雨・ブラウン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무료: 비 & 브라운"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费：雨声与褐噪声"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免費：雨聲與褐雜訊"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis: Lluvia y marrón"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grátis: Chuva e marrom"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratuit : Pluie et brun"
           }
         }
       }
@@ -17055,58 +17003,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "環境音混音"
-          }
-        }
-      }
-    },
-    "Paused under Reduce Motion": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unter „Bewegung reduzieren“ pausiert"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En pausa con Reducir movimiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En pause avec Réduire les animations"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「視差効果を減らす」で一時停止中"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동작 줄이기로 일시정지됨"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausado com Reduzir movimento"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "减弱动态效果下已暂停"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "減少動態效果下已暫停"
           }
         }
       }
@@ -18619,54 +18515,54 @@
         }
       }
     },
-    "Rain + Escapement · live stereo synthesis": {
+    "Rain + Escapement + Fireplace · live stereo synthesis": {
       "localizations": {
-        "zh-Hans": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "雨声 + 擒纵摆轮 · 实时立体声合成"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雨聲 + 擒縱擺輪 · 即時立體聲合成"
+            "value": "Regen + Hemmung + Kamin · Live-Stereosynthese"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "雨音 + 脱進機 · リアルタイム合成"
+            "value": "雨音 + 脱進機 + 暖炉 · リアルタイム立体声合成"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "빗소리 + 이스케이프먼트 · 실시간 스테레오 합성"
+            "value": "빗소리 + 이스케이프먼트 + 벽난로 · 실시간 스테레오 합성"
           }
         },
-        "de": {
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regen + Hemmung · Live-Stereosynthese"
+            "value": "雨声 + 擒纵摆轮 + 壁炉 · 实时立体声合成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雨聲 + 擒縱擺輪 + 壁爐 · 即時立體聲合成"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lluvia + Escape · síntesis estéreo en vivo"
+            "value": "Lluvia + Escape + Chimenea · síntesis estéreo en vivo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chuva + Escape · síntese estéreo ao vivo"
+            "value": "Chuva + Escape + Lareira · síntese estéreo ao vivo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pluie + Échappement · synthèse stéréo en direct"
+            "value": "Pluie + Échappement + Cheminée · synthèse stéréo en direct"
           }
         }
       }
@@ -19295,6 +19191,838 @@
           "stringUnit": {
             "state": "translated",
             "value": "En attente · %lld sessions"
+          }
+        }
+      }
+    },
+    "Bone & Ink": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bone & Ink"
+          }
+        }
+      }
+    },
+    "Chinese etymology and calligraphy studio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinesische Etymologie und Kalligrafie-Studio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漢字の語源と書道スタジオ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한자 어원과 서예 스튜디오"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汉字字源与书法研习室"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漢字字源與書法研習室"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etimología china y estudio de caligrafía"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etimologia chinesa e estúdio de caligrafia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étymologie chinoise et atelier de calligraphie"
+          }
+        }
+      }
+    },
+    "Deep": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tief"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディープ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "딥"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深度"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profundo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profundo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profond"
+          }
+        }
+      }
+    },
+    "Flow Drift": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow-Drift"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロードリフト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플로 드리프트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow Drift 心流演化"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow Drift 心流演化"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva Flow"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva Flow"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dérive Flow"
+          }
+        }
+      }
+    },
+    "Flow Drift evolution": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow-Drift-Evolution"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロードリフトによる進化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플로 드리프트 진화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow Drift 心流演化"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow Drift 心流演化"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evolución Deriva Flow"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evolução Deriva Flow"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Évolution Dérive Flow"
+          }
+        }
+      }
+    },
+    "Free: Rain only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlos: nur Regen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料：雨音のみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료: 빗소리만"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费：仅雨声"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費：僅雨聲"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis: solo lluvia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis: apenas chuva"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit : pluie uniquement"
+          }
+        }
+      }
+    },
+    "Indie apps, no accounts, no subscriptions, no tracking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indie-Apps: keine Konten, keine Abos, kein Tracking."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インディーアプリ。アカウントなし、サブスクなし、トラッキングなし。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인디 앱, 계정 없음, 구독 없음, 추적 없음."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独立开发应用，无账号、无订阅、无追踪。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "獨立開發應用，無帳號、無訂閱、無追蹤。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps independientes: sin cuentas, sin suscripciones, sin rastreo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps independentes: sem contas, sem assinaturas, sem rastreamento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps indépendantes : sans compte, sans abonnement, sans suivi."
+          }
+        }
+      }
+    },
+    "Longown": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longown"
+          }
+        }
+      }
+    },
+    "More from Rocktier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr von Rocktier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocktier の他のアプリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocktier의 다른 앱"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocktier 更多作品"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rocktier 更多作品"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más de Rocktier"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais da Rocktier"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres apps Rocktier"
+          }
+        }
+      }
+    },
+    "One purchase replaces three subscriptions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Kauf ersetzt drei Abos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度の購入で3つのサブスクを代替"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번 구매로 구독 3개를 대체"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次买断，抵三份订阅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次買斷，抵三份訂閱"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una compra reemplaza tres suscripciones"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma compra substitui três assinaturas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un achat remplace trois abonnements"
+          }
+        }
+      }
+    },
+    "Opal, Endel & Session add up to $200+/yr. Yours forever, offline.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal, Endel & Session kosten zusammen 200+ $/Jahr. Einmal kaufen, offline für immer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal・Endel・Session の年間合計は $200+／年。買い切りで永久にオフライン利用。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal, Endel, Session 연간 요금 합계는 $200+/년. 한 번 구매로 오프라인 영구 사용."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal、Endel 与 Session 年费合计 $200+／年。一次买断，永久离线使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal、Endel 與 Session 年費合計 $200+／年。一次買斷，永久離線使用。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal, Endel y Session suman más de $200/año. Tuyo para siempre, sin conexión."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal, Endel e Session somam mais de US$ 200/ano. Seu para sempre, offline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opal, Endel et Session totalisent plus de 200 $/an. À vous pour toujours, hors ligne."
+          }
+        }
+      }
+    },
+    "Private on-device redaction before you paste into AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private Schwärzung auf dem Gerät, bevor Sie in KI einfügen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI に貼り付ける前に端末上でプライベートに秘匿化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI에 붙여넣기 전 기기에서 비공개 마스킹"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴到 AI 之前，在本机私密脱敏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上到 AI 之前，在本機私密去識別"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redacción privada en el dispositivo antes de pegar en IA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redação privada no dispositivo antes de colar na IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caviardage privé sur l'appareil avant de coller dans l'IA"
+          }
+        }
+      }
+    },
+    "Pro: slow shift after 30 min of focus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro: langsame Klangentwicklung nach 30 Min. Fokus"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro：30 分の集中後に音がゆっくり変化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro: 30분 집중 후 사운드가 서서히 변화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro：专注 30 分钟后声音缓慢演化"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro：專注 30 分鐘後聲音緩慢演化"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro: cambio lento tras 30 min de concentración"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro: mudança lenta após 30 min de foco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro : évolution lente après 30 min de concentration"
+          }
+        }
+      }
+    },
+    "Track what you own and what it's worth": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfolge, was du besitzt und was es wert ist"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有している物とその価値を記録"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소유한 것과 그 가치를 기록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录你拥有的一切与它的价值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄你擁有的一切與它的價值"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra lo que tienes y cuánto vale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre o que você tem e quanto vale"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivez ce que vous possédez et sa valeur"
+          }
+        }
+      }
+    },
+    "Warms and deepens the sound after 30 minutes of focus.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwärmt und vertieft den Klang nach 30 Minuten Fokus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 分間の集中後、音がゆっくり温かく深くなります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30분 집중하면 사운드가 서서히 따뜻하고 깊어집니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注 30 分钟后，声音会逐渐变暖、变厚。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專注 30 分鐘後，聲音會逐漸變暖、變厚。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta y profundiza el sonido tras 30 minutos de concentración."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquece e aprofunda o som após 30 minutos de foco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réchauffe et approfondit le son après 30 minutes de concentration."
+          }
+        }
+      }
+    },
+    "md4ai": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "md4ai"
           }
         }
       }

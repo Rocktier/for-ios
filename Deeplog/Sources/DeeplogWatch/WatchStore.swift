@@ -24,6 +24,7 @@ final class WatchStore {
     private(set) var snapshotGeneratedAt: Date?
     private(set) var yearlyActiveDays: Int = 0
     private(set) var yearlyTotalSeconds: TimeInterval = 0
+    private(set) var yearlyDailyMinutes: [Int] = []
     /// 最近一次进入计时页前用户设定的 Deep Mode 分钟数（15–180，5 分钟步进）。
     var lastDeepMinutes: Int = 25
     /// 是否处于结束速记页。
@@ -42,6 +43,7 @@ final class WatchStore {
         var snapshotGeneratedAt: Date?
         var yearlyActiveDays: Int
         var yearlyTotalSeconds: TimeInterval
+        var yearlyDailyMinutes: [Int]?
         var lastDeepMinutes: Int
     }
 
@@ -144,9 +146,24 @@ final class WatchStore {
     }
 
     func projectTotalSeconds(projectId: UUID, at now: Date = Date()) -> TimeInterval {
-        liveSessions
-            .filter { $0.projectId == projectId }
-            .reduce(0) { $0 + TimerEngine.totalSeconds(of: $1, at: now) }
+        let base = projects.first(where: { $0.id == projectId })?.totalSeconds ?? 0
+        let watermark = snapshotGeneratedAt ?? .distantPast
+        // DTO.totalSeconds 是手机端生成快照时的历史累计（不受 30 天窗口截断）；
+        // 本地只补快照之后新增/继续增长的增量，避免重复计数。
+        let delta = sessions
+            .filter { !$0.isDeleted && $0.projectId == projectId }
+            .reduce(0.0) { sum, dto in
+                let current = elapsedUpTo(dto, now)
+                let atSnapshot = elapsedUpTo(dto, watermark)
+                return sum + max(0, current - atSnapshot)
+            }
+        return max(0, base + delta)
+    }
+
+    private func elapsedUpTo(_ dto: WatchSyncSessionDTO, _ time: Date) -> TimeInterval {
+        guard dto.startedAt < time else { return 0 }
+        let end = min(dto.endedAt ?? dto.pausedAt ?? time, time)
+        return max(0, end.timeIntervalSince(dto.startedAt) - dto.pausedDuration)
     }
 
     /// 近 7 天（旧 → 新）每日秒数，给腕上台账柱状条。
@@ -166,10 +183,30 @@ final class WatchStore {
     }
 
     func ringDays(at now: Date = Date()) -> [AnnualRingDay] {
-        let year = Calendar.current.component(.year, from: now)
-        let days = Aggregation.annualRings(year: year, sessions: liveSessions, calendar: .current, now: now)
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: now)
+        let localDays = Aggregation.annualRings(year: year, sessions: liveSessions, calendar: calendar, now: now)
+        let cutoff = calendar.date(byAdding: .day, value: -30, to: now) ?? now
+
+        var days = localDays
+        // Pro 的完整年轮：超过 30 天的历史来自快照的紧凑每日分钟数组；
+        // 最近 30 天仍用本地实时会话覆盖，确保刚完成的练习立即出现在环上。
+        if isProUnlocked, !yearlyDailyMinutes.isEmpty,
+           let yearStart = calendar.date(from: DateComponents(year: year, month: 1, day: 1)) {
+            days = localDays.enumerated().map { idx, localDay in
+                if localDay.date >= cutoff { return localDay }
+                guard idx < yearlyDailyMinutes.count else { return localDay }
+                let minutes = yearlyDailyMinutes[idx]
+                guard minutes > 0 else { return localDay }
+                let date = calendar.date(byAdding: .day, value: idx, to: yearStart) ?? localDay.date
+                return AnnualRingDay(
+                    date: date,
+                    dayOfYear: localDay.dayOfYear,
+                    hours: Double(minutes) / 60.0
+                )
+            }
+        }
         guard !isProUnlocked else { return days }
-        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: now) ?? now
         return days.map { day in
             day.date >= cutoff
                 ? day
@@ -329,12 +366,15 @@ final class WatchStore {
     // MARK: - Sync apply
 
     private func apply(_ snapshot: WatchSyncSnapshot) {
+        // 乱序/延迟到达的旧快照不得覆盖更新的状态。
+        guard snapshot.generatedAt >= (snapshotGeneratedAt ?? .distantPast) else { return }
         projects = snapshot.projects
         selectedProjectId = snapshot.selectedProjectId ?? selectedProjectId
         themeId = snapshot.themeId
         isProUnlocked = snapshot.isProUnlocked
         yearlyActiveDays = snapshot.yearlyActiveDays
         yearlyTotalSeconds = snapshot.yearlyTotalSeconds
+        yearlyDailyMinutes = snapshot.yearlyDailyMinutes
         snapshotGeneratedAt = snapshot.generatedAt
 
         var incoming = snapshot.recentSessions
@@ -489,6 +529,7 @@ final class WatchStore {
         snapshotGeneratedAt = cache.snapshotGeneratedAt
         yearlyActiveDays = cache.yearlyActiveDays
         yearlyTotalSeconds = cache.yearlyTotalSeconds
+        yearlyDailyMinutes = cache.yearlyDailyMinutes ?? []
         lastDeepMinutes = min(180, max(15, cache.lastDeepMinutes))
         trimSessions()
     }
@@ -503,6 +544,7 @@ final class WatchStore {
             snapshotGeneratedAt: snapshotGeneratedAt,
             yearlyActiveDays: yearlyActiveDays,
             yearlyTotalSeconds: yearlyTotalSeconds,
+            yearlyDailyMinutes: yearlyDailyMinutes,
             lastDeepMinutes: lastDeepMinutes
         )
         if let data = try? JSONEncoder().encode(cache) {

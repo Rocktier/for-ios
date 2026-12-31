@@ -203,6 +203,9 @@ public struct TrackDSPState: Sendable {
     public var flowDriftWarmR: Double = 0
     public var flowDriftSubL: Double = 0
     public var flowDriftSubR: Double = 0
+    /// 预计算的一阶低通系数：只在深度/采样率变化时更新，渲染内循环零 exp()。
+    public var flowDriftWarmAlpha: Double = 0
+    public var flowDriftSubAlpha: Double = 0
 
     public init(
         kind: SoundTrackKind,
@@ -229,6 +232,7 @@ public struct TrackDSPState: Sendable {
         self.rngR = AudioRNG(seed: baseSeed ^ 0xA5A5_5A5A_F0F0_0F0F)
         // 首次触发稍作偏移，避免所有轨在 t = 0 同步打响
         self.escapementNextTickSamples = self.sampleRate * 0.04
+        updateFlowDriftCoefficients()
     }
 
     /// 渲染单个立体声采样帧（严格限幅在 [-1.0, 1.0]，零堆分配，零锁）。
@@ -255,27 +259,40 @@ public struct TrackDSPState: Sendable {
 
     /// 按专注时长更新 Flow Drift 深度（关闭时强制为 0；零分配，可在音频回调外随时调用）。
     public mutating func updateFlowDrift(focusElapsedSeconds: TimeInterval) {
-        flowDriftDepth = flowDriftEnabled
+        let depth = flowDriftEnabled
             ? FlowDriftEnvelope.depth(afterFocusSeconds: focusElapsedSeconds)
             : 0
+        setFlowDrift(enabled: flowDriftEnabled, depth: depth)
+    }
+
+    /// 设置 Flow Drift 开关与深度；系数在此预计算，渲染循环内不再调用 exp()。
+    public mutating func setFlowDrift(enabled: Bool, depth: Double) {
+        flowDriftEnabled = enabled
+        flowDriftDepth = enabled ? min(1, max(0, depth.isFinite ? depth : 0)) : 0
+        updateFlowDriftCoefficients()
+    }
+
+    private mutating func updateFlowDriftCoefficients() {
+        let d = min(1.0, max(0.0, flowDriftDepth.isFinite ? flowDriftDepth : 0))
+        let nyquistGuard = sampleRate * 0.42
+        let warmCutoff = min(nyquistGuard, 14_000.0 - 6_000.0 * d)
+        flowDriftWarmAlpha = 1.0 - exp(-2.0 * Double.pi * warmCutoff / sampleRate)
+        let subCutoff = min(nyquistGuard, 110.0)
+        flowDriftSubAlpha = 1.0 - exp(-2.0 * Double.pi * subCutoff / sampleRate)
     }
 
     /// Flow Drift 后级：一阶低通收暖高频（14kHz → 8kHz 随 depth 线性下移）+ 110Hz 以下低频包裹混入。
-    /// 纯标量运算、无分配、无锁；输出仍由 `softLimit` 兜底限幅。
+    /// 纯标量运算、无分配、无锁、无 exp()；输出仍由 `softLimit` 兜底限幅。
     @inline(__always)
     private mutating func applyFlowDrift(_ left: Double, _ right: Double, depth: Double) -> (Double, Double) {
         let d = min(1.0, max(0.0, depth))
-        let nyquistGuard = sampleRate * 0.42
-
-        let warmCutoff = min(nyquistGuard, 14_000.0 - 6_000.0 * d)
-        let warmAlpha = 1.0 - exp(-2.0 * Double.pi * warmCutoff / sampleRate)
+        let warmAlpha = flowDriftWarmAlpha
         flowDriftWarmL += warmAlpha * (left - flowDriftWarmL)
         flowDriftWarmR += warmAlpha * (right - flowDriftWarmR)
         var outL = flowDriftWarmL
         var outR = flowDriftWarmR
 
-        let subCutoff = min(nyquistGuard, 110.0)
-        let subAlpha = 1.0 - exp(-2.0 * Double.pi * subCutoff / sampleRate)
+        let subAlpha = flowDriftSubAlpha
         let mono = 0.5 * (outL + outR)
         flowDriftSubL += subAlpha * (mono - flowDriftSubL)
         flowDriftSubR += subAlpha * (mono - flowDriftSubR)

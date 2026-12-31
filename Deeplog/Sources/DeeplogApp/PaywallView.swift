@@ -36,6 +36,7 @@ struct PaywallView: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text("Close"))
+                    .accessibilityIdentifier("paywall.close")
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
@@ -74,7 +75,12 @@ struct PaywallView: View {
                     benefitRow(
                         icon: "waveform",
                         title: "Full soundscape mixing",
-                        detail: "Free: Rain & Brown"
+                        detail: "Free: Rain only"
+                    )
+                    benefitRow(
+                        icon: "wind",
+                        title: "Flow Drift evolution",
+                        detail: "Pro: slow shift after 30 min of focus"
                     )
                 }
                 .padding(.horizontal, 28)
@@ -154,6 +160,11 @@ struct PaywallView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(theme.background.ignoresSafeArea())
+        .onAppear {
+            if context == .dayZero {
+                AmbientSoundEngine.shared.startPreview()
+            }
+        }
         .onDisappear {
             AmbientSoundEngine.shared.stopPreview()
         }
@@ -177,6 +188,8 @@ struct PaywallView: View {
     @ViewBuilder
     private var contextHero: some View {
         switch context {
+        case .dayZero:
+            dayZeroHero
         case .soundscape:
             soundscapeHero
         case .createProject:
@@ -186,7 +199,73 @@ struct PaywallView: View {
         }
     }
 
-    /// `.soundscape` 首屏：15 秒真实立体声实时试听（直接走 AmbientSoundEngine，Rain + Escapement）。
+    /// `.dayZero` 首屏：开屏末页直出 15 秒 3 轨现场立体声试听 + 三订阅年费锚点。
+    private var dayZeroHero: some View {
+        let ambient = AmbientSoundEngine.shared
+        return VStack(spacing: 12) {
+            VStack(spacing: 12) {
+                SpectrumWaveform(
+                    accent: theme.accent,
+                    isPlaying: ambient.isPreviewing,
+                    animating: ambient.isPreviewing && !reduceMotion && !AmbientMotion.isUITesting,
+                    energy: ambient.isPreviewing ? 0.74 : 0.35,
+                    liveEnergyProvider: { ambient.liveAudioEnergy }
+                )
+                .frame(height: 48)
+
+                Button {
+                    if ambient.isPreviewing {
+                        ambient.stopPreview()
+                    } else {
+                        ambient.startPreview()
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: ambient.isPreviewing ? "stop.fill" : "play.fill")
+                            .font(.caption.weight(.bold))
+                        if ambient.isPreviewing {
+                            Text("Listening · \(ambient.previewRemainingSeconds)s left")
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                        } else {
+                            Text("Preview 15s stereo mix")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                    .foregroundStyle(ambient.isPreviewing ? theme.buttonText : theme.accentText)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .background(
+                        Capsule().fill(ambient.isPreviewing ? theme.accent : theme.accent.opacity(0.14))
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("paywall-sound-preview")
+
+                Text("Rain + Escapement + Fireplace · live stereo synthesis")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(theme.foreground.opacity(0.05))
+            )
+
+            Text("One purchase replaces three subscriptions")
+                .font(.title3.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Text("Opal, Endel & Session add up to $200+/yr. Yours forever, offline.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .accessibilityIdentifier("paywall-hero-dayzero")
+    }
+
+    /// `.soundscape` 首屏：15 秒真实立体声实时试听（直接走 AmbientSoundEngine，3 轨预览）。
     private var soundscapeHero: some View {
         let ambient = AmbientSoundEngine.shared
         return VStack(spacing: 12) {
@@ -229,7 +308,7 @@ struct PaywallView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("paywall-sound-preview")
 
-                Text("Rain + Escapement · live stereo synthesis")
+                Text("Rain + Escapement + Fireplace · live stereo synthesis")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

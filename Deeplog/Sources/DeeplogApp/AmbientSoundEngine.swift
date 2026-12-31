@@ -27,8 +27,8 @@ enum SoundTrack: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// 免费只开放雨声与褐噪声；其余四轨属于 Deeplog Pro。
-    var isPro: Bool { self != .rain && self != .brown }
+    /// 免费只开放雨声；其余五轨属于 Deeplog Pro。
+    var isPro: Bool { self != .rain }
 
     /// 用户点开某轨时的默认音量。
     var defaultLevel: Double {
@@ -42,8 +42,8 @@ enum SoundTrack: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// 同时最多混合的轨数：免费 2 轨（雨+褐噪），Pro 3 轨。
-    static let freeMixLimit = 2
+    /// 同时最多混合的轨数：免费 1 轨（仅雨声），Pro 3 轨。
+    static let freeMixLimit = 1
     static let proMixLimit = 3
 }
 
@@ -143,6 +143,7 @@ final class AmbientSoundEngine {
         static let pulse = "ambientPulseEnabled"
         static let completionChime = "completionChime"
         static let binaural = "soundPulseBinaural"
+        static let flowDrift = "ambientFlowDrift"
         static let activePreset = "soundScenePreset"
         static func track(_ track: SoundTrack) -> String { "soundMix.\(track.rawValue)" }
     }
@@ -193,6 +194,9 @@ final class AmbientSoundEngine {
     private(set) var binauralEnabled: Bool
     private(set) var reduceMotion = false
     private(set) var isProUnlocked = true
+    private(set) var flowDriftEnabled = false
+    @ObservationIgnored private var flowDriftFocusSeconds: TimeInterval = 0
+    @ObservationIgnored private var appliedFlowDriftDepth: Double = -1
 
     private init() {
         let defaults = UserDefaults.standard
@@ -215,6 +219,7 @@ final class AmbientSoundEngine {
         }
         trackVolumes = volumes.mapValues { AmbientSoundEngine.clampedVolume($0) }
         binauralEnabled = defaults.bool(forKey: DefaultsKey.binaural)
+        flowDriftEnabled = defaults.bool(forKey: DefaultsKey.flowDrift)
         let savedPreset = defaults.string(forKey: DefaultsKey.activePreset)
         activePresetID = savedPreset.flatMap { id in
             SoundScenePreset.all.contains { $0.id == id } ? id : nil
@@ -343,9 +348,9 @@ final class AmbientSoundEngine {
         stopEngineIfIdle()
     }
 
-    /// 付费墙 15 秒实时立体声试听（默认 Rain + Escapement，不修改用户已存混音配置，结束自动柔和淡出）。
+    /// 付费墙 15 秒实时立体声试听（默认 3 轨 Rain + Escapement + Fireplace，不修改用户已存混音配置，结束自动柔和淡出）。
     func startPreview(
-        mix: [SoundTrack: Double] = [.rain: 0.56, .escapement: 0.42],
+        mix: [SoundTrack: Double] = [.rain: 0.46, .escapement: 0.34, .fireplace: 0.22],
         duration: TimeInterval = 15
     ) {
         stopPreview()
@@ -541,6 +546,37 @@ final class AmbientSoundEngine {
                 applyRenderControls()
             }
         }
+        refreshFlowDrift()
+    }
+
+    /// Flow Drift：随专注时长缓慢演化高频与低频包裹感（Pro）。开关持久化。
+    func setFlowDriftEnabled(_ on: Bool) {
+        guard isProUnlocked else { return }
+        guard flowDriftEnabled != on else { return }
+        flowDriftEnabled = on
+        UserDefaults.standard.set(on, forKey: DefaultsKey.flowDrift)
+        refreshFlowDrift()
+    }
+
+    func toggleFlowDrift() {
+        setFlowDriftEnabled(!flowDriftEnabled)
+    }
+
+    /// AppModel 每秒/每次状态转移调用；只更新预计算系数，不碰渲染内循环。
+    func updateFlowDrift(focusElapsedSeconds: TimeInterval) {
+        flowDriftFocusSeconds = max(0, focusElapsedSeconds.isFinite ? focusElapsedSeconds : 0)
+        refreshFlowDrift()
+    }
+
+    private func refreshFlowDrift() {
+        guard prepared else { return }
+        let enabling = isProUnlocked && flowDriftEnabled
+        let depth = enabling ? FlowDriftEnvelope.depth(afterFocusSeconds: flowDriftFocusSeconds) : 0
+        guard abs(depth - appliedFlowDriftDepth) > 0.0005 || (depth == 0 && appliedFlowDriftDepth != 0) else { return }
+        appliedFlowDriftDepth = depth
+        for (_, pointer) in dspPointers {
+            pointer.pointee.setFlowDrift(enabled: enabling && depth > 0, depth: depth)
+        }
     }
 
     func setTrackVolume(_ value: Double, for track: SoundTrack) {
@@ -726,6 +762,8 @@ final class AmbientSoundEngine {
         chimePlayer.volume = Self.chimeGain
         prepared = true
         applyRenderControls()
+        appliedFlowDriftDepth = -1
+        refreshFlowDrift()
     }
 
     @discardableResult

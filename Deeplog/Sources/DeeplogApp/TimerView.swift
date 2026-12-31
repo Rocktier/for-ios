@@ -308,7 +308,12 @@ struct TimerView: View {
             }
 
             CompactSoundscapeBar(ambient: AmbientSoundEngine.shared, theme: theme) {
-                showSoundMixer = true
+                if app.isUnlocked {
+                    showSoundMixer = true
+                } else {
+                    AmbientSoundEngine.shared.startPreview()
+                    app.paywallContext = .soundscape
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)

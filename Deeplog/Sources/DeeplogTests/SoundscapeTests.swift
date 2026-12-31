@@ -10,10 +10,12 @@ final class SoundscapeTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.completionChime)
+        UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.flowDrift)
     }
 
     override func tearDownWithError() throws {
         UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.completionChime)
+        UserDefaults.standard.removeObject(forKey: AmbientSoundEngine.DefaultsKey.flowDrift)
         try super.tearDownWithError()
     }
 
@@ -180,9 +182,8 @@ final class SoundscapeTests: XCTestCase {
 
     func testFreeTracksAndPresetIntegrity() {
         XCTAssertEqual(SoundTrack.allCases.count, 6, "2.0 共 6 条实时流式音轨（含 Escapement）")
-        XCTAssertFalse(SoundTrack.rain.isPro)
-        XCTAssertFalse(SoundTrack.brown.isPro)
-        for track in [SoundTrack.wind, .fireplace, .pulse, .escapement] {
+        XCTAssertFalse(SoundTrack.rain.isPro, "免费只开放 Rain")
+        for track in [SoundTrack.brown, .wind, .fireplace, .pulse, .escapement] {
             XCTAssertTrue(track.isPro, "\(track.rawValue) 应为 Pro 轨")
         }
         XCTAssertEqual(SoundScenePreset.all.count, 4, "4 张 dl-scene-* 插画对应 4 个场景")
@@ -256,13 +257,36 @@ final class SoundscapeTests: XCTestCase {
         let engine = AmbientSoundEngine.shared
         engine.setProUnlocked(false)
         XCTAssertTrue(engine.toggleTrack(.rain))
-        XCTAssertTrue(engine.toggleTrack(.brown))
+        XCTAssertFalse(engine.toggleTrack(.brown), "免费版点击 Pro 轨 Brown noise 必须被拒绝")
+        XCTAssertEqual(engine.activeTrackCount, 1)
         XCTAssertEqual(engine.activeTrackCount, SoundTrack.freeMixLimit)
 
         XCTAssertFalse(engine.toggleTrack(.escapement), "免费版点击 Pro 轨 Escapement 必须被拒绝")
         XCTAssertFalse(engine.isTrackActive(.escapement))
+        XCTAssertFalse(engine.isTrackActive(.brown))
         XCTAssertTrue(engine.isTrackActive(.rain))
-        XCTAssertTrue(engine.isTrackActive(.brown))
+    }
+
+    func testFlowDriftRequiresProAndPersists() {
+        resetAmbientState()
+        defer {
+            AmbientSoundEngine.shared.setFlowDriftEnabled(false)
+            resetAmbientState()
+        }
+        let engine = AmbientSoundEngine.shared
+        engine.setProUnlocked(false)
+        engine.setFlowDriftEnabled(true)
+        XCTAssertFalse(engine.flowDriftEnabled, "免费版不能开启 Flow Drift")
+
+        engine.setProUnlocked(true)
+        engine.setFlowDriftEnabled(true)
+        XCTAssertTrue(engine.flowDriftEnabled)
+        XCTAssertTrue(UserDefaults.standard.bool(forKey: AmbientSoundEngine.DefaultsKey.flowDrift))
+
+        engine.updateFlowDrift(focusElapsedSeconds: 3_600)
+        engine.setFlowDriftEnabled(false)
+        XCTAssertFalse(engine.flowDriftEnabled)
+        XCTAssertFalse(UserDefaults.standard.bool(forKey: AmbientSoundEngine.DefaultsKey.flowDrift))
     }
 
     func testScheduleDeadlineIsIdempotentAndDoesNotResetFade() {

@@ -47,23 +47,29 @@ public enum SessionSyncMerge {
 
             for idx in activeIDs where idx != newestIndex {
                 let older = merged[idx]
-                let newEndedAt: Date
+                var newEndedAt: Date
                 if older.startedAt >= newest.startedAt {
                     newEndedAt = max(older.startedAt, older.updatedAt)
                 } else {
                     newEndedAt = newest.startedAt
                 }
+                // 暂停态的旧表：封口时刻不得早于暂停点，暂停之后的静止段全部计入暂停时长，
+                // 否则那段「停着没练」会被算成有效工时。
+                if let pausedAt = older.pausedAt {
+                    newEndedAt = max(newEndedAt, pausedAt)
+                }
+                let extraPause = older.pausedAt.map { max(0, newEndedAt.timeIntervalSince($0)) } ?? 0
                 merged[idx] = WatchSyncSessionDTO(
                     id: older.id,
                     projectId: older.projectId,
                     startedAt: older.startedAt,
                     endedAt: newEndedAt,
-                    pausedAt: older.pausedAt,
-                    pausedDuration: older.pausedDuration,
+                    pausedAt: nil,
+                    pausedDuration: older.pausedDuration + extraPause,
                     isDeepMode: older.isDeepMode,
                     targetDuration: older.targetDuration,
                     focusNote: older.focusNote,
-                    updatedAt: older.updatedAt,
+                    updatedAt: max(older.updatedAt, newEndedAt),
                     isDeleted: older.isDeleted
                 )
                 autoClosedIDs.append(older.id)
@@ -133,7 +139,12 @@ public enum SessionSyncMerge {
         let aHasNote = !(a.focusNote?.isEmpty ?? true)
         let bHasNote = !(b.focusNote?.isEmpty ?? true)
         if aHasNote != bHasNote { return aHasNote }
-        if (a.focusNote ?? "") != (b.focusNote ?? "") { return (a.focusNote ?? "") > (b.focusNote ?? "") }
+        if let aNote = a.focusNote, let bNote = b.focusNote {
+            if aNote != bNote { return aNote > bNote }
+        } else if (a.focusNote != nil) != (b.focusNote != nil) {
+            // nil 与空串必须分出严格先后，否则同字段不同值会按入参顺序决胜、破坏交换律。
+            return a.focusNote != nil
+        }
         if a.id.uuidString != b.id.uuidString { return a.id.uuidString < b.id.uuidString }
         if a.isDeleted != b.isDeleted { return a.isDeleted }
         if a.projectId != b.projectId { return a.projectId.uuidString < b.projectId.uuidString }

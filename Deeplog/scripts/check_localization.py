@@ -31,7 +31,7 @@ SKIP_DIRS = ("Tests", "UITests")
 
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|@|f|\.\df)")
 # 允许「译文 == 原文」的专有名词
-SAME_AS_KEY_OK = {"Deeplog", "Deeplog Pro", "iCloud Sync", "CSV export", "CSV 导出", "CSV 匯出"}
+SAME_AS_KEY_OK = {"Deeplog", "Deeplog Pro", "iCloud Sync", "CSV export", "CSV 导出", "CSV 匯出", "md4ai", "Longown", "Bone & Ink"}
 
 # 取字面量作为 key 的 API（SwiftUI / Foundation / AppIntents）
 CALL_SITES = (

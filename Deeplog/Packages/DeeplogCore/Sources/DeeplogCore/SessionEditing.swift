@@ -17,7 +17,7 @@ public enum SessionEditIssue: Equatable, Sendable {
         switch self {
         case .endNotAfterStart: return "End must be after start"
         case .endInFuture: return "End can't be in the future"
-        case .durationTooLong(let maxHours): return "Sessions can be at most %lld hours"
+        case .durationTooLong: return "Sessions can be at most %lld hours"
         }
     }
 }

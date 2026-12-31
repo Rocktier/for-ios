@@ -15,6 +15,8 @@ public struct WatchSyncProjectDTO: Codable, Sendable, Equatable {
     public let isArchived: Bool
     public let sortOrder: Int
     public let updatedAt: Date
+    /// 项目历史累计秒数（手表端据此展示完整项目统计，不被 30 天窗口截断）。
+    public let totalSeconds: TimeInterval
 
     public init(
         id: UUID,
@@ -22,7 +24,8 @@ public struct WatchSyncProjectDTO: Codable, Sendable, Equatable {
         accentId: String,
         isArchived: Bool,
         sortOrder: Int,
-        updatedAt: Date
+        updatedAt: Date,
+        totalSeconds: TimeInterval = 0
     ) {
         self.id = id
         self.name = name
@@ -30,6 +33,22 @@ public struct WatchSyncProjectDTO: Codable, Sendable, Equatable {
         self.isArchived = isArchived
         self.sortOrder = sortOrder
         self.updatedAt = updatedAt
+        self.totalSeconds = totalSeconds
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, accentId, isArchived, sortOrder, updatedAt, totalSeconds
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        accentId = try container.decode(String.self, forKey: .accentId)
+        isArchived = try container.decode(Bool.self, forKey: .isArchived)
+        sortOrder = try container.decode(Int.self, forKey: .sortOrder)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        totalSeconds = try container.decodeIfPresent(TimeInterval.self, forKey: .totalSeconds) ?? 0
     }
 }
 
@@ -92,6 +111,9 @@ public struct WatchSyncSnapshot: Codable, Sendable, Equatable {
     public let recentSessions: [WatchSyncSessionDTO]
     public let yearlyActiveDays: Int
     public let yearlyTotalSeconds: TimeInterval
+    /// 当年 1 月 1 日起逐日专注分钟数（索引 0 = 元旦），Pro 端据此渲染完整年轮；
+    /// 老版本负载缺省为空数组，解码不失败。
+    public let yearlyDailyMinutes: [Int]
 
     public init(
         schemaVersion: Int = WatchSyncSnapshot.currentSchemaVersion,
@@ -103,7 +125,8 @@ public struct WatchSyncSnapshot: Codable, Sendable, Equatable {
         activeSession: WatchSyncSessionDTO? = nil,
         recentSessions: [WatchSyncSessionDTO],
         yearlyActiveDays: Int,
-        yearlyTotalSeconds: TimeInterval
+        yearlyTotalSeconds: TimeInterval,
+        yearlyDailyMinutes: [Int] = []
     ) {
         self.schemaVersion = schemaVersion
         self.generatedAt = generatedAt
@@ -115,5 +138,28 @@ public struct WatchSyncSnapshot: Codable, Sendable, Equatable {
         self.recentSessions = recentSessions
         self.yearlyActiveDays = yearlyActiveDays
         self.yearlyTotalSeconds = yearlyTotalSeconds
+        self.yearlyDailyMinutes = yearlyDailyMinutes
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, generatedAt, selectedProjectId, themeId, isProUnlocked
+        case projects, activeSession, recentSessions, yearlyActiveDays, yearlyTotalSeconds
+        case yearlyDailyMinutes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion)
+            ?? WatchSyncSnapshot.currentSchemaVersion
+        generatedAt = try container.decode(Date.self, forKey: .generatedAt)
+        selectedProjectId = try container.decodeIfPresent(UUID.self, forKey: .selectedProjectId)
+        themeId = try container.decode(String.self, forKey: .themeId)
+        isProUnlocked = try container.decode(Bool.self, forKey: .isProUnlocked)
+        projects = try container.decode([WatchSyncProjectDTO].self, forKey: .projects)
+        activeSession = try container.decodeIfPresent(WatchSyncSessionDTO.self, forKey: .activeSession)
+        recentSessions = try container.decode([WatchSyncSessionDTO].self, forKey: .recentSessions)
+        yearlyActiveDays = try container.decode(Int.self, forKey: .yearlyActiveDays)
+        yearlyTotalSeconds = try container.decode(TimeInterval.self, forKey: .yearlyTotalSeconds)
+        yearlyDailyMinutes = try container.decodeIfPresent([Int].self, forKey: .yearlyDailyMinutes) ?? []
     }
 }

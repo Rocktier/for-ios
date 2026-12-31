@@ -52,6 +52,7 @@ struct DeeplogApp: App {
                             let theme = themeController.resolve(for: systemScheme)
                             OnboardingView()
                                 .environment(appModel)
+                                .environment(store)
                                 .environment(themeController)
                                 // 与 ContentView 同款对齐：sheet 不在 ContentView 子树内，必须显式带齐 theme 与 colorScheme
                                 .applyTheme(theme, followSystem: themeController.followSystem)
@@ -87,6 +88,8 @@ struct DeeplogApp: App {
                     )
                     model.store = store
                     appModel = model
+                    // 先加载完本地库再激活 Watch 桥：否则激活回调立刻推一份空项目快照，把手表端清空。
+                    await model.load()
                     WatchSyncBridge.shared.setSessionHandler { [weak model] dto in
                         Task { @MainActor in
                             await model?.applyWatchSession(dto)
@@ -98,7 +101,6 @@ struct DeeplogApp: App {
                         }
                     }
                     WatchSyncBridge.shared.activate()
-                    await model.load()
                     if uiTestSeed {
                         await model.seedDemoDataIfNeeded()
                     }

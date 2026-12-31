@@ -27,6 +27,7 @@ final class AppModel {
 
     /// 付费墙弹出语境（视图据此呈现差异化首屏）。enum + Identifiable 便于 sheet(item:)。
     enum PaywallContext: String, Identifiable {
+        case dayZero
         case createProject
         case fullHistory
         case annualRing
@@ -99,6 +100,7 @@ final class AppModel {
         now = Date()
         autoFinishDeepModeIfNeeded()
         syncSoundDeadline()
+        syncFlowDrift()
         syncTicker()
         updateWidgetSnapshot()
     }
@@ -114,6 +116,7 @@ final class AppModel {
         now = Date()
         autoFinishDeepModeIfNeeded()
         syncSoundDeadline()
+        syncFlowDrift()
         syncTicker()
         updateWidgetSnapshot()
     }
@@ -170,7 +173,11 @@ final class AppModel {
     }
 
     /// Home 页的当前项目：正在计时或暂停中的项目优先，其次用户手动切换的项目，否则最近有动态或排序第一（R1Q7）。
-    var preferredProjectId: UUID?
+    var preferredProjectId: UUID? {
+        didSet {
+            if oldValue != preferredProjectId { pushWatchSnapshot() }
+        }
+    }
 
     var currentProject: Project? {
         if let active = activeSession,
@@ -406,7 +413,8 @@ final class AppModel {
             goal: (goal?.isEmpty == true) ? nil : goal,
             targetHours: targetHours,
             accentKey: accentKey,
-            sortOrder: nextSortOrder
+            sortOrder: nextSortOrder,
+            updatedAt: Date()
         )
         do {
             try await projectRepository.save(project: project)
@@ -414,16 +422,19 @@ final class AppModel {
             setLastError(error, context: String(localized: "saving the project"))
         }
         projects.append(project)
+        updateWidgetSnapshot()
         return true
     }
 
     func updateProject(_ project: Project) async {
+        var updated = project
+        updated.updatedAt = Date()
         do {
-            try await projectRepository.save(project: project)
+            try await projectRepository.save(project: updated)
         } catch {
             setLastError(error, context: String(localized: "saving the project"))
         }
-        replace(project)
+        replace(updated)
         updateWidgetSnapshot()
     }
 
@@ -456,6 +467,7 @@ final class AppModel {
         guard !open.isEmpty else { return }
         for var session in open {
             TimerEngine.end(&session, at: now)
+            session.updatedAt = now
             do {
                 try await sessionRepository.save(session: session)
             } catch {
@@ -463,6 +475,7 @@ final class AppModel {
                 continue
             }
             replace(session)
+            pushWatchSession(session)
         }
     }
 
@@ -476,7 +489,8 @@ final class AppModel {
             startedAt: t,
             accumulatedSeconds: 0,
             lastResumedAt: t,
-            focus: normalized(focus)
+            focus: normalized(focus),
+            updatedAt: t
         )
         do {
             try await sessionRepository.save(session: session)  // 状态变化立即落盘
@@ -490,7 +504,9 @@ final class AppModel {
         // 新的一次练习开始：上一条里程碑陈述已经过期
         justReachedMilestone = nil
         syncTicker()
+        syncFlowDrift()
         updateWidgetSnapshot()
+        pushWatchSession(session)
         notifier.cancel()
         liveActivity.start(
             projectTitle: project.title,
@@ -513,7 +529,8 @@ final class AppModel {
             lastResumedAt: t,
             focus: normalized(focus),
             deepMode: true,
-            plannedMinutes: minutes
+            plannedMinutes: minutes,
+            updatedAt: t
         )
         do {
             try await sessionRepository.save(session: session)
@@ -524,7 +541,9 @@ final class AppModel {
         now = t
         justReachedMilestone = nil
         syncTicker()
+        syncFlowDrift()
         updateWidgetSnapshot()
+        pushWatchSession(session)
         liveActivity.start(
             projectTitle: project.title,
             focus: session.focus,
@@ -548,6 +567,7 @@ final class AppModel {
         guard var running = runningSession else { return }
         let t = Date()
         TimerEngine.pause(&running, at: t)
+        running.updatedAt = t
         do {
             try await sessionRepository.save(session: running)
         } catch {
@@ -558,6 +578,7 @@ final class AppModel {
         Haptics.play(.pause)
         syncTicker()
         updateWidgetSnapshot()
+        pushWatchSession(running)
         // 暂停后到点提醒会误导（表已经不走了），先撤；恢复时重排
         notifier.cancel()
         // 暂停 = 会话停步，环境音跟着停（恢复后用户可再开）。
@@ -581,6 +602,7 @@ final class AppModel {
         }
         let t = Date()
         TimerEngine.start(&open, at: t)
+        open.updatedAt = t
         do {
             try await sessionRepository.save(session: open)
         } catch {
@@ -591,6 +613,7 @@ final class AppModel {
         Haptics.play(.start)
         syncTicker()
         updateWidgetSnapshot()
+        pushWatchSession(open)
         // App 重启后 Activity 已不在：resume 时无则重建
         if let project = projects.first(where: { $0.id == open.projectId }) {
             liveActivity.start(
@@ -625,12 +648,14 @@ final class AppModel {
         let trimmed = normalized(text)
         guard trimmed != session.focus else { return }
         session.focus = trimmed
+        session.updatedAt = Date()
         do {
             try await sessionRepository.save(session: session)
         } catch {
             setLastError(error, context: String(localized: "saving your focus"))
         }
         replace(session)
+        pushWatchSession(session)
     }
 
     /// 结束：暂停（若运行中）+ 标记结束时刻 + 反思备注（End sheet 的 Save）。
@@ -642,6 +667,7 @@ final class AppModel {
             session.note = note
         }
         TimerEngine.end(&session, at: t)
+        session.updatedAt = t
         do {
             try await sessionRepository.save(session: session)
         } catch {
@@ -650,7 +676,9 @@ final class AppModel {
         replace(session)
         now = t
         syncTicker()
+        syncFlowDrift()
         updateWidgetSnapshot()
+        pushWatchSession(session)
         notifier.cancel()
         detectMilestone(for: session)
         if ReviewGate.recordSession(session, now: t) {
@@ -677,6 +705,7 @@ final class AppModel {
             setLastError(error, context: String(localized: "discarding the session"))
         }
         sessions.removeAll { $0.id == session.id }
+        pushWatchTombstone(for: session)
         AmbientSoundEngine.shared.scheduleDeadline(nil)
         AmbientSoundEngine.shared.stop()
         syncTicker()
@@ -709,7 +738,8 @@ final class AppModel {
             accumulatedSeconds: end.timeIntervalSince(start),
             note: normalized(note),
             focus: normalized(focus),
-            deepMode: false
+            deepMode: false,
+            updatedAt: end
         )
         do {
             try await sessionRepository.save(session: session)
@@ -719,18 +749,22 @@ final class AppModel {
         sessions.append(session)
         sessions.sort { $0.startedAt > $1.startedAt }
         updateWidgetSnapshot()
+        pushWatchSession(session)
         return nil
     }
 
     /// 编辑已有会话（起止 / 累计 / 备注）。
     func updateSession(_ session: PracticeSession) async {
+        var updated = session
+        updated.updatedAt = Date()
         do {
-            try await sessionRepository.save(session: session)
+            try await sessionRepository.save(session: updated)
         } catch {
             setLastError(error, context: String(localized: "saving the session"))
         }
-        replace(session)
+        replace(updated)
         updateWidgetSnapshot()
+        pushWatchSession(updated)
     }
 
     /// 编辑历史会话的起止时间与可选焦点/反思（保留 id / 创建时间 / 专注模式标记）。
@@ -772,6 +806,7 @@ final class AppModel {
             setLastError(error, context: String(localized: "deleting a session"))
         }
         sessions.removeAll { $0.id == session.id }
+        pushWatchTombstone(for: session)
         updateWidgetSnapshot()
     }
 
@@ -804,7 +839,8 @@ final class AppModel {
                 let created = Project(
                     title: row.projectTitle,
                     accentKey: accentKeys[nextSortOrder % accentKeys.count],
-                    sortOrder: nextSortOrder
+                    sortOrder: nextSortOrder,
+                    updatedAt: Date()
                 )
                 nextSortOrder += 1
                 do {
@@ -825,7 +861,8 @@ final class AppModel {
                 endedAt: endedAt,
                 accumulatedSeconds: row.durationSeconds,
                 note: row.note,
-                createdAt: endedAt
+                createdAt: endedAt,
+                updatedAt: endedAt
             )
             do {
                 try await sessionRepository.save(session: imported)
@@ -1011,7 +1048,9 @@ final class AppModel {
               let deadline = TimerEngine.autoFinishDate(of: running, at: now) else { return }
         var finished = running
         TimerEngine.end(&finished, at: deadline)
+        finished.updatedAt = deadline
         replace(finished)
+        pushWatchSession(finished)
         justCompletedDeepMode = finished
         detectMilestone(for: finished)
         if ReviewGate.recordSession(finished, now: deadline) {
@@ -1038,7 +1077,9 @@ final class AppModel {
     private func markLeftAppIfNeeded() {
         guard var running = runningSession, running.deepMode, running.leftAppAt == nil else { return }
         running.leftAppAt = Date()
+        running.updatedAt = Date()
         replace(running)
+        pushWatchSession(running)
         liveActivity.update(
             accumulatedSeconds: running.accumulatedSeconds,
             lastResumedAt: running.lastResumedAt,
@@ -1098,12 +1139,24 @@ final class AppModel {
                     guard let self else { return }
                     self.now = Date()
                     self.autoFinishDeepModeIfNeeded()
+                    self.syncFlowDrift()
                 }
             }
         } else if runningSession == nil, let ticker {
             ticker.cancel()
             self.ticker = nil
         }
+    }
+
+    /// Flow Drift 只看当前会话的专注秒数；暂停/结束后归零，新会话重新暖机。
+    private func syncFlowDrift() {
+        let focusSeconds: TimeInterval
+        if let running = runningSession {
+            focusSeconds = TimerEngine.totalSeconds(of: running, at: now)
+        } else {
+            focusSeconds = 0
+        }
+        AmbientSoundEngine.shared.updateFlowDrift(focusElapsedSeconds: focusSeconds)
     }
 
     /// 把当前 Deep Mode 的承诺时刻同步给声音引擎（回前台/切后台时校准）。
@@ -1126,6 +1179,9 @@ final class AppModel {
     private func replace(_ session: PracticeSession) {
         if let idx = sessions.firstIndex(where: { $0.id == session.id }) {
             sessions[idx] = session
+        } else {
+            sessions.append(session)
+            sessions.sort { $0.startedAt > $1.startedAt }
         }
     }
 
@@ -1178,7 +1234,7 @@ final class AppModel {
     }
 
     private func pushWatchSnapshot() {
-        let snapshotTime = now
+        let snapshotTime = Date()
         let cal = Calendar.current
         let cutoff = cal.date(byAdding: .day, value: -30, to: snapshotTime) ?? snapshotTime
         let recent = sessions
@@ -1200,13 +1256,51 @@ final class AppModel {
             selectedProjectId: currentProject?.id,
             themeId: themeId,
             isProUnlocked: isUnlocked,
-            projects: projects.map(watchProjectDTO),
+            projects: projects.map { watchProjectDTO($0, at: snapshotTime) },
             activeSession: activeSession.map(watchSessionDTO),
             recentSessions: Array(recent),
             yearlyActiveDays: activeDays,
-            yearlyTotalSeconds: totalSeconds
+            yearlyTotalSeconds: totalSeconds,
+            yearlyDailyMinutes: yearlyDailyMinutes(at: snapshotTime, calendar: cal)
         )
         WatchSyncBridge.shared.pushSnapshot(snapshot)
+    }
+
+    private func yearlyDailyMinutes(at snapshotTime: Date, calendar cal: Calendar) -> [Int] {
+        let year = cal.component(.year, from: snapshotTime)
+        let yearStart = cal.date(from: DateComponents(year: year, month: 1, day: 1)) ?? snapshotTime
+        let dayCount = cal.range(of: .day, in: .year, for: yearStart)?.count ?? 365
+        var minutes = [Int](repeating: 0, count: dayCount)
+        for session in sessions {
+            guard let endedAt = session.endedAt, endedAt >= yearStart else { continue }
+            let day = cal.startOfDay(for: endedAt)
+            let offset = cal.dateComponents([.day], from: yearStart, to: day).day ?? -1
+            guard offset >= 0, offset < dayCount else { continue }
+            let seconds = TimerEngine.totalSeconds(of: session, at: snapshotTime)
+            minutes[offset] += Int((seconds / 60).rounded())
+        }
+        return minutes
+    }
+
+    private func pushWatchSession(_ session: PracticeSession) {
+        WatchSyncBridge.shared.pushSession(watchSessionDTO(session))
+    }
+
+    private func pushWatchTombstone(for session: PracticeSession) {
+        let dto = WatchSyncSessionDTO(
+            id: session.id,
+            projectId: session.projectId,
+            startedAt: session.startedAt,
+            endedAt: nil,
+            pausedAt: nil,
+            pausedDuration: 0,
+            isDeepMode: session.deepMode,
+            targetDuration: nil,
+            focusNote: nil,
+            updatedAt: Date(),
+            isDeleted: true
+        )
+        WatchSyncBridge.shared.pushSession(dto)
     }
 
     /// 手机收到手表发来的单条会话：按纯函数合并引擎决胜，落盘后回推整份快照。
@@ -1216,6 +1310,8 @@ final class AppModel {
             .map(watchSessionDTO)
         let result = SessionSyncMerge.merge(local: openOrSame, incoming: [dto])
         var changed = false
+        var endedFromWatch: PracticeSession?
+        var deletedFromWatch = false
         for merged in result.merged {
             let local = sessions.first { $0.id == merged.id }
             if merged.isDeleted {
@@ -1224,6 +1320,8 @@ final class AppModel {
                         try await sessionRepository.delete(session: local)
                         sessions.removeAll { $0.id == local.id }
                         changed = true
+                        deletedFromWatch = true
+                        endedFromWatch = nil
                     } catch {
                         setLastError(error, context: String(localized: "discarding the session"))
                     }
@@ -1236,6 +1334,10 @@ final class AppModel {
                 try await sessionRepository.save(session: session)
                 replace(session)
                 changed = true
+                if session.endedAt != nil {
+                    endedFromWatch = session
+                    deletedFromWatch = false
+                }
             } catch {
                 setLastError(error, context: String(localized: "saving the session"))
             }
@@ -1244,17 +1346,67 @@ final class AppModel {
         now = Date()
         autoFinishDeepModeIfNeeded()
         syncTicker()
+        reconcileSessionAfterWatchChange(ended: endedFromWatch, deleted: deletedFromWatch)
         updateWidgetSnapshot()
     }
 
-    private func watchProjectDTO(_ project: Project) -> WatchSyncProjectDTO {
-        WatchSyncProjectDTO(
+    /// 手表端开始/暂停/恢复/结束/删除后，iPhone 侧把计时状态外溢同步到锁屏、到点提醒与音景。
+    private func reconcileSessionAfterWatchChange(ended: PracticeSession?, deleted: Bool) {
+        if let active = activeSession {
+            guard let project = projects.first(where: { $0.id == active.projectId }) else { return }
+            if let resumedAt = active.lastResumedAt {
+                liveActivity.start(
+                    projectTitle: project.title,
+                    focus: active.focus,
+                    deepMode: active.deepMode,
+                    plannedMinutes: active.plannedMinutes,
+                    startedAt: active.startedAt,
+                    accumulatedSeconds: active.accumulatedSeconds,
+                    lastResumedAt: resumedAt,
+                    interrupted: TimerEngine.isInterrupted(active)
+                )
+                if active.deepMode, let deadline = TimerEngine.deepModeDeadline(of: active), deadline > Date() {
+                    let minutes = active.plannedMinutes ?? 0
+                    Task { await notifier.schedule(projectTitle: project.title, minutes: minutes, at: deadline) }
+                } else {
+                    notifier.cancel()
+                }
+            } else {
+                notifier.cancel()
+                liveActivity.update(
+                    accumulatedSeconds: active.accumulatedSeconds,
+                    lastResumedAt: nil,
+                    interrupted: TimerEngine.isInterrupted(active)
+                )
+            }
+            syncSoundDeadline()
+        } else {
+            notifier.cancel()
+            syncSoundDeadline()
+            if deleted {
+                liveActivity.end(finalSeconds: 0)
+            } else if let ended {
+                liveActivity.end(
+                    finalSeconds: ended.accumulatedSeconds,
+                    interrupted: TimerEngine.isInterrupted(ended),
+                    keepOnLockScreen: true
+                )
+            }
+        }
+    }
+
+    private func watchProjectDTO(_ project: Project, at snapshotTime: Date) -> WatchSyncProjectDTO {
+        let totalSeconds = sessions
+            .filter { $0.projectId == project.id }
+            .reduce(0.0) { $0 + TimerEngine.totalSeconds(of: $1, at: snapshotTime) }
+        return WatchSyncProjectDTO(
             id: project.id,
             name: project.title,
             accentId: project.accentKey,
             isArchived: project.isArchived,
             sortOrder: project.sortOrder,
-            updatedAt: project.createdAt
+            updatedAt: project.updatedAt ?? project.createdAt,
+            totalSeconds: totalSeconds
         )
     }
 
@@ -1282,7 +1434,7 @@ final class AppModel {
             isDeepMode: session.deepMode,
             targetDuration: session.plannedMinutes.map { Double($0) * 60 },
             focusNote: session.note ?? session.focus,
-            updatedAt: session.endedAt ?? session.lastResumedAt ?? session.startedAt,
+            updatedAt: session.updatedAt ?? session.endedAt ?? session.lastResumedAt ?? session.startedAt,
             isDeleted: false
         )
     }
@@ -1300,7 +1452,8 @@ final class AppModel {
                 focus: dto.focusNote,
                 deepMode: dto.isDeepMode,
                 plannedMinutes: planned,
-                createdAt: dto.startedAt
+                createdAt: dto.startedAt,
+                updatedAt: dto.updatedAt
             )
         }
         if let pausedAt = dto.pausedAt {
@@ -1315,7 +1468,8 @@ final class AppModel {
                 focus: dto.focusNote,
                 deepMode: dto.isDeepMode,
                 plannedMinutes: planned,
-                createdAt: dto.startedAt
+                createdAt: dto.startedAt,
+                updatedAt: dto.updatedAt
             )
         }
         return PracticeSession(
@@ -1329,7 +1483,8 @@ final class AppModel {
             focus: dto.focusNote,
             deepMode: dto.isDeepMode,
             plannedMinutes: planned,
-            createdAt: dto.startedAt
+            createdAt: dto.startedAt,
+            updatedAt: dto.updatedAt
         )
     }
 }

@@ -78,30 +78,67 @@ public final class WatchSyncBridge: NSObject, @unchecked Sendable {
     /// 推送整份快照（覆盖式最新态）。未激活时静默跳过，不影响主流程。
     public func pushSnapshot(_ snapshot: WatchSyncSnapshot) {
         guard let session, session.activationState == .activated else { return }
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        #if os(iOS)
+        guard session.isPaired, session.isWatchAppInstalled else { return }
+        #endif
+        guard let context = applicationContext(for: snapshot) else { return }
         do {
-            try session.updateApplicationContext([Self.snapshotKey: data])
+            try session.updateApplicationContext(context)
         } catch {
-            // applicationContext 有体积上限；超限时静默降级到 userInfo 通道。
-            session.transferUserInfo([Self.sessionKey: data, "kind": Self.snapshotKey])
+            // applicationContext 失败不降级到 userInfo：快照是覆盖式最新态，
+            // 走 FIFO 只会把旧状态按序重放。由下一次推送重新同步。
         }
+    }
+
+    /// applicationContext 上限约 64KB：超限时按从旧到新裁剪 `recentSessions` 后重试。
+    private func applicationContext(for snapshot: WatchSyncSnapshot) -> [String: Any]? {
+        let budget = 60 * 1024
+        var candidate = snapshot
+        if let data = try? JSONEncoder().encode(candidate), data.count <= budget {
+            return [Self.snapshotKey: data]
+        }
+        var sessions = snapshot.recentSessions
+        while !sessions.isEmpty {
+            sessions.removeLast()
+            candidate = WatchSyncSnapshot(
+                schemaVersion: snapshot.schemaVersion,
+                generatedAt: snapshot.generatedAt,
+                selectedProjectId: snapshot.selectedProjectId,
+                themeId: snapshot.themeId,
+                isProUnlocked: snapshot.isProUnlocked,
+                projects: snapshot.projects,
+                activeSession: snapshot.activeSession,
+                recentSessions: sessions,
+                yearlyActiveDays: snapshot.yearlyActiveDays,
+                yearlyTotalSeconds: snapshot.yearlyTotalSeconds,
+                yearlyDailyMinutes: snapshot.yearlyDailyMinutes
+            )
+            if let data = try? JSONEncoder().encode(candidate), data.count <= budget {
+                return [Self.snapshotKey: data]
+            }
+        }
+        return nil
     }
 
     /// 推送单条会话大小（含删除 tombstone）。同亮屏走实时消息，失败/不可达走离线 FIFO。
     public func pushSession(_ dto: WatchSyncSessionDTO) {
         guard let session, session.activationState == .activated else { return }
+        #if os(iOS)
+        guard session.isPaired, session.isWatchAppInstalled else { return }
+        #endif
         guard let data = try? JSONEncoder().encode(dto) else { return }
         let payload: [String: Any] = [Self.sessionKey: data]
         if session.isReachable {
             session.sendMessage(payload, replyHandler: nil) { [weak self] _ in
-                self?.transferSession(session: session, data: data)
+                self?.transferSession(data: data)
             }
         } else {
-            transferSession(session: session, data: data)
+            transferSession(data: data)
         }
     }
 
-    private func transferSession(session: WCSession, data: Data) {
+    private func transferSession(data: Data) {
+        guard let session, session.activationState == .activated else { return }
         session.transferUserInfo([Self.sessionKey: data])
     }
 
@@ -142,15 +179,15 @@ extension WatchSyncBridge: WCSessionDelegate {
         activationDidCompleteWith activationState: WCSessionActivationState,
         error: Error?
     ) {
-        if activationState == .activated {
-            lock.lock()
-            activating = false
-            let handler = activationHandler
-            lock.unlock()
-            // 激活后立即拉取一次对方最近一次 context，冷启动零延迟恢复。
-            receive(session.receivedApplicationContext)
-            handler?()
-        }
+        // 无论激活成败都释放 activating，否则失败后 activate() 永远被守卫挡住。
+        lock.lock()
+        activating = false
+        let handler = activationHandler
+        lock.unlock()
+        guard activationState == .activated else { return }
+        // 激活后立即拉取一次对方最近一次 context，冷启动零延迟恢复。
+        receive(session.receivedApplicationContext)
+        handler?()
     }
 
     #if os(iOS)

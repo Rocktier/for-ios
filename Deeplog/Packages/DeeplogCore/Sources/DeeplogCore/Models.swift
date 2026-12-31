@@ -11,6 +11,8 @@ public struct Project: Identifiable, Codable, Sendable, Equatable, Hashable {
     public var sortOrder: Int
     public var isArchived: Bool
     public let createdAt: Date
+    /// 最近一次真实修改时刻（用于跨设备同步的冲突裁决；老记录为 nil，回退 createdAt）。
+    public var updatedAt: Date?
 
     public init(
         id: UUID = UUID(),
@@ -20,7 +22,8 @@ public struct Project: Identifiable, Codable, Sendable, Equatable, Hashable {
         accentKey: String = "sage",
         sortOrder: Int = 0,
         isArchived: Bool = false,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -30,6 +33,7 @@ public struct Project: Identifiable, Codable, Sendable, Equatable, Hashable {
         self.sortOrder = sortOrder
         self.isArchived = isArchived
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
     }
 }
 
@@ -52,6 +56,8 @@ public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
     public var plannedMinutes: Int?
     public var leftAppAt: Date?
     public let createdAt: Date
+    /// 最近一次真实修改时刻（用于跨设备同步的冲突裁决；老记录为 nil，回退 endedAt/lastResumedAt/startedAt）。
+    public var updatedAt: Date?
 
     public init(
         id: UUID = UUID(),
@@ -65,7 +71,8 @@ public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
         deepMode: Bool = false,
         plannedMinutes: Int? = nil,
         leftAppAt: Date? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.projectId = projectId
@@ -79,5 +86,6 @@ public struct PracticeSession: Identifiable, Codable, Sendable, Equatable {
         self.plannedMinutes = plannedMinutes
         self.leftAppAt = leftAppAt
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
     }
 }

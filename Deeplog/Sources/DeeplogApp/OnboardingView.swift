@@ -6,6 +6,7 @@ import DeeplogUI
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
     @Environment(ThemeController.self) private var themeController
+    @Environment(StoreManager.self) private var store
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,8 +16,12 @@ struct OnboardingView: View {
     @State private var title = ""
     @State private var goal = ""
     @State private var accentKey = "sage"
+    @State private var showDayZeroPaywall = false
 
     private var totalSteps = 4
+
+    /// CI 走查/点击测试永远跳过 Day-0 付费墙，避免引导页盖住断言目标。
+    private let uiTestSkipOnboarding = ProcessInfo.processInfo.arguments.contains("-uiTestSkipOnboarding")
 
     var body: some View {
         VStack(spacing: 0) {
@@ -55,6 +60,16 @@ struct OnboardingView: View {
         }
         .background(theme.background)
         .interactiveDismissDisabled()
+        .fullScreenCover(isPresented: $showDayZeroPaywall) {
+            PaywallView(context: .dayZero)
+                .applyTheme(theme, followSystem: themeController.followSystem)
+                .environment(app)
+                .environment(store)
+                .environment(themeController)
+        }
+        .onChange(of: showDayZeroPaywall) { _, showing in
+            if !showing { finish() }
+        }
     }
 
     // MARK: Step 1 · 价值页
@@ -208,7 +223,7 @@ struct OnboardingView: View {
                     if let project = app.currentProject {
                         await app.startTimer(for: project)
                     }
-                    finish()
+                    presentDayZeroOrFinish()
                 }
             } label: {
                 Text("Start first session")
@@ -220,13 +235,21 @@ struct OnboardingView: View {
             .padding(.horizontal, 28)
 
             Button("I'll do it later") {
-                finish()
+                presentDayZeroOrFinish()
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
             .padding(.bottom, 24)
+        }
+    }
+
+    private func presentDayZeroOrFinish() {
+        if uiTestSkipOnboarding || app.isUnlocked {
+            finish()
+        } else {
+            showDayZeroPaywall = true
         }
     }
 

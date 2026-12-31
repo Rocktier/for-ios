@@ -1140,7 +1140,6 @@ do {
     let idC = UUID()
     let idD = UUID()
     let idE = UUID()
-    let idNewActive = UUID()
     let idOldActive = UUID()
     let localConflict = [
         // Ended 旧时间戳 vs Open 新时间戳（ended 必须胜出）
@@ -1209,6 +1208,45 @@ do {
     TestRunner.check(tieClosed?.endedAt == t0 + 350, "startedAt 并列时按 max(startedAt, updatedAt) 封口")
     TestRunner.check(tieResolved.merged.filter { $0.isOpenAndAlive }.count == 1, "并列 startedAt 仍只留 1 条 active")
 
+    // 3c. 已暂停旧表被自动收口：封口后 pausedAt 清空、暂停后的静止段计入暂停时长
+    let pausedOlderID = UUID()
+    let pausedOlder = WatchSyncSessionDTO(
+        id: pausedOlderID,
+        projectId: pid,
+        startedAt: t0 + 100,
+        endedAt: nil,
+        pausedAt: t0 + 1000,
+        pausedDuration: 60,
+        updatedAt: t0 + 1000
+    )
+    let newer = dto(id: UUID(), project: pid, started: t0 + 2000, updated: t0 + 2000)
+    let pausedResolved = SessionSyncMerge.merge(local: [pausedOlder, newer], incoming: [])
+    let pausedClosed = pausedResolved.merged.first { $0.id == pausedOlderID }
+    TestRunner.check(pausedClosed?.endedAt == t0 + 2000, "暂停旧表以最新 active 的 startedAt 封口")
+    TestRunner.check(pausedClosed?.pausedAt == nil, "自动收口后 pausedAt 必须清空")
+    TestRunner.check(
+        pausedClosed?.pausedDuration == 1060,
+        "暂停点之后的静止段计入 pausedDuration（实测 \(pausedClosed?.pausedDuration ?? -1)）"
+    )
+    TestRunner.check(
+        pausedResolved.merged.filter { $0.isOpenAndAlive }.count == 1,
+        "暂停旧表收口后仍只留 1 条 active"
+    )
+
+    // 3d. focusNote nil vs "" 必须分出严格先后，保持交换律
+    let nilNote = WatchSyncSessionDTO(
+        id: UUID(), projectId: pid, startedAt: t0, endedAt: t0 + 300,
+        focusNote: nil, updatedAt: t0 + 400
+    )
+    let emptyNote = WatchSyncSessionDTO(
+        id: nilNote.id, projectId: pid, startedAt: t0, endedAt: t0 + 300,
+        focusNote: "", updatedAt: t0 + 400
+    )
+    let noteForward = SessionSyncMerge.merge(local: [nilNote], incoming: [emptyNote])
+    let noteReverse = SessionSyncMerge.merge(local: [emptyNote], incoming: [nilNote])
+    TestRunner.check(noteForward == noteReverse, "focusNote nil vs 空串合并满足交换律")
+    TestRunner.check(noteForward.merged.first?.focusNote == "", "nil 与空串竞争时确定性取非 nil 空串")
+
     // 4. 60 条会话快照序列化体积 < 40KB（applicationContext 安全余量）
     var recentSessions: [WatchSyncSessionDTO] = []
     for i in 0..<60 {
@@ -1229,16 +1267,21 @@ do {
             )
         )
     }
-    let projects = (0..<6).map { i in
-        WatchSyncProjectDTO(
-            id: i == 0 ? pid : UUID(),
+    var projects: [WatchSyncProjectDTO] = []
+    for i in 0..<6 {
+        let projectId = i == 0 ? pid : UUID()
+        let accent = i % 2 == 0 ? "glacier" : "sage"
+        projects.append(WatchSyncProjectDTO(
+            id: projectId,
             name: "Project \(i + 1)",
-            accentId: i % 2 == 0 ? "glacier" : "sage",
+            accentId: accent,
             isArchived: false,
             sortOrder: i,
-            updatedAt: t0
-        )
+            updatedAt: t0,
+            totalSeconds: Double(i) * 3600
+        ))
     }
+    let dailyMinutes = (0..<365).map { $0 % 90 }
     let snapshot = WatchSyncSnapshot(
         generatedAt: t0,
         selectedProjectId: pid,
@@ -1248,7 +1291,8 @@ do {
         activeSession: nil,
         recentSessions: recentSessions,
         yearlyActiveDays: 210,
-        yearlyTotalSeconds: 7_560_000
+        yearlyTotalSeconds: 7_560_000,
+        yearlyDailyMinutes: dailyMinutes
     )
     TestRunner.check(snapshot.schemaVersion == 1, "WatchSyncSnapshot schemaVersion 初始值为 1")
     do {
@@ -1259,6 +1303,8 @@ do {
         )
         let decoded = try JSONDecoder().decode(WatchSyncSnapshot.self, from: data)
         TestRunner.check(decoded == snapshot, "WatchSyncSnapshot Codable 往返一致")
+        TestRunner.check(decoded.projects.first(where: { $0.id == pid })?.totalSeconds == 0, "项目 totalSeconds 往返保留")
+        TestRunner.check(decoded.yearlyDailyMinutes == dailyMinutes, "年度每日分钟数组往返保留")
     } catch {
         TestRunner.check(false, "WatchSyncSnapshot 编解码抛错: \(error)")
     }

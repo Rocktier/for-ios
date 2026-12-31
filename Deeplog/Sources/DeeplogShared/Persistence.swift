@@ -17,6 +17,8 @@ final class ProjectEntity {
     var sortOrder: Int = 0
     var isArchived: Bool = false
     var createdAt: Date = Date()
+    /// 2.1 新增，optional → 轻量迁移；老记录为 nil。
+    var updatedAt: Date?
 
     init(
         id: UUID = UUID(),
@@ -26,7 +28,8 @@ final class ProjectEntity {
         accentKey: String = "sage",
         sortOrder: Int = 0,
         isArchived: Bool = false,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -36,6 +39,7 @@ final class ProjectEntity {
         self.sortOrder = sortOrder
         self.isArchived = isArchived
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
     }
 
     convenience init(_ model: Project) {
@@ -47,7 +51,8 @@ final class ProjectEntity {
             accentKey: model.accentKey,
             sortOrder: model.sortOrder,
             isArchived: model.isArchived,
-            createdAt: model.createdAt
+            createdAt: model.createdAt,
+            updatedAt: model.updatedAt
         )
     }
 
@@ -60,7 +65,8 @@ final class ProjectEntity {
             accentKey: accentKey,
             sortOrder: sortOrder,
             isArchived: isArchived,
-            createdAt: createdAt
+            createdAt: createdAt,
+            updatedAt: updatedAt
         )
     }
 
@@ -72,6 +78,7 @@ final class ProjectEntity {
         accentKey = p.accentKey
         sortOrder = p.sortOrder
         isArchived = p.isArchived
+        updatedAt = p.updatedAt
     }
 }
 
@@ -90,6 +97,8 @@ final class SessionEntity {
     /// 本次会话首次离开 App 的时刻（1.2 新增，optional → 轻量迁移；老记录为 nil）。
     var leftAppAt: Date?
     var createdAt: Date = Date()
+    /// 2.1 新增，optional → 轻量迁移；老记录为 nil。
+    var updatedAt: Date?
 
     init(
         id: UUID = UUID(),
@@ -103,7 +112,8 @@ final class SessionEntity {
         deepMode: Bool = false,
         plannedMinutes: Int? = nil,
         leftAppAt: Date? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.projectId = projectId
@@ -117,6 +127,7 @@ final class SessionEntity {
         self.plannedMinutes = plannedMinutes
         self.leftAppAt = leftAppAt
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
     }
 
     convenience init(_ model: PracticeSession) {
@@ -132,7 +143,8 @@ final class SessionEntity {
             deepMode: model.deepMode,
             plannedMinutes: model.plannedMinutes,
             leftAppAt: model.leftAppAt,
-            createdAt: model.createdAt
+            createdAt: model.createdAt,
+            updatedAt: model.updatedAt
         )
     }
 
@@ -149,7 +161,8 @@ final class SessionEntity {
             deepMode: deepMode,
             plannedMinutes: plannedMinutes,
             leftAppAt: leftAppAt,
-            createdAt: createdAt
+            createdAt: createdAt,
+            updatedAt: updatedAt
         )
     }
 
@@ -164,6 +177,7 @@ final class SessionEntity {
         deepMode = s.deepMode
         plannedMinutes = s.plannedMinutes
         leftAppAt = s.leftAppAt
+        updatedAt = s.updatedAt
     }
 }
 

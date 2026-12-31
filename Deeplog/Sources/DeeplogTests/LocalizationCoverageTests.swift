@@ -17,7 +17,7 @@ import XCTest
 final class LocalizationCoverageTests: XCTestCase {
 
     /// 允许「译文 == key」的专有名词；除此之外一律算漏翻。
-    private static let sameAsKeyAllowed: Set<String> = ["iCloud Sync", "Deeplog", "Deeplog Pro"]
+    private static let sameAsKeyAllowed: Set<String> = ["iCloud Sync", "Deeplog", "Deeplog Pro", "md4ai", "Longown", "Bone & Ink"]
 
     /// 占位符：%(位置$)?(类型)。类型只认编译器会为 Swift 插值生成的那几种。
     private static let placeholderPattern = #"%(?:(\d+)\$)?(lld|ld|d|@|f|\.\df)"#

@@ -205,7 +205,8 @@ struct SoundscapeMixerSheet: View {
 /// - 完整模式（Mix sheet）：场景头 + 能量驱动波形 + 播放键 + 5 轨开关 + 两行式独立音量
 ///   + 双耳节拍 + 4 个场景预设 + 免费/Pro 说明。
 /// - 紧凑模式（Deep Mode）：场景头可点开音量滑块，消除「Deep Mode 关不掉声音 / 调不了音量」死角。
-/// 免费只开放 Rain + Brown；Pro 解锁其余 3 轨、3 轨混音与全部预设。
+/// 免费只开放 Rain；Pro 解锁其余 5 轨、3 轨混音、Flow Drift、双耳节拍与全部预设。
+/// 免费用户点锁轨/锁预设/Flow Drift 时先试听 15 秒 3 轨立体声预览，再弹买断墙。
 struct AmbientSoundControl: View {
     let ambient: AmbientSoundEngine
     let theme: Theme
@@ -213,6 +214,7 @@ struct AmbientSoundControl: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
     @State private var compactExpanded = false
 
     private var unlocked: Bool { app.isUnlocked }
@@ -238,6 +240,29 @@ struct AmbientSoundControl: View {
         ambient.activeTrackCount >= ambient.mixLimit
     }
 
+    private func previewMix(including track: SoundTrack) -> [SoundTrack: Double] {
+        switch track {
+        case .fireplace:
+            return [.rain: 0.32, .fireplace: 0.40, .escapement: 0.18]
+        case .brown:
+            return [.rain: 0.34, .brown: 0.40, .escapement: 0.16]
+        default:
+            return [.rain: 0.28, track: 0.44, .fireplace: 0.18]
+        }
+    }
+
+    private func openSoundscapePaywall() {
+        if compact {
+            app.paywallContext = .soundscape
+            return
+        }
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            app.paywallContext = .soundscape
+        }
+    }
+
     var body: some View {
         VStack(spacing: compact ? 4 : 10) {
             headerRow
@@ -251,9 +276,10 @@ struct AmbientSoundControl: View {
                 if ambient.isTrackActive(.pulse) {
                     binauralRow
                 }
+                flowDriftRow
                 presetsRow
             }
-            // 免费用户满 2 轨时其余 Pro 轨仍带锁，点击只会弹付费墙，
+            // 免费用户只开放 1 轨 Rain，其余锁轨点击走试听+付费墙，
             // 不会替换任何轨——「替换最早轨」提示只对 Pro 成立。
             if unlocked && atMixLimit {
                 Text("Mix full — tapping a track replaces the earliest one.")
@@ -264,7 +290,7 @@ struct AmbientSoundControl: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if !compact && !unlocked {
-                Text("Up to 3 tracks at once. Free: Rain + Brown. Pro unlocks every track, scene, and the binaural beat.")
+                Text("Up to 3 tracks at once. Free: Rain only. Pro unlocks every track, scene, Flow Drift, and the binaural beat.")
                     .font(.caption2)
                     .foregroundStyle(secondaryText)
                     .multilineTextAlignment(.leading)
@@ -390,7 +416,8 @@ struct AmbientSoundControl: View {
         let dimmedAtLimit = !active && !locked && atMixLimit
         return Button {
             if locked {
-                app.paywallContext = .soundscape
+                ambient.startPreview(mix: previewMix(including: track))
+                openSoundscapePaywall()
                 return
             }
             if dimmedAtLimit {
@@ -504,6 +531,49 @@ struct AmbientSoundControl: View {
         }
     }
 
+    private var flowDriftRow: some View {
+        let locked = !unlocked
+        let on = unlocked && ambient.flowDriftEnabled
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                if locked {
+                    ambient.startPreview()
+                    openSoundscapePaywall()
+                    return
+                }
+                ambient.toggleFlowDrift()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: locked ? "lock.fill" : (on ? "checkmark.circle.fill" : "circle"))
+                        .font(.caption2)
+                    Text("Flow Drift")
+                        .font(.caption2.weight(.medium))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.leading)
+                }
+                .foregroundStyle(on ? accentTextOnSurface : secondaryText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(
+                    Capsule().fill(on ? theme.accent.opacity(0.14) : foreground.opacity(0.05))
+                )
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Flow Drift"))
+            .accessibilityAddTraits(on ? .isSelected : [])
+            .accessibilityIdentifier("sound-flow-drift")
+
+            Text("Warms and deepens the sound after 30 minutes of focus.")
+                .font(.caption2)
+                .foregroundStyle(secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 4)
+        }
+    }
+
     private var presetsRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -521,7 +591,8 @@ struct AmbientSoundControl: View {
         let dimColor = Color(red: 0.08, green: 0.08, blue: 0.08)
         return Button {
             if locked {
-                app.paywallContext = .soundscape
+                ambient.startPreview(mix: preset.mix)
+                openSoundscapePaywall()
                 return
             }
             ambient.selectPreset(preset)

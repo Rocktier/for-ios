@@ -301,6 +301,10 @@ struct ProjectDetailView: View {
                         }
 
                         Button {
+                            guard app.isUnlocked else {
+                                app.paywallContext = .export
+                                return
+                            }
                             craftReceiptToShare = CraftReceiptData(
                                 projectTitle: project.title,
                                 focusTitle: item.focus,
@@ -311,7 +315,7 @@ struct ProjectDetailView: View {
                                 lastPracticedAt: item.lastPracticedAt
                             )
                         } label: {
-                            Label("Share Craft Receipt", systemImage: "doc.text.image")
+                            Label("Share Craft Receipt", systemImage: app.isUnlocked ? "doc.text.image" : "lock.fill")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(theme.accentText)
                                 .frame(maxWidth: .infinity, minHeight: 36)
