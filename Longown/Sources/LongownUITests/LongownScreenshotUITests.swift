@@ -163,11 +163,9 @@ final class LongownScreenshotUITests: XCTestCase {
         snap("06-share-tall")
 
         app.buttons["share.close"].tap()
-        let sheetGone = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"),
-            object: save
-        )
-        if XCTWaiter().wait(for: [sheetGone], timeout: 5) != .completed {
+        // The simulator can stall for several seconds under load before the pop
+        // transition finishes; wait on the live query rather than a cached element.
+        if !app.buttons["share.save"].waitForNonExistence(timeout: 15) {
             snap("07-share-stuck")
             print("=== SHARE SHEET DID NOT DISMISS · hierarchy ===")
             print(app.debugDescription)
