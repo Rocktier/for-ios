@@ -58,6 +58,9 @@ final class LongownScreenshotUITests: XCTestCase {
 
     func testCaptureAllScreens() throws {
         let locale = language.isEmpty ? "en" : language
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+        }
         app.launchArguments = [
             "-uiTestSeed",
             "-uiTestSkipOnboarding",
@@ -66,6 +69,19 @@ final class LongownScreenshotUITests: XCTestCase {
         ]
         app.launch()
         dismissSystemAlerts()
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // A 13-inch iPad in landscape captures at 2752×2064 points×scale.
+            // A narrow/portrait frame means the run drifted to an iPhone simulator
+            // or failed to rotate; both make the split-view walk invalid.
+            Thread.sleep(forTimeInterval: 1)
+            let image = XCUIScreen.main.screenshot().image
+            let pixelWidth = image.size.width * image.scale
+            let pixelHeight = image.size.height * image.scale
+            print("IPAD SCREENSHOT PIXELS \(Int(pixelWidth))x\(Int(pixelHeight))")
+            XCTAssertGreaterThanOrEqual(pixelWidth, 2600, "iPad screenshot must be landscape 13-inch width ≥2600px, got \(pixelWidth)x\(pixelHeight)")
+            XCTAssertGreaterThan(pixelWidth, pixelHeight, "iPad screenshot must be landscape, got \(pixelWidth)x\(pixelHeight)")
+        }
 
         guard waitElement(tab("tab.items", index: 0)) else {
             print("=== ITEMS MISSING · hierarchy ===")

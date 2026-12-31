@@ -3,6 +3,7 @@
 
 "%@ down from Day 1" = "1 日目から %@ 低下";
 "%@ less than yesterday" = "昨日より %@ 少ない";
+"%@ once · No subscription" = "%@ 買い切り · サブスクなし";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld 件の利用中アイテム";
 "%lld days" = "%lld日";
@@ -29,6 +30,7 @@
 "All" = "すべて";
 "All 5 poster templates" = "全 5 種類のポスターテンプレート";
 "All 8 themes" = "全 8 テーマ";
+"All collection share cards" = "コレクションのシェアカードすべて";
 "All milestones reached" = "すべてのマイルストーン達成";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "外観";
@@ -36,8 +38,10 @@
 "Archived" = "アーカイブ済み";
 "Attach Receipt Photo" = "レシート写真を添付";
 "Avg Days" = "平均日数";
+"Avoid one impulse buy — pays for itself 10×" = "衝動買いを1回避けるだけで、元が10倍取れる";
 "Basics" = "基本情報";
 "Benchmark: %@ (%@/day)" = "比較対象: %@（%@/日）";
+"Bone & Ink" = "Bone & Ink";
 "Bought It — Convert to Active" = "購入済み — 所有中へ移行";
 "Buy Once" = "一度だけ購入";
 "By Category" = "カテゴリ別";
@@ -54,7 +58,9 @@
 "Category" = "カテゴリ";
 "Change photo" = "写真を変更";
 "Cheaper per day than %@ (%@/day)" = "%@（%@/日）より1日あたり割安";
+"Chinese etymology and calligraphy studio" = "漢字の語源と書道スタジオ";
 "Clean Cutout" = "背景をきれいに除去";
+"Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it." = "Clean Cutout は Longown Pro に含まれます。まず効果をプレビューし、一度の購入で保存できます。";
 "Close" = "閉じる";
 "Coffee Equivalent" = "コーヒー換算";
 "Collection Daily Cost" = "コレクションの1日あたりコスト";
@@ -86,6 +92,7 @@
 "Days held" = "保有日数";
 "Days since purchase" = "購入日からの経過日数で自動算出";
 "Days to %@ / day" = "%@ / 日までの日数";
+"Deeplog" = "Deeplog";
 "Default Currency" = "デフォルト通貨";
 "Delete" = "削除";
 "Delete this item?" = "このアイテムを削除しますか？";
@@ -124,6 +131,7 @@
 "Import JSON Backup" = "JSONバックアップを復元";
 "Imported %lld items from backup." = "バックアップから%lld件を取り込みました。";
 "Increase this item's use count by one." = "このアイテムの使用回数を1回増やします。";
+"Indie apps, no accounts, no subscriptions, no tracking." = "インディーアプリ。アカウントなし、サブスクなし、トラッキングなし。";
 "Initial Uses" = "初期使用回数";
 "Insights" = "インサイト";
 "Item" = "アイテム";
@@ -153,6 +161,7 @@
 "Milestone Reminders" = "マイルストーン通知";
 "Milestone Wall" = "マイルストーンウォール";
 "Milestone ladder: %@ per day now" = "マイルストーン：現在1日 %@";
+"More from Rocktier" = "Rocktier の他のアプリ";
 "More per day than %@ (%@/day)" = "%@（%@/日）より1日あたり高め";
 "My Long Owners" = "私の長期保有品";
 "Name" = "名前";
@@ -173,6 +182,7 @@
 "Notice" = "お知らせ";
 "Now costs less per day than %@" = "1日あたりのコストが%@より低くなりました";
 "OK" = "OK";
+"Offline deep-focus timer with real-time soundscapes" = "オフラインの集中タイマーとリアルタイム音景";
 "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off." = "コスト達成・記念日・7日間の検討期限を端末内のみで通知します。";
 "One-time purchase, no subscription" = "一度きりの購入、サブスクなし";
 "Open Pre-Buy Calibrator" = "購入前試算を開く";
@@ -187,6 +197,7 @@
 "Private by default: data stays on device and in your private iCloud container." = "基本は非公開：データは端末とプライベート iCloud にのみ保存されます。";
 "Private home inventory — generated on device" = "端末で生成されたプライベート資産リスト";
 "Private iCloud sync across devices" = "デバイス間のプライベート iCloud 同期";
+"Private on-device redaction before you paste into AI" = "AI に貼り付ける前に端末上でプライベートに秘匿化";
 "Pro is already unlocked" = "Pro はすでに解除済み";
 "Pro itself: %@ / day over a year" = "Pro 本体：1 年で 1 日あたり %@";
 "Pro unlocked" = "Pro 解除済み";
@@ -251,9 +262,11 @@
 "Unable to save" = "保存できません";
 "Under %@ / day" = "%@ / 日未満";
 "Unlimited active items" = "利用中アイテム無制限";
+"Unlimited receipt OCR and Clean Cutout" = "無制限のレシート OCR と Clean Cutout";
 "Unlock Pro to save this item" = "Pro を解除してこのアイテムを保存";
 "Unlock Pro — one-time" = "Pro を解除 — 一度きり";
 "Upgrade" = "アップグレード";
+"Vector PDF dossiers for warranty and resale" = "保証・転売用のベクター PDF ドシエ";
 "Warranty" = "保証";
 "Warranty & Records" = "保証と記録";
 "Warranty Expires" = "保証期限";
@@ -265,6 +278,7 @@
 "day" = "日";
 "days" = "日";
 "item.row." = "item.row.";
+"md4ai" = "md4ai";
 "per day across %lld items" = "%lld 件の1日あたり";
 "today" = "今日";
 "use" = "回";

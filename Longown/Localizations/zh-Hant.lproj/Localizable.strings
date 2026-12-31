@@ -3,6 +3,7 @@
 
 "%@ down from Day 1" = "較第 1 天下降 %@";
 "%@ less than yesterday" = "比昨天少 %@";
+"%@ once · No subscription" = "%@ 一次買斷 · 無訂閱";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld 件在役物品";
 "%lld days" = "%lld 天";
@@ -29,6 +30,7 @@
 "All" = "全部";
 "All 5 poster templates" = "全部 5 種海報模板";
 "All 8 themes" = "全部 8 套主題";
+"All collection share cards" = "全部裝備組合曬單卡";
 "All milestones reached" = "已達成全部里程碑";
 "Already below %@ / day" = "已低於 %@ / 天";
 "Appearance" = "外觀";
@@ -36,8 +38,10 @@
 "Archived" = "已歸檔";
 "Attach Receipt Photo" = "附加發票/憑證照片";
 "Avg Days" = "平均天數";
+"Avoid one impulse buy — pays for itself 10×" = "少一次衝動消費，十倍賺回買斷價";
 "Basics" = "基本資訊";
 "Benchmark: %@ (%@/day)" = "參照物：%@（%@/天）";
+"Bone & Ink" = "Bone & Ink";
 "Bought It — Convert to Active" = "已購入 — 轉為持有物";
 "Buy Once" = "一次買斷";
 "By Category" = "按分類";
@@ -54,7 +58,9 @@
 "Category" = "分類";
 "Change photo" = "更換照片";
 "Cheaper per day than %@ (%@/day)" = "日均低於你的 %@（%@/天）";
+"Chinese etymology and calligraphy studio" = "漢字字源與書法研習室";
 "Clean Cutout" = "一鍵去背";
+"Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it." = "Clean Cutout 一鍵去背包含在 Longown Pro 中。現在可預覽效果，一次解鎖即可儲存。";
 "Close" = "關閉";
 "Coffee Equivalent" = "咖啡換算";
 "Collection Daily Cost" = "裝備組合日均成本";
@@ -86,6 +92,7 @@
 "Days held" = "持有天數";
 "Days since purchase" = "按購入至今的自然天數自動攤薄";
 "Days to %@ / day" = "距 %@ / 天還有幾天";
+"Deeplog" = "Deeplog";
 "Default Currency" = "預設貨幣";
 "Delete" = "刪除";
 "Delete this item?" = "刪除此物品？";
@@ -124,6 +131,7 @@
 "Import JSON Backup" = "匯入 JSON 備份";
 "Imported %lld items from backup." = "已從備份合併匯入 %lld 件物品。";
 "Increase this item's use count by one." = "將此物品的使用次數增加一。";
+"Indie apps, no accounts, no subscriptions, no tracking." = "獨立開發應用，無帳號、無訂閱、無追蹤。";
 "Initial Uses" = "初始使用次數";
 "Insights" = "洞察";
 "Item" = "物品";
@@ -153,6 +161,7 @@
 "Milestone Reminders" = "里程碑本機提醒";
 "Milestone Wall" = "里程碑牆";
 "Milestone ladder: %@ per day now" = "里程碑階梯：目前每天 %@";
+"More from Rocktier" = "Rocktier 更多作品";
 "More per day than %@ (%@/day)" = "日均高於你的 %@（%@/天）";
 "My Long Owners" = "我的長期持有";
 "Name" = "名稱";
@@ -173,6 +182,7 @@
 "Notice" = "提示";
 "Now costs less per day than %@" = "現在每天的成本已低於%@";
 "OK" = "好";
+"Offline deep-focus timer with real-time soundscapes" = "離線深度專注計時器，即時環境音景";
 "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off." = "100% 本機離線提醒：物品跌破成本門檻、滿週年或 7 天冷靜期到期時輕提示。";
 "One-time purchase, no subscription" = "一次買斷，無訂閱";
 "Open Pre-Buy Calibrator" = "開啟買前校準儀";
@@ -187,6 +197,7 @@
 "Private by default: data stays on device and in your private iCloud container." = "預設私密：資料只留在裝置和你的私密 iCloud 容器中。";
 "Private home inventory — generated on device" = "裝置上生成的私密資產清單";
 "Private iCloud sync across devices" = "跨裝置私有 iCloud 同步";
+"Private on-device redaction before you paste into AI" = "貼上到 AI 之前，在本機私密去識別";
 "Pro is already unlocked" = "Pro 已解鎖";
 "Pro itself: %@ / day over a year" = "Pro 本身：按一年計每天 %@";
 "Pro unlocked" = "Pro 已解鎖";
@@ -251,9 +262,11 @@
 "Unable to save" = "無法儲存";
 "Under %@ / day" = "低於 %@ / 天";
 "Unlimited active items" = "無限在役物品";
+"Unlimited receipt OCR and Clean Cutout" = "無限次小票 OCR 與 Clean Cutout";
 "Unlock Pro to save this item" = "解鎖 Pro 即可儲存這件物品";
 "Unlock Pro — one-time" = "解鎖 Pro — 一次買斷";
 "Upgrade" = "升級加裝";
+"Vector PDF dossiers for warranty and resale" = "保固與轉售用向量 PDF 檔案";
 "Warranty" = "保固";
 "Warranty & Records" = "保固與憑證";
 "Warranty Expires" = "保固到期日";
@@ -265,6 +278,7 @@
 "day" = "天";
 "days" = "天";
 "item.row." = "item.row.";
+"md4ai" = "md4ai";
 "per day across %lld items" = "%lld 件物品的日均";
 "today" = "今日";
 "use" = "次";

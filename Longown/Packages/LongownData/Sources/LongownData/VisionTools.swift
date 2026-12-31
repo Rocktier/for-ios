@@ -60,7 +60,16 @@ public enum ForegroundCutout {
 
 private func decodeCGImage(_ data: Data) -> CGImage? {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-    return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    // Vision and CoreGraphics see raw pixels: apply the EXIF orientation during
+    // decode or portrait receipts/cutouts arrive rotated 90°.
+    let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: 4096,
+        kCGImageSourceShouldCacheImmediately: true,
+    ]
+    return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        ?? CGImageSourceCreateImageAtIndex(source, 0, nil)
 }
 
 private func downscale(_ image: CGImage, maxEdge: Int) -> CGImage {

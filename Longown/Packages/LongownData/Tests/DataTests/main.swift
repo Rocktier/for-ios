@@ -309,6 +309,31 @@ do {
     let noPlans = MilestoneNotificationScheduler.plan(for: [noInterval], now: jan1, calendar: utcCalendar)
     TestRunner.check(!noPlans.contains { $0.id.hasPrefix("maintenance-") }, "no maintenance plan without interval")
 
+    // A `.care` log must reset the anchor just like `.maintenance`.
+    let careItem = OwnedItem(
+        name: "Leather Boots",
+        price: 320,
+        purchasedAt: jan1,
+        maintenanceIntervalDays: 30,
+        events: [ItemLedgerEvent(date: jan1.addingTimeInterval(20 * 86_400), kind: .care, title: "Conditioning")]
+    )
+    let carePlans = MilestoneNotificationScheduler.plan(for: [careItem], now: jan1, calendar: utcCalendar)
+    let careDue = utcCalendar.date(byAdding: .day, value: 30, to: jan1.addingTimeInterval(20 * 86_400))!
+    TestRunner.check(
+        carePlans.first { $0.id.hasPrefix("maintenance-") }?.fireDate == milMorning(utcCalendar, careDue),
+        "care event acts as maintenance anchor"
+    )
+
+    // An overdue cycle rolls forward to the next future occurrence instead of vanishing.
+    let overdueItem = OwnedItem(name: "Filter", price: 80, purchasedAt: jan1, maintenanceIntervalDays: 30)
+    let overdueNow = utcCalendar.date(byAdding: .day, value: 75, to: jan1)!
+    let overduePlans = MilestoneNotificationScheduler.plan(for: [overdueItem], now: overdueNow, calendar: utcCalendar)
+    let overdueDue = utcCalendar.date(byAdding: .day, value: 90, to: jan1)!
+    TestRunner.check(
+        overduePlans.first { $0.id.hasPrefix("maintenance-") }?.fireDate == milMorning(utcCalendar, overdueDue),
+        "overdue maintenance rolls forward by interval"
+    )
+
     let farItem = OwnedItem(name: "Safe", price: 900, purchasedAt: jan1, maintenanceIntervalDays: 300)
     let farPlans = MilestoneNotificationScheduler.plan(for: [farItem], now: jan1, calendar: utcCalendar)
     TestRunner.check(!farPlans.contains { $0.id.hasPrefix("maintenance-") }, "maintenance beyond horizon is not scheduled")

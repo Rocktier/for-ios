@@ -403,6 +403,37 @@ do {
 
     let fallback = ReceiptParser.parse(lines: ["No keyword store", "2026-10-01", "9.99", "25.00"], now: now)
     TestRunner.check(TestRunner.almostEqual(fallback.total ?? -1, 25.00), "receipt parser falls back to max amount")
+
+    // DD/MM/YYYY and DD.MM.YYYY must not be read as month/day.
+    var gcal = Calendar(identifier: .gregorian)
+    gcal.timeZone = TimeZone(secondsFromGMT: 0)!
+    let dmySlash = ReceiptParser.parse(lines: ["Bakery", "25/02/2026", "TOTAL 18.40"], now: now)
+    if let date = dmySlash.date {
+        let comps = gcal.dateComponents([.year, .month, .day], from: date)
+        TestRunner.check(comps.year == 2026 && comps.month == 2 && comps.day == 25, "receipt parser reads DD/MM/YYYY when day > 12")
+    } else {
+        TestRunner.check(false, "receipt parser parses DD/MM/YYYY")
+    }
+    let dmyDot = ReceiptParser.parse(lines: ["Bäckerei", "03.02.2026", "TOTAL 7,10"], now: now)
+    if let date = dmyDot.date {
+        let comps = gcal.dateComponents([.year, .month, .day], from: date)
+        TestRunner.check(comps.year == 2026 && comps.month == 2 && comps.day == 3, "receipt parser prefers DD.MM.YYYY for dot separator")
+    } else {
+        TestRunner.check(false, "receipt parser parses DD.MM.YYYY")
+    }
+    TestRunner.check(TestRunner.almostEqual(dmyDot.total ?? -1, 7.10), "receipt parser reads comma decimal total")
+
+    // Subtotal / item counts must not be mistaken for the amount due.
+    let subtotal = ReceiptParser.parse(
+        lines: ["Corner Shop", "Subtotal 20.00", "Total items 3", "Total saved 2.50", "TOTAL 17.50"],
+        now: now
+    )
+    TestRunner.check(TestRunner.almostEqual(subtotal.total ?? -1, 17.50), "receipt parser ignores subtotal/total items/total saved lines")
+    let onlySubtotal = ReceiptParser.parse(
+        lines: ["Corner Shop", "Subtotal 20.00", "SALES TAX 1.20", "22.40"],
+        now: now
+    )
+    TestRunner.check(TestRunner.almostEqual(onlySubtotal.total ?? -1, 22.40), "receipt parser falls back past subtotal exclusion")
 }
 
 do {

@@ -63,9 +63,14 @@ public struct PaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                Button(String(localized: "Close")) {
+                Button {
                     if let onClose { onClose() } else { dismiss() }
+                } label: {
+                    Text(String(localized: "Close"))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityIdentifier("paywall.close")
             }
         }
     }
@@ -78,6 +83,11 @@ public struct PaywallView: View {
 
             Text(String(localized: "Keep the things you love. Watch them cost less every day."))
                 .font(.title2.weight(.semibold))
+
+            Text(String(localized: "Avoid one impulse buy — pays for itself 10×"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(theme.accentText)
+                .fixedSize(horizontal: false, vertical: true)
 
             if !isUnlocked, let preview {
                 limitPreviewCard(preview)
@@ -213,6 +223,9 @@ public struct PaywallView: View {
             feature(String(localized: "All 8 themes"))
             feature(String(localized: "All 5 poster templates"))
             feature(String(localized: "CSV, JSON and PDF export"))
+            feature(String(localized: "Vector PDF dossiers for warranty and resale"))
+            feature(String(localized: "Unlimited receipt OCR and Clean Cutout"))
+            feature(String(localized: "All collection share cards"))
             feature(String(localized: "One-time purchase, no subscription"))
         }
     }
@@ -233,6 +246,12 @@ public struct PaywallView: View {
                 .foregroundStyle(theme.accentText)
         } else {
             VStack(spacing: 10) {
+                if let product {
+                    Text(String(format: String(localized: "%@ once · No subscription"), product.displayPrice))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("paywall.priceAnchor")
+                }
                 Button { onPurchase() } label: {
                     Text(buttonTitle)
                         .frame(maxWidth: .infinity)

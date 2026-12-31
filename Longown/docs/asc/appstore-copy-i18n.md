@@ -402,7 +402,7 @@ Die „Tageskosten der Sammlung“ zeigen die gemeinsamen Kosten einer Gruppe wi
 ```
 Escanea un recibo desde el formulario de alta: la lectura en el dispositivo rellena el total, la fecha de compra y el nombre del artículo, sin conexión. Activa «Recorte limpio» para separar la foto del producto de su fondo con un toque; todo se procesa en el dispositivo y, si el sujeto no está claro, se conserva la foto original.
 Añade una fecha de fin de garantía o un intervalo de mantenimiento y recibe un discreto recordatorio local cuando toque. Adjunta una foto del recibo y tu expediente PDF vectorial incluirá también la página del recibo.
-El «Costo diario de la colección» muestra de un vistazo el gasto conjunto de un grupo como EDC o escritorio, y permite ocultar el total al compartir. En iPad, el libro usa ahora una vista dividida nativa: lista a la izquierda, curva de coste e historial de servicio a la derecha.
+El «Coste diario de la colección» muestra de un vistazo el gasto conjunto de un grupo como EDC o escritorio, y permite ocultar el total al compartir. En iPad, el libro usa ahora una vista dividida nativa: lista a la izquierda, curva de coste e historial de servicio a la derecha.
 ```
 
 ### es-MX

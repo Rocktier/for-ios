@@ -144,7 +144,15 @@ public struct SettingsView: View {
                         .accessibilityIdentifier("settings.import.json")
                     }
                     Button { onExportPDF() } label: {
-                        Label(String(localized: "Export PDF Inventory"), systemImage: "doc.text")
+                        HStack {
+                            Label(String(localized: "Export PDF Inventory"), systemImage: "doc.text")
+                            Spacer()
+                            if !isPro {
+                                Image(systemName: "lock.fill")
+                                    .font(.footnote)
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
                     }
                     .listRowBackground(rowBackground)
                     .accessibilityIdentifier("settings.export.pdf")
@@ -176,9 +184,13 @@ public struct SettingsView: View {
                 } header: {
                     SectionTitle(String(localized: "Longown Pro"))
                 }
+
+                RocktierFamilyCard()
             }
             .scrollContentBackground(.hidden)
             .background(theme.background.ignoresSafeArea())
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -205,6 +217,69 @@ public struct SettingsView: View {
                 ?? "中文"
         }
         return locale.localizedString(forLanguageCode: code) ?? "English"
+    }
+}
+
+public struct RocktierFamilyCard: View {
+    @Environment(\.theme) private var theme
+
+    public init() {}
+
+    public var body: some View {
+        Section {
+            row(
+                title: String(localized: "Deeplog"),
+                subtitle: String(localized: "Offline deep-focus timer with real-time soundscapes"),
+                id: "6840284722",
+                identifier: "settings.family.deeplog"
+            )
+            row(
+                title: String(localized: "md4ai"),
+                subtitle: String(localized: "Private on-device redaction before you paste into AI"),
+                id: "6852696109",
+                identifier: "settings.family.md4ai"
+            )
+            row(
+                title: String(localized: "Bone & Ink"),
+                subtitle: String(localized: "Chinese etymology and calligraphy studio"),
+                id: "6847166748",
+                identifier: "settings.family.boneandink"
+            )
+        } header: {
+            SectionTitle(String(localized: "More from Rocktier"))
+        } footer: {
+            Text(String(localized: "Indie apps, no accounts, no subscriptions, no tracking."))
+        }
+    }
+
+    private func row(title: String, subtitle: String, id: String, identifier: String) -> some View {
+        Link(destination: URL(string: "https://apps.apple.com/app/id\(id)")!) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "arrow.up.forward.app")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(theme.accentText)
+            }
+            .contentShape(Rectangle())
+        }
+        .listRowBackground(rowBackground)
+        .accessibilityIdentifier(identifier)
+    }
+
+    @ViewBuilder
+    private var rowBackground: some View {
+        if theme.appearance == .dark {
+            theme.background.overlay(theme.foreground.opacity(0.05))
+        } else {
+            Color.white.opacity(0.78)
+        }
     }
 }
 

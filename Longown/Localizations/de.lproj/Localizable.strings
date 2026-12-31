@@ -3,6 +3,7 @@
 
 "%@ down from Day 1" = "%@ weniger als Tag 1";
 "%@ less than yesterday" = "%@ weniger als gestern";
+"%@ once · No subscription" = "%@ einmalig · Kein Abo";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld aktive Gegenstände";
 "%lld days" = "%lld Tage";
@@ -29,6 +30,7 @@
 "All" = "Alle";
 "All 5 poster templates" = "Alle 5 Poster-Vorlagen";
 "All 8 themes" = "Alle 8 Designs";
+"All collection share cards" = "Alle Sammlungs-Share-Karten";
 "All milestones reached" = "Alle Meilensteine erreicht";
 "Already below %@ / day" = "Bereits unter %@ / Tag";
 "Appearance" = "Erscheinungsbild";
@@ -36,8 +38,10 @@
 "Archived" = "Archiviert";
 "Attach Receipt Photo" = "Belegfoto anhängen";
 "Avg Days" = "Ø Tage";
+"Avoid one impulse buy — pays for itself 10×" = "Einen Impulskauf vermeiden — zahlt sich 10× aus";
 "Basics" = "Grunddaten";
 "Benchmark: %@ (%@/day)" = "Vergleich: %@ (%@/Tag)";
+"Bone & Ink" = "Bone & Ink";
 "Bought It — Convert to Active" = "Gekauft — Zu Aktiv wechseln";
 "Buy Once" = "Einmal kaufen";
 "By Category" = "Nach Kategorie";
@@ -54,7 +58,9 @@
 "Category" = "Kategorie";
 "Change photo" = "Foto ändern";
 "Cheaper per day than %@ (%@/day)" = "Günstiger pro Tag als %@ (%@/Tag)";
+"Chinese etymology and calligraphy studio" = "Chinesische Etymologie und Kalligrafie-Studio";
 "Clean Cutout" = "Sauberer Ausschnitt";
+"Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it." = "Clean Cutout ist in Longown Pro enthalten. Jetzt die Vorschau ansehen und einmalig freischalten, um sie zu behalten.";
 "Close" = "Schließen";
 "Coffee Equivalent" = "Kaffee-Äquivalent";
 "Collection Daily Cost" = "Tageskosten der Sammlung";
@@ -86,6 +92,7 @@
 "Days held" = "Tage gehalten";
 "Days since purchase" = "Tage seit Kaufdatum";
 "Days to %@ / day" = "Tage bis %@ / Tag";
+"Deeplog" = "Deeplog";
 "Default Currency" = "Standardwährung";
 "Delete" = "Löschen";
 "Delete this item?" = "Dieses Element löschen?";
@@ -124,6 +131,7 @@
 "Import JSON Backup" = "JSON-Backup importieren";
 "Imported %lld items from backup." = "%lld Einträge aus dem Backup importiert.";
 "Increase this item's use count by one." = "Erhöht die Nutzungsanzahl dieses Gegenstands um eins.";
+"Indie apps, no accounts, no subscriptions, no tracking." = "Indie-Apps: keine Konten, keine Abos, kein Tracking.";
 "Initial Uses" = "Bisherige Nutzungen";
 "Insights" = "Einblicke";
 "Item" = "Gegenstand";
@@ -153,6 +161,7 @@
 "Milestone Reminders" = "Meilenstein-Erinnerungen";
 "Milestone Wall" = "Meilenstein-Wand";
 "Milestone ladder: %@ per day now" = "Meilenstein-Leiter: aktuell %@ pro Tag";
+"More from Rocktier" = "Mehr von Rocktier";
 "More per day than %@ (%@/day)" = "Teurer pro Tag als %@ (%@/Tag)";
 "My Long Owners" = "Meine Dauerbesitzer";
 "Name" = "Name";
@@ -173,6 +182,7 @@
 "Notice" = "Hinweis";
 "Now costs less per day than %@" = "Kostet pro Tag jetzt weniger als %@";
 "OK" = "OK";
+"Offline deep-focus timer with real-time soundscapes" = "Offline-Timer für tiefen Fokus mit Echtzeit-Klanglandschaften";
 "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off." = "Lokale Hinweise bei Kosten-Meilenstein, Jahrestag oder Ablauf der 7-Tage-Frist.";
 "One-time purchase, no subscription" = "Einmaliger Kauf, kein Abo";
 "Open Pre-Buy Calibrator" = "Kauf-Kalibrator öffnen";
@@ -187,6 +197,7 @@
 "Private by default: data stays on device and in your private iCloud container." = "Standardmäßig privat: Daten bleiben auf Gerät und privater iCloud.";
 "Private home inventory — generated on device" = "Private Inventarliste — auf dem Gerät erstellt";
 "Private iCloud sync across devices" = "Private iCloud-Synchronisierung zwischen Geräten";
+"Private on-device redaction before you paste into AI" = "Private Schwärzung auf dem Gerät, bevor Sie in KI einfügen";
 "Pro is already unlocked" = "Pro ist bereits freigeschaltet";
 "Pro itself: %@ / day over a year" = "Pro selbst: %@ / Tag auf ein Jahr";
 "Pro unlocked" = "Pro freigeschaltet";
@@ -251,9 +262,11 @@
 "Unable to save" = "Speichern nicht möglich";
 "Under %@ / day" = "Unter %@ / Tag";
 "Unlimited active items" = "Unbegrenzt aktive Gegenstände";
+"Unlimited receipt OCR and Clean Cutout" = "Unbegrenzte Bon-OCR und Clean Cutout";
 "Unlock Pro to save this item" = "Pro freischalten, um diesen Gegenstand zu speichern";
 "Unlock Pro — one-time" = "Pro freischalten — einmalig";
 "Upgrade" = "Upgrade";
+"Vector PDF dossiers for warranty and resale" = "Vektor-PDF-Dossiers für Garantie und Weiterverkauf";
 "Warranty" = "Garantie";
 "Warranty & Records" = "Garantie & Belege";
 "Warranty Expires" = "Garantieende";
@@ -265,6 +278,7 @@
 "day" = "Tag";
 "days" = "Tage";
 "item.row." = "item.row.";
+"md4ai" = "md4ai";
 "per day across %lld items" = "%lld Gegenstände pro Tag";
 "today" = "heute";
 "use" = "Nutzung";

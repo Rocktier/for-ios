@@ -3,6 +3,7 @@
 
 "%@ down from Day 1" = "1일차 대비 %@ 감소";
 "%@ less than yesterday" = "어제보다 %@ 적음";
+"%@ once · No subscription" = "%@ 한 번 구매 · 구독 없음";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld개의 사용 중 항목";
 "%lld days" = "%lld일";
@@ -29,6 +30,7 @@
 "All" = "전체";
 "All 5 poster templates" = "포스터 템플릿 5종 전체";
 "All 8 themes" = "테마 8종 전체";
+"All collection share cards" = "컬렉션 공유 카드 전체";
 "All milestones reached" = "모든 이정표 달성";
 "Already below %@ / day" = "이미 %@ / 일 이하";
 "Appearance" = "외관";
@@ -36,8 +38,10 @@
 "Archived" = "보관됨";
 "Attach Receipt Photo" = "영수증 사진 첨부";
 "Avg Days" = "평균 일수";
+"Avoid one impulse buy — pays for itself 10×" = "충동구매 한 번만 참아도 10배로 돌아옵니다";
 "Basics" = "기본 정보";
 "Benchmark: %@ (%@/day)" = "비교 기준: %@ (%@/일)";
+"Bone & Ink" = "Bone & Ink";
 "Bought It — Convert to Active" = "구매 완료 — 보유로 전환";
 "Buy Once" = "한 번 구매";
 "By Category" = "카테고리별";
@@ -54,7 +58,9 @@
 "Category" = "카테고리";
 "Change photo" = "사진 변경";
 "Cheaper per day than %@ (%@/day)" = "%@ (%@/일)보다 하루 비용이 낮음";
+"Chinese etymology and calligraphy studio" = "한자 어원과 서예 스튜디오";
 "Clean Cutout" = "깔끔한 컷아웃";
+"Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it." = "Clean Cutout은 Longown Pro에 포함되어 있습니다. 지금 미리 본 뒤 한 번 구매로 유지하세요.";
 "Close" = "닫기";
 "Coffee Equivalent" = "커피 환산";
 "Collection Daily Cost" = "컬렉션 일일 비용";
@@ -86,6 +92,7 @@
 "Days held" = "보유 일수";
 "Days since purchase" = "구매일 이후 경과 일수로 계산";
 "Days to %@ / day" = "%@ / 일까지 남은 일수";
+"Deeplog" = "Deeplog";
 "Default Currency" = "기본 통화";
 "Delete" = "삭제";
 "Delete this item?" = "이 항목을 삭제할까요?";
@@ -124,6 +131,7 @@
 "Import JSON Backup" = "JSON 백업 가져오기";
 "Imported %lld items from backup." = "백업에서 %lld개 항목을 가져왔습니다.";
 "Increase this item's use count by one." = "이 아이템의 사용 횟수를 1회 늘립니다.";
+"Indie apps, no accounts, no subscriptions, no tracking." = "인디 앱, 계정 없음, 구독 없음, 추적 없음.";
 "Initial Uses" = "초기 사용 횟수";
 "Insights" = "인사이트";
 "Item" = "아이템";
@@ -153,6 +161,7 @@
 "Milestone Reminders" = "마일스톤 알림";
 "Milestone Wall" = "이정표 벽";
 "Milestone ladder: %@ per day now" = "마일스톤: 현재 하루 %@";
+"More from Rocktier" = "Rocktier의 다른 앱";
 "More per day than %@ (%@/day)" = "%@ (%@/일)보다 하루 비용이 높음";
 "My Long Owners" = "내 장기 소유물";
 "Name" = "이름";
@@ -173,6 +182,7 @@
 "Notice" = "알림";
 "Now costs less per day than %@" = "이제 하루 비용이 %@보다 낮습니다";
 "OK" = "확인";
+"Offline deep-focus timer with real-time soundscapes" = "오프라인 딥 포커스 타이머와 실시간 사운드스케이프";
 "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off." = "비용 목표 달성, 기념일, 7일 숙고 종료 시 기기 내에서만 알립니다.";
 "One-time purchase, no subscription" = "한 번 구매, 구독 없음";
 "Open Pre-Buy Calibrator" = "구매 전 시뮬레이터 열기";
@@ -187,6 +197,7 @@
 "Private by default: data stays on device and in your private iCloud container." = "기본적으로 비공개: 데이터는 기기와 개인 iCloud에만 저장됩니다.";
 "Private home inventory — generated on device" = "기기에서 생성된 개인 자산 목록";
 "Private iCloud sync across devices" = "기기 간 개인 iCloud 동기화";
+"Private on-device redaction before you paste into AI" = "AI에 붙여넣기 전 기기에서 비공개 마스킹";
 "Pro is already unlocked" = "Pro가 이미 잠금 해제됨";
 "Pro itself: %@ / day over a year" = "Pro 자체: 1년 기준 하루 %@";
 "Pro unlocked" = "Pro 잠금 해제됨";
@@ -251,9 +262,11 @@
 "Unable to save" = "저장할 수 없음";
 "Under %@ / day" = "%@ / 일 미만";
 "Unlimited active items" = "사용 중 항목 무제한";
+"Unlimited receipt OCR and Clean Cutout" = "무제한 영수증 OCR 및 Clean Cutout";
 "Unlock Pro to save this item" = "이 항목을 저장하려면 Pro 잠금 해제";
 "Unlock Pro — one-time" = "Pro 잠금 해제 — 한 번 구매";
 "Upgrade" = "업그레이드";
+"Vector PDF dossiers for warranty and resale" = "보증 및 재판매용 벡터 PDF 도시에";
 "Warranty" = "보증";
 "Warranty & Records" = "보증 및 기록";
 "Warranty Expires" = "보증 만료일";
@@ -265,6 +278,7 @@
 "day" = "일";
 "days" = "일";
 "item.row." = "item.row.";
+"md4ai" = "md4ai";
 "per day across %lld items" = "%lld개 항목의 일일 비용";
 "today" = "오늘";
 "use" = "회";

@@ -33,21 +33,37 @@ if [ -z "$RUNTIME_ID" ] || [ "$RUNTIME_ID" = "null" ]; then
   exit 1
 fi
 
-# 优先复用已有 UDID（同一 job 前一步 no-boot 阶段创建的），其次复用同 runtime 下预装设备
+# 设备族必须严格匹配：iPad 请求绝不能回退到 iPhone（否则 iPad 截图链路 100% 串族）。
+case "$PREFERRED_DEVICE" in
+  iPad*) DEVICE_FAMILY="iPad" ;;
+  iPhone*) DEVICE_FAMILY="iPhone" ;;
+  *) echo "ERROR: unsupported preferred device family: $PREFERRED_DEVICE" >&2; exit 1 ;;
+esac
+
+# 优先复用已有 UDID（同一 job 前一步 no-boot 阶段创建的），其次复用同 runtime 下同族预装设备
 EXISTING_UDID="${UDID:-}"
 UDID="$EXISTING_UDID"
 if [ -z "$UDID" ] && [ "$VERSION" = "latest" ]; then
-  UDID=$(xcrun simctl list devices available -j | jq -r --arg rt "$RUNTIME_ID" --arg dev "$PREFERRED_DEVICE" '
+  UDID=$(xcrun simctl list devices available -j | jq -r --arg rt "$RUNTIME_ID" --arg dev "$PREFERRED_DEVICE" --arg fam "$DEVICE_FAMILY" '
     (.devices[$rt] // [])
-    | (map(select(.name == $dev)) + map(select(.name | startswith("iPhone"))))
+    | (map(select(.name == $dev))
+       + map(select((.name | startswith($fam)) and (.name | startswith($dev))))
+       + map(select(.name | startswith($fam))))
     | .[0].udid // empty
   ')
 fi
 
 if [ -z "$UDID" ]; then
-  DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -m1 "$PREFERRED_DEVICE (" | sed 's/.*(//; s/)//' || true)
-  if [ -z "$DEVICE_TYPE" ]; then
-    DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r '[.devicetypes[] | select(.name | test("^iPhone"))] | last | .identifier')
+  DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r --arg dev "$PREFERRED_DEVICE" --arg fam "$DEVICE_FAMILY" '
+    [.devicetypes[] | select(.name == $dev)]
+    + [.devicetypes[] | select(.name | startswith($dev))]
+    + [.devicetypes[] | select(.name | startswith($fam))]
+    | .[0].identifier // empty
+  ')
+  if [ -z "$DEVICE_TYPE" ] || [ "$DEVICE_TYPE" = "null" ]; then
+    echo "ERROR: no $DEVICE_FAMILY device type found for $PREFERRED_DEVICE" >&2
+    xcrun simctl list devicetypes >&2
+    exit 1
   fi
   echo "Creating simulator name=$SIM_NAME device=$DEVICE_TYPE runtime=$RUNTIME_ID"
   UDID=$(xcrun simctl create "$SIM_NAME" "$DEVICE_TYPE" "$RUNTIME_ID")

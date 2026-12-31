@@ -379,6 +379,8 @@ public struct ItemDetailView: View {
                 deleteButton
             }
             .padding()
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(theme.background.ignoresSafeArea())
         // 退役/卖出的落章仪式：状态一变，印章轻落 + 一次成功触感（无彩带）。

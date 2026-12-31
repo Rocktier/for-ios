@@ -44,8 +44,10 @@ public struct LongownOnboardingView: View {
     public var body: some View {
         ZStack {
             theme.background.ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
+            GeometryReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        HStack {
                     Spacer()
                     Button {
                         finish()
@@ -98,9 +100,13 @@ public struct LongownOnboardingView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(page < cards.count - 1 ? "onboarding.next" : "onboarding.done")
-                .padding(.horizontal, 20)
-                .padding(.bottom, 18)
-                .frame(maxWidth: 560)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 18)
+                        .frame(maxWidth: 560)
+                    }
+                    .frame(minHeight: proxy.size.height)
+                }
+                .scrollIndicators(.hidden)
             }
         }
     }

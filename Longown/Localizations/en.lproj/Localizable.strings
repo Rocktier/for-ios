@@ -3,6 +3,7 @@
 
 "%@ down from Day 1" = "%@ down from Day 1";
 "%@ less than yesterday" = "%@ less than yesterday";
+"%@ once · No subscription" = "%@ once · No subscription";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld active items";
 "%lld days" = "%lld days";
@@ -29,6 +30,7 @@
 "All" = "All";
 "All 5 poster templates" = "All 5 poster templates";
 "All 8 themes" = "All 8 themes";
+"All collection share cards" = "All collection share cards";
 "All milestones reached" = "All milestones reached";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "Appearance";
@@ -36,8 +38,10 @@
 "Archived" = "Archived";
 "Attach Receipt Photo" = "Attach Receipt Photo";
 "Avg Days" = "Avg Days";
+"Avoid one impulse buy — pays for itself 10×" = "Avoid one impulse buy — pays for itself 10×";
 "Basics" = "Basics";
 "Benchmark: %@ (%@/day)" = "Benchmark: %@ (%@/day)";
+"Bone & Ink" = "Bone & Ink";
 "Bought It — Convert to Active" = "Bought It — Convert to Active";
 "Buy Once" = "Buy Once";
 "By Category" = "By Category";
@@ -54,7 +58,9 @@
 "Category" = "Category";
 "Change photo" = "Change photo";
 "Cheaper per day than %@ (%@/day)" = "Cheaper per day than %@ (%@/day)";
+"Chinese etymology and calligraphy studio" = "Chinese etymology and calligraphy studio";
 "Clean Cutout" = "Clean Cutout";
+"Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it." = "Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it.";
 "Close" = "Close";
 "Coffee Equivalent" = "Coffee Equivalent";
 "Collection Daily Cost" = "Collection Daily Cost";
@@ -86,6 +92,7 @@
 "Days held" = "Days held";
 "Days since purchase" = "Days since purchase";
 "Days to %@ / day" = "Days to %@ / day";
+"Deeplog" = "Deeplog";
 "Default Currency" = "Default Currency";
 "Delete" = "Delete";
 "Delete this item?" = "Delete this item?";
@@ -124,6 +131,7 @@
 "Import JSON Backup" = "Import JSON Backup";
 "Imported %lld items from backup." = "Imported %lld items from backup.";
 "Increase this item's use count by one." = "Increase this item's use count by one.";
+"Indie apps, no accounts, no subscriptions, no tracking." = "Indie apps, no accounts, no subscriptions, no tracking.";
 "Initial Uses" = "Initial Uses";
 "Insights" = "Insights";
 "Item" = "Item";
@@ -153,6 +161,7 @@
 "Milestone Reminders" = "Milestone Reminders";
 "Milestone Wall" = "Milestone Wall";
 "Milestone ladder: %@ per day now" = "Milestone ladder: %@ per day now";
+"More from Rocktier" = "More from Rocktier";
 "More per day than %@ (%@/day)" = "More per day than %@ (%@/day)";
 "My Long Owners" = "My Long Owners";
 "Name" = "Name";
@@ -173,6 +182,7 @@
 "Notice" = "Notice";
 "Now costs less per day than %@" = "Now costs less per day than %@";
 "OK" = "OK";
+"Offline deep-focus timer with real-time soundscapes" = "Offline deep-focus timer with real-time soundscapes";
 "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off." = "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off.";
 "One-time purchase, no subscription" = "One-time purchase, no subscription";
 "Open Pre-Buy Calibrator" = "Open Pre-Buy Calibrator";
@@ -187,6 +197,7 @@
 "Private by default: data stays on device and in your private iCloud container." = "Private by default: data stays on device and in your private iCloud container.";
 "Private home inventory — generated on device" = "Private home inventory — generated on device";
 "Private iCloud sync across devices" = "Private iCloud sync across devices";
+"Private on-device redaction before you paste into AI" = "Private on-device redaction before you paste into AI";
 "Pro is already unlocked" = "Pro is already unlocked";
 "Pro itself: %@ / day over a year" = "Pro itself: %@ / day over a year";
 "Pro unlocked" = "Pro unlocked";
@@ -251,9 +262,11 @@
 "Unable to save" = "Unable to save";
 "Under %@ / day" = "Under %@ / day";
 "Unlimited active items" = "Unlimited active items";
+"Unlimited receipt OCR and Clean Cutout" = "Unlimited receipt OCR and Clean Cutout";
 "Unlock Pro to save this item" = "Unlock Pro to save this item";
 "Unlock Pro — one-time" = "Unlock Pro — one-time";
 "Upgrade" = "Upgrade";
+"Vector PDF dossiers for warranty and resale" = "Vector PDF dossiers for warranty and resale";
 "Warranty" = "Warranty";
 "Warranty & Records" = "Warranty & Records";
 "Warranty Expires" = "Warranty Expires";
@@ -265,6 +278,7 @@
 "day" = "day";
 "days" = "days";
 "item.row." = "item.row.";
+"md4ai" = "md4ai";
 "per day across %lld items" = "per day across %lld items";
 "today" = "today";
 "use" = "use";

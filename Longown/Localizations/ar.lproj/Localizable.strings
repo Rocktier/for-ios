@@ -3,6 +3,7 @@
 
 "%@ down from Day 1" = "أقل بنسبة %@ من اليوم الأول";
 "%@ less than yesterday" = "أقل من الأمس بـ %@";
+"%@ once · No subscription" = "%@ دفعة واحدة · بلا اشتراك";
 "%@ · %lld" = "%@ · %lld";
 "%lld active items" = "%lld active items";
 "%lld days" = "%lld يومًا";
@@ -29,6 +30,7 @@
 "All" = "الكل";
 "All 5 poster templates" = "جميع قوالب الملصقات الخمسة";
 "All 8 themes" = "جميع السمات الثماني";
+"All collection share cards" = "جميع بطاقات مشاركة المجموعة";
 "All milestones reached" = "All milestones reached";
 "Already below %@ / day" = "Already below %@ / day";
 "Appearance" = "Appearance";
@@ -36,8 +38,10 @@
 "Archived" = "مؤرشف";
 "Attach Receipt Photo" = "إرفاق صورة الإيصال";
 "Avg Days" = "متوسط الأيام";
+"Avoid one impulse buy — pays for itself 10×" = "تجنّب شراءً اندفاعيًا واحدًا — يستحق قيمته 10×";
 "Basics" = "Basics";
 "Benchmark: %@ (%@/day)" = "المعيار: %@ (%@/يوم)";
+"Bone & Ink" = "Bone & Ink";
 "Bought It — Convert to Active" = "تم الشراء — تحويل إلى نشط";
 "Buy Once" = "شراء لمرة واحدة";
 "By Category" = "By Category";
@@ -54,7 +58,9 @@
 "Category" = "الفئة";
 "Change photo" = "تغيير الصورة";
 "Cheaper per day than %@ (%@/day)" = "أقل تكلفة يوميًا من %@ (%@/يوم)";
+"Chinese etymology and calligraphy studio" = "أصل الكلمات الصينية واستوديو الخط";
 "Clean Cutout" = "قصّ نظيف";
+"Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it." = "ميزة Clean Cutout متضمنة في Longown Pro. عاينها الآن ثم افتحها مرة واحدة للاحتفاظ بها.";
 "Close" = "Close";
 "Coffee Equivalent" = "ما يعادل فنجان قهوة";
 "Collection Daily Cost" = "التكلفة اليومية للمجموعة";
@@ -86,6 +92,7 @@
 "Days held" = "Days held";
 "Days since purchase" = "الأيام منذ تاريخ الشراء";
 "Days to %@ / day" = "الأيام حتى %@ / يوم";
+"Deeplog" = "Deeplog";
 "Default Currency" = "Default Currency";
 "Delete" = "حذف";
 "Delete this item?" = "حذف هذا العنصر؟";
@@ -124,6 +131,7 @@
 "Import JSON Backup" = "استيراد نسخة JSON";
 "Imported %lld items from backup." = "تم استيراد %lld عنصر من النسخة الاحتياطية.";
 "Increase this item's use count by one." = "يزيد عدد استخدامات هذا العنصر بواحد.";
+"Indie apps, no accounts, no subscriptions, no tracking." = "تطبيقات مستقلة: بلا حسابات، بلا اشتراكات، بلا تتبع.";
 "Initial Uses" = "الاستخدامات الأولية";
 "Insights" = "رؤى";
 "Item" = "العنصر";
@@ -153,6 +161,7 @@
 "Milestone Reminders" = "تذكيرات الإنجازات";
 "Milestone Wall" = "Milestone Wall";
 "Milestone ladder: %@ per day now" = "سلّم الإنجازات: %@ يوميًا الآن";
+"More from Rocktier" = "المزيد من Rocktier";
 "More per day than %@ (%@/day)" = "أعلى تكلفة يوميًا من %@ (%@/يوم)";
 "My Long Owners" = "My Long Owners";
 "Name" = "الاسم";
@@ -173,6 +182,7 @@
 "Notice" = "تنبيه";
 "Now costs less per day than %@" = "الآن التكلفة اليومية أقل من %@";
 "OK" = "OK";
+"Offline deep-focus timer with real-time soundscapes" = "مؤقت تركيز عميق دون اتصال مع مشاهد صوتية فورية";
 "On-device reminders when an item crosses a cost milestone, anniversary, or 7-day cooling-off." = "تذكيرات محلية على الجهاز عند بلوغ هدف التكلفة أو الذكرى أو انتهاء مهلة 7 أيام.";
 "One-time purchase, no subscription" = "One-time purchase, no subscription";
 "Open Pre-Buy Calibrator" = "فتح معاير ما قبل الشراء";
@@ -187,6 +197,7 @@
 "Private by default: data stays on device and in your private iCloud container." = "Private by default: data stays on device and in your private iCloud container.";
 "Private home inventory — generated on device" = "قائمة أصول خاصة — تُنشأ على الجهاز";
 "Private iCloud sync across devices" = "Private iCloud sync across devices";
+"Private on-device redaction before you paste into AI" = "حجب خصوصي على الجهاز قبل اللصق في الذكاء الاصطناعي";
 "Pro is already unlocked" = "Pro is already unlocked";
 "Pro itself: %@ / day over a year" = "Pro نفسه: %@ / يوم خلال سنة";
 "Pro unlocked" = "Pro unlocked";
@@ -251,9 +262,11 @@
 "Unable to save" = "Unable to save";
 "Under %@ / day" = "أقل من %@ / يوم";
 "Unlimited active items" = "Unlimited active items";
+"Unlimited receipt OCR and Clean Cutout" = "قراءة إيصالات بلا حدود وميزة Clean Cutout";
 "Unlock Pro to save this item" = "افتح Pro لحفظ هذا العنصر";
 "Unlock Pro — one-time" = "Unlock Pro — one-time";
 "Upgrade" = "ترقية";
+"Vector PDF dossiers for warranty and resale" = "ملفات PDF متجهية للضمان وإعادة البيع";
 "Warranty" = "الضمان";
 "Warranty & Records" = "الضمان والسجلات";
 "Warranty Expires" = "Warranty Expires";
@@ -265,6 +278,7 @@
 "day" = "يوم";
 "days" = "أيام";
 "item.row." = "item.row.";
+"md4ai" = "md4ai";
 "per day across %lld items" = "per day across %lld items";
 "today" = "اليوم";
 "use" = "use";

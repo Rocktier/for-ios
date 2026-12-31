@@ -88,6 +88,12 @@ public struct AddItemSheet: View {
     @State private var scanReceiptItem: PhotosPickerItem?
     @State private var isScanningReceipt = false
     @State private var isCuttingOut = false
+    @State private var originalPhotoData: Data?
+    @State private var cutoutTask: Task<Void, Never>?
+    @State private var isAutoFilling = false
+    @State private var autoFilledName: String?
+    @State private var autoFilledPrice: String?
+    @State private var showingProSheet = false
 
     private let canSave: Bool
     private let onSave: (OwnedItemDraft) -> Void
@@ -96,10 +102,16 @@ public struct AddItemSheet: View {
     private let onClose: (() -> Void)?
     private let isEditing: Bool
     private let embedded: Bool
+    private let isPro: Bool
+    /// Host-supplied paywall view; AddItemSheet presents it as its own sheet so
+    /// the in-progress draft survives the upsell.
+    private let proPaywall: ((@escaping () -> Void) -> AnyView)?
 
     public init(
         defaultCurrency: String = "USD",
         canSave: Bool,
+        isPro: Bool = false,
+        proPaywall: ((@escaping () -> Void) -> AnyView)? = nil,
         onSave: @escaping (OwnedItemDraft) -> Void,
         onLimitReached: @escaping () -> Void,
         onClose: (() -> Void)? = nil,
@@ -107,6 +119,8 @@ public struct AddItemSheet: View {
     ) {
         _currencyCode = State(initialValue: defaultCurrency)
         self.canSave = canSave
+        self.isPro = isPro
+        self.proPaywall = proPaywall
         self.onSave = onSave
         self.onLimitReached = onLimitReached
         self.onClose = onClose
@@ -120,6 +134,8 @@ public struct AddItemSheet: View {
         initialPhotoData: Data? = nil,
         initialReceiptPhotoData: Data? = nil,
         canSave: Bool,
+        isPro: Bool = false,
+        proPaywall: ((@escaping () -> Void) -> AnyView)? = nil,
         onSave: @escaping (OwnedItemDraft) -> Void,
         onLimitReached: @escaping () -> Void,
         onClose: (() -> Void)? = nil,
@@ -134,6 +150,7 @@ public struct AddItemSheet: View {
         _warrantyDate = State(initialValue: item.warrantyExpiresAt ?? Date())
         _note = State(initialValue: item.note ?? "")
         _photoData = State(initialValue: initialPhotoData)
+        _originalPhotoData = State(initialValue: initialPhotoData)
         _trackingMode = State(initialValue: item.trackingMode)
         _usageCount = State(initialValue: max(1, item.usageCount))
         _serialNumber = State(initialValue: item.serialNumber ?? "")
@@ -141,6 +158,8 @@ public struct AddItemSheet: View {
         _hasMaintenance = State(initialValue: item.maintenanceIntervalDays != nil)
         _maintenanceDays = State(initialValue: item.maintenanceIntervalDays ?? 90)
         self.canSave = canSave
+        self.isPro = isPro
+        self.proPaywall = proPaywall
         self.onSave = onSave
         self.onLimitReached = onLimitReached
         self.onClose = onClose
@@ -165,6 +184,19 @@ public struct AddItemSheet: View {
             }
         }
         .accessibilityIdentifier("add.item.sheet")
+        .sheet(isPresented: $showingProSheet, onDismiss: {
+            if !isPro {
+                // A preview-only cutout must not be saved after the upsell is dismissed.
+                cleanCutout = false
+                cutoutTask?.cancel()
+                isCuttingOut = false
+                if let originalPhotoData { photoData = originalPhotoData }
+            }
+        }) {
+            if let proPaywall {
+                proPaywall { showingProSheet = false }
+            }
+        }
     }
 
     private var formBody: some View {
@@ -178,6 +210,8 @@ public struct AddItemSheet: View {
                 noteSection
             }
             .padding()
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(theme.background.ignoresSafeArea())
         #if os(iOS)
@@ -195,7 +229,7 @@ public struct AddItemSheet: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: "Save")) { save() }
-                    .disabled(!canSubmit)
+                    .disabled(!canSubmit || isCuttingOut || isScanningReceipt)
                     .accessibilityIdentifier("add.save")
             }
             #if os(iOS)
@@ -258,9 +292,26 @@ public struct AddItemSheet: View {
                     Toggle(String(localized: "Clean Cutout"), isOn: $cleanCutout)
                         .accessibilityIdentifier("add.cutout")
                         .onChange(of: cleanCutout) { _, enabled in
-                            guard enabled, let current = photoData else { return }
-                            runCutout(on: current)
+                            cutoutTask?.cancel()
+                            isCuttingOut = false
+                            if enabled {
+                                guard let source = originalPhotoData ?? photoData else {
+                                    cleanCutout = false
+                                    return
+                                }
+                                runCutout(on: source)
+                                if !isPro {
+                                    showingProSheet = true
+                                }
+                            } else if let originalPhotoData {
+                                photoData = originalPhotoData
+                            }
                         }
+                    if !isPro {
+                        Text(String(localized: "Clean Cutout is included in Longown Pro. Preview it now, then unlock once to keep it."))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(isCuttingOut
                          ? String(localized: "Removing background on device…")
                          : String(localized: "Removes the background offline with Vision. Falls back to the original photo if it can’t isolate the item."))
@@ -275,23 +326,28 @@ public struct AddItemSheet: View {
     }
 
     private func applyPhoto(_ raw: Data) {
-        let compressed = PhotoCompressor.compress(raw)
-        if cleanCutout, let compressed {
-            photoData = compressed
-            runCutout(on: compressed)
-        } else {
+        cutoutTask?.cancel()
+        cutoutTask = nil
+        isCuttingOut = false
+        cleanCutout = false
+        Task {
+            let compressed = await Task.detached { PhotoCompressor.compress(raw) }.value
+            originalPhotoData = compressed
             photoData = compressed
         }
     }
 
     private func runCutout(on data: Data) {
+        cutoutTask?.cancel()
         isCuttingOut = true
-        Task {
+        cutoutTask = Task {
             let cutout = await Task.detached { ForegroundCutout.cutoutPNG(from: data) }.value
+            guard !Task.isCancelled else { return }
             if let cutout {
                 photoData = cutout
             } else {
                 cleanCutout = false
+                if let originalPhotoData { photoData = originalPhotoData }
             }
             isCuttingOut = false
         }
@@ -426,8 +482,16 @@ public struct AddItemSheet: View {
                 )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .onChange(of: name) { _, _ in nameEdited = true }
-            .onChange(of: priceText) { _, _ in priceEdited = true }
+            .onChange(of: name) { _, newValue in
+                if isAutoFilling || newValue == autoFilledName { return }
+                autoFilledName = nil
+                nameEdited = true
+            }
+            .onChange(of: priceText) { _, newValue in
+                if isAutoFilling || newValue == autoFilledPrice { return }
+                autoFilledPrice = nil
+                priceEdited = true
+            }
         }
     }
 
@@ -509,26 +573,56 @@ public struct AddItemSheet: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("add.scanReceipt")
                 .onChange(of: scanReceiptItem) { _, item in
+                    guard let item else { return }
+                    scanReceiptItem = nil
+                    if !isPro {
+                        if FreeUsage.remainingReceiptScans() <= 0 {
+                            showingProSheet = true
+                            return
+                        }
+                        FreeUsage.recordReceiptScan()
+                    }
                     Task {
-                        guard let item,
-                              let raw = try? await item.loadTransferable(type: Data.self)
-                        else { return }
-                        receiptPhotoData = PhotoCompressor.compress(raw)
+                        guard let raw = try? await item.loadTransferable(type: Data.self) else { return }
                         isScanningReceipt = true
+                        defer { isScanningReceipt = false }
+                        let compressed = await Task.detached { PhotoCompressor.compress(raw) }.value
+                        receiptPhotoData = compressed
                         let lines = await Task.detached { ReceiptTextRecognizer.recognizeLines(from: raw) }.value
                         let parsed = ReceiptParser.parse(lines: lines)
-                        if !nameEdited, let merchant = parsed.merchantOrName, !merchant.isEmpty {
-                            name = merchant
+                        isAutoFilling = true
+                        defer { isAutoFilling = false }
+                        if isEditing {
+                            // Editing an existing item: attach the receipt and only fill
+                            // fields that are still empty; never overwrite saved values.
+                            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                               let merchant = parsed.merchantOrName, !merchant.isEmpty {
+                                autoFilledName = merchant
+                                name = merchant
+                            }
+                            if price <= 0, let total = parsed.total, total > 0 {
+                                let formatted = total == total.rounded()
+                                    ? String(format: "%.0f", total)
+                                    : String(format: "%.2f", total)
+                                autoFilledPrice = formatted
+                                priceText = formatted
+                            }
+                        } else {
+                            if !nameEdited, let merchant = parsed.merchantOrName, !merchant.isEmpty {
+                                autoFilledName = merchant
+                                name = merchant
+                            }
+                            if !priceEdited, let total = parsed.total, total > 0 {
+                                let formatted = total == total.rounded()
+                                    ? String(format: "%.0f", total)
+                                    : String(format: "%.2f", total)
+                                autoFilledPrice = formatted
+                                priceText = formatted
+                            }
+                            if let date = parsed.date {
+                                purchasedAt = date
+                            }
                         }
-                        if !priceEdited, let total = parsed.total, total > 0 {
-                            priceText = total == total.rounded()
-                                ? String(format: "%.0f", total)
-                                : String(format: "%.2f", total)
-                        }
-                        if let date = parsed.date {
-                            purchasedAt = date
-                        }
-                        isScanningReceipt = false
                     }
                 }
                 PhotosPicker(selection: $receiptPickerItem, matching: .images) {
@@ -550,7 +644,7 @@ public struct AddItemSheet: View {
                         guard let item,
                               let raw = try? await item.loadTransferable(type: Data.self)
                         else { return }
-                        receiptPhotoData = PhotoCompressor.compress(raw)
+                        receiptPhotoData = await Task.detached { PhotoCompressor.compress(raw) }.value
                     }
                 }
                 #endif

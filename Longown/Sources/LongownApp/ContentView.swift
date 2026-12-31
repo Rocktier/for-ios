@@ -13,6 +13,8 @@ struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showOnboarding: Bool = LongownOnboardingView.shouldPresent()
+    @State private var isReplayingOnboarding = false
+    @State private var pendingPaywallAfterOnboarding = false
     @State private var sellItem: OwnedItem?
     /// 付费墙只在根部唯一呈现；被 sheet 盖住时先关 sheet，再在 onDismiss 弹墙。
     @State private var pendingPaywallAfterAdd = false
@@ -104,6 +106,10 @@ struct ContentView: View {
             AddItemSheet(
                 defaultCurrency: model.currencyCode,
                 canSave: true,
+                isPro: store.isUnlocked,
+                proPaywall: { close in
+                    AnyView(paywall(onClose: close).applyTheme(theme))
+                },
                 onSave: { saveDraft($0, editing: nil) },
                 onLimitReached: reachedLimit,
                 onClose: { model.showingAdd = false }
@@ -121,6 +127,9 @@ struct ContentView: View {
                 defaultCurrency: model.currencyCode,
                 onSaveWatchlist: { draft, _ in
                     Task {
+                        if !store.isUnlocked {
+                            FreeUsage.recordPreBuyUse()
+                        }
                         await model.add(draft: draft)
                         model.filter = .watchlist
                         model.showingCalibrator = false
@@ -170,9 +179,20 @@ struct ContentView: View {
         .sheet(item: $model.exportFile) { file in
             exportSheet(file)
         }
-        .fullScreenCover(isPresented: $showOnboarding) {
+        .fullScreenCover(isPresented: $showOnboarding, onDismiss: {
+            isReplayingOnboarding = false
+            if pendingPaywallAfterOnboarding {
+                pendingPaywallAfterOnboarding = false
+                if !store.isUnlocked {
+                    model.showingPaywall = true
+                }
+            }
+        }) {
             LongownOnboardingView(onFinish: {
                 LongownOnboardingView.markCompleted()
+                if !isReplayingOnboarding && !store.isUnlocked {
+                    pendingPaywallAfterOnboarding = true
+                }
             })
             .applyTheme(theme)
         }
@@ -204,13 +224,20 @@ struct ContentView: View {
                 model.showingAdd = true
             },
             onCalibrate: {
-                model.showingCalibrator = true
+                openCalibrator()
             },
             onSelect: { item in
                 if item.id == AppModel.proItemID {
                     showingPaywall.wrappedValue = true
                 } else {
                     model.highlightedMilestoneBadge = nil
+                    // Switching the detail column must not carry a stale edit or
+                    // share destination from the previous item into the new one.
+                    model.editingItem = nil
+                    model.shareTemplate = nil
+                    model.shareItemId = nil
+                    model.shareResaleEstimate = nil
+                    model.shareThesisProjection = nil
                     model.selectedItem = item
                 }
             },
@@ -254,10 +281,8 @@ struct ContentView: View {
     private func splitItemsTab(showingPaywall: Binding<Bool>, limitMessage: Binding<String?>) -> some View {
         @Bindable var model = model
         return NavigationSplitView {
-            NavigationStack {
-                itemsListView(showingPaywall: showingPaywall)
-            }
-            .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 420)
+            itemsListView(showingPaywall: showingPaywall)
+                .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 420)
         } detail: {
             NavigationStack {
                 Group {
@@ -267,7 +292,6 @@ struct ContentView: View {
                         splitPlaceholder
                     }
                 }
-                .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(theme.background.ignoresSafeArea())
             }
@@ -296,7 +320,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Button {
-                model.showingCalibrator = true
+                openCalibrator()
             } label: {
                 Label(String(localized: "Pre-Buy"), systemImage: "gauge.with.dots.needle.33percent")
                     .frame(minHeight: 44)
@@ -319,6 +343,10 @@ struct ContentView: View {
                     initialPhotoData: model.photos[editing.id],
                     initialReceiptPhotoData: model.receiptPhotos[editing.id],
                     canSave: true,
+                    isPro: store.isUnlocked,
+                    proPaywall: { close in
+                        AnyView(paywall(onClose: close).applyTheme(theme))
+                    },
                     onSave: { saveDraft($0, editing: editing) },
                     onLimitReached: reachedLimit,
                     onClose: { model.editingItem = nil },
@@ -393,6 +421,7 @@ struct ContentView: View {
                 onPro: { showingPaywall.wrappedValue = true },
                 onReplayOnboarding: {
                     LongownOnboardingView.reset()
+                    isReplayingOnboarding = true
                     showOnboarding = true
                 }
             )
@@ -457,6 +486,14 @@ struct ContentView: View {
             }
             await model.add(draft: draft)
             model.showingAdd = false
+        }
+    }
+
+    private func openCalibrator() {
+        if store.isUnlocked || FreeUsage.remainingPreBuys() > 0 {
+            model.showingCalibrator = true
+        } else {
+            model.showingPaywall = true
         }
     }
 

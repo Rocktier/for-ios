@@ -71,6 +71,8 @@ public struct PreBuyCalibratorSheet: View {
                     actionButtons
                 }
                 .padding()
+                .frame(maxWidth: 560, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
             .background(theme.background.ignoresSafeArea())
             #if os(iOS)

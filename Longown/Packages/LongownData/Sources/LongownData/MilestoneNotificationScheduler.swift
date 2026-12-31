@@ -132,11 +132,19 @@ public enum MilestoneNotificationScheduler {
             // 4. 周期保养到期提醒（锚点 = 最近一次保养事件，否则购买日）
             if let interval = item.maintenanceIntervalDays, interval > 0 {
                 let anchor = item.events
-                    .filter { $0.kind == .maintenance }
+                    .filter { $0.kind == .maintenance || $0.kind == .care }
                     .map(\.date)
                     .max() ?? item.purchasedAt
-                if let due = calendar.date(byAdding: .day, value: interval, to: anchor),
-                   due > now,
+                var due = calendar.date(byAdding: .day, value: interval, to: anchor) ?? anchor
+                // An overdue cycle must roll forward to the next future occurrence;
+                // otherwise an old due date silently disables reminders forever.
+                var rolls = 0
+                while due <= now, rolls < 10_000 {
+                    guard let next = calendar.date(byAdding: .day, value: interval, to: due) else { break }
+                    due = next
+                    rolls += 1
+                }
+                if due > now,
                    due <= horizon {
                     plans.append(
                         MilestoneReminderPlan(

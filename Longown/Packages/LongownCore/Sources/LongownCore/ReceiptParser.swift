@@ -34,9 +34,16 @@ public enum ReceiptParser {
 
     // MARK: - Amount
 
+    private static let totalExclusionKeywords = [
+        "subtotal", "sub total", "sub-total",
+        "total items", "total item", "total saved",
+        "total quantity", "total qty", "items total", "item total",
+    ]
+
     private static func parseTotal(from lines: [String]) -> Double? {
         let keywordLines = lines.filter { line in
             let lower = line.lowercased()
+            if totalExclusionKeywords.contains(where: { lower.contains($0) }) { return false }
             return totalKeywords.contains { lower.contains($0) }
         }
         let keywordAmounts = keywordLines.flatMap { amounts(in: stripDates(from: $0)) }
@@ -122,8 +129,17 @@ public enum ReceiptParser {
                     let groups = (1...3).map { ns.substring(with: match.range(at: $0)) }
                     guard let g1 = Int(groups[0]), let g2 = Int(groups[1]), let g3 = Int(groups[2]) else { continue }
                     let year = index == 0 ? g1 : g3
-                    let month = index == 0 ? g2 : g1
-                    let day = index == 0 ? g3 : g2
+                    var month = index == 0 ? g2 : g1
+                    var day = index == 0 ? g3 : g2
+                    if index == 1 {
+                        let matched = ns.substring(with: match.range)
+                        // Day-first when the first field cannot be a month, or when
+                        // the receipt uses dots (European DD.MM.YYYY convention).
+                        if (g1 > 12 && g2 <= 12) || (matched.contains(".") && g2 <= 12) {
+                            month = g2
+                            day = g1
+                        }
+                    }
                     guard (1900...2100).contains(year), (1...12).contains(month), (1...31).contains(day) else { continue }
                     var comps = DateComponents()
                     comps.year = year
