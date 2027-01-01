@@ -263,9 +263,9 @@ final class WatchStore {
             id: UUID(),
             projectId: project.id,
             startedAt: now,
-            updatedAt: now,
             isDeepMode: true,
-            targetDuration: TimeInterval(clamped * 60)
+            targetDuration: TimeInterval(clamped * 60),
+            updatedAt: now
         )
         sessions.insert(session, at: 0)
         trimSessions()
