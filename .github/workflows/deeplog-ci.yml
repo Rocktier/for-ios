@@ -229,50 +229,12 @@ jobs:
         working-directory: Deeplog
         run: scripts/prepare-ci-watch-simulator.sh "$UDID" "Apple Watch Series 10 46mm"
 
-      # xcodebuild 只列 placeholder 目的地时会说「no available devices matched」，
-      # 光看这句分不清是 runtime 没被 Xcode 认、设备不可引导，还是 scheme 不支持模拟器。
-      - name: Diagnose Watch simulator destinations
-        working-directory: Deeplog
-        run: |
-          xcode-select -p
-          ls /Applications | grep -i "^Xcode" || true
-          xcrun simctl list runtimes -j | jq -r '
-            .runtimes[] | select(.identifier | test("watchOS"; "i"))
-            | "runtime \(.identifier) avail=\(.isAvailable) supported=\(.supported) primary=\(.primary)"'
-          xcrun simctl list devices -j | jq -r --arg w "$WATCH_UDID" '
-            .devices | to_entries[] as $e
-            | ($e.value[]) | select(.udid == $w)
-            | "device \(.name) udid=\(.udid) avail=\(.isAvailable) bootable=\(.isBootable) state=\(.state) rt=\($e.key)"'
-          xcrun simctl list pairs
-          xcodebuild -showdestinations -project Deeplog.xcodeproj -scheme DeeplogWatch 2>&1 | tail -25
-
+      # 目的地由脚本自己探（镜像里十几个 Xcode，simctl 认的手表 Xcode 未必列）：
+      # 见 scripts/run-ci-watchshots.sh 顶部说明，它会打印 iOS 对照、devicectl 视图与逐台探测结果。
       - name: Run Watch screenshot walkthrough
-        timeout-minutes: 50
+        timeout-minutes: 60
         working-directory: Deeplog
-        run: |
-          set -o pipefail
-          rm -f /tmp/xcodebuild-watchshots.log
-          DESTS=("platform=watchOS Simulator,id=$WATCH_UDID")
-          if [ -n "${WATCH_DEVICE_NAME:-}" ]; then
-            DESTS+=("platform=watchOS Simulator,name=$WATCH_DEVICE_NAME")
-          fi
-          status=1
-          for dest in "${DESTS[@]}"; do
-            echo "== xcodebuild test -destination $dest"
-            rm -rf WatchShots.xcresult
-            if TEST_RUNNER_SCREENSHOTS_DIR=$PWD/watchshots \
-               xcodebuild test \
-                 -project Deeplog.xcodeproj \
-                 -scheme DeeplogWatch \
-                 -destination "$dest" \
-                 -only-testing:DeeplogWatchUITests/WatchShotUITests \
-                 -resultBundlePath WatchShots.xcresult \
-                 2>&1 | tee -a /tmp/xcodebuild-watchshots.log | tail -60; then
-              status=0
-              break
-            fi
-          done
-          exit $status
+        run: bash scripts/run-ci-watchshots.sh
 
       - name: Print Watch walkthrough proof
         if: always()
