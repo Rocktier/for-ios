@@ -123,7 +123,7 @@ Deeplog，让记录替你说话。
 • 1 个项目
 • 30 天热力图、14 天历史
 • 后台计时与深度模式
-• 内置雨声与褐噪音
+• 内置雨声单轨
 • iCloud 同步（用你自己的账号）
 
 Deeplog Pro —— 一次买断
@@ -178,7 +178,7 @@ Deeplog，讓記錄替你說話。
 • 1 個專案
 • 30 天熱力圖、14 天歷史
 • 背景計時與深度模式
-• 內建雨聲與褐噪音
+• 內建雨聲單軌
 • iCloud 同步（用你自己的帳號）
 
 Deeplog Pro —— 一次買斷
@@ -234,7 +234,7 @@ Deeplog は意図的な練習のための、静かなタイマーです。ピア
 • プロジェクト 1 件
 • 30 日のヒートマップ、14 日の履歴
 • バックグラウンド計測とディープモード
-• 雨音とブラウンノイズを内蔵
+• 雨音を内蔵
 • iCloud 同期（ご自分のアカウント）
 
 Deeplog Pro — 買い切り
@@ -292,7 +292,7 @@ Deeplog는 의도된 연습을 위한 조용한 타이머예요. 피아노, 외�
 • 프로젝트 1개
 • 30일 히트맵, 14일 기록
 • 백그라운드 측정과 딥 모드
-• 빗소리와 브라운 노이즈 내장
+• 빗소리 단일 트랙 내장
 • iCloud 동기화 (본인 계정)
 
 Deeplog Pro — 일회 구매
@@ -351,7 +351,7 @@ GRATIS
 • 1 Projekt
 • 30-Tage-Heatmap, 14-Tage-Verlauf
 • Timing im Hintergrund & Tiefenmodus
-• Regen und braunes Rauschen inklusive
+• Regen inklusive
 • iCloud-Sync (Ihr eigenes Konto)
 
 DEEPLOG PRO – EINMAL ZAHLEN
@@ -410,7 +410,7 @@ GRATIS
 • 1 proyecto
 • Mapa de 30 días e historial de 14 días
 • Temporización en segundo plano y modo profundo
-• Lluvia y ruido marrón incluidos
+• Lluvia incluida
 • Sincronización iCloud (tu propia cuenta)
 
 DEEPLOG PRO — PAGO ÚNICO
@@ -469,7 +469,7 @@ GRATIS
 • 1 proyecto
 • Mapa de 30 días e historial de 14 días
 • Temporización en segundo plano y modo profundo
-• Lluvia y ruido marrón incluidos
+• Lluvia incluida
 • Sincronización iCloud (tu propia cuenta)
 
 DEEPLOG PRO — PAGO ÚNICO
@@ -528,7 +528,7 @@ GRÁTIS
 • 1 projeto
 • Mapa de 30 dias e histórico de 14 dias
 • Cronometragem em segundo plano e modo profundo
-• Chuva e ruído marrom incluídos
+• Chuva incluída
 • Sincronização iCloud (sua própria conta)
 
 DEEPLOG PRO — PAGAMENTO ÚNICO
@@ -587,7 +587,7 @@ GRATUIT
 • 1 projet
 • Carte de 30 jours et historique de 14 jours
 • Chronométrage en arrière-plan et mode profond
-• Pluie et bruit brun inclus
+• Pluie incluse
 • Synchronisation iCloud (votre propre compte)
 
 DEEPLOG PRO — ACHAT UNIQUE

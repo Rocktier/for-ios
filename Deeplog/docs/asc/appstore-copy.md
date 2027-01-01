@@ -32,7 +32,7 @@ Deeplog is a quiet timer for deliberate practice — piano, language, writing, c
 
 SOUND, BUILT IN
 
-Six offline ambient tracks: rain, brown noise, wind, fireplace, a soft pulse and an escapement — a steady mechanical tick with a soft metallic ring. Layer up to three at once, each with its own volume, or start from four scene presets. A gentle binaural beat is there for long deep-work sessions. Everything is synthesized on your device; it keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session. Free includes Rain and Brown. Pro unlocks every track, three-track mixing, all scenes and the binaural beat.
+Six offline ambient tracks: rain, brown noise, wind, fireplace, a soft pulse and an escapement — a steady mechanical tick with a soft metallic ring. Layer up to three at once, each with its own volume, or start from four scene presets. A gentle binaural beat is there for long deep-work sessions. Everything is synthesized on your device; it keeps playing when you lock the screen or switch apps, and fades out over the last 30 seconds of a session. Free keeps Rain. Pro unlocks every other track, three-track mixing, all scenes and the binaural beat.
 
 NO HYPE, JUST THE RECORD
 
@@ -54,7 +54,7 @@ FREE
 • 1 project
 • 30-day heatmap, 14-day history
 • Background timing & Deep Mode
-• Rain and Brown noise included
+• Rain noise included
 • iCloud sync (your own account)
 
 DEEPLOG PRO — ONE-TIME PURCHASE
