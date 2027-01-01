@@ -271,31 +271,39 @@ final class DeeplogScreenshotUITests: XCTestCase {
         if goto("Insights", landing: [app.buttons["insights-share-month"],
                                    app.staticTexts["Nothing recorded yet"]]) {
             sleep(1)
-            snap("09-insights")
+            let topShot = snap("09-insights")
 
             // 09b · 滚到底：Insights 内容是页内最长的一屏，
             // 分布末行会不会被 iOS 26 的浮动 tab 栏压住，只有滚到底才看得出来。
-            // 根 `app.swipeUp()` 命中不到页内 ScrollView（实锤：09b 与 09 一模一样），
-            // 必须对 Insights 的纵向 ScrollView 自身做拖拽。
+            // 根 `app.swipeUp()` 命中不到页内 ScrollView，早期版本因此改成对
+            // ScrollView 元素自身做归一化拖拽——run 53108897067 实锤 09b 与 09 逐字节相同，
+            // 那条拖拽同样没生效，怀疑元素 frame 等于整页内容高度，归一化点落到了屏幕外。
             let insightsScroll = app.scrollViews["insights-scroll"]
-            let verticalScroll = insightsScroll.waitForExistence(timeout: 4)
-                ? insightsScroll
-                : app.scrollViews.firstMatch
-            if verticalScroll.exists {
-                for _ in 0..<3 {
-                    let start = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.82))
-                    let end = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
-                    start.press(forDuration: 0.05, thenDragTo: end)
-                    sleep(1)
-                }
+            let resolved = insightsScroll.waitForExistence(timeout: 4)
+            let verticalScroll = resolved ? insightsScroll : app.scrollViews.firstMatch
+            log("insights-scroll resolved=\(resolved) scrollViews=\(app.scrollViews.count) "
+                + "frame=\(verticalScroll.exists ? "\(verticalScroll.frame)" : "none")")
+            // 这次用窗口归一化坐标：命中点必定在可见内容区里。dy 0.70 → 0.25 在
+            // 1320×2868 上避开底部浮动 tab 栏。两个 log 分别是「元素解析到哪」与
+            // 「画面到底动没动」，下次跑完就能定位，不用再来一轮猜测。
+            let scrollDown = {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+                    .press(forDuration: 0.05, thenDragTo:
+                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
             }
-            snap("09b-insights-bottom")
-            if verticalScroll.exists {
-                for _ in 0..<3 {
-                    let start = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18))
-                    let end = verticalScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.82))
-                    start.press(forDuration: 0.05, thenDragTo: end)
-                }
+            let scrollUp = {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+                    .press(forDuration: 0.05, thenDragTo:
+                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70)))
+            }
+            for _ in 0..<3 {
+                scrollDown()
+                sleep(1)
+            }
+            let bottomShot = snap("09b-insights-bottom")
+            log("09b vs 09 pixelsChanged=\(!bottomShot.elementsEqual(topShot))")
+            for _ in 0..<3 {
+                scrollUp()
             }
         }
 
