@@ -613,7 +613,9 @@ struct WatchLedgerView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.leading, 4)
+                // 手表的滚动指示条贴在 trailing 边（实测占 416px 帧的 x≈402–411），4pt 内缩会让它压在文字上
+                .padding(.trailing, 16)
             }
         }
     }
@@ -673,7 +675,9 @@ struct WatchProjectsView: View {
                 syncPill
                     .padding(.top, 2)
             }
-            .padding(.horizontal, 4)
+            .padding(.leading, 4)
+            // 手表的滚动指示条贴在 trailing 边（实测占 416px 帧的 x≈402–411），4pt 内缩会让它压在文字上
+            .padding(.trailing, 16)
         }
     }
 
