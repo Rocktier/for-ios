@@ -76,7 +76,7 @@ jobs:
             -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            | tail -30
+            2>&1 | tee /tmp/archive.log | tail -30
 
       - name: Export ipa and upload to App Store Connect (TestFlight)
         env:
@@ -112,7 +112,18 @@ jobs:
             -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            | tail -40
+            2>&1 | tee /tmp/export.log | tail -40
+
+      # Archive/Export 失败最常见的是 Watch 的 App Groups profile 与 ITMS 校验，
+      # 报错都在日志中段，tail 之后只剩一行 EXIT。失败时把关键行打出来。
+      - name: Print signing and upload errors
+        if: failure()
+        run: |
+          for f in /tmp/archive.log /tmp/export.log; do
+            [ -f "$f" ] || continue
+            echo "---- $f ----"
+            grep -nE "error:|failed|Provisioning|profile|App Groups|ITMS|codesign|Validation" "$f" | head -40
+          done
 
       - name: Locate ipa
         if: always()
