@@ -670,8 +670,12 @@ def cmd_submit(api: ASC) -> int:
     ensure_review_detail(api, version, previous_version(api, app_id))
 
     submissions = api.get(f"/apps/{app_id}/reviewSubmissions?limit=10").get("data", [])
+    # READY_FOR_REVIEW 也要认：截图门禁会留下「建单成功、加 item 失败」的空单，而
+    # ASC 禁止 DELETE /reviewSubmissions（只开放 CREATE/GET_INSTANCE/UPDATE）。
+    # 不认这张单就等于每次重跑都新建一张，App Review 侧同时挂着多张。
     open_sub = next((s for s in submissions
-                     if s["attributes"].get("state") in {"READY_FOR_SUBMISSION", "IN_REVIEW"}), None)
+                     if s["attributes"].get("state")
+                     in {"READY_FOR_SUBMISSION", "READY_FOR_REVIEW", "IN_REVIEW"}), None)
     if open_sub and open_sub["attributes"].get("state") == "IN_REVIEW":
         print("已有 IN_REVIEW 的提交单，退出")
         return 0
@@ -687,8 +691,12 @@ def cmd_submit(api: ASC) -> int:
         print(f"新建提交单 {sub_id}")
 
     items = api.get(f"/reviewSubmissions/{sub_id}/items?limit=20").get("data", [])
-    if not any(i["relationships"]["appStoreVersion"]["data"]["id"] == version["id"]
-               for i in items if "appStoreVersion" in i.get("relationships", {})):
+    queued = any(i["relationships"]["appStoreVersion"]["data"]["id"] == version["id"]
+                 for i in items if "appStoreVersion" in i.get("relationships", {}))
+    if queued and open_sub and open_sub["attributes"].get("state") != "READY_FOR_SUBMISSION":
+        print(f"{VERSION} 已在提交单 {sub_id}（{open_sub['attributes']['state']}），不重复提交")
+        return 0
+    if not queued:
         api.request("POST", "/reviewSubmissionItems", {
             "data": {"type": "reviewSubmissionItems",
                      "relationships": {

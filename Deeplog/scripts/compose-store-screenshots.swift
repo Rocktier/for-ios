@@ -7,9 +7,11 @@
 // 布局：1320×2868（6.9"）。暖纸白渐变画布 (#F7F5F0 -> #EEEBE4) -> Eyebrow + 2-4 词短钩子 + 副标题 -> 圆角投影真迹卡片。
 //
 // 用法：
-//   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码] [--walkthrough]
+//   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码] [--walkthrough] [--watch]
 // 语言码省略 = en；支持 en / zh-Hans / zh-Hant / ja / ko / de / es / pt-BR / fr。
 // --walkthrough = 用 CI 本地化走查产出的 5 张关键页（而非正式 11 张），文件名带语言前缀。
+// --watch = 合成 Apple Watch 商店图（416×496，深底 + 顶部短钩子 + 圆角真迹卡），
+//           输入目录放 CI watchshots 产出的 0N-watch-*.png。
 
 import CoreGraphics
 import CoreText
@@ -17,8 +19,11 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-let canvasW: CGFloat = 1320
-let canvasH: CGFloat = 2868
+let watchMode = CommandLine.arguments.contains("--watch")
+// Apple Watch 商店图是定尺寸 416×496（ASC 的 APP_WATCH_SERIES_10），画布就是它本身；
+// 手机那套 1320×2868 的暖纸白排版在这个尺寸下会糊成一团，所以走独立的深底排版。
+let canvasW: CGFloat = watchMode ? 416 : 1320
+let canvasH: CGFloat = watchMode ? 496 : 2868
 
 guard CommandLine.arguments.count >= 3 else {
     print("用法: swift compose-store-screenshots.swift <截图目录> <输出目录> [语言码]")
@@ -287,6 +292,99 @@ func resolveSource(_ file: String) -> String? {
 // ---------- 主流程 ----------
 try? FileManager.default.createDirectory(at: URL(fileURLWithPath: outDir),
                                           withIntermediateDirectories: true)
+
+if watchMode {
+    // 文案只留 eyebrow + title：416×496 里塞不下三行，副标题会压到截图上。
+    let watchCopy: [String: (String, String)] = [
+        "01-watch-dial-home": ("DEEPLOG · APPLE WATCH", "Today, on your wrist."),
+        "02-watch-ledger": ("WRIST LEDGER", "Hours, not streaks."),
+        "03-watch-projects": ("YOUR PROJECTS", "Switch with a tap."),
+        "04-watch-deep-mode": ("DEEP MODE", "One commitment. No pause."),
+    ]
+    let watchFiles = ["01-watch-dial-home.png", "02-watch-ledger.png",
+                      "03-watch-projects.png", "04-watch-deep-mode.png"]
+    let ink = CGColor(red: 0.96, green: 0.96, blue: 0.95, alpha: 1)
+    let dimInk = CGColor(red: 0.62, green: 0.66, blue: 0.70, alpha: 1)
+    let watchBorder = CGColor(red: 0.22, green: 0.24, blue: 0.26, alpha: 1)
+
+    for file in watchFiles {
+        let baseName = (file as NSString).deletingPathExtension
+        guard let sourcePath = resolveSource(file),
+              let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: sourcePath) as CFURL, nil),
+              let raw = CGImageSourceCreateImageAtIndex(src, 0, nil)
+        else {
+            print("跳过 watch \(file)：读不到")
+            continue
+        }
+        guard raw.width == 416, raw.height == 496 else {
+            print("跳过 watch \(file)：原图 \(raw.width)x\(raw.height)，不是 416×496（模拟器机型不对）")
+            continue
+        }
+        guard let ctx = CGContext(data: nil, width: Int(canvasW), height: Int(canvasH),
+                                  bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { print("建 watch 画布失败"); exit(1) }
+
+        let space = CGColorSpaceCreateDeviceRGB()
+        if let gradient = CGGradient(colorsSpace: space,
+                                     colors: [CGColor(red: 0.043, green: 0.051, blue: 0.059, alpha: 1),
+                                              CGColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 1)] as CFArray,
+                                     locations: [0.0, 1.0]) {
+            ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: canvasH),
+                                   end: CGPoint(x: 0, y: 0), options: [])
+        }
+
+        let (eyebrow, title) = watchCopy[baseName] ?? ("DEEPLOG · APPLE WATCH", baseName)
+        let eyebrowFont = fittedFont(eyebrow, candidates: fontCandidates(role: "eyebrow", lang: lang),
+                                     size: 11, maxWidth: canvasW - 40, minSize: 8)
+        let titleFont = fittedFont(title, candidates: fontCandidates(role: "title", lang: lang),
+                                   size: 25, maxWidth: canvasW - 32, minSize: 16)
+        drawCenteredText(eyebrow, font: eyebrowFont, color: dimInk, top: 20, on: ctx)
+        drawCenteredText(title, font: titleFont, color: ink, top: 40, on: ctx)
+
+        // 手表屏等比缩到 300 宽（0.72×），下方留白 30；再小就看不清 App 里的 10pt 文案。
+        let cardW: CGFloat = 300
+        let cardH = cardW * CGFloat(raw.height) / CGFloat(max(1, raw.width))
+        let cardTop: CGFloat = 84
+        let rect = CGRect(x: (canvasW - cardW) / 2, y: canvasH - cardTop - cardH,
+                          width: cardW, height: cardH)
+        let path = CGPath(roundedRect: rect, cornerWidth: 46, cornerHeight: 46, transform: nil)
+
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 22,
+                      color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.65))
+        ctx.setFillColor(CGColor(red: 0.086, green: 0.094, blue: 0.102, alpha: 1))
+        ctx.addPath(path)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        ctx.interpolationQuality = .high
+        ctx.draw(raw, in: rect)
+        ctx.restoreGState()
+
+        ctx.saveGState()
+        ctx.setStrokeColor(watchBorder)
+        ctx.setLineWidth(1.5)
+        ctx.addPath(path)
+        ctx.strokePath()
+        ctx.restoreGState()
+
+        guard let image = ctx.makeImage() else { print("watch \(file) 出图失败"); continue }
+        let prefix = lang == "en" ? "annotated" : "annotated-\(lang)"
+        let url = URL(fileURLWithPath: "\(outDir)/watch-\(prefix)-\(file)")
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL,
+                                                         UTType.png.identifier as CFString, 1, nil)
+        else { print("无法写入 \(url.path)"); continue }
+        CGImageDestinationAddImage(dest, image, nil)
+        guard CGImageDestinationFinalize(dest) else { print("PNG 编码失败"); continue }
+        print("生成 watch-\(prefix)-\(file)")
+    }
+    exit(0)
+}
 
 for shot in walkthrough ? walkthroughShots : shots {
     guard let sourcePath = resolveSource(shot.file),
