@@ -263,22 +263,18 @@ Initial release.
 ## 审核备注（App Review Information → Notes，照抄）
 
 ```
-- No account or sign-up is required.
-- The 3-day free trial starts automatically on first launch (no action needed) and unlocks
-  all Pro features for 3 days; after it ends, the app reverts to the free plan (1 project,
-  30-day heatmap, 14-day history). The in-app purchase ($6.99, non-consumable, one-time)
-  unlocks everything permanently. Note: the trial is app-managed (first-launch date based),
-  not a StoreKit introductory offer — there is no charge at any point during or after the
-  trial unless the user explicitly buys.
-- Deep Mode: leaving the app marks the running session as interrupted and records it as-is
-  (no data loss, no penalty mechanics).
-- All data stays on the device and in the user's own private iCloud (CloudKit). We collect
-  nothing; the app has no analytics, no account, no tracking.
+- No account or sign-up is required and nothing is collected. The app has no analytics and no tracking; sessions live on the device and in the user's own private iCloud (CloudKit).
+- Deeplog Pro is a single non-consumable in-app purchase (US$9.99) unlocking unlimited projects, the full soundscape, history beyond 30 days, the annual ring, export and the Craft Receipt poster. "Restore Purchases" sits on the paywall and again in Settings. There is no subscription and nothing auto-renews.
+- An app-managed 3-day trial starts on first launch and unlocks Pro for that period; it is not a StoreKit introductory offer and never charges. Afterwards the app reverts to the free plan (1 active project, the Rain track, 30-day heatmap, 14-day history).
+- All sound is synthesized on the device by the app's own DSP (rain, brown noise, wind, fireplace, pulse, escapement). The microphone is never used and the app requests no microphone permission, so nothing is recorded. UIBackgroundModes contains "audio" only so the ambient mix keeps playing while the app is backgrounded or the screen is locked; it fades out over the last 30 seconds of a session.
+- Deep Mode: leaving the app marks the running session interrupted and records it exactly as it happened. There are no streaks, badges, leaderboards, rewards or punishment mechanics.
+- The new Apple Watch app talks to the iPhone over WatchConnectivity only. Watch sessions reach the phone when the devices are nearby and are reconciled fully offline; there is no server and no account. The watch does not use HealthKit or HKWorkoutSession - timing is app-side.
+- Reviewer path to the paywall: finish onboarding on first launch, then tap the Pro banner on the project list, or open Settings and choose Deeplog Pro.
 ```
 
 ## ASC 字段速查
 - 类别：Productivity（主）+ Lifestyle（副）
-- 审核联系信息：联系人 `Dang Lei` / 电话 `17534106866` / 邮箱 `danglei328@163.com`
+- 审核联系信息：联系人 `Dang Lei` / 电话 `+8619327445627`（2026-12-19 用户确认可达；旧号 `17534106866` 已失效，勿再写）/ 邮箱 `danglei328@163.com`
 - 隐私政策 URL：`https://www.rocktier.com/privacy/deeplog`（前提：privacy-policy.md 已贴站上线）
 - 支持网址：`https://www.rocktier.com`
 - 年龄分级：4+
