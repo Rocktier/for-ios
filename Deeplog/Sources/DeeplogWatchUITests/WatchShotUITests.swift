@@ -10,8 +10,8 @@ import XCTest
 ///    不播种时表盘与项目页都是「No practice project yet」空态，商店图不能用；
 /// 2. 计时页要单独一次启动并加 `-uiTestDeepActive`：Home 页一旦有活会话就渲染计时器，
 ///    同一次启动里拍不到表盘；
-/// 3. 三页是 `.verticalPage` 的 TabView，翻页方向在不同 watchOS 版本上给的是上滑还是下滑
-///    不保证，所以两个方向都试，失败时把当前可见文本打出来（不裸 sleep、不瞎点）。
+/// 3. 三页是 `.verticalPage` 的 TabView，实测上滑即下一页（run `53103841020` 的 01→02 帧为证），
+///    所以只往上滑并允许补滑；失败时把当前可见标签打出来（不裸 sleep、不瞎点）。
 final class WatchShotUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -46,6 +46,13 @@ final class WatchShotUITests: XCTestCase {
         return FileManager.default.fileExists(atPath: path.path)
     }
 
+    /// 产物落盘后的字节数，用来判断两张帧是不是同一张（缺文件返回 -1，不会误判成相等）。
+    private static func bytes(_ name: String) -> Int {
+        let base = ProcessInfo.processInfo.environment["SCREENSHOTS_DIR"] ?? "/tmp/deeplog-watch-shots"
+        let url = URL(fileURLWithPath: base).appendingPathComponent("\(name).png")
+        return (try? Data(contentsOf: url).count) ?? -1
+    }
+
     /// 从 PNG 的 IHDR 直接读宽高（不引 CoreGraphics，测试进程里最省事的自证）。
     private static func pngSize(_ data: Data) -> String? {
         guard data.count > 24, Array(data.prefix(8)) == [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
@@ -59,16 +66,26 @@ final class WatchShotUITests: XCTestCase {
         return "\(be32(16))x\(be32(20))"
     }
 
-    /// 翻页到 TabView 的下一页：上滑不成就下滑。
+    /// 翻页到 TabView 的下一页：只上滑，最多补三次。
+    ///
+    /// 不做下滑兜底：下滑会退回上一页，跑完再拍就得到首页的重影
+    /// （run `53103841020` 的 `03-watch-projects` 与 `01-watch-dial-home` 字节数完全相同）。
     private func goToNextPage(anchoredBy anchor: XCUIElement, timeout: TimeInterval = 12) -> Bool {
         if anchor.waitForExistence(timeout: 2) { return true }
-        app.swipeUp()
-        if anchor.waitForExistence(timeout: timeout / 2) { return true }
-        app.swipeDown()
-        app.swipeDown()
-        if anchor.waitForExistence(timeout: timeout / 2) { return true }
-        print("WATCH-NAV-FAIL anchor=\(anchor.description) visible=\(app.descendants(matching: .any).matching(NSPredicate(format: "isDisplayed == 1")).allElementsBoundByIndex.compactMap { $0.label }.prefix(40))")
+        for _ in 0..<3 {
+            app.swipeUp()
+            if anchor.waitForExistence(timeout: timeout / 3) { return true }
+        }
+        // watchOS 的查询谓词不认 isDisplayed（会抛 XCTElementQueryInvalidPredicate），只能直接列标签
+        print("WATCH-NAV-FAIL anchor=\(anchor.description) visible=" +
+              app.descendants(matching: .any).allElementsBoundByIndex
+                  .map { $0.label }.filter { !$0.isEmpty }.prefix(40).joined(separator: " | "))
         return false
+    }
+
+    /// 按钮的可访问性标签是把 label 里所有文本拼起来的（"Language, 45 min"），精确名匹配不到。
+    private func button(containing text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
     /// 关掉盖住整张图的系统弹窗（手表上常见的是通知权限）。
@@ -95,9 +112,12 @@ final class WatchShotUITests: XCTestCase {
                       "腕上台账页没出来：找不到 This week 锚点")
         XCTAssertTrue(snap("02-watch-ledger"), "02-watch-ledger 没落盘")
 
-        XCTAssertTrue(goToNextPage(anchoredBy: app.buttons["Language"]),
+        XCTAssertTrue(goToNextPage(anchoredBy: button(containing: "Language")),
                       "项目页没出来：找不到 Language 条目")
         XCTAssertTrue(snap("03-watch-projects"), "03-watch-projects 没落盘")
+        // 同字节 = 同一帧：翻页没生效，商店图会重复
+        XCTAssertNotEqual(Self.bytes("03-watch-projects"), Self.bytes("01-watch-dial-home"),
+                          "03 与 01 是同一帧，项目页没真正拍下来")
     }
 
     func testDeepModeChronometer() throws {
