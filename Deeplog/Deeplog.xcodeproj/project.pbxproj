@@ -33,6 +33,7 @@
 		41063FD470422763E882D67A /* SimulatorCoverageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14E63D8F1CF0AA7E53D2582 /* SimulatorCoverageUITests.swift */; };
 		414DE70C11A0DCA68D39B40E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388F13E138EBE32B115C4B7C /* SettingsView.swift */; };
 		48517BDBB4A0EA540189B53B /* ThemeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5564FA968EFBD6274514622 /* ThemeController.swift */; };
+		4A16E9107AB3AD43C266362B /* WatchShotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0560C33F57B920B0D4776E2 /* WatchShotUITests.swift */; };
 		53CE0F5BBF88DA8A2C682E99 /* WidgetSnapshotBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00E0F9BA065DC37AE645A5A7 /* WidgetSnapshotBuilder.swift */; };
 		5E55362B23E1B12F51BB671B /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3B00AA395D2A4B0BAB8154 /* WatchStore.swift */; };
 		5EF4A475025C9C8085899CEE /* SessionGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8033B7DADE44E02B4AFFA5A /* SessionGlance.swift */; };
@@ -105,6 +106,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 4FE58569F3A318D889731481;
 			remoteInfo = DeeplogApp;
+		};
+		36F3EEEF538419D6461FCE40 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5DB669CB4F24268C8E2CD25A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 84DF9AAE118ECDD46B84EAFB;
+			remoteInfo = DeeplogWatch;
 		};
 		8DBDF66BF58F5A21E0AEAA52 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -202,6 +210,7 @@
 		AAE38458CCD9C026A25B4BC3 /* DeeplogUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DeeplogUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		ABA48B677203817039D8A3C9 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		AE78A1358A627E90D46885D8 /* AmbientMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientMotionTests.swift; sourceTree = "<group>"; };
+		B0560C33F57B920B0D4776E2 /* WatchShotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchShotUITests.swift; sourceTree = "<group>"; };
 		B5564FA968EFBD6274514622 /* ThemeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeController.swift; sourceTree = "<group>"; };
 		B92ABC891A012B53E46302CB /* ProjectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsView.swift; sourceTree = "<group>"; };
 		BE35176BCC69A3BD01D9FD0E /* ProjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDetailView.swift; sourceTree = "<group>"; };
@@ -227,6 +236,7 @@
 		F14E63D8F1CF0AA7E53D2582 /* SimulatorCoverageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulatorCoverageUITests.swift; sourceTree = "<group>"; };
 		F41B866D925C3955E670CF09 /* DeeplogTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DeeplogTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9859F79CC55907FB429D39B /* DeeplogControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeeplogControl.swift; sourceTree = "<group>"; };
+		FB26210E46D6A3A1EE527C58 /* DeeplogWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DeeplogWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FC05718FB5C92BFC1E2B1F8D /* LocalizationCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationCoverageTests.swift; sourceTree = "<group>"; };
 		FD93BABC8300034CD0E45A3C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FF7FEBF422533FDC5ED2E1B0 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
@@ -322,6 +332,15 @@
 			path = Sources/DeeplogShared;
 			sourceTree = "<group>";
 		};
+		6B7CCA8419B74021A57A0BF8 /* DeeplogWatchUITests */ = {
+			isa = PBXGroup;
+			children = (
+				B0560C33F57B920B0D4776E2 /* WatchShotUITests.swift */,
+			);
+			name = DeeplogWatchUITests;
+			path = Sources/DeeplogWatchUITests;
+			sourceTree = "<group>";
+		};
 		704529733F843ADAEBF8F6B5 /* DeeplogUITests */ = {
 			isa = PBXGroup;
 			children = (
@@ -379,6 +398,7 @@
 				F41B866D925C3955E670CF09 /* DeeplogTests.xctest */,
 				AAE38458CCD9C026A25B4BC3 /* DeeplogUITests.xctest */,
 				C4B230C39D8DFF2A1959D473 /* DeeplogWatch.app */,
+				FB26210E46D6A3A1EE527C58 /* DeeplogWatchUITests.xctest */,
 				9F35C00FAF11DC6C14FCD3BA /* DeeplogWidget.appex */,
 			);
 			name = Products;
@@ -415,6 +435,7 @@
 				02959C93F2BBE4B577314C5E /* DeeplogTests */,
 				704529733F843ADAEBF8F6B5 /* DeeplogUITests */,
 				081FEB3FC4183DD182AD3A8A /* DeeplogWatch */,
+				6B7CCA8419B74021A57A0BF8 /* DeeplogWatchUITests */,
 				A4DB1DED27480BD37D493B8D /* DeeplogWidget */,
 				0E70E78FDB72287E14C244C8 /* Localizations */,
 				AD3C29458AB5686A14D091AC /* Packages */,
@@ -532,6 +553,24 @@
 			productReference = 9F35C00FAF11DC6C14FCD3BA /* DeeplogWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		E2D4A15FF3FE9951F4962DCE /* DeeplogWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5BF99DDA4404160BAD50E5EF /* Build configuration list for PBXNativeTarget "DeeplogWatchUITests" */;
+			buildPhases = (
+				03835C1812F877FD1333A7BD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EF0A76CEA173F107B7171104 /* PBXTargetDependency */,
+			);
+			name = DeeplogWatchUITests;
+			packageProductDependencies = (
+			);
+			productName = DeeplogWatchUITests;
+			productReference = FB26210E46D6A3A1EE527C58 /* DeeplogWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -555,6 +594,9 @@
 					D96C8593BC304B4C45D21A36 = {
 						DevelopmentTeam = 7384875SK5;
 						ProvisioningStyle = Automatic;
+					};
+					E2D4A15FF3FE9951F4962DCE = {
+						TestTargetID = 84DF9AAE118ECDD46B84EAFB;
 					};
 				};
 			};
@@ -588,6 +630,7 @@
 				4FE58569F3A318D889731481 /* DeeplogApp */,
 				D96C8593BC304B4C45D21A36 /* DeeplogWidget */,
 				84DF9AAE118ECDD46B84EAFB /* DeeplogWatch */,
+				E2D4A15FF3FE9951F4962DCE /* DeeplogWatchUITests */,
 				A31EF334B9EC212FF62A1E8C /* DeeplogUITests */,
 				59D6046985E14A8A57382D2A /* DeeplogTests */,
 			);
@@ -633,6 +676,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		03835C1812F877FD1333A7BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A16E9107AB3AD43C266362B /* WatchShotUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3631232A9499F06EA0D3E1C6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -756,6 +807,11 @@
 			target = 4FE58569F3A318D889731481 /* DeeplogApp */;
 			targetProxy = C5A797222298D4A853B37C79 /* PBXContainerItemProxy */;
 		};
+		EF0A76CEA173F107B7171104 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 84DF9AAE118ECDD46B84EAFB /* DeeplogWatch */;
+			targetProxy = 36F3EEEF538419D6461FCE40 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -788,6 +844,19 @@
 				TEST_TARGET_NAME = DeeplogApp;
 			};
 			name = Release;
+		};
+		236BEDAB7C258E8D43BB0EC9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rocktier.deeplog.watchkitapp.uitests;
+				SDKROOT = watchos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = DeeplogWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
 		};
 		55BE597D5B6FEB8A4BA94304 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -830,6 +899,19 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		7B64E596F71B15B81EF0AA44 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rocktier.deeplog.watchkitapp.uitests;
+				SDKROOT = watchos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = DeeplogWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
 		};
 		8074B3DB1040E5F4599212F7 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -948,6 +1030,15 @@
 			buildConfigurations = (
 				B05DA6E6112DC74C6DD0F66F /* Debug */,
 				0C5111D8815F918583DE7D5D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5BF99DDA4404160BAD50E5EF /* Build configuration list for PBXNativeTarget "DeeplogWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				236BEDAB7C258E8D43BB0EC9 /* Debug */,
+				7B64E596F71B15B81EF0AA44 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

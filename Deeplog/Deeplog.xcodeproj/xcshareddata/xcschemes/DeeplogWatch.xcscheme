@@ -21,6 +21,20 @@
                ReferencedContainer = "container:Deeplog.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "E2D4A15FF3FE9951F4962DCE"
+               BuildableName = "DeeplogWatchUITests.xctest"
+               BlueprintName = "DeeplogWatchUITests"
+               ReferencedContainer = "container:Deeplog.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -39,7 +53,20 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "E2D4A15FF3FE9951F4962DCE"
+               BuildableName = "DeeplogWatchUITests.xctest"
+               BlueprintName = "DeeplogWatchUITests"
+               ReferencedContainer = "container:Deeplog.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

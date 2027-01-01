@@ -49,6 +49,7 @@ final class WatchStore {
 
     init() {
         loadCache()
+        seedForUITestsIfNeeded()
         registerBridge()
     }
 
@@ -549,6 +550,74 @@ final class WatchStore {
         )
         if let data = try? JSONEncoder().encode(cache) {
             defaults.set(data, forKey: Self.defaultsKey)
+        }
+    }
+
+    // MARK: - CI 截图种子
+
+    /// CI Watch 截图走查的演示态：只在 `-uiTestSeed` 启动参数下生效，正常启动直接返回。
+    ///
+    /// 手表端数据本来是 iPhone 推来的快照，模拟器里没有配对手机可推，所以读盘后直接补一份
+    /// 与 iPhone 端 `AppModel.seedDemoDataIfNeeded` 同构的项目与会话（同为 Piano / Language），
+    /// 两端商店图讲的才是同一个故事。`-uiTestDeepActive` 再额外挂一条进行中的 Deep Mode
+    /// 会话——计时页要单独一次启动才拍得到：一旦有活会话，Home 页就换成计时器而不是表盘。
+    private func seedForUITestsIfNeeded() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-uiTestSeed"), projects.isEmpty else { return }
+
+        let cal = Calendar.current
+        let now = Date()
+        let today = cal.startOfDay(for: now)
+        let pianoID = UUID(uuidString: "0FDE0000-0000-0000-0000-000000000001")!
+        let languageID = UUID(uuidString: "0FDE0000-0000-0000-0000-000000000002")!
+        projects = [
+            WatchSyncProjectDTO(id: pianoID, name: "Piano", accentId: "glacier", isArchived: false,
+                                sortOrder: 0, updatedAt: now, totalSeconds: 41 * 3600),
+            WatchSyncProjectDTO(id: languageID, name: "Language", accentId: "clay", isArchived: false,
+                                sortOrder: 1, updatedAt: now, totalSeconds: 18 * 3600),
+        ]
+
+        // 与 iPhone 种子同一组时长曲线：钢琴近 25 天 18 次（晚上），语言近 9 天 7 次（早上）。
+        let pianoMinutes: [TimeInterval] = [95, 62, 0, 48, 80, 0, 35, 90, 55, 0, 72, 41, 63, 0, 88, 30, 58, 76, 0, 44, 66, 0, 52, 81, 47]
+        let languageMinutes: [TimeInterval] = [40, 0, 65, 30, 0, 55, 0, 48, 72]
+        var seeded: [WatchSyncSessionDTO] = []
+        for (pattern, projectID, hour) in [(pianoMinutes, pianoID, 20), (languageMinutes, languageID, 9)] {
+            for (offset, minutes) in pattern.enumerated() where minutes > 0 {
+                guard let day = cal.date(byAdding: .day, value: -offset, to: today),
+                      let start = cal.date(bySettingHour: hour, minute: 30, second: 0, of: day) else { continue }
+                seeded.append(WatchSyncSessionDTO(
+                    id: UUID(),
+                    projectId: projectID,
+                    startedAt: start,
+                    endedAt: start.addingTimeInterval(minutes * 60),
+                    isDeepMode: minutes >= 60,
+                    targetDuration: minutes >= 60 ? minutes * 60 : nil,
+                    updatedAt: start
+                ))
+            }
+        }
+        sessions = seeded
+        selectedProjectId = pianoID
+        isProUnlocked = true
+        // 水位线压到现在：项目累计只取 DTO.totalSeconds，同步药丸显示「已同步」而非待上传。
+        snapshotGeneratedAt = now
+        yearlyActiveDays = Set(seeded.map { cal.startOfDay(for: $0.startedAt) }).count
+        yearlyTotalSeconds = seeded.reduce(0) { sum, dto in
+            guard let end = dto.endedAt else { return sum }
+            return sum + end.timeIntervalSince(dto.startedAt)
+        }
+        lastDeepMinutes = 45
+
+        if arguments.contains("-uiTestDeepActive") {
+            let started = now.addingTimeInterval(-42 * 60)
+            sessions.append(WatchSyncSessionDTO(
+                id: UUID(),
+                projectId: pianoID,
+                startedAt: started,
+                isDeepMode: true,
+                targetDuration: 60 * 60,
+                updatedAt: started
+            ))
         }
     }
 }

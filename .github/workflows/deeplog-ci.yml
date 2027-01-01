@@ -11,8 +11,10 @@ on:
       - 'Deeplog/**'
       - '.github/workflows/deeplog-ci.yml'
   # 手动触发用于截图走查与单槽按需任务（全仓同一时刻只允许 1 个 macOS job）。
-  # scope 门控：dispatch 时显式选 watch / tests / screenshots / live / all，
+  # scope 门控：dispatch 时显式选 watch / tests / screenshots / watchshots / live / all，
   # 避免一次 dispatch 拉起多个 macOS job 撞上全仓单槽纪律。
+  # watchshots 只认自己：它是唯一要下载 watchOS 平台 + 起配对双模拟器的重活，
+  # 挂进 all 会让一次 dispatch 同时占两个 macOS 槽。
   workflow_dispatch:
     inputs:
       scope:
@@ -25,6 +27,7 @@ on:
           - watch
           - tests
           - screenshots
+          - watchshots
           - live
       screenshot_language:
         description: '截图走查语言：留空=英文 18 屏；填 de / ja / ko 只跑本地化裁切走查'
@@ -185,6 +188,91 @@ jobs:
             /tmp/xcodebuild-home-empty.log
             TestResults.xcresult
             HomeEmpty.xcresult
+          if-no-files-found: warn
+
+  # Apple Watch 商店截图：ASC 从 2.1 起把 WATCH_SERIES_3_PROFILE 列为硬门禁，
+  # 缺 Apple Watch 截图的提交单在 POST /reviewSubmissionItems 就 409。
+  # 这里实拍 4 屏（表盘 / 腕上台账 / 项目 / Deep Mode），产物交给
+  # scripts/compose-store-screenshots.swift 加标注后再上传 ASC。
+  watchshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'watchshots'
+    runs-on: macos-26
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: Deeplog
+        run: brew install xcodegen
+
+      - name: Ensure watchOS simulator platform
+        timeout-minutes: 45
+        run: |
+          set -o pipefail
+          if xcrun simctl list runtimes | grep -q "watchOS"; then
+            echo "watchOS runtime already present"
+            exit 0
+          fi
+          xcodebuild -downloadPlatform watchOS 2>&1 | tail -20
+
+      - name: Generate Xcode project
+        working-directory: Deeplog
+        run: xcodegen generate --spec project.yml
+
+      - name: Create iPhone simulator (pair host)
+        working-directory: Deeplog
+        run: scripts/prepare-ci-simulator.sh latest ci-watch-phone "iPhone 17 Pro" boot
+
+      - name: Create and pair Apple Watch simulator
+        timeout-minutes: 25
+        working-directory: Deeplog
+        run: scripts/prepare-ci-watch-simulator.sh "$UDID" "Apple Watch Series 10 46mm"
+
+      - name: Run Watch screenshot walkthrough
+        working-directory: Deeplog
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCREENSHOTS_DIR=$PWD/watchshots \
+          xcodebuild test \
+            -project Deeplog.xcodeproj \
+            -scheme DeeplogWatch \
+            -destination "platform=watchOS Simulator,id=$WATCH_UDID" \
+            -only-testing:DeeplogWatchUITests/WatchShotUITests \
+            -resultBundlePath WatchShots.xcresult \
+            2>&1 | tee /tmp/xcodebuild-watchshots.log | tail -80
+
+      - name: Print Watch walkthrough proof
+        if: always()
+        working-directory: Deeplog
+        run: |
+          grep -E "^SHOT |WATCH-NAV-FAIL" /tmp/xcodebuild-watchshots.log || echo "没有 SHOT 行：走查根本没跑到截图"
+          ls -la watchshots 2>/dev/null || echo "watchshots 目录不存在"
+
+      - name: Collect and upload Watch screenshots
+        if: always()
+        working-directory: Deeplog
+        run: |
+          mkdir -p watchshots
+          [ -d /tmp/deeplog-watch-shots ] && cp -R /tmp/deeplog-watch-shots/. watchshots/ || true
+          for f in watchshots/*.png; do [ -e "$f" ] || continue; echo "$f $(sips -g pixelWidth -g pixelHeight "$f" 2>/dev/null | tr '\n' ' ')"; done
+
+      - name: Upload Watch screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deeplog-watch-screenshots
+          path: Deeplog/watchshots
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload Watch failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deeplog-watchshot-failure-evidence
+          path: |
+            /tmp/xcodebuild-watchshots.log
+            Deeplog/WatchShots.xcresult
           if-no-files-found: warn
 
   storekit-test:

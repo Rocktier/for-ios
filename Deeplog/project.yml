@@ -36,6 +36,13 @@ schemes:
     build:
       targets:
         DeeplogWatch: all
+        DeeplogWatchUITests: [test]
+    # 商店截图走查（WATCH-SHOT）：xcodebuild test 需要 scheme 有 test action，
+    # 且 -only-testing 只认这里列出的 target。
+    test:
+      config: Debug
+      targets:
+        - DeeplogWatchUITests
 
 targets:
   DeeplogApp:
@@ -216,6 +223,26 @@ targets:
         Release:
           CODE_SIGN_STYLE: Automatic
           DEVELOPMENT_TEAM: 7384875SK5
+
+  # Watch 商店截图走查（WATCH-SHOT）：只在 CI 的 watchshots 范围里跑。
+  # SDKROOT 写死（XcodeGen 2.46 多平台坑），TEST_TARGET_NAME 指向被测 Watch App，
+  # 否则 test action 没有宿主 App，xcodebuild 只会装一个测试 bundle 进去。
+  DeeplogWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: Sources/DeeplogWatchUITests
+    dependencies:
+      - target: DeeplogWatch
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        SDKROOT: watchos
+        TARGETED_DEVICE_FAMILY: 4
+        PRODUCT_BUNDLE_IDENTIFIER: com.rocktier.deeplog.watchkitapp.uitests
+        TEST_TARGET_NAME: DeeplogWatch
+        GENERATE_INFOPLIST_FILE: YES
 
   DeeplogUITests:
     type: bundle.ui-testing
