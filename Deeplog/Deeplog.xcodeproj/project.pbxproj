@@ -87,6 +87,7 @@
 		F87F3F5687D32F973755EEE0 /* StoreKitEntitlementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 045F7C6BC0AB807B143CB4F4 /* StoreKitEntitlementTests.swift */; };
 		FD5A889AE16C7BAEBC2AF5C8 /* SharePosterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53DDC618D65B9BDC7EB1AA10 /* SharePosterView.swift */; };
 		FF3F28DACC1A95DAB9A32222 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D5669FBEEF65EBDD0BA136 /* OnboardingView.swift */; };
+		FF4F5728D4737EE03EFDCA17 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2CA41C63A8E999752C2FF98D /* Assets.xcassets */; };
 		FFF04FBFC24921773F926403 /* DeeplogData in Frameworks */ = {isa = PBXBuildFile; productRef = 91DCFFC78F44F6CD2C5279A9 /* DeeplogData */; };
 /* End PBXBuildFile section */
 
@@ -162,6 +163,7 @@
 		2456AD2B683EB2666751D071 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		270CD870E76FB0B6538002C7 /* StoreMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreMigrationTests.swift; sourceTree = "<group>"; };
 		2C03725F10BBD720B0AED98C /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		2CA41C63A8E999752C2FF98D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2FC415181D53585602FC8724 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		30A13C477B02427818C5F6C6 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		363BFF59DF24C3432CBB1330 /* DeeplogWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DeeplogWatch.entitlements; sourceTree = "<group>"; };
@@ -285,6 +287,7 @@
 		081FEB3FC4183DD182AD3A8A /* DeeplogWatch */ = {
 			isa = PBXGroup;
 			children = (
+				2CA41C63A8E999752C2FF98D /* Assets.xcassets */,
 				363BFF59DF24C3432CBB1330 /* DeeplogWatch.entitlements */,
 				8171B6734AEE7DCB197A57F1 /* DeeplogWatchApp.swift */,
 				51D7599D05F6F841C64C9172 /* Info.plist */,
@@ -622,6 +625,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF4F5728D4737EE03EFDCA17 /* Assets.xcassets in Resources */,
 				AB7FFF3B79E7858436E24424 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -788,6 +792,7 @@
 		55BE597D5B6FEB8A4BA94304 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Sources/DeeplogWatch/DeeplogWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -892,6 +897,7 @@
 		DC2B9C328518F18605D4B1D3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Sources/DeeplogWatch/DeeplogWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

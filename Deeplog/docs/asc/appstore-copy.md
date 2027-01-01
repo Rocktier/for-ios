@@ -81,7 +81,20 @@ deliberate,skill,study,piano,coding,writing,habit,tracker,offline,brown,rain,whi
 
 ## What's New
 
-### 2.0（待发布）
+### 2.1（本次提审）
+
+**en-US**
+```
+Deeplog now works on your wrist.
+• Apple Watch app: start or carry on a session from the wrist, turn the Digital Crown to change project or length, and read the day's totals in Wrist Ledger. Watch and iPhone sync fully offline — no account, no server.
+• Deep Mode on watch keeps the dial dim and silent, and closes with three light haptic taps instead of a sound.
+• Fixed: sessions started on the watch now reach the iPhone, deleted sessions stay deleted, and a session closed while offline no longer counts paused time as focus.
+• The first run plays a 15-second live stereo preview of the sound engine before you decide.
+• Free keeps one active project and the Rain track. The mixer, Escapement, Flow Drift, presets, history beyond 30 days, the annual ring and the Craft Receipt stay in Pro.
+Still offline. Still one purchase.
+```
+
+### 2.0（已随 2.0 提审被拒，未发布）
 
 **en-US**
 ```

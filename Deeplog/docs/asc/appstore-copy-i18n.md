@@ -1377,6 +1377,131 @@ Więcej rozdzielczości dla tego, co zostaje.
 Nadal offline, nadal jednorazowy zakup.
 ```
 
+## What's New — 2.1
+
+> 2.1：Apple Watch 端上线（表盘 / 深度模式 / 表冠设定 / 腕上工时账），Watch↔iPhone 离线同步可靠性修复，首启 15 秒立体声试听买断墙，免费切刀收紧（1 个活跃项目 + Rain 单轨）。
+> 文案与 `appstore-copy.md` 的 en-US 一致。
+
+### en-US（基线，同步写进 `appstore-copy.md`）
+
+```
+Deeplog now works on your wrist.
+• Apple Watch app: start or carry on a session from the wrist, turn the Digital Crown to change project or length, and read the day's totals in Wrist Ledger. Watch and iPhone sync fully offline — no account, no server.
+• Deep Mode on watch keeps the dial dim and silent, and closes with three light haptic taps instead of a sound.
+• Fixed: sessions started on the watch now reach the iPhone, deleted sessions stay deleted, and a session closed while offline no longer counts paused time as focus.
+• The first run plays a 15-second live stereo preview of the sound engine before you decide.
+• Free keeps one active project and the Rain track. The mixer, Escapement, Flow Drift, presets, history beyond 30 days, the annual ring and the Craft Receipt stay in Pro.
+Still offline. Still one purchase.
+```
+
+### zh-Hans
+
+```
+Deeplog 现在戴上手腕了。
+• Apple Watch 端：抬腕就能开始或接续一段专注，转动表冠换项目、换时长，在「腕上工时账」里看当天累计。腕表与手机完全离线同步——无账号、无服务器。
+• 腕表上的深度模式保持暗盘静音，结束时用三次轻震动代替提示音。
+• 修复：腕表新建的会话现在会正常出现在手机上，删掉的会话不再复活，离线期间自动收口的会话也不会再把暂停时长算成专注。
+• 首次进入会播放 15 秒音景引擎现场立体声试听，先听再决定。
+• 免费版保留 1 个活跃项目与「雨声」单轨；混音台、擒纵摆轮、心流微演化、预设、30 天以外历史、年度年轮与工时凭证仍属 Pro。
+依旧完全离线，依旧一次买断。
+```
+
+### zh-Hant
+
+```
+Deeplog 現在戴上手腕了。
+• Apple Watch 端：抬腕就能開始或接續一段專注，轉動錶冠換專案、換時長，在「腕上工時帳」裡看當天累計。手錶與手機完全離線同步——無帳號、無伺服器。
+• 手錶上的深度模式保持暗盤靜音，結束時用三次輕震動代替提示音。
+• 修復：手錶新建的工作階段現在會正常出現在手機上，刪掉的階段不再復活，離線期間自動收口的階段也不會再把暫停時長算成專注。
+• 首次進入會播放 15 秒音景引擎現場立體聲試聽，先聽再決定。
+• 免費版保留 1 個活躍專案與「雨聲」單軌；混音台、擒縱擺輪、心流微演化、預設、30 天以外歷史、年度年輪與工時憑證仍屬 Pro。
+依舊完全離線，依舊一次買斷。
+```
+
+### ja
+
+```
+Deeplog が手首にもやってきました。
+• Apple Watch アプリ：手首でセッションを開始・継続でき、デジタルクラウンでプロジェクトと時間を変更。「手首の作業台帳」でその日の合計を確認できます。Watch と iPhone は完全オフラインで同期——アカウントもサーバーもありません。
+• Watch のディープモードは文字盤を暗く静かに保ち、終了時は音ではなく3回の軽い振動でお知らせします。
+• 修正：Watch で作ったセッションが iPhone に正しく届き、削除したセッションは復活せず、オフライン中に自動で閉じたセッションは停止時間を作業時間として数えません。
+• 初回の起動で、サウンドエンジンの15秒ステレオ試聴をその場で再生します。聴いてから決められます。
+• 無料はプロジェクト1件と雨音の1トラック。ミキサー、脱進機、Flow Drift、プリセット、30日より前の履歴、年間リング、作品レシートは Pro のままです。
+オフラインのまま、買い切りのまま。
+```
+
+### ko
+
+```
+Deeplog 이제 손목에서도 동작합니다.
+• Apple Watch 앱: 손목에서 세션을 시작하거나 이어 가고, 디지털 크라운으로 프로젝트와 시간을 바꾸고, '손목 작업 대장'에서 하루 합계를 봅니다. 워치와 아이폰은 완전히 오프라인으로 동기화 — 계정도 서버도 없습니다.
+• 워치의 딥 모드는 화면을 어둡고 조용히 유지하고, 소리가 아닌 가벼운 진동 세 번으로 끝납니다.
+• 수정: 워치에서 만든 세션이 이제 아이폰에 정상 도착하고, 지운 세션은 다시 살아나지 않으며, 오프라인 중에 자동 마감된 세션은 일시정지 시간을 집중 시간으로 계산하지 않습니다.
+• 첫 실행에서 사운드 엔진의 15초 스테레오 현장 미리 듣기를 재생합니다. 들어 보고 결정하세요.
+• 무료는 활성 프로젝트 1개와 빗소리 1트랙. 믹서, 이스케이프먼트, 플로 드리프트, 프리셋, 30일 이전 기록, 연간 링, 작업 영수증은 Pro에 남습니다.
+여전히 오프라인, 여전히 일회 구매.
+```
+
+### de
+
+```
+Deeplog sitzt jetzt am Handgelenk.
+• Apple-Watch-App: Sitzung am Handgelenk starten oder fortsetzen, mit der Digital Crown Projekt oder Dauer wechseln, und in der Handgelenk-Abrechnung die TagesSumme lesen. Watch und iPhone synchronisieren vollständig offline – kein Konto, kein Server.
+• Der Tiefenmodus auf der Watch hält das Zifferblatt dunkel und still und schließt mit drei leichten Impulsen statt mit einem Ton.
+• Behoben: Auf der Watch begonnene Sitzungen erreichen jetzt das iPhone, gelöschte bleiben gelöscht, und eine offline automatisch geschlossene Sitzung zählt Pausenzeit nicht mehr als Fokuszeit.
+• Beim ersten Start spielt die Pro-Seite eine 15-Sekunden-Stereo-Hörprobe des Klangmotors – erst hören, dann entscheiden.
+• Kostenlos bleiben ein aktives Projekt und die Spur „Regen“. Mixer, Hemmung, Flow Drift, Presets, Verlauf über 30 Tage, Jahresring und Übungsbeleg bleiben in Pro.
+Weiterhin offline, weiterhin einmal kaufen.
+```
+
+### es-ES / es-MX（同一份）
+
+```
+Deeplog ahora también va en tu muñeca.
+• App para Apple Watch: inicia o continúa una sesión desde la muñeca, gira la Digital Crown para cambiar proyecto o duración y lee el total del día en el Libro de obra de muñeca. Watch y iPhone se sincronizan totalmente sin conexión — sin cuenta, sin servidor.
+• El modo profundo en el reloj mantiene la esfera atenuada y en silencio, y termina con tres vibraciones suaves en lugar de un sonido.
+• Corregido: las sesiones creadas en el reloj ya llegan al iPhone, las borradas no vuelven y una sesión cerrada automáticamente sin conexión ya no cuenta el tiempo en pausa como tiempo de enfoque.
+• En el primer arranque suena una escucha previa estéreo de 15 segundos del motor de sonido antes de decidir.
+• La versión gratuita mantiene un proyecto activo y la pista «Lluvia». El mezclador, Escape mecánico, Flow Drift, los ajustes previos, el historial de más de 30 días, el anillo anual y el recibo de práctica siguen en Pro.
+Sigue sin conexión, sigue siendo pago único.
+```
+
+### pt-BR
+
+```
+Deeplog agora também no pulso.
+• App para Apple Watch: inicie ou continue uma sessão no pulso, gire a Digital Crown para trocar projeto ou duração e leia o total do dia no Caderno de obra de pulso. Watch e iPhone sincronizam totalmente sem conexão — sem conta, sem servidor.
+• O modo profundo no relógio mantém o mostrador baixo e silencioso e termina com três vibrações leves em vez de som.
+• Corrigido: sessões criadas no relógio agora chegam ao iPhone, as apagadas não voltam e uma sessão fechada automaticamente sem conexão não conta mais o tempo pausado como tempo de foco.
+• Na primeira abertura toca uma prévia estéreo de 15 segundos do motor de som antes de você decidir.
+• A versão gratuita mantém um projeto ativo e a faixa «Chuva». Mixador, Escape mecânico, Flow Drift, predefinições, histórico além de 30 dias, o anel anual e o recibo de prática continuam no Pro.
+Continua offline, continua compra única.
+```
+
+### fr-FR
+
+```
+Deeplog se porte maintenant au poignet.
+• App Apple Watch : démarrer ou poursuivre une séance au poignet, tourner la Digital Crown pour changer de projet ou de durée, et lire le total du jour dans le Registre d'œuvre au poignet. Watch et iPhone se synchronisent entièrement hors ligne — sans compte, sans serveur.
+• Le mode profond sur la montre garde le cadran tamisé et muet, et se termine par trois impulsions légères au lieu d'un son.
+• Corrigé : les séances créées sur la montre parviennent désormais à l'iPhone, les supprimées ne reviennent plus, et une séance fermée automatiquement hors ligne ne compte plus le temps en pause comme du temps de focus.
+• Au premier lancement, un aperçu stéréo de 15 secondes du moteur sonore est joué avant de décider.
+• La version gratuite garde un projet actif et la piste « Pluie ». La table de mixage, Échappement, Flow Drift, les préréglages, l'historique au-delà de 30 jours, l'anneau annuel et le reçu d'œuvre restent dans Pro.
+Toujours hors ligne, toujours en achat unique.
+```
+
+### pl
+
+```
+Deeplog działa teraz także na nadgarstku.
+• Aplikacja na Apple Watch: rozpocznij lub kontynuuj sesję na nadgarstku, przekręć Digital Crown, aby zmienić projekt albo czas, i sprawdź dzienny bilans w Dzienniku praktyki na nadgarstku. Zegar i iPhone synchronizują się całkowicie offline — bez konta i serwera.
+• Tryb głęboki na zegarku przyciemnia tarczę i milczy, a kończy się trzema lekkimi wibracjami zamiast dźwięku.
+• Naprawiono: sesje utworzone na zegarku trafiają teraz do iPhone'a, usunięte nie wracają, a sesja zamknięta automatycznie offline nie liczy już pauzy jako czasu skupienia.
+• Przy pierwszym uruchomieniu odtwarzana jest 15-sekundowa próbka stereo silnika dźwięku, zanim zdecydujesz.
+• W wersji darmowej pozostaje jeden aktywny projekt i ścieżka Deszcz. Mikser, Wychwyt, Flow Drift, ustawienia wstępne, historia starsza niż 30 dni, roczne koło i paragon praktyki zostają w Pro.
+Nadal offline, nadal jednorazowy zakup.
+```
+
 ## 提交顺序与坑
 
 1. **代码先进包，商店文案后填。** 语言支持没进构建就填了日语元数据，审核和用户都会撞见
