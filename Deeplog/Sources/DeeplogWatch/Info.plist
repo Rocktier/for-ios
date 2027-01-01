@@ -8,6 +8,8 @@
 	<string>Deeplog</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.rocktier.deeplog.watchkitapp</string>
 	<key>CFBundleInfoDictionaryVersion</key>
