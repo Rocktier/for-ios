@@ -183,12 +183,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: deeplog-screenshot-failure-evidence
+          # 跑测试的步骤是 working-directory: Deeplog，产物落在那个子目录里；
+          # 这里的 path 相对仓库根，少写前缀就是「步骤绿着但什么都没归档」。
           path: |
             /tmp/xcodebuild-shots.log
             /tmp/xcodebuild-home-empty.log
-            TestResults.xcresult
-            HomeEmpty.xcresult
-          if-no-files-found: warn
+            Deeplog/TestResults.xcresult
+            Deeplog/HomeEmpty.xcresult
+          if-no-files-found: error
 
   # Apple Watch 商店截图：ASC 从 2.1 起把 WATCH_SERIES_3_PROFILE 列为硬门禁，
   # 缺 Apple Watch 截图的提交单在 POST /reviewSubmissionItems 就 409。
@@ -379,12 +381,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: deeplog-storekit-test-results
+          # run 53111471807 实测这一步是假绿：日志打了
+          # `No files were found with the provided path: TestResults.xcresult` 却因
+          # `if-no-files-found: ignore` 保持绿色——测试步骤在 working-directory: Deeplog 里，
+          # 少前缀 = 永远没归档，红了也无处复盘。改成 error，缺证据就直接报红。
           path: |
-            TestResults.xcresult
-            PaywallTap.xcresult
-            storekit-test.log
-            paywall-tap.log
-          if-no-files-found: ignore
+            Deeplog/TestResults.xcresult
+            Deeplog/PaywallTap.xcresult
+            Deeplog/storekit-test.log
+            Deeplog/paywall-tap.log
+          if-no-files-found: error
 
   widget-compile:
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'tests'
@@ -478,8 +484,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: deeplog-storekit-live-results
+          # 同上：测试步骤跑在 working-directory: Deeplog，路径必须带前缀才真归档。
           path: |
-            StoreKitLive.xcresult
-            live-storekit.log
-          if-no-files-found: warn
+            Deeplog/StoreKitLive.xcresult
+            Deeplog/live-storekit.log
+          if-no-files-found: error
           retention-days: 14
