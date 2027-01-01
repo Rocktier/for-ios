@@ -54,25 +54,32 @@ echo "watchOS runtime=$RUNTIME_ID"
 # 一次跑就把「本机到底有哪些手表机型」摊开：截图尺寸是按机型定的，选错机型
 # 只会在上传 ASC 时变成 SPEC_MISMATCH，日志里看不出来。
 echo "== Apple Watch devicetypes =="
-xcrun simctl list devicetypes | grep -i "Apple Watch" | tail -14 || echo "(无)"
+xcrun simctl list devicetypes | grep -i "Apple Watch" | head -40 || echo "(无)"
 
+# simctl 的机型名带括号（Apple Watch Series 7 (45mm)），调用方传的是无括号写法，
+# 所以比对前先剥掉非字母数字再忽略大小写匹配。
 DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r --arg n "$WATCH_DEVICE" '
-  [.devicetypes[] | select(.name | test("Apple Watch"))] as $watches
-  | ($watches | map(select(.name == $n)) + $watches | .[0].identifier) // empty
+  ($n | gsub("[^A-Za-z0-9]"; "") | ascii_downcase) as $want
+  | [.devicetypes[] | select(.name | test("Apple Watch"))] as $watches
+  | ($watches | map(select((.name | gsub("[^A-Za-z0-9]"; "") | ascii_downcase) == $want))
+     + $watches | .[0].identifier) // empty
 ')
 DEVICE_NAME=$(xcrun simctl list devicetypes -j | jq -r --arg n "$WATCH_DEVICE" '
-  [.devicetypes[] | select(.name | test("Apple Watch"))] as $watches
-  | ($watches | map(select(.name == $n)) + $watches | .[0].name) // empty
+  ($n | gsub("[^A-Za-z0-9]"; "") | ascii_downcase) as $want
+  | [.devicetypes[] | select(.name | test("Apple Watch"))] as $watches
+  | ($watches | map(select((.name | gsub("[^A-Za-z0-9]"; "") | ascii_downcase) == $want))
+     + $watches | .[0].name) // empty
 ')
 if [ -z "$DEVICE_TYPE" ]; then
   echo "ERROR: 没有 Apple Watch 机型可选" >&2
   xcrun simctl list devicetypes >&2
   exit 1
 fi
-if [ "$DEVICE_NAME" != "$WATCH_DEVICE" ]; then
-  echo "WARN: 请求机型 $WATCH_DEVICE 不存在，改用 $DEVICE_NAME（截图尺寸会变，合成前必须核对 px）" >&2
+if [ "$(printf '%s' "$DEVICE_NAME" | tr -cd 'A-Za-z0-9' | tr 'A-Z' 'a-z')" != \
+     "$(printf '%s' "$WATCH_DEVICE" | tr -cd 'A-Za-z0-9' | tr 'A-Z' 'a-z')" ]; then
+  echo "WARN: 请求机型 ${WATCH_DEVICE} 不存在，改用 ${DEVICE_NAME}；416x496 的假设失效，合成前必须核对日志 px" >&2
 fi
-echo "watch devicetype=$DEVICE_TYPE name=$DEVICE_NAME"
+echo "watch devicetype=${DEVICE_TYPE} name=${DEVICE_NAME}"
 
 WATCH_UDID=$(xcrun simctl list devices -j | jq -r --arg rt "$RUNTIME_ID" --arg dt "$DEVICE_TYPE" '
   (.devices[$rt] // []) | map(select(.deviceTypeIdentifier == $dt) | select(.isDeleted != true)) | .[0].udid // empty

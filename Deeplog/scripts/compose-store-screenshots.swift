@@ -10,8 +10,11 @@
 //   swift scripts/compose-store-screenshots.swift <真迹截图目录> <输出目录> [语言码] [--walkthrough] [--watch]
 // 语言码省略 = en；支持 en / zh-Hans / zh-Hant / ja / ko / de / es / pt-BR / fr。
 // --walkthrough = 用 CI 本地化走查产出的 5 张关键页（而非正式 11 张），文件名带语言前缀。
-// --watch = 合成 Apple Watch 商店图（416×496，深底 + 顶部短钩子 + 圆角真迹卡），
+// --watch = 合成 Apple Watch 商店图（深底 + 顶部短钩子 + 圆角真迹卡），
 //           输入目录放 CI watchshots 产出的 0N-watch-*.png。
+// --watch-size=WxH = 手表画布与校验尺寸，默认 416x496（Series 10/11 46mm，
+//           对应 ASC 的 APP_WATCH_SERIES_10）；模拟器落在别的机型时要跟着
+//           日志里的 px 改，例如 396x484 = APP_WATCH_SERIES_7、368x448 = APP_WATCH_SERIES_4。
 
 import CoreGraphics
 import CoreText
@@ -20,10 +23,15 @@ import ImageIO
 import UniformTypeIdentifiers
 
 let watchMode = CommandLine.arguments.contains("--watch")
-// Apple Watch 商店图是定尺寸 416×496（ASC 的 APP_WATCH_SERIES_10），画布就是它本身；
+var watchPixels = (w: 416, h: 496)
+if let spec = CommandLine.arguments.first(where: { $0.hasPrefix("--watch-size=") })?.dropFirst(13) {
+    let parts = spec.split(separator: "x").compactMap { Int($0) }
+    if parts.count == 2 { watchPixels = (parts[0], parts[1]) }
+}
+// Apple Watch 商店图是定尺寸的（每个 ASC displayType 只吃一个像素组合），画布就是它本身；
 // 手机那套 1320×2868 的暖纸白排版在这个尺寸下会糊成一团，所以走独立的深底排版。
-let canvasW: CGFloat = watchMode ? 416 : 1320
-let canvasH: CGFloat = watchMode ? 496 : 2868
+let canvasW: CGFloat = watchMode ? CGFloat(watchPixels.w) : 1320
+let canvasH: CGFloat = watchMode ? CGFloat(watchPixels.h) : 2868
 
 guard CommandLine.arguments.count >= 3 else {
     print("用法: swift compose-store-screenshots.swift <截图目录> <输出目录> [语言码]")
@@ -316,8 +324,8 @@ if watchMode {
             print("跳过 watch \(file)：读不到")
             continue
         }
-        guard raw.width == 416, raw.height == 496 else {
-            print("跳过 watch \(file)：原图 \(raw.width)x\(raw.height)，不是 416×496（模拟器机型不对）")
+        guard raw.width == watchPixels.w, raw.height == watchPixels.h else {
+            print("跳过 watch \(file)：原图 \(raw.width)x\(raw.height)，不是 \(watchPixels.w)x\(watchPixels.h)（--watch-size 与模拟器机型不符）")
             continue
         }
         guard let ctx = CGContext(data: nil, width: Int(canvasW), height: Int(canvasH),
@@ -343,13 +351,16 @@ if watchMode {
         drawCenteredText(eyebrow, font: eyebrowFont, color: dimInk, top: 20, on: ctx)
         drawCenteredText(title, font: titleFont, color: ink, top: 40, on: ctx)
 
-        // 手表屏等比缩到 300 宽（0.72×），下方留白 30；再小就看不清 App 里的 10pt 文案。
-        let cardW: CGFloat = 300
+        // 手表屏最多缩到 300 宽（0.72×），再小就看不清 App 里的 10pt 文案；
+        // 高度按画布兜住，换机型（368×448 之类）时不会顶出画布。
+        let fitW = (canvasH - 112) * CGFloat(raw.width) / CGFloat(max(1, raw.height))
+        let cardW = min(300, canvasW - 32, fitW)
         let cardH = cardW * CGFloat(raw.height) / CGFloat(max(1, raw.width))
         let cardTop: CGFloat = 84
         let rect = CGRect(x: (canvasW - cardW) / 2, y: canvasH - cardTop - cardH,
                           width: cardW, height: cardH)
-        let path = CGPath(roundedRect: rect, cornerWidth: 46, cornerHeight: 46, transform: nil)
+        let corner = cardW * 46 / 300
+        let path = CGPath(roundedRect: rect, cornerWidth: corner, cornerHeight: corner, transform: nil)
 
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 22,
