@@ -128,10 +128,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: longown-screenshot-failure-evidence
+          # 跑测试的步骤都在 working-directory: Longown 里，产物落在该子目录；
+          # upload-artifact 的 path 相对仓库根，少写前缀就会「步骤绿着但什么都没归档」。
+          # 改成 error 后，证据缺失会直接把 job 报红，而不是留下一个查不到现场的失败。
           path: |
             /tmp/xcodebuild-shots.log
-            TestResults.xcresult
-          if-no-files-found: warn
+            Longown/TestResults.xcresult
+          if-no-files-found: error
 
   # ASC 强制项：Longown 的 TARGETED_DEVICE_FAMILY 含 iPad（1,2），提审必须有 13" iPad 截图。
   # 只在手动派发 ipad_shots=true 时跑，避免和 iPhone 截图同时占 macOS 槽位。
@@ -281,12 +284,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: longown-storekit-test-results
+          # 与 Deeplog 同一类假绿（run 53111471807 日志：`No files were found with the
+          # provided path: TestResults.xcresult` 却因 if-no-files-found: ignore 保持绿色）。
+          # 测试步骤跑在 working-directory: Longown，路径必须带前缀才真的归档，
+          # 缺证据就直接报红，否则红了也无处复盘。
           path: |
-            TestResults.xcresult
-            PaywallTap.xcresult
-            storekit-test.log
-            paywall-tap.log
-          if-no-files-found: ignore
+            Longown/TestResults.xcresult
+            Longown/PaywallTap.xcresult
+            Longown/storekit-test.log
+            Longown/paywall-tap.log
+          if-no-files-found: error
 
   widget-compile:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true) }}
@@ -380,8 +387,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: longown-storekit-live-results
+          # 同上：测试步骤跑在 working-directory: Longown，路径必须带前缀才真归档。
           path: |
-            StoreKitLive.xcresult
-            live-storekit.log
-          if-no-files-found: warn
+            Longown/StoreKitLive.xcresult
+            Longown/live-storekit.log
+          if-no-files-found: error
           retention-days: 14
