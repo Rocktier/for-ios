@@ -190,6 +190,63 @@
       }
     ]
   },
+  "longown-ipad": {
+    "name": "Longown",
+    "brand": "LONGOWN",
+    "slogan": "Cost per day, kept for life.",
+    "accent": "#9ED4F2",
+    "background": "#0E1116",
+    "ink": "#F5F5F5",
+    "secondary": "#9FB0BE",
+    "canvas": [
+      2752,
+      2064
+    ],
+    "template": "template-longown-ipad.html",
+    "cropTop": 0,
+    "cropBottom": 0,
+    "shots": [
+      {
+        "file": "01-ipad-items.png",
+        "kind": "shot",
+        "source": "longown/raw-ipad/13-01-items.png",
+        "title": "Every day,<br><mark>cheaper</mark>.",
+        "caption": "$0.01 less than yesterday — even when you do nothing.",
+        "badge": "",
+        "badgePos": {
+          "left": "4%",
+          "top": "3%"
+        },
+        "footer": "Buy once · No subscription · 100% offline"
+      },
+      {
+        "file": "02-ipad-detail.png",
+        "kind": "shot",
+        "source": "longown/raw-ipad/13-03-item-detail.png",
+        "title": "Watch cost<br><mark>fall 99.8%</mark>.",
+        "caption": "A live decay curve, real milestones and coffee equivalents.",
+        "badge": "",
+        "badgePos": {
+          "right": "4%",
+          "top": "3%"
+        },
+        "footer": "Buy once · No subscription · 100% offline"
+      },
+      {
+        "file": "03-ipad-insights.png",
+        "kind": "shot",
+        "source": "longown/raw-ipad/13-08-insights.png",
+        "title": "See the whole<br><mark>collection</mark>.",
+        "caption": "Daily burn, categories and the milestone wall in one quiet view.",
+        "badge": "",
+        "badgePos": {
+          "left": "4%",
+          "top": "3%"
+        },
+        "footer": "Buy once · No subscription · 100% offline"
+      }
+    ]
+  },
   "md4ai": {
     "name": "md4ai",
     "brand": "MD4AI",
