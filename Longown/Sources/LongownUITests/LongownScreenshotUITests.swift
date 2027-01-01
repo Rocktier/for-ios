@@ -37,7 +37,14 @@ final class LongownScreenshotUITests: XCTestCase {
     }
 
     private func waitElement(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
-        element.waitForExistence(timeout: timeout) && element.isHittable
+        guard element.waitForExistence(timeout: timeout) else { return false }
+        if element.isHittable { return true }
+        let deadline = Date().addingTimeInterval(min(3, timeout))
+        while Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.2)
+            if element.isHittable { return true }
+        }
+        return element.isHittable
     }
 
     private func dismissSystemAlerts() {
@@ -51,9 +58,14 @@ final class LongownScreenshotUITests: XCTestCase {
     }
 
     private func tab(_ id: String, index: Int) -> XCUIElement {
-        let byID = app.buttons[id]
+        // iPadOS 26 renders SwiftUI TabView as a floating top bar where each tab
+        // item exposes nested Button descendants sharing the same identifier.
+        // `.firstMatch` avoids ambiguous-match failures on `isHittable` / `tap()`.
+        let byID = app.buttons.matching(identifier: id).firstMatch
         if byID.exists { return byID }
-        return app.tabBars.buttons.element(boundBy: index)
+        let barButton = app.tabBars.buttons.element(boundBy: index)
+        if barButton.exists { return barButton }
+        return UIDevice.current.userInterfaceIdiom == .pad ? byID : barButton
     }
 
     func testCaptureAllScreens() throws {
@@ -93,13 +105,15 @@ final class LongownScreenshotUITests: XCTestCase {
         snap("01-items")
 
         // Add sheet
-        app.buttons["items.add"].tap()
-        guard waitElement(app.textFields["add.name"]) else {
+        app.buttons.matching(identifier: "items.add").firstMatch.tap()
+        let addName = app.textFields.matching(identifier: "add.name").firstMatch
+        guard waitElement(addName) else {
             XCTFail("Add sheet did not open")
             return
         }
         snap("02-add-sheet")
-        app.buttons["Cancel"].tap()
+        app.buttons["Cancel"].firstMatch.tap()
+        _ = addName.waitForNonExistence(timeout: 5)
 
         // Item detail → share templates
         guard let row = app.buttons.allElementsBoundByIndex.first(where: { $0.identifier.hasPrefix("item.row.") }),
@@ -108,7 +122,7 @@ final class LongownScreenshotUITests: XCTestCase {
             return
         }
         row.tap()
-        let detailShare = app.buttons["detail.share"]
+        let detailShare = app.buttons.matching(identifier: "detail.share").firstMatch
         guard detailShare.waitForExistence(timeout: 10) else {
             XCTFail("Detail share entry missing")
             return
@@ -128,7 +142,7 @@ final class LongownScreenshotUITests: XCTestCase {
             return
         }
         detailShare.tap()
-        let save = app.buttons["share.save"]
+        let save = app.buttons.matching(identifier: "share.save").firstMatch
         var opened = save.waitForExistence(timeout: 8)
         if !opened {
             snap("04-share-missing")
@@ -144,7 +158,7 @@ final class LongownScreenshotUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         snap("04-share-single")
 
-        let hidePrice = app.switches["share.hidePrice"]
+        let hidePrice = app.switches.matching(identifier: "share.hidePrice").firstMatch
         if hidePrice.exists && !hidePrice.isHittable {
             app.swipeUp()
         }
@@ -154,7 +168,7 @@ final class LongownScreenshotUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.5)
         snap("05-share-private")
 
-        let format = app.segmentedControls["share.format"]
+        let format = app.segmentedControls.matching(identifier: "share.format").firstMatch
         if format.exists {
             if !format.isHittable { app.swipeUp() }
             format.buttons.element(boundBy: 1).tap()
@@ -162,10 +176,10 @@ final class LongownScreenshotUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.5)
         snap("06-share-tall")
 
-        app.buttons["share.close"].tap()
+        app.buttons.matching(identifier: "share.close").firstMatch.tap()
         // The simulator can stall for several seconds under load before the pop
         // transition finishes; wait on the live query rather than a cached element.
-        if !app.buttons["share.save"].waitForNonExistence(timeout: 15) {
+        if !app.buttons.matching(identifier: "share.save").firstMatch.waitForNonExistence(timeout: 15) {
             snap("07-share-stuck")
             print("=== SHARE SHEET DID NOT DISMISS · hierarchy ===")
             print(app.debugDescription)
@@ -185,7 +199,13 @@ final class LongownScreenshotUITests: XCTestCase {
         }
 
         // Archived segment
-        let filter = app.segmentedControls["items.filter"]
+        let filter = app.segmentedControls.matching(identifier: "items.filter").firstMatch
+        if UIDevice.current.userInterfaceIdiom == .pad && !filter.exists {
+            let showSidebar = app.buttons["Show Sidebar"].firstMatch
+            if showSidebar.exists && showSidebar.isHittable {
+                showSidebar.tap()
+            }
+        }
         guard waitElement(filter, timeout: 5) else {
             snap("07-filter-missing")
             print("=== ITEMS FILTER NOT VISIBLE · hierarchy ===")
@@ -198,23 +218,45 @@ final class LongownScreenshotUITests: XCTestCase {
         snap("07-archived")
         filter.buttons.element(boundBy: 0).tap()
 
-        tab("tab.insights", index: 1).tap()
-        Thread.sleep(forTimeInterval: 0.5)
+        let insightsTab = tab("tab.insights", index: 1)
+        guard waitElement(insightsTab, timeout: 5) else {
+            snap("08-insights-tab-missing")
+            print("=== INSIGHTS TAB MISSING · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Insights tab missing")
+            return
+        }
+        insightsTab.tap()
+        Thread.sleep(forTimeInterval: 0.8)
         snap("08-insights")
 
-        tab("tab.settings", index: 2).tap()
-        Thread.sleep(forTimeInterval: 0.5)
+        let settingsTab = tab("tab.settings", index: 2)
+        guard waitElement(settingsTab, timeout: 5) else {
+            snap("09-settings-tab-missing")
+            print("=== SETTINGS TAB MISSING · hierarchy ===")
+            print(app.debugDescription)
+            XCTFail("Settings tab missing")
+            return
+        }
+        settingsTab.tap()
+        Thread.sleep(forTimeInterval: 0.8)
         snap("09-settings")
 
-        guard app.buttons["settings.pro"].waitForExistence(timeout: 5) else {
+        let proButton = app.buttons.matching(identifier: "settings.pro").firstMatch
+        _ = proButton.waitForExistence(timeout: 3)
+        for _ in 0..<3 where !(proButton.exists && proButton.isHittable) {
+            app.swipeUp()
+            _ = proButton.waitForExistence(timeout: 1)
+        }
+        guard proButton.waitForExistence(timeout: 5) && proButton.isHittable else {
             snap("09-settings-no-pro")
             print("=== SETTINGS.PRO MISSING · hierarchy ===")
             print(app.debugDescription)
             XCTFail("Pro entry missing in settings")
             return
         }
-        app.buttons["settings.pro"].tap()
-        if waitElement(app.buttons["paywall.buy"]) {
+        proButton.tap()
+        if waitElement(app.buttons.matching(identifier: "paywall.buy").firstMatch) {
             Thread.sleep(forTimeInterval: 0.5)
             snap("10-paywall")
         }
