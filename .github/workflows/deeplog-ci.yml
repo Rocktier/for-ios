@@ -243,13 +243,26 @@ jobs:
           grep -E "^SHOT |WATCH-NAV-FAIL" /tmp/xcodebuild-watchshots.log || echo "没有 SHOT 行：走查根本没跑到截图"
           ls -la watchshots 2>/dev/null || echo "watchshots 目录不存在"
 
-      - name: Collect and upload Watch screenshots
+      - name: Collect Watch screenshots
         if: always()
         working-directory: Deeplog
         run: |
           mkdir -p watchshots
           [ -d /tmp/deeplog-watch-shots ] && cp -R /tmp/deeplog-watch-shots/. watchshots/ || true
           for f in watchshots/*.png; do [ -e "$f" ] || continue; echo "$f $(sips -g pixelWidth -g pixelHeight "$f" 2>/dev/null | tr '\n' ' ')"; done
+
+      - name: Require four Watch frames
+        if: always()
+        working-directory: Deeplog
+        run: |
+          # upload-artifact 在 if-no-files-found: warn 下零文件是「静默不产 artifact」，
+          # run 53107241371 就是这么骗过后面两步的：只认这里的计数。
+          n=$(ls watchshots/*.png 2>/dev/null | grep -c . || true)
+          echo "watch_frames=$n"
+          if [ "$n" -lt 4 ]; then
+            echo "::error::只收到 ${n} 张手表帧（需要 4 张）：走查没跑到截图，空 artifact 不算成功"
+            exit 1
+          fi
 
       - name: Upload Watch screenshots
         if: always()
