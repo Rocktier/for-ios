@@ -23,16 +23,24 @@ fi
 sudo xcodebuild -runFirstLaunch >/dev/null 2>&1 || true
 
 list_watch_runtimes() {
-  xcrun simctl list runtimes -j | jq -r '
-    .runtimes
-    | map(select(.bundleIdentifier? // "" | test("watchOS")) | select(.isAvailable != false))
+  # simctl 的 JSON 字段是 identifier（bundleIdentifier 只存在于 -v 输出里），
+  # 选错键名会得到空串，看起来像「镜像没装 watchOS 平台」。
+  xcrun simctl list runtimes -j 2>/dev/null | jq -r '
+    [ (.runtimes // [])[]
+      | select(((.identifier // "") + (.bundleIdentifier // "")) | test("watchOS"; "i"))
+      | select(.isAvailable != false) ]
     | sort_by(.version) | last | .identifier // empty
   '
 }
 
 RUNTIME_ID=$(list_watch_runtimes || true)
 if [ -z "$RUNTIME_ID" ]; then
-  echo "watchOS runtime 缺失，尝试下载（可能 20 分钟以上）" >&2
+  # 退路：纯文本行格式固定为「watchOS x.y (build) - com…SimRuntime.watchOS-x-y」
+  RUNTIME_ID=$(xcrun simctl list runtimes 2>/dev/null \
+    | awk '/^watchOS /{id=$NF} END{print id}' || true)
+fi
+if [ -z "$RUNTIME_ID" ]; then
+  echo "watchOS runtime 未列出，尝试下载" >&2
   xcodebuild -downloadPlatform watchOS 2>&1 | tail -20 || true
   RUNTIME_ID=$(list_watch_runtimes || true)
 fi
@@ -43,19 +51,31 @@ if [ -z "$RUNTIME_ID" ]; then
 fi
 echo "watchOS runtime=$RUNTIME_ID"
 
+# 一次跑就把「本机到底有哪些手表机型」摊开：截图尺寸是按机型定的，选错机型
+# 只会在上传 ASC 时变成 SPEC_MISMATCH，日志里看不出来。
+echo "== Apple Watch devicetypes =="
+xcrun simctl list devicetypes | grep -i "Apple Watch" | tail -14 || echo "(无)"
+
 DEVICE_TYPE=$(xcrun simctl list devicetypes -j | jq -r --arg n "$WATCH_DEVICE" '
   [.devicetypes[] | select(.name | test("Apple Watch"))] as $watches
   | ($watches | map(select(.name == $n)) + $watches | .[0].identifier) // empty
 ')
+DEVICE_NAME=$(xcrun simctl list devicetypes -j | jq -r --arg n "$WATCH_DEVICE" '
+  [.devicetypes[] | select(.name | test("Apple Watch"))] as $watches
+  | ($watches | map(select(.name == $n)) + $watches | .[0].name) // empty
+')
 if [ -z "$DEVICE_TYPE" ]; then
   echo "ERROR: 没有 Apple Watch 机型可选" >&2
-  xcrun simctl list devicetypes | grep -i "Apple Watch" >&2 || xcrun simctl list devicetypes >&2
+  xcrun simctl list devicetypes >&2
   exit 1
 fi
-echo "watch devicetype=$DEVICE_TYPE (preferred name=$WATCH_DEVICE)"
+if [ "$DEVICE_NAME" != "$WATCH_DEVICE" ]; then
+  echo "WARN: 请求机型 $WATCH_DEVICE 不存在，改用 $DEVICE_NAME（截图尺寸会变，合成前必须核对 px）" >&2
+fi
+echo "watch devicetype=$DEVICE_TYPE name=$DEVICE_NAME"
 
-WATCH_UDID=$(xcrun simctl list devices available -j | jq -r --arg rt "$RUNTIME_ID" --arg dt "$DEVICE_TYPE" '
-  (.devices[$rt] // []) | map(select(.identifier == $dt)) | .[0].udid // empty
+WATCH_UDID=$(xcrun simctl list devices -j | jq -r --arg rt "$RUNTIME_ID" --arg dt "$DEVICE_TYPE" '
+  (.devices[$rt] // []) | map(select(.deviceTypeIdentifier == $dt) | select(.isDeleted != true)) | .[0].udid // empty
 ')
 if [ -n "$WATCH_UDID" ]; then
   echo "Reusing watch simulator UDID=$WATCH_UDID"
@@ -71,16 +91,20 @@ xcrun simctl boot "$WATCH_UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$PHONE_UDID" -b >/dev/null
 xcrun simctl bootstatus "$WATCH_UDID" -b >/dev/null
 
-PAIR_ID=$(xcrun simctl pair "$WATCH_UDID" "$PHONE_UDID" 2>/dev/null || true)
+PAIR_ERR=$(mktemp)
+PAIR_ID=$(xcrun simctl pair "$WATCH_UDID" "$PHONE_UDID" 2>"$PAIR_ERR" || true)
 if [ -z "$PAIR_ID" ]; then
+  echo "pair 命令未返回值：$(head -c 400 "$PAIR_ERR")" >&2
   # 已经配过（同一 runner 复用设备）时 pair 会失败，从 pairing 列表里取现成的
   PAIR_ID=$(xcrun simctl list pairs -j | jq -r --arg w "$WATCH_UDID" '
-    (.pairs // {}) | to_entries | map(select(.key == $w)) | .[0].value.pairingIdentifier // empty
+    [ (.pairs // {}) | to_entries[] | select(.key == $w or (.value.watchUDID? == $w)) ]
+    | .[0] | (.value.pairingIdentifier // .value.udid // .key) // empty
   ' 2>/dev/null || true)
 fi
 if [ -z "$PAIR_ID" ]; then
   echo "ERROR: 配对失败，watch 与 phone 都开不了测试" >&2
   xcrun simctl list pairs >&2 || true
+  xcrun simctl list devices | grep -A3 -i "watchOS" >&2 || true
   exit 1
 fi
 echo "paired watch=$WATCH_UDID phone=$PHONE_UDID pairing=$PAIR_ID"
@@ -88,5 +112,6 @@ echo "paired watch=$WATCH_UDID phone=$PHONE_UDID pairing=$PAIR_ID"
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "WATCH_UDID=$WATCH_UDID" >> "$GITHUB_ENV"
   echo "PHONE_UDID=$PHONE_UDID" >> "$GITHUB_ENV"
+  echo "WATCH_DEVICE_NAME=$DEVICE_NAME" >> "$GITHUB_ENV"
 fi
 echo "WATCH_UDID=$WATCH_UDID"
