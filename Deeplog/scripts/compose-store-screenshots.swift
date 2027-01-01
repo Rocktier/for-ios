@@ -169,23 +169,29 @@ struct ShotSpec {
     var sourceCropTop: CGRect? = nil
     /// 裁切后卡片在画布上的展示尺寸（nil = 默认手机全屏卡片）
     var cardSize: CGSize? = nil
+    /// 手机全屏卡片专用：从原图底部剪掉的空白高度。
+    /// 2.1 的付费墙内容只到 y≈2160，整屏渲染会让卡片下三分之一是纯黑。
+    var sourceTrimBottom: CGFloat = 0
 }
 
 let shots: [ShotSpec] = [
     ShotSpec(file: "01-onboarding-value.png"),
     ShotSpec(file: "02-home.png"),
     ShotSpec(file: "03-timer.png"),
-    ShotSpec(file: "15-completion.png"),
+    // 收尾页内容只到 y≈1900，剩下 970 行是纯黑，整屏渲染会让卡片下半张空掉。
+    ShotSpec(file: "15-completion.png", sourceTrimBottom: 930),
     ShotSpec(file: "05-deepmode.png"),
     ShotSpec(file: "16-completion-share.png"),
     ShotSpec(file: "07-projects.png"),
     ShotSpec(file: "08-project-detail.png"),
-    // 局部特写：精准裁取「LAST 12 MONTHS + RHYTHM」完整区域（避开上方柱图、右侧滚动条与底部 TabBar）
+    // 局部特写：2.1 洞察页首屏完整块 = 「Annual focus rings」标题（y 1071..1100）
+    // + 整张年度环卡（y 1186..2154）。热力图被 TabBar 压住（走查的 09b 实际没滚成，
+    // 与 09 逐字节相同），所以取这张完整卡而不是旧版那截热力图。
     ShotSpec(file: "09-insights.png",
-             sourceCropTop: CGRect(x: 16, y: 1790, width: 1272, height: 800),
-             cardSize: CGSize(width: 1128, height: 709)),
+             sourceCropTop: CGRect(x: 60, y: 1045, width: 1200, height: 1130),
+             cardSize: CGSize(width: 1128, height: 1062)),
     ShotSpec(file: "10-settings.png"),
-    ShotSpec(file: "11-paywall.png"),
+    ShotSpec(file: "11-paywall.png", sourceTrimBottom: 668),
 ]
 
 let walkthroughCopyKey: [String: String] = [
@@ -334,7 +340,8 @@ for shot in walkthrough ? walkthroughShots : shots {
         let topTrim: CGFloat = 125
         let fullW = CGFloat(rawImage.width)
         let fullH = CGFloat(rawImage.height)
-        let trimRect = CGRect(x: 0, y: topTrim, width: fullW, height: max(1, fullH - topTrim))
+        let trimRect = CGRect(x: 0, y: topTrim, width: fullW,
+                              height: max(1, fullH - topTrim - shot.sourceTrimBottom))
         displayImage = rawImage.cropping(to: trimRect) ?? rawImage
     }
 
