@@ -16,7 +16,7 @@ BUNDLE="${1:-TestResults.xcresult}"
 OUT="${2:-widget-pngs}"
 
 if [ ! -d "$BUNDLE" ]; then
-  echo "::warning::没有找到 $BUNDLE，跳过组件渲染图导出"
+  echo "::warning::没有找到 ${BUNDLE}，跳过组件渲染图导出"
   exit 0
 fi
 
