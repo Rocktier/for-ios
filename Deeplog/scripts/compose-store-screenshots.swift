@@ -219,9 +219,12 @@ let walkthroughShots: [ShotSpec] = [
     ShotSpec(file: "02-home.png"),
     ShotSpec(file: "03-settings.png"),
     ShotSpec(file: "04-projects.png"),
+    // 与上面 `shots` 的 09-insights 同一个版面、同一台 1320×2868 机型，裁切必须一致：
+    // 旧的 (16,1790,1272×800) 是上一版热力图的位置，如今落在年度环卡中段，
+    // 切出来上压标题下断图。本地化走查帧换个文件名，版式没变。
     ShotSpec(file: "05-insights.png",
-             sourceCropTop: CGRect(x: 16, y: 1790, width: 1272, height: 800),
-             cardSize: CGSize(width: 1128, height: 709)),
+             sourceCropTop: CGRect(x: 60, y: 1045, width: 1200, height: 1130),
+             cardSize: CGSize(width: 1128, height: 1062)),
 ]
 
 // ---------- 字体解析（优先 Geist，回退系统无衬线） ----------
