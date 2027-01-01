@@ -13,7 +13,7 @@ import XCTest
 /// 真正的「付钱→解锁」留给真机沙盒，见 HANDOFF 待验项。
 ///
 /// 正因为商品可能读不到，购买按钮的文案会在
-/// "Unlock for $6.99" 与 "Unlock Deeplog Pro" 之间跳，**不能拿文案定位**，
+/// "Unlock for $<displayPrice>" 与 "Unlock Deeplog Pro" 之间跳，**不能拿文案定位**，
 /// 一律走 `PaywallView` 上挂的 `accessibilityIdentifier("paywall-buy")`。
 final class PaywallTapUITests: XCTestCase {
 

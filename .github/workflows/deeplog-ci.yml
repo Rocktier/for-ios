@@ -212,6 +212,7 @@ jobs:
         run: scripts/prepare-ci-simulator.sh latest ci-storekit "iPhone 17 Pro Max" boot
 
       - name: Run StoreKit entitlement tests
+        id: storekit_tests
         # 25 而不是 15：1.2 之后这里多了三尺寸组件的 ImageRenderer 渲染，
         # 编译 + 出图比纯逻辑用例慢；15 分钟只剩两分钟余量，容易误杀。
         timeout-minutes: 25
@@ -232,6 +233,13 @@ jobs:
             -maximum-test-execution-time-allowance 180 \
             -resultBundlePath TestResults.xcresult \
             2>&1 | tee storekit-test.log | tail -80
+
+      # tail -80 会把真正那句断言挤掉，日志只剩 "TEST FAILED"，下一棒只能猜。
+      # 失败时单独把断言行打出来。
+      - name: Print failing assertions
+        if: always() && steps.storekit_tests.outcome == 'failure'
+        working-directory: Deeplog
+        run: grep -nE "error:|XCTAssert|' failed" storekit-test.log | head -40 || true
 
       - name: Run paywall tap UI test
         # 点付费墙的购买按钮，断言「点得到 → 点完有可观测反馈 → App 没崩」。

@@ -44,9 +44,11 @@ final class StoreKitEntitlementTests: XCTestCase {
         let product = try XCTUnwrap(manager.product, "配置里没读到 com.rocktier.deeplog.pro")
         XCTAssertEqual(product.id, StoreManager.productID)
         XCTAssertEqual(product.type, .nonConsumable)
-        XCTAssertTrue(
-            product.displayPrice.contains("6.99"),
-            "价格应来自 Configuration.storekit，实际 \(product.displayPrice)"
+        // 不写死数字：USA 基准价会随定价调整改 Configuration.storekit，
+        // 这条验的是「读得到、有价格」，具体数值由配置文件说了算。
+        XCTAssertFalse(
+            product.displayPrice.isEmpty,
+            "价格应来自 Configuration.storekit，实际为空"
         )
     }
 
