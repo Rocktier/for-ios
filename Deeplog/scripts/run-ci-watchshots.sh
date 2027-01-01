@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 #
-# Watch 截图走查的跑法：先用 `simctl` 建好的那台手表直接跑，跑不动才逐台 Xcode 探目的地。
+# Watch 截图走查的跑法：先直接用手建手表的 id，报「找不到设备」就等一会儿再试，
+# 并把 xcodebuild 自己在报错里列出的全限定目的地拿来复跑。
 #
-# 顺序是有据的：run `53103841020` 里 `xcodebuild -showdestinations -scheme DeeplogWatch`
-# 只列两条 placeholder（一台具体设备都不列），但同一趟 `-destination platform=watchOS
-# Simulator,id=<新建手表>` 却正常解析、编译、跑完了 UI 测试。所以 `-showdestinations`
-# 的输出不能当闸门——拿它决定跑不跑会把已经能跑的路径自己掐死。
+# 两条实测依据（都来自本仓 CI）：
+# - run `53103841020`：step 7 建表后隔了 3 分多钟（中间有个诊断步骤）才跑测试，
+#   `-destination platform=watchOS Simulator,id=<新建手表>` 一次解析成功、测试跑完、四帧落盘。
+# - run `53107241371`：建完立刻跑，同一个写法报 `no available devices matched`，
+#   而**同一段报错里**又明明列着 `{ platform:watchOS Simulator, arch:arm64, id=<同一台>, OS:26.5, name:ci-watch }`。
+#   即目的地解析有竞态；`-showdestinations` 的输出也不能当闸门（它当时只给两条 placeholder）。
 #
 # 用法：run-ci-watchshots.sh（读 GITHUB_ENV 里的 WATCH_UDID / WATCH_DEVICE_NAME）
-# 探测结果只用于兜底与诊断：iOS 对照、devicectl 视图、逐台 Xcode 的手表目的地数。
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,15 +18,9 @@ PROJECT=Deeplog.xcodeproj
 SCHEME=DeeplogWatch
 IOS_SCHEME=DeeplogApp
 LOG=/tmp/xcodebuild-watchshots.log
+ATT=/tmp/xcodebuild-watchshots-attempt.log
 : > "$LOG"
-
-watch_ids() {  # 指定 Xcode 实际列出的具体手表 id（placeholder 不算）
-  DEVELOPER_DIR="$1" xcodebuild -showdestinations -project "$PROJECT" -scheme "$SCHEME" 2>&1 \
-    | grep -E "platform:watchOS Simulator, id=" | grep -v placeholder \
-    | sed -E 's/.*id:([0-9A-F-]{36}).*/\1/' | sort -u
-}
-
-CURRENT=$(xcode-select -p)
+: > "$ATT"
 
 run_test() {  # run_test <DEVELOPER_DIR> <destination>
   echo "== xcodebuild test DEVELOPER_DIR=$1 destination=$2"
@@ -36,57 +32,67 @@ run_test() {  # run_test <DEVELOPER_DIR> <destination>
        -destination "$2" \
        -only-testing:DeeplogWatchUITests/WatchShotUITests \
        -resultBundlePath WatchShots.xcresult \
-       2>&1 | tee -a "$LOG" | tail -60; then
+       2>&1 | tee "$ATT" | tee -a "$LOG" | tail -60; then
     return 0
   fi
   return 1
 }
 
+dest_only_failure() {  # 只认「目的地没解析出来」：测试真跑完的失败不该换写法重跑
+  grep -q "Unable to find a device matching" "$ATT"
+}
+
+qualified_dest() {  # 从报错自带的清单里抠出含 arch/OS 的全限定目的地
+  if [ -z "${WATCH_UDID:-}" ]; then
+    return 0
+  fi
+  grep -oE "platform:watchOS Simulator, arch:[A-Za-z0-9_]+, id:${WATCH_UDID}, OS:[0-9.]+" "$ATT" \
+    | { grep "arch:arm64" || true; } | tail -1 \
+    | sed -E 's/^platform:watchOS Simulator, /platform=watchOS Simulator,/; s/:/=/g; s/, /,/g'
+}
+
+DEVDIR=$(xcode-select -p)
 status=1
 if [ -n "${WATCH_UDID:-}" ]; then
-  run_test "$CURRENT" "platform=watchOS Simulator,id=$WATCH_UDID" && status=0
+  # 解析竞态：建完表先让 CoreSimulator 与 Xcode 对齐，比后面几轮 60 秒干等便宜
+  echo "等待 90 秒让 Xcode 认到新建设备（run 53107241371 就是建完立刻跑才没解析出来）"
+  sleep 90
+  DEST="platform=watchOS Simulator,id=$WATCH_UDID"
+  for round in 1 2 3; do
+    echo "== 第 $round 轮 destination=$DEST"
+    if run_test "$DEVDIR" "$DEST"; then
+      status=0
+      break
+    fi
+    if ! dest_only_failure; then
+      echo "目的地已解析，失败在测试本身，不再换写法重跑"
+      break
+    fi
+    Q=$(qualified_dest || true)
+    if [ -n "$Q" ]; then
+      echo "报错清单里有全限定目的地：$Q"
+      DEST="$Q"
+    fi
+    echo "仍是目的地问题，等 60 秒后复跑"
+    sleep 60
+  done
 fi
 
 if [ "$status" -ne 0 ]; then
-  echo "== 首选目的地没跑成，开始诊断 + 兜底 =="
+  echo "== 首选路线没跑成，开始诊断 + 兜底 =="
   echo "-- 控制实验：同一 Xcode 对 iOS scheme 能列出几台具体模拟器 --"
-  iOS_COUNT=$(DEVELOPER_DIR="$CURRENT" xcodebuild -showdestinations -project "$PROJECT" -scheme "$IOS_SCHEME" 2>&1 \
+  iOS_COUNT=$(DEVELOPER_DIR="$DEVDIR" xcodebuild -showdestinations -project "$PROJECT" -scheme "$IOS_SCHEME" 2>&1 \
     | grep -E "platform:iOS Simulator, id=" | grep -cv placeholder || true)
   echo "ios_concrete_destinations=$iOS_COUNT"
   echo "-- devicectl 眼里的配对设备 --"
   xcrun devicectl list devices 2>&1 | grep -iE "watch|hostname" | head -8 || echo "(devicectl 无输出)"
-  echo "-- simctl 眼里的手表 --"
-  xcrun simctl list devices -j | jq -r '
-    .devices | to_entries[] | .value[] | select(.name | test("Apple Watch"))
-    | "simctl watch \(.name) udid=\(.udid) avail=\(.isAvailable) state=\(.state)"' | head -12
+  echo "-- 最后一次报错列出的手表目的地 --"
+  grep -oE "platform:watchOS Simulator, arch:[A-Za-z0-9_]+, id:[0-9A-F-]{36}, OS:[0-9.]+, name:[^}]+" "$ATT" \
+    | sort -u | head -12 || echo "(报错里一台都没列)"
 
-  XCODES=()
-  while IFS= read -r xc; do
-    if [ "$xc" != "$CURRENT" ]; then XCODES+=("$xc"); fi
-  done < <(ls -d /Applications/Xcode*.app/Contents/Developer 2>/dev/null | sort -Vr | head -6)
-
-  # 机型名那手只在能解析的 Xcode 上有意义，先给当前 Xcode 试一次
+  # 镜像自带的同款机型（Series 10 46mm 也是 416x496）也在清单里，能绕开建表竞态
   if [ -n "${WATCH_DEVICE_NAME:-}" ]; then
-    run_test "$CURRENT" "platform=watchOS Simulator,name=$WATCH_DEVICE_NAME" && status=0
-  fi
-
-  # 每轮 xcodebuild 要解析包，几分钟一趟；最多再试 3 台（Xcode × 设备）
-  # bash 3.2（runner 默认 /bin/bash）在 set -u 下展开空数组会报 unbound variable，故先判长度
-  tries=0
-  if [ "${#XCODES[@]}" -gt 0 ]; then
-    for xc in "${XCODES[@]}"; do
-      if [ "$status" -eq 0 ] || [ "$tries" -ge 3 ]; then break; fi
-      CAND=$(watch_ids "$xc")
-      n=$(printf '%s' "$CAND" | grep -c . || true)
-      echo "probe $xc watch_concrete_destinations=$n"
-      if [ "$n" -eq 0 ]; then continue; fi
-      while IFS= read -r udid; do
-        if [ -z "$udid" ]; then continue; fi
-        tries=$((tries + 1))
-        run_test "$xc" "platform=watchOS Simulator,id=$udid" && { status=0; break; }
-        if [ "$tries" -ge 3 ]; then break; fi
-      done <<< "$CAND"
-    done
+    run_test "$DEVDIR" "platform=watchOS Simulator,name=$WATCH_DEVICE_NAME" && status=0
   fi
 fi
 
