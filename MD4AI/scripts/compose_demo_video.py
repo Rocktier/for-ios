@@ -28,13 +28,16 @@ FONT_COURIER_BOLD = "/System/Library/Fonts/Supplemental/Courier New Bold.ttf"
 
 # final timeline (seconds): 0.8+1.7 = S1 2.5, S2 4.0, S3 2.0, S4 2.5, S5 4.5, S6 2.0, S7 3.0 -> 20.5s
 RAW_CLIPS = [
-    # name, mark, start offset relative to mark (pre-roll), duration
+    # name, mark, start offset relative to mark (pre-roll), duration.
+    # S2/S3/S5_SHEET anchor on marks emitted right after tap() returns, i.e.
+    # once the resulting UI state is on screen (the first redact tap blocks
+    # ~12s in the on-device NER scan before placeholders render).
     ("s1a", "S1_HOME", -0.2, 0.8),
     ("s1b", "S1_READ", 0.0, 1.7),
-    ("s2", "S2_START", -0.4, 4.0),
-    ("s3", "S3_START", -0.2, 2.0),
-    ("s5", "S5_START", -0.4, 4.5),
-    ("s6", "S6_START", -0.2, 2.0),
+    ("s2", "S2_SHOWN", -0.3, 4.0),
+    ("s3", "S3_SHOWN", -0.3, 2.0),
+    ("s5", "S5_SHEET", -0.2, 4.5),
+    ("s6", "S6_START", -0.1, 2.0),
 ]
 CARD_CLIPS = [("s4", 2.5), ("s7", 3.0)]
 ORDER = ["s1a", "s1b", "s2", "s3", "s4", "s5", "s6", "s7"]
@@ -302,6 +305,20 @@ def main():
     os.makedirs(args.work, exist_ok=True)
     work = Work(args.work)
     os.makedirs(args.out, exist_ok=True)
+
+    offsets = {}
+    for name, ts in sorted(marks.items()):
+        offsets[name] = ts - rec_start
+        print(f"[compose] mark {name} raw_t={offsets[name]:.2f}s", flush=True)
+    for required in ("S5_RESTORED", "S6_END"):
+        if required not in marks:
+            raise ComposeError(f"missing mark {required} in {args.marks} (have {sorted(marks)})")
+    restored_delay = marks["S5_RESTORED"] - marks["S5_SHEET"]
+    if not (0.2 <= restored_delay <= 3.2):
+        raise ComposeError(
+            f"S5_RESTORED landed {restored_delay:.2f}s after S5_SHEET; restored preview "
+            "dwell inside the 4.5s s5 clip would be too short or out of order"
+        )
 
     seg_files = {}
     for key, mark, pre, dur in RAW_CLIPS:
