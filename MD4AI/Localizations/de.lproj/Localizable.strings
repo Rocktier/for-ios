@@ -23,8 +23,8 @@
 "(removed)" = "(entfernt)";
 "100% offline" = "100 % offline";
 "100% offline · No account · No tracking" = "100 % offline · Kein Konto · Kein Tracking";
-"5 pages free per file" = "5 Seiten pro Datei kostenlos";
-"5 pages free per file. Everything stays on this device." = "5 Seiten pro Datei kostenlos. Alles bleibt auf diesem Gerät.";
+"3 pages free per file" = "3 Seiten pro Datei kostenlos";
+"3 pages free per file. Everything stays on this device." = "3 Seiten pro Datei kostenlos. Alles bleibt auf diesem Gerät.";
 "A fenced code block has no language name." = "Ein eingezäunter Codeblock hat keinen Sprachnamen.";
 "A heading starts below h1 or jumps more than one level." = "Eine Überschrift beginnt unterhalb von h1 oder überspringt mehr als eine Ebene.";
 "A language tag tells the model this is code and how to read it." = "Ein Sprach-Tag sagt dem Modell, dass dies Code ist und wie es ihn lesen soll.";
@@ -62,6 +62,7 @@
 "Camera scanning failed. Check camera access in Settings." = "Kamera-Scannen fehlgeschlagen. Prüfe den Kamerazugriff in den Einstellungen.";
 "Camera scanning isn’t available on this device." = "Kamera-Scannen ist auf diesem Gerät nicht verfügbar.";
 "Cancel" = "Abbrechen";
+"Chinese etymology and calligraphy studio" = "Chinesische Etymologie und Kalligrafie-Studio";
 "Choose Photos" = "Fotos auswählen";
 "Clean Empty" = "Leere Blöcke entfernen";
 "Clear History" = "Verlauf löschen";
@@ -128,7 +129,7 @@
 "Fixes run on-device. Nothing is uploaded." = "Korrekturen laufen auf dem Gerät. Nichts wird hochgeladen.";
 "Free plan" = "Kostenloser Tarif";
 "Free plan includes the first 5 scanned pages. Pro unlocks every page." = "Der kostenlose Tarif umfasst die ersten 5 gescannten Seiten. Pro schaltet alle Seiten frei.";
-"Free stays free: single-file conversion and 5-page OCR." = "Kostenlos bleibt kostenlos: Einzeldatei-Umwandlung und 5-Seiten-OCR.";
+"Free stays free: single-file conversion and 3-page OCR." = "Kostenlos bleibt kostenlos: Einzeldatei-Umwandlung und 3-Seiten-OCR.";
 "Full Audit & One-Click Fix" = "Vollständige Prüfung & Ein-Klick-Korrektur";
 "Full findings and Before/After diff are part of Pro." = "Vollständige Befunde und Vorher/Nachher-Vergleich sind Teil von Pro.";
 "Heading levels don’t skip" = "Überschriftenebenen nicht überspringen";
@@ -141,6 +142,7 @@
 "Imported %lld files into Pack for AI" = "%lld Dateien in KI-Paket importiert";
 "Include currency amounts" = "Geldbeträge einbeziehen";
 "Include section" = "Abschnitt einschließen";
+"Indie apps, no accounts, no subscriptions, no tracking." = "Indie-Apps. Keine Konten, keine Abos, kein Tracking.";
 "Invisible or control characters were found in text." = "Im Text wurden unsichtbare oder Steuerzeichen gefunden.";
 "Jump to block" = "Zum Block springen";
 "Light" = "Hell";
@@ -148,6 +150,7 @@
 "MARKDOWN" = "MARKDOWN";
 "MD Headings" = "MD-Überschriften";
 "MD4AI PRO" = "MD4AI PRO";
+"MORE FROM ROCKTIER" = "MEHR VON ROCKTIER";
 "Markdown" = "Markdown";
 "Markdown copied" = "Markdown kopiert";
 "Mask" = "Schwärzen";
@@ -188,6 +191,7 @@
 "OK" = "OK";
 "OUTLINE SLICER" = "GLIEDERUNGS-SLICER";
 "Offline Privacy Redactor & Restore" = "Offline-Datenschutz-Schwärzung & Wiederherstellung";
+"Offline deep-focus timer with real-time soundscapes" = "Offline-Timer für tiefen Fokus mit Echtzeit-Klanglandschaften";
 "Offline prep for AI" = "Offline-Vorbereitung für KI";
 "One %lld-page scan" = "Ein Scan mit %lld Seiten";
 "One-time purchase. No subscription." = "Einmalkauf. Kein Abo.";
@@ -207,6 +211,7 @@
 "PREVIEW" = "VORSCHAU";
 "PRIVACY & DATA" = "DATENSCHUTZ & DATEN";
 "PRIVACY SHIELD" = "DATENSCHUTZSCHILD";
+"PRIVACY SHIELD · DEMO" = "DATENSCHUTZSCHILD · DEMO";
 "PRO · REMAINING %lld" = "PRO · RESTLICHE %lld";
 "Pack for AI" = "Für KI packen";
 "Pack for AI is a Pro feature" = "Für KI packen ist eine Pro-Funktion";
@@ -255,6 +260,7 @@
 "Scan with Camera" = "Mit Kamera scannen";
 "Scanned Pages" = "Gescannte Seiten";
 "Scanned pages" = "Gescannte Seiten";
+"Scrub names & amounts in a demo contract" = "Namen & Beträge in einem Demo-Vertrag schwärzen";
 "Search files" = "Dateien suchen";
 "See A1–A7 findings and apply safe fixes in one tap." = "Sieh A1–A7-Befunde und wende sichere Korrekturen mit einem Tipp an.";
 "See all" = "Alle anzeigen";
@@ -270,7 +276,7 @@
 "Shared placeholders keep companies & names consistent across docs." = "Gemeinsame Platzhalter halten Firmen & Namen dateiübergreifend konsistent.";
 "Shield" = "Schild";
 "Showing original text" = "Originaltext wird angezeigt";
-"Single-file conversion · OCR up to 5 pages per file" = "Einzeldatei-Umwandlung · OCR bis zu 5 Seiten pro Datei";
+"Single-file conversion · OCR up to 3 pages per file" = "Einzeldatei-Umwandlung · OCR bis zu 3 Seiten pro Datei";
 "Skip" = "Überspringen";
 "Skipped levels confuse outline and summary hierarchy." = "Übersprungene Ebenen stören Gliederung und Zusammenfassung.";
 "Split" = "Geteilt";
@@ -289,7 +295,9 @@
 "This file is empty." = "Diese Datei ist leer.";
 "This file type isn’t supported in md4ai 1.0." = "Dieser Dateityp wird in md4ai 1.0 nicht unterstützt.";
 "This removes converted documents stored on this device. Original files are not touched." = "Dies entfernt umgewandelte Dokumente, die auf diesem Gerät gespeichert sind. Originaldateien bleiben unberührt.";
+"Track what you own and what it's worth" = "Behalte den Überblick über Besitz und Wert";
 "Trim appendices, extract tables only, and cut wasted tokens before pasting." = "Anhänge kürzen, nur Tabellen extrahieren und unnötige Tokens vor dem Einfügen streichen.";
+"Try a sample reply" = "Beispielantwort testen";
 "Try another search or format filter." = "Versuche eine andere Suche oder einen anderen Formatfilter.";
 "Try another search." = "Versuche eine andere Suche.";
 "Try sample report" = "Beispielbericht testen";

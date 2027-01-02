@@ -36,9 +36,9 @@ final class All2MDTests: XCTestCase {
     }
 
     func testPlanLimitsFreeAndPro() {
-        XCTAssertEqual(PlanLimits.free.ocrMaxPagesPerFile, 5)
+        XCTAssertEqual(PlanLimits.free.ocrMaxPagesPerFile, 3)
         XCTAssertNil(PlanLimits.pro.ocrMaxPagesPerFile)
-        XCTAssertEqual(PlanLimits.free.pagesAllowedForOCR(totalPages: 8, isPro: false), 5)
+        XCTAssertEqual(PlanLimits.free.pagesAllowedForOCR(totalPages: 8, isPro: false), 3)
         XCTAssertEqual(PlanLimits.pro.pagesAllowedForOCR(totalPages: 8, isPro: true), 8)
         XCTAssertFalse(PlanLimits.free.allowsBatchPack)
         XCTAssertTrue(PlanLimits.pro.allowsBatchPack)

@@ -200,21 +200,21 @@
     "secondary": "#3A4757",
     "shots": [
       {
-        "file": "01-home.png",
+        "file": "01-redact.png",
         "kind": "shot",
-        "source": "md4ai/raw/01-home.png",
-        "title": "Turn any file into<br><mark>clean Markdown</mark>.",
-        "caption": "Convert PDF, Office, CSV, text and images on device. No upload.",
-        "badge": "7 formats + OCR",
+        "source": "md4ai/raw/01-redact.png",
+        "title": "Scrub names &<br><mark>amounts offline</mark>.",
+        "caption": "Demo contract redacted on device — names, emails, keys and fees become local placeholders.",
+        "badge": "On-device redaction",
         "badgePos": {
           "right": "4%",
-          "top": "10.5%"
+          "top": "12%"
         },
         "ring": {
           "left": "4%",
-          "top": "12.5%",
+          "top": "28%",
           "width": "92%",
-          "height": "34%"
+          "height": "46%"
         },
         "crop": [
           0,
@@ -224,21 +224,21 @@
         ]
       },
       {
-        "file": "02-reader.png",
+        "file": "02-unmask.png",
         "kind": "shot",
-        "source": "md4ai/raw/02-reader.png",
-        "title": "Proof the output<br><mark>before you paste</mark>.",
-        "caption": "Rendered and Markdown views, outline, and a live token estimate for every file.",
-        "badge": "Rendered + Markdown",
+        "source": "md4ai/raw/02-unmask.png",
+        "title": "Restore the AI reply<br><mark>in one tap</mark>.",
+        "caption": "Paste the AI answer with placeholders and get real names, emails and amounts back — locally.",
+        "badge": "Restored on device",
         "badgePos": {
           "right": "4%",
-          "top": "42%"
+          "top": "12%"
         },
         "ring": {
-          "left": "5%",
-          "top": "41.5%",
-          "width": "90%",
-          "height": "26%"
+          "left": "4%",
+          "top": "30%",
+          "width": "92%",
+          "height": "50%"
         },
         "crop": [
           0,
@@ -248,9 +248,57 @@
         ]
       },
       {
-        "file": "03-audit.png",
+        "file": "03-shield.png",
         "kind": "shot",
-        "source": "md4ai/raw/03-audit.png",
+        "source": "md4ai/raw/03-shield.png",
+        "title": "Review every match<br><mark>before you paste</mark>.",
+        "caption": "Privacy Shield lists each detected name, company, key and amount. Allow any item or add custom terms.",
+        "badge": "Privacy Shield",
+        "badgePos": {
+          "right": "4%",
+          "top": "12%"
+        },
+        "ring": {
+          "left": "4%",
+          "top": "20%",
+          "width": "92%",
+          "height": "52%"
+        },
+        "crop": [
+          0,
+          124,
+          1320,
+          2768
+        ]
+      },
+      {
+        "file": "04-paywall.png",
+        "kind": "shot",
+        "source": "md4ai/raw/04-paywall.png",
+        "title": "Buy once.<br><mark>Own it forever</mark>.",
+        "caption": "Unlock unlimited OCR, offline redaction with one-tap restore, Pack for AI and one-click fixes for $9.99.",
+        "badge": "$9.99 · Family Sharing",
+        "badgePos": {
+          "right": "4%",
+          "top": "48%"
+        },
+        "ring": {
+          "left": "4%",
+          "top": "16%",
+          "width": "92%",
+          "height": "30%"
+        },
+        "crop": [
+          0,
+          124,
+          1320,
+          2768
+        ]
+      },
+      {
+        "file": "05-audit.png",
+        "kind": "shot",
+        "source": "md4ai/raw/05-audit.png",
         "title": "Catch broken tables<br><mark>before AI reads them</mark>.",
         "caption": "Seven structural checks, a visible before and after diff, and one safe fix ready.",
         "badge": "6/7 passed · 1 fix",
@@ -272,31 +320,7 @@
         ]
       },
       {
-        "file": "04-paywall.png",
-        "kind": "shot",
-        "source": "md4ai/raw/04-paywall.png",
-        "title": "Buy once.<br><mark>Own it forever</mark>.",
-        "caption": "Unlock unlimited OCR, Pack for AI, and one-click audit fixes for $9.99.",
-        "badge": "$9.99 · Family Sharing",
-        "badgePos": {
-          "right": "4%",
-          "top": "79.5%"
-        },
-        "ring": {
-          "left": "4%",
-          "top": "57%",
-          "width": "92%",
-          "height": "20.5%"
-        },
-        "crop": [
-          0,
-          124,
-          1320,
-          2768
-        ]
-      },
-      {
-        "file": "05-family.png",
+        "file": "06-family.png",
         "kind": "family",
         "title": "One family.<br>One promise.",
         "caption": "Quiet, offline tools you buy once.",

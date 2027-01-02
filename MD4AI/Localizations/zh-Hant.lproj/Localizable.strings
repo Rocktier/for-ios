@@ -23,8 +23,8 @@
 "(removed)" = "(已移除)";
 "100% offline" = "100% 離線";
 "100% offline · No account · No tracking" = "100% 離線 · 無需帳號 · 無追蹤";
-"5 pages free per file" = "每個檔案免費 5 頁";
-"5 pages free per file. Everything stays on this device." = "每個檔案免費 5 頁，所有內容都留在本裝置。";
+"3 pages free per file" = "每個檔案免費 3 頁";
+"3 pages free per file. Everything stays on this device." = "每個檔案免費 3 頁，所有內容都留在本裝置。";
 "A fenced code block has no language name." = "圍籬程式碼區塊缺少語言名稱。";
 "A heading starts below h1 or jumps more than one level." = "標題從 h1 以下開始，或跳了超過一級。";
 "A language tag tells the model this is code and how to read it." = "語言標籤告訴模型這是程式碼以及如何讀取。";
@@ -62,6 +62,7 @@
 "Camera scanning failed. Check camera access in Settings." = "相機掃描失敗，請在設定中檢查相機權限。";
 "Camera scanning isn’t available on this device." = "此裝置無法使用相機掃描。";
 "Cancel" = "取消";
+"Chinese etymology and calligraphy studio" = "漢字字源與書法工作室";
 "Choose Photos" = "選擇照片";
 "Clean Empty" = "清理空區塊";
 "Clear History" = "清除歷史記錄";
@@ -128,7 +129,7 @@
 "Fixes run on-device. Nothing is uploaded." = "修正在本機完成，不會上傳任何內容。";
 "Free plan" = "免費版";
 "Free plan includes the first 5 scanned pages. Pro unlocks every page." = "免費版包含前 5 頁掃描內容，Pro 可解鎖全部頁面。";
-"Free stays free: single-file conversion and 5-page OCR." = "免費功能維持不變：單一檔案轉換與 5 頁 OCR。";
+"Free stays free: single-file conversion and 3-page OCR." = "免費功能維持不變：單一檔案轉換與 3 頁 OCR。";
 "Full Audit & One-Click Fix" = "完整檢查與一鍵修正";
 "Full findings and Before/After diff are part of Pro." = "完整問題清單與修改前後對比屬於 Pro 功能。";
 "Heading levels don’t skip" = "標題層級不跳級";
@@ -141,6 +142,7 @@
 "Imported %lld files into Pack for AI" = "已匯入 %lld 個檔案至 AI 打包台";
 "Include currency amounts" = "去識別化金額數字";
 "Include section" = "包含此章節";
+"Indie apps, no accounts, no subscriptions, no tracking." = "獨立開發應用：無帳號、無訂閱、無追蹤。";
 "Invisible or control characters were found in text." = "文字中發現不可見或控制字元。";
 "Jump to block" = "跳轉至對應區塊";
 "Light" = "淺色";
@@ -148,6 +150,7 @@
 "MARKDOWN" = "MARKDOWN";
 "MD Headings" = "MD 標題";
 "MD4AI PRO" = "MD4AI PRO";
+"MORE FROM ROCKTIER" = "更多 Rocktier 作品";
 "Markdown" = "Markdown";
 "Markdown copied" = "Markdown 已複製";
 "Mask" = "遮蔽";
@@ -188,6 +191,7 @@
 "OK" = "好";
 "OUTLINE SLICER" = "大綱切片器";
 "Offline Privacy Redactor & Restore" = "離線隱私去識別與 AI 回覆還原";
+"Offline deep-focus timer with real-time soundscapes" = "離線深度專注計時器，即時環境音";
 "Offline prep for AI" = "離線準備給 AI 的資料";
 "One %lld-page scan" = "一份 %lld 頁的掃描檔";
 "One-time purchase. No subscription." = "一次購買，無訂閱。";
@@ -207,6 +211,7 @@
 "PREVIEW" = "預覽";
 "PRIVACY & DATA" = "隱私與資料";
 "PRIVACY SHIELD" = "隱私護盾";
+"PRIVACY SHIELD · DEMO" = "隱私護盾 · 示範";
 "PRO · REMAINING %lld" = "Pro · 其餘 %lld 頁";
 "Pack for AI" = "打包給 AI";
 "Pack for AI is a Pro feature" = "打包給 AI 是 Pro 功能";
@@ -255,6 +260,7 @@
 "Scan with Camera" = "用相機掃描";
 "Scanned Pages" = "掃描頁面";
 "Scanned pages" = "掃描頁";
+"Scrub names & amounts in a demo contract" = "在示範合約中去識別人名與金額";
 "Search files" = "搜尋檔案";
 "See A1–A7 findings and apply safe fixes in one tap." = "查看 A1–A7 問題並一鍵套用安全修正。";
 "See all" = "查看全部";
@@ -270,7 +276,7 @@
 "Shared placeholders keep companies & names consistent across docs." = "多文件共用同一預留位置編號，確保 AI 辨識跨檔案指代一致。";
 "Shield" = "去識別清單";
 "Showing original text" = "已切回原文";
-"Single-file conversion · OCR up to 5 pages per file" = "單一檔案轉換 · 每個檔案 OCR 最多 5 頁";
+"Single-file conversion · OCR up to 3 pages per file" = "單一檔案轉換 · 每個檔案 OCR 最多 3 頁";
 "Skip" = "略過";
 "Skipped levels confuse outline and summary hierarchy." = "跳級會讓大綱與摘要層級混亂。";
 "Split" = "分割";
@@ -289,7 +295,9 @@
 "This file is empty." = "此檔案為空。";
 "This file type isn’t supported in md4ai 1.0." = "md4ai 1.0 暫不支援此檔案類型。";
 "This removes converted documents stored on this device. Original files are not touched." = "這會移除此裝置上儲存的已轉換文件，不會影響原始檔案。";
+"Track what you own and what it's worth" = "記錄你的物品與目前價值";
 "Trim appendices, extract tables only, and cut wasted tokens before pasting." = "剔除附錄與免責聲明、一鍵抽取全篇表格，貼上前先砍掉無效 Token。";
+"Try a sample reply" = "試試範例回覆";
 "Try another search or format filter." = "請嘗試其他搜尋字詞或格式篩選。";
 "Try another search." = "換個關鍵字試試。";
 "Try sample report" = "試試範例報告";

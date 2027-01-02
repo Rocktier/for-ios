@@ -312,6 +312,26 @@ struct UnmaskReplySheet: View {
                         .foregroundStyle(theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
 
+                    if !model.sampleAIReply().isEmpty {
+                        Button {
+                            inputText = model.sampleAIReply()
+                            MDHaptics.selection()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 12, weight: .semibold))
+                                Text(L10n.t("Try a sample reply"))
+                                    .font(.system(size: 13, weight: .semibold))
+                            }
+                            .foregroundStyle(theme.accent)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 36)
+                            .background(Capsule(style: .continuous).fill(theme.accent.opacity(0.12)))
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .accessibilityIdentifier("unmask.sample")
+                    }
+
                     HStack {
                         MDKicker(text: L10n.t("AI REPLY"))
                         Spacer()

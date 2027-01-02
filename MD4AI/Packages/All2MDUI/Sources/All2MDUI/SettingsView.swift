@@ -23,6 +23,7 @@ struct SettingsView: View {
                     appearanceCard
                     privacyCard
                     aboutCard
+                    familyCard
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
@@ -62,7 +63,7 @@ struct SettingsView: View {
                             .foregroundStyle(theme.ink)
                         Text(model.store.isUnlocked
                             ? L10n.t("Unlocked. Thank you for buying once.")
-                            : L10n.t("Single-file conversion · OCR up to 5 pages per file"))
+                            : L10n.t("Single-file conversion · OCR up to 3 pages per file"))
                             .font(.system(size: 12, weight: .regular))
                             .foregroundStyle(theme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -215,6 +216,61 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private var familyCard: some View {
+        MDCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                MDKicker(text: L10n.t("MORE FROM ROCKTIER"))
+                familyRow(
+                    appID: "6840284722",
+                    name: "Deeplog",
+                    subtitle: L10n.t("Offline deep-focus timer with real-time soundscapes"),
+                    identifier: "settings.family.deeplog"
+                )
+                Rectangle().fill(theme.hairline).frame(height: 1)
+                familyRow(
+                    appID: "6844368558",
+                    name: "Longown",
+                    subtitle: L10n.t("Track what you own and what it's worth"),
+                    identifier: "settings.family.longown"
+                )
+                Rectangle().fill(theme.hairline).frame(height: 1)
+                familyRow(
+                    appID: "6847166748",
+                    name: "Bone & Ink",
+                    subtitle: L10n.t("Chinese etymology and calligraphy studio"),
+                    identifier: "settings.family.boneandink"
+                )
+                Text(L10n.t("Indie apps, no accounts, no subscriptions, no tracking."))
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(theme.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func familyRow(appID: String, name: String, subtitle: String, identifier: String) -> some View {
+        Link(destination: URL(string: "https://apps.apple.com/app/id\(appID)")!) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.ink)
+                    Text(subtitle)
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundStyle(theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.up.forward.app")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier(identifier)
     }
 
     private var warningNone: some View {

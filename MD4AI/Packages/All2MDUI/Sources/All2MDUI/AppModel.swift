@@ -79,7 +79,7 @@ public struct MDPackWindow: Identifiable, Hashable, Sendable {
     public var id: Int { value }
 }
 
-/// 5 页免费 OCR 截断后暂存原始输入源（PDF 书签或 Caches 临时 JPEG 文件路径），买断 Pro 后自动重跑全页
+/// 3 页免费 OCR 截断后暂存原始输入源（PDF 书签或 Caches 临时 JPEG 文件路径），买断 Pro 后自动重跑全页
 public enum PendingOCRSource: Equatable, Sendable {
     case pdfBookmark(recordId: String, fileName: String, url: URL, bookmarkData: Data?)
     case scannedFiles(recordId: String, fileName: String, directory: URL, imageURLs: [URL])
@@ -354,7 +354,7 @@ public final class MDAppModel {
         showToast(L10n.t("Conversion cancelled"))
     }
 
-    /// 买断 Pro 后自动重跑此前被 5 页截断的原 PDF 或扫描图片
+    /// 买断 Pro 后自动重跑此前被 3 页截断的原 PDF 或扫描图片
     public func resumePendingOCRAfterUnlock() async {
         guard store.isUnlocked, let pending = pendingTruncatedSource else { return }
         switch pending {
@@ -630,6 +630,32 @@ public final class MDAppModel {
         }
     }
 
+    public static let demoContractID = "demo-contract"
+
+    public func openDemoContract(push: Bool = true) {
+        let markdown = DemoContract.markdown
+        let doc = parseMarkdown(markdown, sourceName: DemoContract.sourceName)
+        let report = auditDocument(doc.blocks, markdown: markdown)
+        let record = ReaderRecord(
+            id: Self.demoContractID,
+            sourceName: DemoContract.sourceName,
+            formatTag: "pdf",
+            markdown: markdown,
+            blocks: doc.blocks,
+            report: report,
+            approxTokens: estimateTokens(markdown).tokens,
+            createdAt: Date(),
+            isSample: true
+        )
+        recordCache[Self.demoContractID] = record
+        redactionIncludeMoney = true
+        activeRecord = record
+        resetDocumentTransforms(for: record)
+        if push {
+            pushReaderIfNeeded()
+        }
+    }
+
     private func resetDocumentTransforms(for record: ReaderRecord) {
         jumpTarget = nil
         includedSectionIds = nil
@@ -788,6 +814,19 @@ public final class MDAppModel {
     public func unmaskAIReply(_ text: String) -> (restored: String, replacedCount: Int) {
         guard let session = redactionSession else { return (text, 0) }
         return PrivacyRedactor.unmask(aiReply: text, session: session)
+    }
+
+    /// Deterministic sample AI reply that references every active placeholder once.
+    public func sampleAIReply() -> String {
+        guard let session = redactionSession else { return "" }
+        var seen = Set<String>()
+        var placeholders: [String] = []
+        for match in session.activeMatches where seen.insert(match.placeholder).inserted {
+            placeholders.append(match.placeholder)
+        }
+        guard !placeholders.isEmpty else { return "" }
+        let refs = placeholders.prefix(8).joined(separator: ", ")
+        return "Review summary\n\nPlease confirm the parties, contacts and payment terms: \(refs).\n\nEverything else follows the standard template."
     }
 
     // MARK: - 大纲切片与 Token 瘦身

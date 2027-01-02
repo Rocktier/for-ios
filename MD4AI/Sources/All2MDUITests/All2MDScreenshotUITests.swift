@@ -51,54 +51,97 @@ final class All2MDScreenshotUITests: XCTestCase {
         }
     }
 
-    func testCaptureStoreScreenshots() {
-        app.launchArguments = [
+    private func baseArguments(unlockPro: Bool) -> [String] {
+        var args = [
             "-uiTestSkipOnboarding",
             "-uiTestSeed",
             "-md4ai.appearance", "light",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
+        if unlockPro { args.append("-uiTestUnlockPro") }
+        return args
+    }
+
+    func testCaptureStoreScreenshots() {
+        // Phase A — Pro redaction hero shots on the built-in demo contract.
+        app.launchArguments = baseArguments(unlockPro: true)
         app.launch()
 
         let brand = app.staticTexts["home.brand"]
         guard waitElement(brand, "home.brand", timeout: 20) else { return }
-        let recent = app.buttons["home.recent.0"]
-        guard waitElement(recent, "home.recent.0") else { return }
-        Thread.sleep(forTimeInterval: 1.2)
-        snap("01-home")
+        let demo = app.buttons["home.demoContract"]
+        guard waitElement(demo, "home.demoContract") else { return }
+        scrollUntilHittable(demo)
+        demo.tap()
 
-        recent.tap()
         let readerAudit = app.buttons["reader.audit"]
         guard waitElement(readerAudit, "reader.audit") else { return }
-        Thread.sleep(forTimeInterval: 1.2)
-        snap("02-reader")
-        app.swipeUp()
+        let redact = app.buttons["reader.redact"]
+        guard waitElement(redact, "reader.redact") else { return }
+        redact.tap()
+        Thread.sleep(forTimeInterval: 2.6)
+        snap("01-redact")
+
+        let unmask = app.buttons["reader.unmask"]
+        guard waitElement(unmask, "reader.unmask", timeout: 6) else { return }
+        unmask.tap()
+        let sample = app.buttons["unmask.sample"]
+        guard waitElement(sample, "unmask.sample", timeout: 8) else { return }
+        sample.tap()
+        let preview = app.staticTexts["unmask.preview"]
+        guard waitElement(preview, "unmask.preview", timeout: 8) else { return }
         Thread.sleep(forTimeInterval: 0.8)
-        snap("02b-reader-scrolled")
+        snap("02-unmask")
+        let unmaskClose = app.buttons["unmask.close"]
+        guard waitElement(unmaskClose, "unmask.close", timeout: 6) else { return }
+        unmaskClose.tap()
 
-        readerAudit.tap()
-        let headline = app.staticTexts["audit.headline"]
-        guard waitElement(headline, "audit.headline") else { return }
-        Thread.sleep(forTimeInterval: 1.2)
-        snap("03-audit")
+        let shield = app.buttons["reader.shield"]
+        guard waitElement(shield, "reader.shield", timeout: 6) else { return }
+        shield.tap()
+        let inspectorClose = app.buttons["redact.close"]
+        guard waitElement(inspectorClose, "redact.close", timeout: 8) else { return }
+        Thread.sleep(forTimeInterval: 1.0)
+        snap("03-shield")
+        inspectorClose.tap()
 
-        let unlock = app.buttons["audit.unlock"]
-        guard waitElement(unlock, "audit.unlock", timeout: 6) else { return }
-        scrollUntilHittable(unlock)
-        Thread.sleep(forTimeInterval: 0.6)
-        snap("03b-audit-fix")
+        // Phase B — Free tier: demo redact hits the contextual paywall.
+        app.terminate()
+        app.launchArguments = baseArguments(unlockPro: false)
+        app.launch()
 
-        unlock.tap()
+        guard waitElement(brand, "home.brand", timeout: 20) else { return }
+        guard waitElement(demo, "home.demoContract") else { return }
+        scrollUntilHittable(demo)
+        demo.tap()
+        guard waitElement(readerAudit, "reader.audit") else { return }
+        guard waitElement(redact, "reader.redact") else { return }
+        redact.tap()
         let paywallClose = app.buttons["paywall.close"]
         guard waitElement(paywallClose, "paywall.close") else { return }
         Thread.sleep(forTimeInterval: 1.2)
         snap("04-paywall")
-        app.swipeUp()
-        Thread.sleep(forTimeInterval: 0.8)
-        snap("04b-paywall-scrolled")
+        paywallClose.tap()
 
-        let required = ["01-home.png", "02-reader.png", "03-audit.png", "04-paywall.png"]
+        // Phase C — Free audit shot from the sample report.
+        app.terminate()
+        app.launchArguments = baseArguments(unlockPro: false)
+        app.launch()
+
+        guard waitElement(brand, "home.brand", timeout: 20) else { return }
+        let sampleCard = app.buttons["home.sample"]
+        guard waitElement(sampleCard, "home.sample") else { return }
+        scrollUntilHittable(sampleCard)
+        sampleCard.tap()
+        guard waitElement(readerAudit, "reader.audit") else { return }
+        readerAudit.tap()
+        let headline = app.staticTexts["audit.headline"]
+        guard waitElement(headline, "audit.headline") else { return }
+        Thread.sleep(forTimeInterval: 1.2)
+        snap("05-audit")
+
+        let required = ["01-redact.png", "02-unmask.png", "03-shield.png", "04-paywall.png", "05-audit.png"]
         let missing = required.filter {
             !FileManager.default.fileExists(atPath: shotsDir.appendingPathComponent($0).path)
         }

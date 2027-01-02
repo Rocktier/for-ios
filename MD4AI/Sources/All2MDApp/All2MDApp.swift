@@ -44,7 +44,7 @@ struct AppHostView: View {
                 }
                 Button(L10n.t("Cancel"), role: .cancel) {}
             } message: {
-                Text(L10n.t("5 pages free per file. Everything stays on this device."))
+                Text(L10n.t("3 pages free per file. Everything stays on this device."))
             }
             .fullScreenCover(isPresented: $showScanner) {
                 DocumentScannerView(

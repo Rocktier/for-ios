@@ -96,6 +96,11 @@ public final class MDStoreManager {
 
     public init(entitlements: any MDEntitlementSource = StoreKitMDEntitlementSource()) {
         self.entitlements = entitlements
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-uiTestUnlockPro") {
+            state = .purchased
+        }
+        #endif
     }
 
     public var isUnlocked: Bool { state == .purchased }
@@ -128,6 +133,12 @@ public final class MDStoreManager {
     }
 
     public func refreshEntitlement() async {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-uiTestUnlockPro") {
+            state = .purchased
+            return
+        }
+        #endif
         let records = await entitlements.currentEntitlements()
         let owned = records.contains {
             $0.productID == Self.productID && !$0.isRevoked

@@ -724,70 +724,70 @@
         }
       }
     },
-    "5 pages free per file": {
+    "3 pages free per file": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 Seiten pro Datei kostenlos"
+            "value": "3 Seiten pro Datei kostenlos"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 pages free per file"
+            "value": "3 pages free per file"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 ファイルにつき 5 ページまで無料"
+            "value": "1 ファイルにつき 3 ページまで無料"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每个文件免费 5 页"
+            "value": "每个文件免费 3 页"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每個檔案免費 5 頁"
+            "value": "每個檔案免費 3 頁"
           }
         }
       }
     },
-    "5 pages free per file. Everything stays on this device.": {
+    "3 pages free per file. Everything stays on this device.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 Seiten pro Datei kostenlos. Alles bleibt auf diesem Gerät."
+            "value": "3 Seiten pro Datei kostenlos. Alles bleibt auf diesem Gerät."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 pages free per file. Everything stays on this device."
+            "value": "3 pages free per file. Everything stays on this device."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 ファイルにつき 5 ページまで無料。すべてのデータはこのデバイス内に留まります。"
+            "value": "1 ファイルにつき 3 ページまで無料。すべてのデータはこのデバイス内に留まります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每个文件免费 5 页，所有内容都留在本设备。"
+            "value": "每个文件免费 3 页，所有内容都留在本设备。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每個檔案免費 5 頁，所有內容都留在本裝置。"
+            "value": "每個檔案免費 3 頁，所有內容都留在本裝置。"
           }
         }
       }
@@ -2011,6 +2011,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        }
+      }
+    },
+    "Chinese etymology and calligraphy studio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinesische Etymologie und Kalligrafie-Studio"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinese etymology and calligraphy studio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漢字の語源と書道スタジオ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汉字字源与书法工作室"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漢字字源與書法工作室"
           }
         }
       }
@@ -4169,36 +4203,36 @@
         }
       }
     },
-    "Free stays free: single-file conversion and 5-page OCR.": {
+    "Free stays free: single-file conversion and 3-page OCR.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kostenlos bleibt kostenlos: Einzeldatei-Umwandlung und 5-Seiten-OCR."
+            "value": "Kostenlos bleibt kostenlos: Einzeldatei-Umwandlung und 3-Seiten-OCR."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free stays free: single-file conversion and 5-page OCR."
+            "value": "Free stays free: single-file conversion and 3-page OCR."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "無料機能はそのまま：単一ファイル変換と 5 ページ OCR。"
+            "value": "無料機能はそのまま：単一ファイル変換と 3 ページ OCR。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "免费功能保持不变：单文件转换和 5 页 OCR。"
+            "value": "免费功能保持不变：单文件转换和 3 页 OCR。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "免費功能維持不變：單一檔案轉換與 5 頁 OCR。"
+            "value": "免費功能維持不變：單一檔案轉換與 3 頁 OCR。"
           }
         }
       }
@@ -4586,6 +4620,40 @@
         }
       }
     },
+    "Indie apps, no accounts, no subscriptions, no tracking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indie-Apps. Keine Konten, keine Abos, kein Tracking."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indie apps, no accounts, no subscriptions, no tracking."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インディーアプリ。アカウントなし、サブスクなし、トラッキングなし。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独立开发应用：无账号、无订阅、无追踪。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "獨立開發應用：無帳號、無訂閱、無追蹤。"
+          }
+        }
+      }
+    },
     "Invisible or control characters were found in text.": {
       "localizations": {
         "de": {
@@ -4805,6 +4873,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "MD4AI PRO"
+          }
+        }
+      }
+    },
+    "MORE FROM ROCKTIER": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MEHR VON ROCKTIER"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MORE FROM ROCKTIER"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ROCKTIER の他のアプリ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多 Rocktier 作品"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多 Rocktier 作品"
           }
         }
       }
@@ -6099,6 +6201,40 @@
         }
       }
     },
+    "Offline deep-focus timer with real-time soundscapes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-Timer für tiefen Fokus mit Echtzeit-Klanglandschaften"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline deep-focus timer with real-time soundscapes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイムのサウンドスケープ付きオフライン集中タイマー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线深度专注计时器，实时环境音"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離線深度專注計時器，即時環境音"
+          }
+        }
+      }
+    },
     "Offline prep for AI": {
       "localizations": {
         "de": {
@@ -6726,6 +6862,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "隱私護盾"
+          }
+        }
+      }
+    },
+    "PRIVACY SHIELD · DEMO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATENSCHUTZSCHILD · DEMO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRIVACY SHIELD · DEMO"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーシールド · デモ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私护盾 · 演示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私護盾 · 示範"
           }
         }
       }
@@ -8252,6 +8422,40 @@
         }
       }
     },
+    "Scrub names & amounts in a demo contract": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namen & Beträge in einem Demo-Vertrag schwärzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrub names & amounts in a demo contract"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ契約書で氏名と金額をマスク"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在示范合同中脱敏人名与金额"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在示範合約中去識別人名與金額"
+          }
+        }
+      }
+    },
     "Search files": {
       "localizations": {
         "de": {
@@ -8737,36 +8941,36 @@
         }
       }
     },
-    "Single-file conversion · OCR up to 5 pages per file": {
+    "Single-file conversion · OCR up to 3 pages per file": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einzeldatei-Umwandlung · OCR bis zu 5 Seiten pro Datei"
+            "value": "Einzeldatei-Umwandlung · OCR bis zu 3 Seiten pro Datei"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Single-file conversion · OCR up to 5 pages per file"
+            "value": "Single-file conversion · OCR up to 3 pages per file"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "単一ファイル変換 · 1 ファイルあたり OCR 最大 5 ページ"
+            "value": "単一ファイル変換 · 1 ファイルあたり OCR 最大 3 ページ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "单文件转换 · 每个文件 OCR 最多 5 页"
+            "value": "单文件转换 · 每个文件 OCR 最多 3 页"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "單一檔案轉換 · 每個檔案 OCR 最多 5 頁"
+            "value": "單一檔案轉換 · 每個檔案 OCR 最多 3 頁"
           }
         }
       }
@@ -9363,6 +9567,40 @@
         }
       }
     },
+    "Track what you own and what it's worth": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte den Überblick über Besitz und Wert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track what you own and what it's worth"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち物とその価値を記録"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录你的物品与当前价值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄你的物品與目前價值"
+          }
+        }
+      }
+    },
     "Trim appendices, extract tables only, and cut wasted tokens before pasting.": {
       "extractionState": "manual",
       "localizations": {
@@ -9388,6 +9626,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "剔除附錄與免責聲明、一鍵抽取全篇表格，貼上前先砍掉無效 Token。"
+          }
+        }
+      }
+    },
+    "Try a sample reply": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispielantwort testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a sample reply"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンプル返信を試す"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试试示例回复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試試範例回覆"
           }
         }
       }

@@ -8,7 +8,7 @@ import All2MDCore
 import All2MDData
 
 /// iOS platform bridge: PDFKit text boxes + offline Vision OCR + the shared data pipeline.
-/// Free tier caps OCR at 5 pages per file; Pro has no cap. All work stays on-device.
+/// Free tier caps OCR at 3 pages per file; Pro has no cap. All work stays on-device.
 struct PlatformConversionEngine: DocumentConversionEngine {
     /// 最长边上限：足够 Vision `.accurate` 精准识别，同时把 48MP 照片单帧内存从 ~190MB 压至 ~12MB（防 Share Extension 120MB OOM）
     static let maxOCRPixelSize = 2048

@@ -295,6 +295,7 @@ struct ReaderContent: View {
     private var actionStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                if isPad {
                 // 隐私脱敏拨片
                 Button {
                     model.toggleRedaction()
@@ -366,6 +367,8 @@ struct ReaderContent: View {
                         .buttonStyle(PressScaleButtonStyle())
                         .accessibilityIdentifier("reader.unmask")
                     }
+                }
+
                 }
 
                 // 切片瘦身活跃标记
@@ -529,11 +532,92 @@ struct ReaderContent: View {
         .accessibilityIdentifier("reader.truncated")
     }
 
+    private var privacyToolbar: some View {
+        HStack(spacing: 8) {
+            Button {
+                model.toggleRedaction()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: model.isRedactionEnabled ? "eye.slash.fill" : "eye.slash")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(model.isRedactionEnabled ? L10n.t("Redacted") : L10n.t("Redact"))
+                        .font(.system(size: 13, weight: .semibold))
+                    if !model.store.isUnlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    if !model.redactionMatches.isEmpty {
+                        Text("\(model.activeRedactionCount)")
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(
+                                Capsule().fill(model.isRedactionEnabled ? theme.accentText.opacity(0.22) : theme.amberSoft)
+                            )
+                            .foregroundStyle(model.isRedactionEnabled ? theme.accentText : theme.amber)
+                    }
+                }
+                .foregroundStyle(model.isRedactionEnabled ? theme.accentText : theme.ink)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(model.isRedactionEnabled ? theme.accent : theme.elevated)
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .stroke(model.isRedactionEnabled ? Color.clear : theme.hairline, lineWidth: 1)
+                )
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityIdentifier("reader.redact")
+
+            Button {
+                model.openUnmaskSheet()
+            } label: {
+                HStack(spacing: 6) {
+                    if !model.store.isUnlocked {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    Image(systemName: "arrow.uturn.backward")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(L10n.t("Unmask"))
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .foregroundStyle(model.store.isUnlocked ? theme.accent : theme.secondary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(Capsule(style: .continuous).fill(theme.sunken))
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityIdentifier("reader.unmask")
+
+            Button {
+                model.openRedactionInspector()
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(theme.secondary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(theme.sunken))
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .accessibilityLabel(L10n.t("Shield"))
+            .accessibilityIdentifier("reader.shield")
+
+            Spacer(minLength: 0)
+        }
+    }
+
     private var bottomBar: some View {
         VStack(spacing: 0) {
             Rectangle()
                 .fill(theme.hairline)
                 .frame(height: 1)
+            privacyToolbar
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("EST. TOKENS"))
@@ -599,10 +683,10 @@ struct ReaderContent: View {
                 .accessibilityIdentifier("reader.copy")
             }
             .padding(.horizontal, 16)
-            .padding(.top, 10)
+            .padding(.top, 6)
             .padding(.bottom, 8)
-            .background(theme.elevated)
         }
+        .background(theme.elevated)
     }
 
     private func primaryAction() {

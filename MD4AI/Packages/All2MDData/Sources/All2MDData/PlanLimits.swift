@@ -22,7 +22,7 @@ public struct PlanLimits: Codable, Equatable, Sendable {
     }
 
     public static let free = PlanLimits(
-        tier: .free, ocrMaxPagesPerFile: 5,
+        tier: .free, ocrMaxPagesPerFile: 3,
         allowsBatchPack: false, allowsFullAudit: false, allowsOneClickFix: false
     )
 

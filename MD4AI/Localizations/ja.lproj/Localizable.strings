@@ -23,8 +23,8 @@
 "(removed)" = "(削除)";
 "100% offline" = "100% オフライン";
 "100% offline · No account · No tracking" = "100% オフライン · アカウント不要 · トラッキングなし";
-"5 pages free per file" = "1 ファイルにつき 5 ページまで無料";
-"5 pages free per file. Everything stays on this device." = "1 ファイルにつき 5 ページまで無料。すべてのデータはこのデバイス内に留まります。";
+"3 pages free per file" = "1 ファイルにつき 3 ページまで無料";
+"3 pages free per file. Everything stays on this device." = "1 ファイルにつき 3 ページまで無料。すべてのデータはこのデバイス内に留まります。";
 "A fenced code block has no language name." = "フェンス付きコードブロックに言語名がありません。";
 "A heading starts below h1 or jumps more than one level." = "見出しが h1 より下から始まるか、1 レベル以上飛んでいます。";
 "A language tag tells the model this is code and how to read it." = "言語タグがあると、モデルはこれがコードだと分かり、正しく読めます。";
@@ -62,6 +62,7 @@
 "Camera scanning failed. Check camera access in Settings." = "カメラスキャンに失敗しました。設定でカメラへのアクセスを確認してください。";
 "Camera scanning isn’t available on this device." = "このデバイスではカメラスキャンを利用できません。";
 "Cancel" = "キャンセル";
+"Chinese etymology and calligraphy studio" = "漢字の語源と書道スタジオ";
 "Choose Photos" = "写真を選択";
 "Clean Empty" = "空ブロックを削除";
 "Clear History" = "履歴を消去";
@@ -128,7 +129,7 @@
 "Fixes run on-device. Nothing is uploaded." = "修正はデバイス内で実行され、何もアップロードされません。";
 "Free plan" = "無料プラン";
 "Free plan includes the first 5 scanned pages. Pro unlocks every page." = "無料プランはスキャンの先頭 5 ページまでです。Pro で全ページを解放できます。";
-"Free stays free: single-file conversion and 5-page OCR." = "無料機能はそのまま：単一ファイル変換と 5 ページ OCR。";
+"Free stays free: single-file conversion and 3-page OCR." = "無料機能はそのまま：単一ファイル変換と 3 ページ OCR。";
 "Full Audit & One-Click Fix" = "詳細監査とワンタップ修正";
 "Full findings and Before/After diff are part of Pro." = "詳細な指摘と変更前後の差分は Pro の機能です。";
 "Heading levels don’t skip" = "見出しレベルを飛ばさない";
@@ -141,6 +142,7 @@
 "Imported %lld files into Pack for AI" = "%lld 件を AI パックへ追加しました";
 "Include currency amounts" = "金額もマスク対象に含める";
 "Include section" = "このセクションを含める";
+"Indie apps, no accounts, no subscriptions, no tracking." = "インディーアプリ。アカウントなし、サブスクなし、トラッキングなし。";
 "Invisible or control characters were found in text." = "テキストに不可視文字または制御文字が見つかりました。";
 "Jump to block" = "該当ブロックへ移動";
 "Light" = "ライト";
@@ -148,6 +150,7 @@
 "MARKDOWN" = "MARKDOWN";
 "MD Headings" = "MD 見出し";
 "MD4AI PRO" = "MD4AI PRO";
+"MORE FROM ROCKTIER" = "ROCKTIER の他のアプリ";
 "Markdown" = "Markdown";
 "Markdown copied" = "Markdown をコピーしました";
 "Mask" = "マスク";
@@ -188,6 +191,7 @@
 "OK" = "OK";
 "OUTLINE SLICER" = "アウトラインスライサー";
 "Offline Privacy Redactor & Restore" = "オフライン機密マスク＆返信復元";
+"Offline deep-focus timer with real-time soundscapes" = "リアルタイムのサウンドスケープ付きオフライン集中タイマー";
 "Offline prep for AI" = "AI 向けにオフラインで整える";
 "One %lld-page scan" = "%lld ページのスキャン 1 件";
 "One-time purchase. No subscription." = "買い切り。サブスクリプションなし。";
@@ -207,6 +211,7 @@
 "PREVIEW" = "プレビュー";
 "PRIVACY & DATA" = "プライバシーとデータ";
 "PRIVACY SHIELD" = "プライバシーシールド";
+"PRIVACY SHIELD · DEMO" = "プライバシーシールド · デモ";
 "PRO · REMAINING %lld" = "Pro · 残り %lld ページ";
 "Pack for AI" = "AI 用にパック";
 "Pack for AI is a Pro feature" = "AI 用にパックは Pro 機能です";
@@ -255,6 +260,7 @@
 "Scan with Camera" = "カメラでスキャン";
 "Scanned Pages" = "スキャンページ";
 "Scanned pages" = "スキャンページ";
+"Scrub names & amounts in a demo contract" = "デモ契約書で氏名と金額をマスク";
 "Search files" = "ファイルを検索";
 "See A1–A7 findings and apply safe fixes in one tap." = "A1〜A7 の指摘を確認し、安全な修正をワンタップで適用します。";
 "See all" = "すべて見る";
@@ -270,7 +276,7 @@
 "Shared placeholders keep companies & names consistent across docs." = "複数文書で同じプレースホルダ番号を共有し、参照の一貫性を保ちます。";
 "Shield" = "シールド";
 "Showing original text" = "原文を表示中";
-"Single-file conversion · OCR up to 5 pages per file" = "単一ファイル変換 · 1 ファイルあたり OCR 最大 5 ページ";
+"Single-file conversion · OCR up to 3 pages per file" = "単一ファイル変換 · 1 ファイルあたり OCR 最大 3 ページ";
 "Skip" = "スキップ";
 "Skipped levels confuse outline and summary hierarchy." = "レベルを飛ばすと、アウトラインや要約の階層が崩れます。";
 "Split" = "分割";
@@ -289,7 +295,9 @@
 "This file is empty." = "このファイルは空です。";
 "This file type isn’t supported in md4ai 1.0." = "md4ai 1.0 はこのファイル形式に対応していません。";
 "This removes converted documents stored on this device. Original files are not touched." = "このデバイスに保存された変換済みドキュメントを削除します。元のファイルには影響しません。";
+"Track what you own and what it's worth" = "持ち物とその価値を記録";
 "Trim appendices, extract tables only, and cut wasted tokens before pasting." = "付録を省き、表だけ抽出し、無駄なトークンを削ってから貼り付け。";
+"Try a sample reply" = "サンプル返信を試す";
 "Try another search or format filter." = "別の検索語や形式フィルターをお試しください。";
 "Try another search." = "別のキーワードでお試しください。";
 "Try sample report" = "サンプルレポートを試す";

@@ -23,8 +23,8 @@
 "(removed)" = "(removed)";
 "100% offline" = "100% offline";
 "100% offline · No account · No tracking" = "100% offline · No account · No tracking";
-"5 pages free per file" = "5 pages free per file";
-"5 pages free per file. Everything stays on this device." = "5 pages free per file. Everything stays on this device.";
+"3 pages free per file" = "3 pages free per file";
+"3 pages free per file. Everything stays on this device." = "3 pages free per file. Everything stays on this device.";
 "A fenced code block has no language name." = "A fenced code block has no language name.";
 "A heading starts below h1 or jumps more than one level." = "A heading starts below h1 or jumps more than one level.";
 "A language tag tells the model this is code and how to read it." = "A language tag tells the model this is code and how to read it.";
@@ -62,6 +62,7 @@
 "Camera scanning failed. Check camera access in Settings." = "Camera scanning failed. Check camera access in Settings.";
 "Camera scanning isn’t available on this device." = "Camera scanning isn’t available on this device.";
 "Cancel" = "Cancel";
+"Chinese etymology and calligraphy studio" = "Chinese etymology and calligraphy studio";
 "Choose Photos" = "Choose Photos";
 "Clean Empty" = "Clean Empty";
 "Clear History" = "Clear History";
@@ -128,7 +129,7 @@
 "Fixes run on-device. Nothing is uploaded." = "Fixes run on-device. Nothing is uploaded.";
 "Free plan" = "Free plan";
 "Free plan includes the first 5 scanned pages. Pro unlocks every page." = "Free plan includes the first 5 scanned pages. Pro unlocks every page.";
-"Free stays free: single-file conversion and 5-page OCR." = "Free stays free: single-file conversion and 5-page OCR.";
+"Free stays free: single-file conversion and 3-page OCR." = "Free stays free: single-file conversion and 3-page OCR.";
 "Full Audit & One-Click Fix" = "Full Audit & One-Click Fix";
 "Full findings and Before/After diff are part of Pro." = "Full findings and Before/After diff are part of Pro.";
 "Heading levels don’t skip" = "Heading levels don’t skip";
@@ -141,6 +142,7 @@
 "Imported %lld files into Pack for AI" = "Imported %lld files into Pack for AI";
 "Include currency amounts" = "Include currency amounts";
 "Include section" = "Include section";
+"Indie apps, no accounts, no subscriptions, no tracking." = "Indie apps, no accounts, no subscriptions, no tracking.";
 "Invisible or control characters were found in text." = "Invisible or control characters were found in text.";
 "Jump to block" = "Jump to block";
 "Light" = "Light";
@@ -148,6 +150,7 @@
 "MARKDOWN" = "MARKDOWN";
 "MD Headings" = "MD Headings";
 "MD4AI PRO" = "MD4AI PRO";
+"MORE FROM ROCKTIER" = "MORE FROM ROCKTIER";
 "Markdown" = "Markdown";
 "Markdown copied" = "Markdown copied";
 "Mask" = "Mask";
@@ -188,6 +191,7 @@
 "OK" = "OK";
 "OUTLINE SLICER" = "OUTLINE SLICER";
 "Offline Privacy Redactor & Restore" = "Offline Privacy Redactor & Restore";
+"Offline deep-focus timer with real-time soundscapes" = "Offline deep-focus timer with real-time soundscapes";
 "Offline prep for AI" = "Offline prep for AI";
 "One %lld-page scan" = "One %lld-page scan";
 "One-time purchase. No subscription." = "One-time purchase. No subscription.";
@@ -207,6 +211,7 @@
 "PREVIEW" = "PREVIEW";
 "PRIVACY & DATA" = "PRIVACY & DATA";
 "PRIVACY SHIELD" = "PRIVACY SHIELD";
+"PRIVACY SHIELD · DEMO" = "PRIVACY SHIELD · DEMO";
 "PRO · REMAINING %lld" = "PRO · REMAINING %lld";
 "Pack for AI" = "Pack for AI";
 "Pack for AI is a Pro feature" = "Pack for AI is a Pro feature";
@@ -255,6 +260,7 @@
 "Scan with Camera" = "Scan with Camera";
 "Scanned Pages" = "Scanned Pages";
 "Scanned pages" = "Scanned pages";
+"Scrub names & amounts in a demo contract" = "Scrub names & amounts in a demo contract";
 "Search files" = "Search files";
 "See A1–A7 findings and apply safe fixes in one tap." = "See A1–A7 findings and apply safe fixes in one tap.";
 "See all" = "See all";
@@ -270,7 +276,7 @@
 "Shared placeholders keep companies & names consistent across docs." = "Shared placeholders keep companies & names consistent across docs.";
 "Shield" = "Shield";
 "Showing original text" = "Showing original text";
-"Single-file conversion · OCR up to 5 pages per file" = "Single-file conversion · OCR up to 5 pages per file";
+"Single-file conversion · OCR up to 3 pages per file" = "Single-file conversion · OCR up to 3 pages per file";
 "Skip" = "Skip";
 "Skipped levels confuse outline and summary hierarchy." = "Skipped levels confuse outline and summary hierarchy.";
 "Split" = "Split";
@@ -289,7 +295,9 @@
 "This file is empty." = "This file is empty.";
 "This file type isn’t supported in md4ai 1.0." = "This file type isn’t supported in md4ai 1.0.";
 "This removes converted documents stored on this device. Original files are not touched." = "This removes converted documents stored on this device. Original files are not touched.";
+"Track what you own and what it's worth" = "Track what you own and what it's worth";
 "Trim appendices, extract tables only, and cut wasted tokens before pasting." = "Trim appendices, extract tables only, and cut wasted tokens before pasting.";
+"Try a sample reply" = "Try a sample reply";
 "Try another search or format filter." = "Try another search or format filter.";
 "Try another search." = "Try another search.";
 "Try sample report" = "Try sample report";

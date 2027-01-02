@@ -34,6 +34,7 @@ struct WorkbenchHomeView: View {
                         recentCard
                     }
                     sampleCard
+                    demoContractCard
                     packCard
                 }
                 .padding(.horizontal, 20)
@@ -110,7 +111,7 @@ struct WorkbenchHomeView: View {
                     MDSecondaryButton(
                         title: L10n.t("Scan Paper (OCR)"),
                         systemImage: "camera.viewfinder",
-                        subtitle: L10n.t("5 pages free per file"),
+                        subtitle: L10n.t("3 pages free per file"),
                         isEnabled: !model.isConverting,
                         identifier: "home.scanPaper"
                     ) {
@@ -287,6 +288,52 @@ struct WorkbenchHomeView: View {
         }
         .buttonStyle(PressScaleButtonStyle(scale: 0.99))
         .accessibilityIdentifier("home.sample")
+    }
+
+    private var demoContractCard: some View {
+        Button {
+            model.openDemoContract()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "eye.slash")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 40, height: 40)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(theme.sunken)
+                    )
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        MDKicker(text: L10n.t("PRIVACY SHIELD · DEMO"))
+                        if !model.store.isUnlocked {
+                            MDProBadge()
+                        }
+                    }
+                    Text(L10n.t("Scrub names & amounts in a demo contract"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.ink)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.tertiary)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(theme.elevated)
+                    .shadow(color: theme.shadow, radius: 8, x: 0, y: 3)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(theme.accent.opacity(0.35), lineWidth: 1)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle(scale: 0.99))
+        .accessibilityIdentifier("home.demoContract")
     }
 
     private var packCard: some View {

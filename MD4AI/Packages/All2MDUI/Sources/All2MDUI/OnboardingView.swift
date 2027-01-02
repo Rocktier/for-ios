@@ -1,18 +1,22 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Three-card first-launch walkthrough. Skippable in one tap and replayable from Settings.
 public struct MDOnboardingView: View {
     @Environment(\.mdTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State private var page = 0
-    private let onFinish: () -> Void
+    private let onFinish: (_ completedAll: Bool) -> Void
 
-    public init(onFinish: @escaping () -> Void) {
+    public init(onFinish: @escaping (_ completedAll: Bool) -> Void) {
         self.onFinish = onFinish
     }
 
     private struct Card {
         let symbol: String
+        let artwork: String
         let title: String
         let body: String
     }
@@ -21,16 +25,19 @@ public struct MDOnboardingView: View {
         [
             Card(
                 symbol: "doc.text.magnifyingglass",
+                artwork: "md-onboard-convert",
                 title: L10n.t("Turn any file into clean Markdown."),
                 body: L10n.t("PDF, Office, CSV, text and images convert on device.")
             ),
             Card(
                 symbol: "checklist",
+                artwork: "md-onboard-audit",
                 title: L10n.t("Seven checks before you paste."),
                 body: L10n.t("A1–A7 flag broken tables, mixed headings and stray noise.")
             ),
             Card(
                 symbol: "lock.shield",
+                artwork: "md-onboard-privacy",
                 title: L10n.t("Nothing leaves this device."),
                 body: L10n.t("No account, no upload, no tracking. One-time purchase.")
             ),
@@ -44,7 +51,7 @@ public struct MDOnboardingView: View {
                 HStack {
                     Spacer()
                     Button {
-                        finish()
+                        finish(completedAll: false)
                     } label: {
                         Text(L10n.t("Skip"))
                             .font(.system(size: 15, weight: .semibold))
@@ -81,7 +88,7 @@ public struct MDOnboardingView: View {
                     if page < cards.count - 1 {
                         withAnimation(.easeOut(duration: 0.2)) { page += 1 }
                     } else {
-                        finish()
+                        finish(completedAll: true)
                     }
                 } label: {
                     Text(page < cards.count - 1
@@ -103,11 +110,23 @@ public struct MDOnboardingView: View {
     private func cardView(_ card: Card, index: Int) -> some View {
         VStack(spacing: 22) {
             Spacer(minLength: 8)
-            Image(systemName: card.symbol)
-                .font(.system(size: 64, weight: .regular))
-                .foregroundStyle(theme.accent)
-                .frame(width: 168, height: 168)
-                .background(RoundedRectangle(cornerRadius: 42, style: .continuous).fill(theme.sunken))
+            if let art = Self.artImage(card.artwork) {
+                art
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 220, height: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 36, style: .continuous)
+                            .stroke(theme.hairline, lineWidth: 1)
+                    )
+            } else {
+                Image(systemName: card.symbol)
+                    .font(.system(size: 64, weight: .regular))
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 168, height: 168)
+                    .background(RoundedRectangle(cornerRadius: 42, style: .continuous).fill(theme.sunken))
+            }
             Text(card.title)
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(theme.ink)
@@ -125,9 +144,16 @@ public struct MDOnboardingView: View {
         .accessibilityIdentifier("onboarding.card.\(index)")
     }
 
-    private func finish() {
-        onFinish()
+    private func finish(completedAll: Bool) {
+        onFinish(completedAll)
         dismiss()
+    }
+
+    static func artImage(_ name: String) -> Image? {
+        #if canImport(UIKit)
+        guard UIImage(named: name) != nil else { return nil }
+        #endif
+        return Image(name)
     }
 }
 

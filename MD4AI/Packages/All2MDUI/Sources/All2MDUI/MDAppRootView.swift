@@ -12,6 +12,7 @@ public struct MDAppRootView: View {
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showOnboarding = false
+    @State private var isReplayingOnboarding = false
 
     public init(model: MDAppModel, onScanPaper: (() -> Void)? = nil) {
         self._model = Bindable(wrappedValue: model)
@@ -50,9 +51,14 @@ public struct MDAppRootView: View {
         .animation(.easeOut(duration: 0.2), value: model.toast)
         .overlay {
             if showOnboarding {
-                MDOnboardingView {
+                MDOnboardingView { completedAll in
                     MDOnboardingView.markCompleted()
                     showOnboarding = false
+                    let replay = isReplayingOnboarding
+                    isReplayingOnboarding = false
+                    if completedAll && !replay && !ProcessInfo.processInfo.arguments.contains("-uiTestSkipOnboarding") && model.store.state != .purchased {
+                        model.openDemoContract()
+                    }
                 }
                 .applyTheme(theme)
                 .preferredColorScheme(model.overrideColorScheme)
@@ -62,6 +68,7 @@ public struct MDAppRootView: View {
         .animation(.easeOut(duration: 0.2), value: showOnboarding)
         .onReceive(NotificationCenter.default.publisher(for: .mdShowOnboarding)) { _ in
             model.closeSheet()
+            isReplayingOnboarding = true
             showOnboarding = true
         }
         .onAppear {

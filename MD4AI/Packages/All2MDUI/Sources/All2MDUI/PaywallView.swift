@@ -60,7 +60,7 @@ struct PaywallView: View {
         switch reason {
         case .ocrPageLimit(let processed, let total, let fileName):
             ocrHeroCard(
-                freePages: max(1, min(processed, 5)),
+                freePages: max(1, min(processed, 3)),
                 totalPages: max(total, processed + 1),
                 fileName: fileName
             )
@@ -252,7 +252,7 @@ struct PaywallView: View {
             Text(L10n.t("%@ one-time purchase", store.displayPrice))
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(theme.ink)
-            Text(L10n.t("Free stays free: single-file conversion and 5-page OCR."))
+            Text(L10n.t("Free stays free: single-file conversion and 3-page OCR."))
                 .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(theme.secondary)
                 .multilineTextAlignment(.center)

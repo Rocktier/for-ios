@@ -1,0 +1,18 @@
+{
+  "ratio": "1:1",
+  "style": "Swiss International Typographic Style flat geometric illustration, {concept}. Matte paper-cut shapes, strict modular grid, cool paper-white background, cobalt blue #2B5B9E, deep ink navy #16202B, one small amber accent, long soft shadow, generous negative space, calm museum-poster precision.",
+  "items": [
+    {
+      "id": "convert",
+      "concept": "a neat stack of plain paper sheets on the left transforming across a precise vertical grid line into tidy geometric rows of blocks and bars on the right, flat paper-cut shapes"
+    },
+    {
+      "id": "audit",
+      "concept": "a tidy column of seven aligned horizontal paper strips with one slightly offset strip marked by a small amber rectangle, flanked by a thin geometric check bracket and grid ticks"
+    },
+    {
+      "id": "privacy",
+      "concept": "a rounded white paper card mostly covered by three solid ink-navy redaction bars, with a small cobalt lock block and one tiny amber dot resting beside it"
+    }
+  ]
+}

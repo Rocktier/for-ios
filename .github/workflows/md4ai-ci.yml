@@ -115,8 +115,8 @@ jobs:
           retention-days: 7
 
   screenshots:
-    # ipad_shots 开着时让位，保证一次派发只占一个 macOS 槽位。
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots != true }}
+    # 只有显式 screenshots_only=true 才跑；常规派发只跑构建/测试，守住全仓单 macOS 槽位铁律。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.screenshots_only == true && inputs.ipad_shots != true }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
