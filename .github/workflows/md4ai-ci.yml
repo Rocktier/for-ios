@@ -323,6 +323,7 @@ jobs:
       - name: Compose 9x16 demo video
         working-directory: MD4AI
         run: |
+          set -o pipefail
           ICON="$PWD/Sources/All2MDApp/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
           rm -rf demo-out
           python3 scripts/compose_demo_video.py \
@@ -330,7 +331,7 @@ jobs:
             --marks /tmp/demo_marks.json \
             --rec-start /tmp/rec_start.txt \
             --icon "$ICON" \
-            --out "$PWD/demo-out"
+            --out "$PWD/demo-out" 2>&1 | tee /tmp/md4ai-compose.log
           ls -la demo-out/
 
       - name: Upload demo video artifact
@@ -351,6 +352,7 @@ jobs:
           cp /tmp/rec.log MD4AI/demo-out/evidence/ 2>/dev/null || true
           cp /tmp/demo_marks.json MD4AI/demo-out/evidence/ 2>/dev/null || true
           cp /tmp/rec_start.txt MD4AI/demo-out/evidence/ 2>/dev/null || true
+          cp /tmp/md4ai-compose.log MD4AI/demo-out/evidence/ 2>/dev/null || true
           mkdir -p MD4AI/demo-out/evidence/work
           cp -R /tmp/md4ai-demo-work/. MD4AI/demo-out/evidence/work/ 2>/dev/null || true
           ls -la MD4AI/demo-out/evidence/

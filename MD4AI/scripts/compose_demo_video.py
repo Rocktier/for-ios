@@ -3,8 +3,9 @@
 
 Reads wall-clock DEMO_MARK timestamps written by All2MDDemoVideoUITests and
 the recording start epoch (/tmp/rec_start.txt), cuts six raw clips, renders
-two static cards (AI reply transition + brand end card), burns English
-subtitles into a bottom safe band, and writes:
+two static cards (AI reply transition + brand end card) and the subtitle /
+phone-frame overlays with render_demo_graphics.swift (AppKit text: Homebrew's
+regular ffmpeg formula ships without drawtext), and writes:
   demo-20s-9x16.mp4, raw-sim.mp4, contact-sheet.png
 """
 import argparse
@@ -16,15 +17,6 @@ import sys
 
 W, H, FPS = 1080, 1920, 30
 BG = "0xF0F3F5"
-INK = "0x16202B"
-STEEL = "0x2B5B9E"
-WHITE = "0xFFFFFF"
-HAIR = "0xDCE2E8"
-SOFT = "0xE8EEF6"
-MUTED = "0x44505E"
-
-FONT_ARIAL_BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-FONT_COURIER_BOLD = "/System/Library/Fonts/Supplemental/Courier New Bold.ttf"
 
 # final timeline (seconds): 0.8+1.7 = S1 2.5, S2 4.0, S3 2.0, S4 2.5, S5 4.5, S6 2.0, S7 3.0 -> 20.5s
 RAW_CLIPS = [
@@ -58,157 +50,42 @@ def run(cmd, label):
     return proc.stdout
 
 
-def q(s):
-    # single-quote protection for values embedded in a filtergraph
-    return "'" + s.replace("'", "\\'") + "'"
-
-
 class Work:
     def __init__(self, workdir):
         self.dir = workdir
-        self.text_dir = os.path.join(workdir, "txt")
+        self.gfx_dir = os.path.join(workdir, "gfx")
         self.seg_dir = os.path.join(workdir, "seg")
-        os.makedirs(self.text_dir, exist_ok=True)
+        os.makedirs(self.dir, exist_ok=True)
         os.makedirs(self.seg_dir, exist_ok=True)
-        self.font_arial = self._copy_font(FONT_ARIAL_BOLD, "ArialBold.ttf")
-        self.font_courier = self._copy_font(FONT_COURIER_BOLD, "CourierBold.ttf")
-        self._text_n = 0
-
-    def _copy_font(self, src, name):
-        if not os.path.exists(src):
-            raise ComposeError(f"font missing: {src}")
-        dst = os.path.join(self.dir, name)
-        shutil.copyfile(src, dst)
-        return dst
-
-    def textfile(self, text):
-        self._text_n += 1
-        path = os.path.join(self.text_dir, f"t{self._text_n:02d}.txt")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        return path
-
-    def draw(self, text, size, color, x, y, font=None, center=False):
-        tf = self.textfile(text)
-        fontfile = font or self.font_arial
-        x_expr = "(w-text_w)/2" if center else str(x)
-        return (
-            f"drawtext=fontfile={q(fontfile)}:textfile={q(tf)}:expansion=none:"
-            f"fontsize={size}:fontcolor={color}:x={x_expr}:y={y}"
-        )
 
 
-def box(x, y, w, h, color, fill=True, t=0):
-    if fill:
-        return f"drawbox=x={x}:y={y}:w={w}:h={h}:color={color}:t=fill"
-    return f"drawbox=x={x}:y={y}:w={w}:h={h}:color={color}:t={t}"
-
-
-def subtitle_filters(work, key):
-    bar = "0x101318@0.86"
-
-    def single(text):
-        return [
-            box(80, 1750, 920, 104, bar),
-            work.draw(text, 46, WHITE, 0, 1779, center=True),
-        ]
-
-    def double(line1, line2):
-        return [
-            box(80, 1712, 920, 168, bar),
-            work.draw(line1, 46, WHITE, 0, 1738, center=True),
-            work.draw(line2, 46, WHITE, 0, 1799, center=True),
-        ]
-
-    if key in ("s1a", "s1b"):
-        return single("A contract PDF. Zero cloud.")
-    if key == "s2":
-        return double("Scrub names & amounts on-device", "→ [PERSON_1]")
-    if key == "s3":
-        return single("Nothing sensitive left your phone.")
-    if key == "s4":
-        return single("AI replies using placeholders only.")
-    if key == "s5":
-        return double("Paste the AI reply back —", "Unmask in 1 tap.")
-    if key == "s6":
-        return single("Real names back, instantly, locally.")
-    return []
-
-
-def render_s4_card(work, out_png):
-    f = [
-        work.draw("STEP 3 · PASTE TO ANY AI", 36, STEEL, 96, 300),
-        work.draw("Paste to any AI", 92, INK, 96, 352),
-        box(96, 556, 888, 660, WHITE),
-        box(96, 556, 888, 660, HAIR, fill=False, t=3),
-        work.draw("AI REPLY", 34, STEEL, 144, 604),
-        work.draw("Review summary", 54, INK, 144, 664),
-        work.draw("Please confirm the parties,", 38, INK, 144, 772, font=work.font_courier),
-        work.draw("contacts and payment terms:", 38, INK, 144, 830, font=work.font_courier),
-    ]
-    chips = [("[PERSON_1]", 144, 928), ("[COMPANY_1]", 484, 928), ("[AMOUNT_1]", 144, 1048), ("[EMAIL_1]", 484, 1048)]
-    mono_size = 42
-    for text, x, y in chips:
-        w = int(round(len(text) * 0.6 * mono_size)) + 64
-        f.append(box(x, y, w, 88, SOFT))
-        f.append(box(x, y, w, 88, STEEL, fill=False, t=2))
-        f.append(work.draw(text, mono_size, STEEL, f"{x}+({w}-text_w)/2", y + 21, font=work.font_courier))
-    f.append(work.draw("Simulated reply — placeholders only", 36, MUTED, 0, 1300, center=True))
-    f.extend(subtitle_filters(work, "s4"))
-    cmd = [
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "lavfi", "-i", f"color=c={BG}:s={W}x{H}:r={FPS}:d=1",
-        "-vf", ",".join(f),
-        "-frames:v", "1", out_png,
-    ]
-    run(cmd, "render s4-card.png")
-
-
-def render_s7_card(work, icon_path, out_png):
-    f = [
-        box(440, 440, 240, 240, HAIR, fill=False, t=2),
-        work.draw("md4ai", 128, INK, 0, 750, center=True),
-        box(480, 944, 120, 8, STEEL),
-        work.draw("Offline PDF & Office → Markdown", 52, INK, 0, 1000, center=True),
-        work.draw("One-time $9.99 · No subscription · No account", 40, STEEL, 0, 1170, center=True),
-        box(160, 1310, 760, 110, INK),
-        work.draw("apps.apple.com/app/id6852696109", 42, WHITE, 0, 1344, center=True),
-    ]
-    graph = (
-        f"[1:v]scale=240:240:flags=lanczos[ic];"
-        f"[0:v][ic]overlay=440:440,"
-        + ",".join(f)
-        + ",format=rgb24[out]"
-    )
-    cmd = [
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "lavfi", "-i", f"color=c={BG}:s={W}x{H}:r={FPS}:d=1",
-        "-i", icon_path,
-        "-filter_complex", graph,
-        "-map", "[out]",
-        "-frames:v", "1", out_png,
-    ]
-    run(cmd, "render s7-card.png")
+def render_graphics(work, icon_path):
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "render_demo_graphics.swift")
+    if not os.path.exists(script):
+        raise ComposeError(f"missing graphics script: {script}")
+    run(["swift", script, work.gfx_dir, icon_path], "render graphics (AppKit)")
+    expected = [f"overlay-{key}.png" for key, _, _, _ in RAW_CLIPS] + ["s4-card.png", "s7-card.png"]
+    missing = [name for name in expected if not os.path.exists(os.path.join(work.gfx_dir, name))]
+    if missing:
+        raise ComposeError(f"graphics renderer did not produce: {missing}")
 
 
 def render_raw_segment(work, key, raw_path, start, dur, out_mp4):
-    subs = subtitle_filters(work, key)
-    chain = [
-        box(171, 71, 738, 1602, HAIR, fill=False, t=2),
-        *subs,
-    ]
+    overlay = os.path.join(work.gfx_dir, f"overlay-{key}.png")
+    if not os.path.exists(overlay):
+        raise ComposeError(f"missing overlay for {key}: {overlay}")
     graph = (
         f"[1:v]trim=start={start:.3f}:duration={dur:.3f},setpts=PTS-STARTPTS,fps={FPS},"
         f"scale=-2:1600:flags=lanczos,tpad=stop_mode=clone:stop_duration={dur:.3f},"
         f"trim=duration={dur:.3f},setpts=PTS-STARTPTS[ph];"
-        f"[0:v][ph]overlay=x=(W-w)/2:y=72:shortest=1,"
-        + ",".join(chain)
-        + ",format=yuv420p[v]"
+        f"[0:v][ph]overlay=x=(W-w)/2:y=72:shortest=1[bg];"
+        f"[bg][2:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]"
     )
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "lavfi", "-i", f"color=c={BG}:s={W}x{H}:r={FPS}:d={dur:.3f}",
         "-i", raw_path,
+        "-i", overlay,
         "-filter_complex", graph,
         "-map", "[v]",
         "-t", f"{dur:.3f}", "-r", str(FPS),
@@ -306,10 +183,10 @@ def main():
     work = Work(args.work)
     os.makedirs(args.out, exist_ok=True)
 
-    offsets = {}
+    render_graphics(work, args.icon)
+
     for name, ts in sorted(marks.items()):
-        offsets[name] = ts - rec_start
-        print(f"[compose] mark {name} raw_t={offsets[name]:.2f}s", flush=True)
+        print(f"[compose] mark {name} raw_t={ts - rec_start:.2f}s", flush=True)
     for required in ("S5_RESTORED", "S6_END"):
         if required not in marks:
             raise ComposeError(f"missing mark {required} in {args.marks} (have {sorted(marks)})")
@@ -333,14 +210,10 @@ def main():
         render_raw_segment(work, key, args.raw, start, dur, seg_path)
         seg_files[key] = seg_path
 
-    s4_png = os.path.join(work.dir, "s4-card.png")
-    s7_png = os.path.join(work.dir, "s7-card.png")
-    render_s4_card(work, s4_png)
-    render_s7_card(work, args.icon, s7_png)
     seg_files["s4"] = os.path.join(work.seg_dir, "seg_s4.mp4")
     seg_files["s7"] = os.path.join(work.seg_dir, "seg_s7.mp4")
-    render_card_segment(s4_png, 2.5, seg_files["s4"])
-    render_card_segment(s7_png, 3.0, seg_files["s7"])
+    render_card_segment(os.path.join(work.gfx_dir, "s4-card.png"), 2.5, seg_files["s4"])
+    render_card_segment(os.path.join(work.gfx_dir, "s7-card.png"), 3.0, seg_files["s7"])
 
     list_path = os.path.join(work.dir, "concat.txt")
     with open(list_path, "w", encoding="utf-8") as fh:
