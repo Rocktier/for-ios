@@ -208,13 +208,13 @@
         "badge": "On-device redaction",
         "badgePos": {
           "right": "4%",
-          "top": "12%"
+          "top": "31.1%"
         },
         "ring": {
           "left": "4%",
-          "top": "28%",
+          "top": "35.2%",
           "width": "92%",
-          "height": "46%"
+          "height": "30.9%"
         },
         "crop": [
           0,
@@ -232,13 +232,13 @@
         "badge": "Restored on device",
         "badgePos": {
           "right": "4%",
-          "top": "12%"
+          "top": "8.8%"
         },
         "ring": {
           "left": "4%",
-          "top": "30%",
+          "top": "29.4%",
           "width": "92%",
-          "height": "50%"
+          "height": "48.1%"
         },
         "crop": [
           0,
@@ -253,16 +253,16 @@
         "source": "md4ai/raw/03-shield.png",
         "title": "Review every match<br><mark>before you paste</mark>.",
         "caption": "Privacy Shield lists each detected name, company, key and amount. Allow any item or add custom terms.",
-        "badge": "Privacy Shield",
+        "badge": "8 items found",
         "badgePos": {
           "right": "4%",
-          "top": "12%"
+          "top": "5.4%"
         },
         "ring": {
           "left": "4%",
-          "top": "20%",
+          "top": "41.6%",
           "width": "92%",
-          "height": "52%"
+          "height": "35.4%"
         },
         "crop": [
           0,
@@ -280,13 +280,13 @@
         "badge": "$9.99 · Family Sharing",
         "badgePos": {
           "right": "4%",
-          "top": "48%"
+          "top": "80.0%"
         },
         "ring": {
-          "left": "4%",
-          "top": "16%",
-          "width": "92%",
-          "height": "30%"
+          "left": "3%",
+          "top": "59.8%",
+          "width": "94%",
+          "height": "18.2%"
         },
         "crop": [
           0,
@@ -308,9 +308,9 @@
         },
         "ring": {
           "left": "4%",
-          "top": "49.5%",
+          "top": "48.2%",
           "width": "92%",
-          "height": "42%"
+          "height": "43.9%"
         },
         "crop": [
           0,
