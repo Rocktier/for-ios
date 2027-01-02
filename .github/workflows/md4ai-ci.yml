@@ -20,11 +20,15 @@ on:
         description: '另跑 13" iPad 截图采集（单独占一个 macOS 槽位，别和 iPhone 截图同派）'
         type: boolean
         default: false
+      demo_video:
+        description: 'CI 自动录 20s 演示视频（独占一个 macOS 槽位，见 LAUNCH-PROMO-2027-01-02.md §1）'
+        type: boolean
+        default: false
 
 jobs:
   core-tests:
     # Fast Linux feedback for the platform-neutral core (Foundation only, no SwiftUI/StoreKit).
-    if: ${{ inputs.screenshots_only != true }}
+    if: ${{ inputs.screenshots_only != true && inputs.demo_video != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +50,7 @@ jobs:
 
   ios-build-and-test:
     # Local machine has no Xcode, so the iOS app, Share Extension, unit tests and UI test compile/test here.
-    if: ${{ inputs.screenshots_only != true }}
+    if: ${{ inputs.screenshots_only != true && inputs.demo_video != true }}
     runs-on: macos-26
     timeout-minutes: 35
     steps:
@@ -116,7 +120,7 @@ jobs:
 
   screenshots:
     # 只有显式 screenshots_only=true 才跑；常规派发只跑构建/测试，守住全仓单 macOS 槽位铁律。
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.screenshots_only == true && inputs.ipad_shots != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.screenshots_only == true && inputs.ipad_shots != true && inputs.demo_video != true }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -178,7 +182,7 @@ jobs:
   # 只在手动派发时跑，避免每次 PR 都占 macOS 槽位。
   screenshots-ipad:
     # 单独开关：全仓同一时刻只允许 1 个 macOS job，和 screenshots 一起自动跑会互抢槽位。
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ipad_shots == true && inputs.demo_video != true }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -237,3 +241,125 @@ jobs:
             /tmp/md4ai-xcodebuild-pad.log
             MD4AI/TestResultsPad.xcresult
           if-no-files-found: warn
+
+  demo-video:
+    # 只有显式 demo_video=true 才跑；独占全仓唯一 macOS 槽位（规范：ios/MD4AI/LAUNCH-PROMO-2027-01-02.md §1）。
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.demo_video == true && inputs.screenshots_only != true && inputs.ipad_shots != true }}
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        working-directory: MD4AI
+        run: brew install xcodegen
+
+      - name: Ensure ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then brew install ffmpeg; fi
+          ffmpeg -hide_banner -version | head -2
+          ffprobe -hide_banner -version | head -1
+          ffmpeg -hide_banner -filters | grep -E 'drawtext|drawbox|overlay' | head -5 || true
+
+      - name: Generate Xcode project
+        working-directory: MD4AI
+        run: xcodegen generate --spec project.yml
+
+      - name: Prepare simulator (no boot)
+        working-directory: MD4AI
+        run: scripts/prepare-ci-simulator.sh latest ci-md4ai-demo "iPhone 17 Pro Max" no-boot
+
+      - name: Build for testing
+        timeout-minutes: 25
+        working-directory: MD4AI
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project MD4AI.xcodeproj \
+            -scheme All2MDApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath /tmp/md4ai-demo-dd \
+            2>&1 | tee /tmp/md4ai-xcodebuild-demo-build.log | tail -40
+
+      - name: Boot simulator
+        working-directory: MD4AI
+        run: scripts/prepare-ci-simulator.sh latest ci-md4ai-demo "iPhone 17 Pro Max" boot
+
+      - name: Record demo video on simulator
+        timeout-minutes: 18
+        working-directory: MD4AI
+        run: |
+          set +e
+          rm -f /tmp/raw-demo.mp4 /tmp/rec.log /tmp/rec_start.txt /tmp/demo_marks.json
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force /tmp/raw-demo.mp4 > /tmp/rec.log 2>&1 &
+          REC_PID=$!
+          python3 -c 'import time; print(f"{time.time():.6f}")' > /tmp/rec_start.txt
+          sleep 1
+          set -o pipefail
+          TEST_RUNNER_RECORD_DEMO=1 xcodebuild test-without-building \
+            -project MD4AI.xcodeproj \
+            -scheme All2MDApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath /tmp/md4ai-demo-dd \
+            -resultBundlePath /tmp/demo-results.xcresult \
+            -only-testing:All2MDUITests/All2MDDemoVideoUITests \
+            2>&1 | tee /tmp/md4ai-xcodebuild-demo-test.log | tail -80
+          TEST_RC=${PIPESTATUS[0]}
+          if kill -0 "$REC_PID" 2>/dev/null; then
+            # SIGINT lets recordVideo finalize the moov atom; never kill -9.
+            kill -INT "$REC_PID"
+            wait "$REC_PID"
+            echo "recordVideo finalized via SIGINT (wait_rc=$?)"
+          else
+            echo "WARN: recordVideo exited before SIGINT"
+            cat /tmp/rec.log 2>/dev/null || true
+          fi
+          echo "demo test rc=$TEST_RC"
+          ls -la /tmp/raw-demo.mp4 /tmp/demo_marks.json 2>&1 || true
+          echo '--- marks ---'
+          cat /tmp/demo_marks.json 2>/dev/null || true
+          exit "$TEST_RC"
+
+      - name: Compose 9x16 demo video
+        working-directory: MD4AI
+        run: |
+          ICON="$PWD/Sources/All2MDApp/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+          rm -rf demo-out
+          python3 scripts/compose_demo_video.py \
+            --raw /tmp/raw-demo.mp4 \
+            --marks /tmp/demo_marks.json \
+            --rec-start /tmp/rec_start.txt \
+            --icon "$ICON" \
+            --out "$PWD/demo-out"
+          ls -la demo-out/
+
+      - name: Upload demo video artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-demo-video
+          path: MD4AI/demo-out
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Collect failure evidence
+        if: failure()
+        run: |
+          mkdir -p MD4AI/demo-out/evidence
+          cp /tmp/md4ai-xcodebuild-demo-build.log MD4AI/demo-out/evidence/ 2>/dev/null || true
+          cp /tmp/md4ai-xcodebuild-demo-test.log MD4AI/demo-out/evidence/ 2>/dev/null || true
+          cp /tmp/rec.log MD4AI/demo-out/evidence/ 2>/dev/null || true
+          cp /tmp/demo_marks.json MD4AI/demo-out/evidence/ 2>/dev/null || true
+          cp /tmp/rec_start.txt MD4AI/demo-out/evidence/ 2>/dev/null || true
+          mkdir -p MD4AI/demo-out/evidence/work
+          cp -R /tmp/md4ai-demo-work/. MD4AI/demo-out/evidence/work/ 2>/dev/null || true
+          ls -la MD4AI/demo-out/evidence/
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: md4ai-demo-failure-evidence
+          path: MD4AI/demo-out/evidence
+          if-no-files-found: warn
+          retention-days: 7
