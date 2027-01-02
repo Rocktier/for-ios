@@ -287,14 +287,14 @@ final class DeeplogScreenshotUITests: XCTestCase {
             // 1320×2868 上避开底部浮动 tab 栏。两个 log 分别是「元素解析到哪」与
             // 「画面到底动没动」，下次跑完就能定位，不用再来一轮猜测。
             let scrollDown = {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+                self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
                     .press(forDuration: 0.05, thenDragTo:
-                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
+                        self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
             }
             let scrollUp = {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+                self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
                     .press(forDuration: 0.05, thenDragTo:
-                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70)))
+                        self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70)))
             }
             for _ in 0..<3 {
                 scrollDown()
